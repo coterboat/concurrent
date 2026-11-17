@@ -50,7 +50,9 @@ func _run() -> void:
 		print("WALK refuses: %s has no war saved by step 1" % udir)
 		quit(3)
 		return
-	print("WALK step %d in %s (%s, %s)" % [_step, udir, RenderingServer.get_current_rendering_method(), "the exported pack" if OS.get_cmdline_args().has("--main-pack") or OS.has_feature("template") else "the project"])
+	## in a pack res:// is no folder on disk (Godot keeps --main-pack out of get_cmdline_args(), so asking for it
+	## called every run from the export "the project")
+	print("WALK step %d in %s (%s, %s)" % [_step, udir, RenderingServer.get_current_rendering_method(), "the exported pack" if ProjectSettings.globalize_path("res://").is_empty() else "the project"])
 	st = root.get_node("Settings")
 	change_scene_to_file("res://game/main.tscn")
 	await _frames(40)
@@ -96,7 +98,8 @@ func _first_launch() -> void:
 	await _frames(10)
 	gs = main.current
 	ok(gs != null and gs.get("session") != null and bool(s.config.get("tutorial", false)), "the title's button starts the tutorial")
-	await _play_until(func(): return s.phase == Session.Phase.PLANNING and s.world.round >= 1, 180.0)
+	## (each limit leaves the bot's box room, at about a sixth of this PC's speed: the watchdog, not these, catches a stall)
+	await _play_until(func(): return s.phase == Session.Phase.PLANNING and s.world.round >= 1, 900.0)
 	ok(s.phase == Session.Phase.PLANNING, "the tutorial reaches its first orders (round %d)" % s.world.round)
 	await _quit_to_title()
 	ok(_button(main.current, "Continue") != null and _button(main.current, "Continue").text.contains("Isthmus"),
@@ -119,7 +122,7 @@ func _first_launch() -> void:
 		"the war begins on the Known World, Standard, rules %d" % (s.map.rules if s.map else -1))
 	var built: bool = await _land_built()
 	ok(built and gs.land_board.active(), "the board stands on the land (a fresh install's default)")
-	await _play_until(func(): return s.phase == Session.Phase.PLANNING and s.world.round >= 3, 900.0)
+	await _play_until(func(): return s.phase == Session.Phase.PLANNING and s.world.round >= 3, 5400.0)
 	ok(s.phase == Session.Phase.PLANNING and s.world.round == 3, "two rounds played on the land, his battles opened and rolled (round %d)" % s.world.round)
 	await _quit_to_title()
 	var cont: Button = _button(main.current, "Continue")
@@ -154,6 +157,10 @@ func _second_launch() -> void:
 	## the bot's box plays a round in about five minutes (B-018): the watchdog, not this, catches a stall
 	await _play_until(func(): return s.phase == Session.Phase.GAME_OVER, 5400.0)
 	ok(s.phase == Session.Phase.GAME_OVER, "the war plays to its end (round %d, %s won)" % [s.world.round, s.name_of(s.winner) if s.winner != "" else "nobody"])
+	if s.phase != Session.Phase.GAME_OVER:
+		## a war that didn't end has no ending to show: its facts would only fail after this one, and a slow box
+		## would wait out 1200 frames for it first (50 minutes at 2.5 s a frame)
+		return
 	var guard := 0
 	while not gs.game_over.visible and guard < 1200:
 		guard += 1
@@ -174,6 +181,7 @@ func _play_until(done: Callable, secs: float) -> void:
 	var th: Control = gs.theater
 	var guard := 0
 	var since := Time.get_ticks_msec() ## when the war last moved on
+	var still := 0 ## frames since then
 	var mark := ""
 	var end: int = Time.get_ticks_msec() + int(secs * 1000.0)
 	while not done.call() and Time.get_ticks_msec() < end:
@@ -189,10 +197,17 @@ func _play_until(done: Callable, secs: float) -> void:
 		var now: String = "%d|%d|%s|%s|%d|%s" % [s.phase, s.world.round if s.world else -1, s.plan_step, str(th._state) if th.visible else "-", claimed, reel]
 		if now != mark:
 			since = Time.get_ticks_msec()
+			still = 0
 		mark = now
-		if Time.get_ticks_msec() - since > 30000:
-			ok(false, "the war stood still for 30 s at %s (the draft %s, rolling %s, seating %s, claim wait %s, whose turn %s)" % [mark, str(gs._draft_state), str(gs._seat_rolling),
-				str(gs._seating), str(gs._claim_wait), str(s.draft_turn()) if s.phase == Session.Phase.DRAFT else "-"])
+		still += 1
+		## B-018: standing still is 30 s and 120 frames with nothing moving. Under 7.5 frames a second Godot gives
+		## a frame 0.13 s of game time however long it took, so on the bot's box the game's own waits (a banner,
+		## a battle's last word) and the walk's every 10 or 15 frames ran past 30 s; 120 frames is eight of its turns
+		if Time.get_ticks_msec() - since > 30000 and still >= 120:
+			ok(false, "the war stood still for %d s and %d frames at %s (%.1f frames a second; the draft %s, rolling %s, seating %s, claim wait %s, whose turn %s, report paused %s, film %s)" % [
+				(Time.get_ticks_msec() - since) / 1000, still, mark, Engine.get_frames_per_second(), str(gs._draft_state), str(gs._seat_rolling),
+				str(gs._seating), str(gs._claim_wait), str(s.draft_turn()) if s.phase == Session.Phase.DRAFT else "-",
+				str(gs.cinema.paused), str(gs.cutscene != null and gs.cutscene.visible)])
 			return
 		if gs._seating_now():
 			gs._seat_skip()

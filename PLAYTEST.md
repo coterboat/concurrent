@@ -56,7 +56,20 @@ shown: fine" is as useful as a bug.
   take every recruit. Since v2.3 the game says so once in the log and the tally ("· 2 no room") rather
   than asking about them.
 
-## v2.6: the war's chips (this push)
+## v2.6.1: your report on f43f499 (this push)
+
+Tools only (`tools/first_war.gd`, `scripts/await_bots.sh`, `scripts/sync_main.sh`): nothing in the game changed.
+
+- **B-018:** your box runs the game's clock slow. Under 7.5 frames a second Godot gives each frame about 0.13 s of game
+  time, so a battle's last word or the report's banner takes minutes there, and the walk acts only every 10 or 15
+  frames. It now calls the war still only after 30 s and 120 frames with nothing moving. **Poke:** `tools/first_war.gd`
+  step 1, then step 2, as before. Step 1 has 90 minutes for its two rounds now, and step 2 90 for the war. A war still
+  going then ends the walk at that line (`the war plays to its end`), with nothing failed after it. If it stalls,
+  send the whole `stood still` line: it says for how long, over how many frames, at what rate, and whether a film
+  had paused the report.
+- **Also:** `scripts/await_bots.sh` and `scripts/sync_main.sh` find a Python that runs on Windows. Linux is unchanged.
+
+## v2.6: the war's chips
 
 No rule change (rules 23), nothing in `engine/` or `session.gd`: every save replays as it was played. Alex's call
 C17: the war's chips were 22 to 24 px tall on a 1366×768 laptop. `docs/CHANGELOG.md` (v2.6) has the numbers.

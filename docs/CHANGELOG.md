@@ -2,6 +2,42 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.6.1 — 9 Nov 2026: B-018 again, and the bots' loop on the PC (no rule change: rules 23)
+
+Tools only: nothing in `game/`, `engine/` or `session.gd` changed, so Dad's v2.6 build stands as it is.
+
+- **B-018, again.** On `f43f499` the bot's box still tripped `tools/first_war.gd`'s "stood still for 30 s":
+  - step 1 in round 3's report, a battle over and the report waiting on it (`done`, beat 6 of 10);
+  - step 2 in round 8's report, before its first beat (`-1/6`).
+
+  v2.6 had counted the report's beats as the war moving on, and that wasn't the cause.
+  - **The cause: under 7.5 frames a second, Godot gives each frame about 0.13 s of game time, however long the frame
+    took.** Measured on the PC with `--frame-delay`: 0.12 to 0.15 s a frame, at one second a frame and at three.
+    So on the bot's box the game's own waits run many times slower than the clock: the report's opening banner
+    (1.5 s), and a battle's last word (up to 12 s). The walk acts every 10 or 15 frames, so once a frame takes 2 s
+    it waits more than 30 s between turns.
+  - **The fix:** the walk calls the war still only after 30 s *and* 120 frames with nothing moving (eight of its
+    turns). Its message says for how long, over how many frames, at what rate, and whether a film had paused the
+    report.
+  - **Its limits now leave the bot's box room:** the tutorial gets 15 minutes (3 before), and the first two rounds
+    90 (15), as many as step 2 has for the war. They're backstops: the watchdog catches a stall.
+  - **Reproduced on the PC with `--frame-delay 3000`** (a frame every 3 s; slower than the bot's box, which reached
+    round 3's report in 11 minutes): `f43f499`'s walk called the war still twice, in the tutorial's first orders
+    and in the war's draft. Both times the watchdog fired between the walk's own turns: 9 failed in 664 s.
+  - **The new walk at the same speed** ran 56 minutes with no stall. It ran out of its old 45 minutes for two rounds
+    in round 2, which is why that limit is 90 now.
+  - **And step 2 at 2.5 s a frame** played from round 3 to round 8 in its 90 minutes, with no stall either. At the
+    bot's box's pace (about five minutes a round), 90 minutes hold some 18 rounds. Its other FAIL was the PC's:
+    when the walk looked (40 frames, 100 s at that speed) the window was on the smaller of its three screens, taller
+    than it. Two walks had opened windows at once. Run again alone, the launch opened on the main screen and passed.
+  - **A war that runs out of time ends the walk there.** It used to wait 1200 frames for an ending that couldn't
+    come (50 minutes at 2.5 s a frame), then fail the ending's four facts after the one that mattered.
+- **The bots' loop on the PC** (Alex's C19). `scripts/await_bots.sh` ran `python3`, which on Windows is the
+  Microsoft Store's stub, so the loop's `--claim` and `--done` failed there without a word. Also, `sync_main.sh`'s
+  digest of what the bots said never showed. Both now find a Python that runs, as `check.sh` and `review.sh` do.
+- **The walk said "the project" when it ran inside the exported pack:** Godot keeps `--main-pack` out of the
+  arguments a script sees. It now asks whether `res://` is a folder on disk.
+
 ## v2.6 — 3 Nov 2026: the war's chips, a laptop's size (no rule change: rules 23)
 
 Alex's call C17 (v2.5): the war's small chips were 22 to 24 px tall on a 1366×768 laptop, so "raise them to about
