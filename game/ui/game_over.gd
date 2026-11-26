@@ -746,8 +746,14 @@ func _posting_panel() -> Control:
 		names.append(_posting_name(str(id)))
 	if not names.is_empty():
 		news.append(("A new posting opens on the Road: %s." if names.size() == 1 else "New postings open on the Road: %s.") % ", ".join(PackedStringArray(names)))
+	## (the Road says when its file couldn't be written, RV-009 F2: the medal earned in this war isn't kept, and
+	## nothing it would have opened or finished is claimed)
+	var unkept: bool = bool(road.get("unsaved", false))
+	if unkept:
+		news = ["The Road couldn't be written, so this medal isn't kept, and nothing opens on it yet."]
 	if not news.is_empty():
-		var nl := Style.label(" ".join(PackedStringArray(news)), 15, Style.GOLD, "italic")
+		var nl := Style.label(" ".join(PackedStringArray(news)), 15, Style.PARCH if unkept else Style.GOLD, "italic")
+		nl.name = "RoadNews"
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		nl.custom_minimum_size = Vector2(200, 0)
 		v.add_child(nl)
@@ -937,6 +943,8 @@ func _road_medal(delay: float) -> Control:
 	var words: String = (str(road.get("name", "")) + ": " + medal.capitalize()) if medal != "" else str(road.get("name", "")) + ": no medal"
 	if medal != "" and was != "" and was != medal:
 		words += " (was %s)" % was.capitalize()
+	if medal != "" and bool(road.get("unsaved", false)):
+		words += " (not kept)"
 	var nm := Style.label(words, 13, Style.GOLD if medal != "" else Style.MUTED, "bold")
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

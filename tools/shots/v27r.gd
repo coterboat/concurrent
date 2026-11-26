@@ -387,6 +387,17 @@ func _posting_endings() -> void:
 		_fits(go, "the posting's ending at %s" % sc[2])
 		_chron_top(go, "the posting's ending at %s" % sc[2])
 	await _on(SCREENS[0])
+	## (RV-009 F2, the Road's half) the Road couldn't write its file: the medal earned isn't claimed as kept, nor what
+	## it would have opened
+	var opened_before: bool = not (go.road.get("opened", []) as Array).is_empty()
+	go.road_given = go.road_given.merged({"unsaved": true, "counted": false}, true)
+	go.show_result()
+	go.finish()
+	await p.frames(6)
+	var news: Label = go.find_child("RoadNews", true, false)
+	var road_box: Control = go.find_child("RoadMedal", true, false)
+	p.ok(opened_before and news != null and news.text.contains("isn't kept") and not news.text.contains("opens on the Road") and road_box != null and _text_of(road_box).contains("not kept"),
+		"the Road couldn't be written: the posting's medal said not kept, nothing claimed opened (\"%s\")" % (news.text if news else ""))
 	go.road_given = {}
 	s.config.erase("tour")
 	go.show_result()

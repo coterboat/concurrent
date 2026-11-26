@@ -265,8 +265,11 @@ earlier ones kept), `--edit <id>` (an image edit of its nearest take), `--cost` 
   writing, the rename; a `push_warning` naming which) and leaves the record as it was; the war is `counted` only once
   the file is in place, else `"unsaved"`. The ending then claims nothing: no promotion beat, the plate at the rank
   the war began at under "NOT KEPT", "+N merit this war. Your service record couldn't be written, so this war isn't
-  in it.", and the shelf's count says "and N more this war", not "in your service record". (The Road's own writer is
-  the tour lane's: F2's tour half is theirs.)
+  in it.", and the shelf's count says "and N more this war", not "in your service record". **The Road's half**: the
+  tour lane's `Tour.war_ended` now says `"unsaved"` when tour.json couldn't be replaced, and the ending then says so
+  under the posting ("The Road couldn't be written, so this medal isn't kept, and nothing opens on it yet.", in place
+  of the postings it opened or the baton), the posting's medal on the shelf "(not kept)". The rank needs nothing more:
+  the career reads the Road live, so a medal the Road didn't keep isn't in the rank after.
 - **03b at Large, the chronicle's top line cut**: following the pen scrolled by pixels. It now comes to rest on a
   line's top: the least scroll that shows the newest line, moved on to the next line's start, with the room for it
   under the lines (the lines sit in a box whose bottom margin is that room).
@@ -339,11 +342,11 @@ earlier ones kept), `--edit <id>` (an image edit of its nearest take), `--cost` 
   each decoration is its picture exactly where one is installed (29 of 29), no picture installed that isn't a
   decoration's, a medal with no picture of its own (a posting's) drawn, and one not yet won the same shadow for a
   picture and a drawing.
-- Probe `v27r` (`./scripts/probes.sh v27r`): **118 facts, 0 failed**, no `SCRIPT ERROR`, 19 shots. M10 adds: the
+- Probe `v27r` (`./scripts/probes.sh v27r`): **119 facts, 0 failed**, no `SCRIPT ERROR`, 19 shots, on v27 at 43d2df9. M10 adds: the
   chronicle at rest with its top line whole and its last in sight (every ending, at 1440 and Large: the ordinary,
   the posting's, the Capital war's, the Secret orders'); each war in the record's list in its words whole (Dad's and
   a seasoned record, both sizes); the count of the rest never in before the decorations on the shelf (watched frame
-  by frame through the ceremony); a record that can't be written: "NOT KEPT", no promotion claimed. M9 adds, at 1440
+  by frame through the ceremony); a record that can't be written: "NOT KEPT", no promotion claimed; the Road unable to write: its medal "not kept", nothing claimed opened. M9 adds, at 1440
   and at Large: the case, the plate and the ending's shelf each showing every decoration as its picture exactly where
   one is installed (29 of 29 in the case), the ones not won in shadow. M8 adds a
   Capital war (seed 72: Hask claimed it with three of the four crowns in round 5 and held all four through round 6)
