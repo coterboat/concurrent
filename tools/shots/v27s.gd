@@ -8,7 +8,7 @@
 ##    the lit one, Esc closes with none; the war's pause menu and its unplaced recruits too
 ## 4. the setup screen names the way to win, and two seats can't be the same AI commander
 ## 5. How to Play has its v2.7 pages, every page fits, and the two paintings nobody used are used
-## 6. the dedication stands where the credit stood
+## 6. the title carries no dedication (Alex: "keep it like a normal game")
 ## and every screen here fits 1440×900, Large text (1252×783) and a 1366×768 laptop.
 ##   SHOT_DIR=/dir ./scripts/shot.sh v27s
 extends RefCounted
@@ -144,12 +144,13 @@ func _eye() -> void:
 	p.ok(TitleScreen.road_line({}) != "" and TitleScreen.road_state(NOWHERE).is_empty() and TitleScreen.road_line({"postings": [{}, {}], "won": 0}).begins_with("Two postings")
 		and TitleScreen.road_line({"postings": [{}, {}], "won": 2}).begins_with("Every posting won"),
 		"the card has words for a Road not begun (\"%s\"), one finished, and a tour file that isn't there (\"%s\")" % [TitleScreen.road_line({"postings": [{}, {}], "won": 0}), TitleScreen.road_line({})])
-	## the corners: the dedication where the credit stood, the version and the credit in the other
-	var ded: Label = t.get_node_or_null("Dedication")
+	## the corners: the version and the credit in one; no dedication (Alex: "don't address him directly just
+	## keep it like a normal game")
 	var credit: Label = t.get_node_or_null("Credit")
 	var vis: Rect2 = main.get_viewport().get_visible_rect()
-	p.ok(ded != null and ded.text == TitleScreen.DEDICATION and ded.text == "For Dad." and vis.encloses(ded.get_global_rect()) and ded.get_global_rect().position.x < vis.size.x * 0.25 and ded.get_global_rect().end.y > vis.size.y - 60.0,
-		"the dedication stands at the foot of the title, under the buttons: \"%s\"" % (ded.text if ded else "none"))
+	var dad: Array = t.find_children("*", "Label", true, false).filter(func(l): return (l as Label).text.containsn("dad") or (l as Label).text.containsn("dedicat"))
+	p.ok(t.get_node_or_null("Dedication") == null and not "DEDICATION" in (load("res://game/ui/title_screen.gd") as Script).get_script_constant_map() and dad.is_empty(),
+		"the title carries no dedication: no line speaks to anyone by name (%s)" % (", ".join(dad.map(func(l): return "\"%s\"" % l.text)) if not dad.is_empty() else "none found"))
 	p.ok(credit != null and credit.text.begins_with("v2.7") and credit.text.contains("Ludo.ai") and vis.encloses(credit.get_global_rect()) and credit.get_global_rect().end.x > vis.size.x - 60.0,
 		"the version is in the corner with the credit: \"%s\"" % (credit.text if credit else "none"))
 	## a war is saved: Continue is lit, the first-timer's tutorial stands under it unlit

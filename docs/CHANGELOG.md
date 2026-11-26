@@ -162,7 +162,7 @@ plays to the same hashes with and without its `config["tour"]` (`test_v27t`).
 ### The war's screen
 
 - **Your sealed order on the table** (Secret orders; `objective_plate.gd`, `objective_reveal.gd`, `objective_bar.gd`).
-  At the deployment it comes folded under a wax seal; the seal cracks and the parchment opens ("For Dad's eyes only").
+  At the deployment it comes folded under a wax seal; the seal cracks and the parchment opens ("For Dad's eyes only", with the player's own name).
   Then it sits on a plate under the round's own, with a bar and its progress in words ("6 of 9 lands held"); point at
   it to read it whole with its lands lit, click to keep it open. Rivals' orders stay sealed (a wax seal on each face
   in the roll call), and the advisor may say a rival is close to something, once a rival a war, never what. Hotseat:
@@ -308,7 +308,7 @@ way up takes six men at a time."
   column, its ten postings as a row of medals: "3 of 10 won. Next: The Pass at Highford.") and **Service Record**,
   each shown only when its screen is in the build. The button you most likely want is lit: Continue with a war saved,
   else "First time? Play the Tutorial" for a first-timer. The rest stand two to a row. "v2.7" in the corner with the
-  credit, and "For Dad." at the foot.
+  credit. (A dedication stood at the foot for an evening; Alex: "keep it like a normal game", and it came off.)
 - **Screens arrive instead of cutting** (`main.gd` `_swap`): a picture of the screen being left fades and slides over
   the new one, 0.28 s, and 0.5 s into or out of a war. The new screen is live under it from its first frame, so a click
   is never eaten. Films set to Still paintings turns it off; probes see no fade unless they ask.

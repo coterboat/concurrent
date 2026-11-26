@@ -5,9 +5,6 @@ const SessionScript := preload("res://game/core/session.gd")
 
 const LivingPainting := preload("res://game/ui/living_painting.gd")
 
-## v2.7: the game was made for Alex's dad. A quiet line under the buttons, where the credit stood (the
-## credit and the version are in the other corner). Alex's own words go here when he gives them
-const DEDICATION := "For Dad."
 const COL_W := 420 ## the buttons' column
 const GAP := 10
 
@@ -99,12 +96,8 @@ func _ready() -> void:
 		nl.custom_minimum_size = Vector2(COL_W, 0)
 		col.add_child(nl)
 
-	var foot := Style.label(DEDICATION, 18, Color(Style.PARCH, 0.9), "italic")
-	foot.name = "Dedication"
-	foot.set_anchors_preset(PRESET_BOTTOM_LEFT)
-	foot.offset_left = 90
-	foot.offset_top = -46
-	add_child(foot)
+	## the version and the credit, one line in the bottom-right corner (v2.7: no dedication, Alex: "keep it
+	## like a normal game")
 	var credit := Style.label("%s  ·  A SameTime conquest game  ·  art & sound made with Ludo.ai" % (str(main.VERSION) if main != null else ""), 15, Color(Style.MUTED, 0.8), "italic")
 	credit.name = "Credit"
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

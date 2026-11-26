@@ -5,7 +5,7 @@ Probe for the director: **`tools/shots/v27s.gd`** (`./scripts/probes.sh v27s`). 
 touches the engine or a session's outcome.
 
 Status: **done.** All six items (the doors, screens that arrive, the dialogs, the setup screen, How to Play,
-the dedication), the three wording fixes from the review of Dad's first hour (M2), and the last item on the
+and the dedication, since taken off: Alex, "don't address him directly just keep it like a normal game"), the three wording fixes from the review of Dad's first hour (M2), and the last item on the
 merged `v27` (M3, next): the setup screen for the five presets and the claim, How to Play corrected from the
 lanes' final notes, and the seven maps checked at every size.
 
@@ -141,10 +141,13 @@ would only make this worktree's probes run on code that isn't mine.
 - **The version** sits in the bottom-right corner with the credit: "v2.7 · A SameTime conquest game · art &
   sound made with Ludo.ai" (`main.VERSION`).
 
-### 6. The dedication
+### 6. The dedication: taken off
 
-"For Dad." in the bottom-left, where the credit stood, 18 px italic parchment: the first thing under the
-buttons, quiet. It's `TitleScreen.DEDICATION`, one line to change when Alex gives his words.
+Alex's answer: "don't address him directly just keep it like a normal game". The title carries no dedication
+and nothing that speaks to anyone by name: `TitleScreen.DEDICATION` and its line are gone. The bottom-left
+corner, under the buttons, stands empty; the version and the credit stay together as one line in the
+bottom-right (they read as one thing, and the column of buttons already fills the left). v27s holds it: no
+`Dedication` node, no `DEDICATION` constant, no label on the title saying "dad" or "dedicat…".
 
 ### 2. Screens that arrive (`main.gd`)
 
@@ -225,7 +228,7 @@ On this PC (Godot 4.7.1, Forward+ on an RTX 3070; the OpenGL check on the Compat
   - the eye: a first launch's tutorial first and lit; a saved war's Continue first and lit, the tutorial under it
     unlit; a returning player's New War first, nothing lit; the Road the tallest button (100 px), "3 of 10 won.
     Next: The Fourth Posting.", ten medals; its words for a Road not begun, finished, or not in the build;
-  - the corners: "For Dad." at the foot of the title; "v2.7 · A SameTime conquest game · …" in the corner;
+  - the corners: "v2.7 · A SameTime conquest game · …" in the corner; (since: no dedication anywhere on the title);
   - screens arrive: a probe that doesn't ask cuts as before; New War puts the setup screen there at once, whole,
     under the title's picture, which takes no click; **a click on Back with the picture still at 0.7 and slid
     left lands**; the title arrives whole under the setup's picture; the fade is gone in 28 frames; into a war it
@@ -307,7 +310,7 @@ On this PC (Godot 4.7.1, Forward+ on an RTX 3070; the OpenGL check on the Compat
   `tour_data`), `VERSION`, the arriving screens (`_swap(next, how)`, `arrives`, `_picture`, class `_Veil`,
   `probe_transitions`), "Keep my war" first.
 - `game/ui/title_screen.gd`: the title re-laid (lit button, the Road's card, two-to-a-row, the corners,
-  `DEDICATION`, `road_state`, `road_line`, class `_Pips`, `fade_in`).
+  `road_state`, `road_line`, class `_Pips`, `fade_in`; no dedication).
 - `game/ui/confirm.gd`: the dialog, rewritten (column, light, keys, kicker, `closed`, `backdrop()`).
 - `game/ui/setup_screen.gd`: the "To win" line (`WIN_WORDS`, `win_words`), one commander a seat
   (`_one_of_each`, `_seated`, greyed items), the Capital war guard, the rules card's backdrop.
@@ -359,8 +362,8 @@ func _confirm(title: String, body: String, choices: Array) -> void:
    on open (rather than refusing Begin).
 8. **How to Play leaves out pages for what the build doesn't have**, so a branch without the Road or the ways
    to win doesn't describe them.
-9. **The version line is "v2.7"** (`main.VERSION`), beside the credit, bottom right; the dedication has the
-   bottom left to itself.
+9. **The version line is "v2.7"** (`main.VERSION`), beside the credit, bottom right. With the dedication off,
+   the bottom left stays empty rather than taking the credit back: version and credit read as one line.
 10. **One game is a war**: New War, Begin the War (the director's call from the review of Dad's first hour).
     The title's button had said New Game and the setup screen New Campaign.
 11. **A preset is a sentence under the Rules row**, the list only for Custom: the setup screen was where Dad
@@ -371,7 +374,7 @@ func _confirm(title: String, body: String, choices: Array) -> void:
 ## Needed from other lanes
 
 - **Director**: the `game_screen.gd` hunk and the three "New Game" lines are in `v27`. Carry M3's three files
-  (`setup_screen.gd`, `howto_screen.gd`, `v27s.gd`) and this note. Register nothing (no test file). Bump `main.VERSION` if the build ships as something other
+  (`setup_screen.gd`, `howto_screen.gd`, `v27s.gd`), `title_screen.gd` (the dedication taken off) and this note. Register nothing (no test file). Bump `main.VERSION` if the build ships as something other
   than v2.7. The first-time walk is the one automated run with the fades on (it plays the main scene).
 - **Rules**: nothing to change. If `Victory.crowns_needed` changes, `SetupScreen.crowns_needed` must follow
   (v27s fails until it does). A new way to win wants its line in `WIN_WORDS` in `setup_screen.gd`.
@@ -404,7 +407,7 @@ func _confirm(title: String, body: String, choices: Array) -> void:
 > **The shell (v2.7).** The title has two new doors, the Marshal's Road and the Service Record, each shown
 > only when its screen is in the build. The title is laid for the eye: the button you most likely want is lit
 > (your saved war, or a first-timer's tutorial), the Road is a card of its own with its ten postings as medals,
-> and the rest stand two to a row; the version is in the corner and the title is dedicated "For Dad."
+> and the rest stand two to a row; the version is in the corner with the credit.
 > Screens arrive instead of cutting: the one you leave fades over the next (a quarter of a second, half a
 > second into or out of a war), which takes your click from its first frame; Films set to Still paintings
 > turns it off. Every question the game asks is one dialog now, the pause menu included: the screen behind
