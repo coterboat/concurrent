@@ -15,7 +15,7 @@
 ## The pre-walk of 26 Nov added: his first battle opens no rules panel over Oren by itself; Fortune is offered only
 ## while the battle hangs on it (under 90% after the exchange), "dear" only for a real loss; the card's odds word is
 ## its number's (never "TOSS-UP 70%", never "LOCK"); no land's tip while a card is open (and one when none is);
-## rounds 1 and 2 say nothing of the shield or digging in, round 3's lesson.
+## rounds 1 and 2 say nothing of the shield or digging in, round 3's lesson; the stop's mend is lit, and Enter takes it.
 ##   SHOT_DIR=/dir ./scripts/shot.sh v23
 extends RefCounted
 
@@ -357,12 +357,27 @@ func _seal(r: int) -> void:
 			var mend: Button = m.find_child("Mend", true, false)
 			var anyway: Button = m.find_child("SealAnyway", true, false)
 			p.ok(mend != null and anyway != null and m.find_child("GoBack", true, false) != null, "...with its mend first, then Seal anyway and Go back (\"%s\")" % (mend.text if mend else "none"))
+			## the safe answer is lit, and Enter takes it (Dad's readme: "Enter: answer a question with the lit choice")
+			var lit: Button = load("res://game/ui/confirm.gd").lit_answer(m)
+			p.ok(lit != null and lit == mend, "...its mend lit, the answer Enter gives (lit: \"%s\")" % (lit.text if lit != null else "none"))
 			if not follow:
 				await _click_at(anyway.get_global_rect().get_center())
 				await p.frames(10)
 				return
-			await _click_at(mend.get_global_rect().get_center())
+			await p.secs(0.5) ## (a key in the stop's first moment isn't an answer)
+			for pressed in [true, false]:
+				var k := InputEventKey.new()
+				k.keycode = KEY_ENTER
+				k.pressed = pressed
+				vp.push_input(k)
+				await p.frames(1)
 			await p.frames(8)
+			## (a freed stop compares equal to null, so ask whether it still stands, not whether it's the modal)
+			var taken: bool = not is_instance_valid(m) or m.is_queued_for_deletion()
+			p.ok(taken, "Enter gave the lit answer: the stop closed on the mend")
+			if not taken and is_instance_valid(mend):
+				await _click_at(mend.get_global_rect().get_center())
+				await p.frames(8)
 			var keep: int = s.projected_world().get_territory(land).held()
 			p.ok(Tutorial.open_lands(s).filter(func(o): return str(o["land"]) == land).is_empty(), "the mend keeps enough in %s (%d)" % [s.hex_name(land), keep])
 			_note_lessons()

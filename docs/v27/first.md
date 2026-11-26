@@ -63,7 +63,15 @@ the one change for the director to carry is The Gate's 6 in `game/core/tutorial.
    lands dug in deeper" in the tutorial only from round 3's report on, after the lesson (`Tutorial.says_dug_in`,
    a one-condition hook in `cinema.gd`, the voices lane's file). Seen and left: "1 in the garrison" on the land
    card and the tip in round 1 (the garrison is round 3's idea too); not among the five.
-- **M4's evidence**, on `v27` at 0b80dd0 with these changes: **v23 ok 66 facts** (the first battle opens no panel;
+6. **The stop's safe answer is lit, and Enter takes it** (the shell lane's `ConfirmDialog.answers`, Dad's readme:
+   "Enter: answer a question with the lit choice"). The stop builds its own buttons, so it never went through
+   `confirm.gd`. Now `tutorial.gd` hands its row to `answers(root, [mend_b, anyway, back])`: *Hold Ridge* is lit;
+   the arrows and the mouse move the light; Esc stays the war's. It is `load()`ed, not preloaded: `confirm.gd` names
+   the `Settings` autoload, and `tests/test_v27f.gd` and `counsel.gd` preload `tutorial.gd`, so a preload (even
+   inside the function, which is resolved at compile time) would fail the full runner (CLAUDE.md's gotcha). The
+   dead `mend_b.grab_focus` is gone. v23 answers the stop with Enter now, half a second in.
+- **M4's evidence**, on `v27` at 0b80dd0 with these changes: **v23 ok 69 facts** (the stop's mend lit, *Hold
+  Ridge*, and Enter gave it: the stop closed and Ridge kept 11; the first battle opens no panel;
   three Fortune plates, each under 90% after the exchange, the first at *cost you dear: 85% → 26%* storming Beacon,
   and round 2's 99% → 96% on Ridge asked nothing; the cards read *NEAR CERTAIN 97%* and *LIKELY 86%*; no tip over
   the Docks card or either order card, and Beacon's tip with every card shut; no "shield" or "dug in" in the 24

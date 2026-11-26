@@ -506,8 +506,10 @@ static func _show(gs: Control, o: Dictionary) -> void:
 			board.dimmed = {}
 			board.battle = {}
 			gs._refresh.call_deferred())
+	## v2.7 (the gate's pre-walk): the safe answer, the mend, is lit, and Enter takes it, as every question's lit
+	## choice does (Dad's readme). Loaded, not preloaded: confirm.gd names an autoload, and the tests preload this file
+	load("res://game/ui/confirm.gd").answers(root, [mend_b, anyway, back])
 	card.reset_size()
 	gs.place_popover(card, land)
 	card.modulate.a = 0.0
 	card.create_tween().tween_property(card, "modulate:a", 1.0, 0.2)
-	mend_b.grab_focus.call_deferred()
