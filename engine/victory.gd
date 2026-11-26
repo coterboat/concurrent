@@ -240,7 +240,9 @@ static func _settle_crowns(w: Types.World, map: Types.MapDef, living: Array, eve
 ##   {"kind": "lands", "n": N}                             hold N lands
 ##   {"kind": "break", "rival": pid}                       take the rival's capital yourself and hold it ("broke": true
 ##                                                         and "took": the land, once taken; with capitals off, take the
-##                                                         last of his lands, "took": ""). If another takes it first, new
+##                                                         last of his lands, you alone, "took": ""). If another takes his
+##                                                         capital, the court flees and the order follows it; if he falls
+##                                                         to another, or to several at once with no capital to take, new
 ##                                                         orders are dealt (with "was": "break", "rival")
 ##   {"kind": "road", "from": A, "to": B, "of": n}         hold both, and an unbroken chain of your lands between them
 ##   {"kind": "holds", "lands": [...], "n": N, "what": w}  hold N of the named lands (w: "strongholds" | "ports")
@@ -472,7 +474,7 @@ static func text(o: Dictionary, map: Types.MapDef, names: Dictionary = {}) -> St
 	## the order in plain words; names: {pid: the commander's name} (a pid stands for itself without one)
 	var lead := ""
 	if str(o.get("was", "")) == "break":
-		lead = "Another put %s out of the war. New orders: " % str(names.get(str(o.get("rival", "")), str(o.get("rival", ""))))
+		lead = "%s has fallen, and not to you alone. New orders: " % str(names.get(str(o.get("rival", "")), str(o.get("rival", ""))))
 	var s := ""
 	match str(o.get("kind", "")):
 		"regions":
@@ -494,8 +496,8 @@ static func text(o: Dictionary, map: Types.MapDef, names: Dictionary = {}) -> St
 					return "Hold %s, %s's capital, which you took, as a round ends." % [_land(map, str(o["took"])), who]
 				return "%s is broken, and by your hand." % who
 			if map.capitals:
-				return "Take %s's capital and hold it as a round ends. If it falls to another, the court flees: go after it." % who
-			return "Take the last of %s's lands yourself. If another does it first, you'll get new orders." % who
+				return "Take %s's capital and hold it as a round ends. If it falls to another, the court flees: go after it. If he falls to another, you'll get new orders." % who
+			return "Take the last of %s's lands, you alone. If he falls to another, or to you and another at once, you'll get new orders." % who
 		"road":
 			s = "Open the road from %s to %s: hold both, joined by your own lands, as a round ends." % [_land(map, str(o.get("from", ""))), _land(map, str(o.get("to", "")))]
 		"holds":
@@ -763,10 +765,13 @@ static func takers_of(events: Array, held: Dictionary, victim: String) -> Array:
 
 
 static func after_round(w: Types.World, map: Types.MapDef, events: Array, held: Dictionary) -> void:
-	## Secret orders, once the round's dead are counted: a Reckoning is done when its commander took the
-	## rival's capital this round (with capitals off: one of his last lands as he fell). If another takes
-	## it, the court flees and the order follows it to the new capital; if another puts the rival out of
-	## the war, its commander is dealt new orders, from the board as it stands now.
+	## Secret orders, once the round's dead are counted: a Reckoning is done when its commander himself took
+	## the rival's capital this round (with capitals off: the last of his lands, he alone, as the rival fell).
+	## If another takes the capital and the rival stands, the court flees and the order follows it. If the
+	## rival falls and the Reckoning isn't his (another took the capital, or he fell to several at once with
+	## no capital to take), its commander is dealt new orders, from the board as it stands now. (RV-007: it
+	## used to credit everyone who took a land of his in the round he fell, and record the capital as taken
+	## by whoever held the order.)
 	if not orders_war(map):
 		return
 	var taken := {} ## rival -> who took his capital this round
@@ -786,14 +791,20 @@ static func after_round(w: Types.World, map: Types.MapDef, events: Array, held: 
 		if str(ps.order.get("kind", "")) != "break" or bool(ps.order.get("broke", false)):
 			continue
 		var rival: String = str(ps.order.get("rival", ""))
-		var by := ""
-		if map.capitals and taken.has(rival) and str(taken[rival]) == pid:
-			by = pid
+		var done := false ## the Reckoning is his
+		var lost := false ## the rival fell and it isn't: new orders
+		if map.capitals and taken.has(rival):
+			if str(taken[rival]) == pid:
+				done = true
+			elif fell.has(rival):
+				lost = true
 		elif fell.has(rival):
-			by = pid if takers_of(events, held, rival).has(pid) else "another"
-		if by == "":
-			continue
-		if by == pid:
+			var takers: Array = takers_of(events, held, rival)
+			done = takers.size() == 1 and str(takers[0]) == pid
+			lost = not done
+		if not done and not lost:
+			continue ## (his court fled: the order follows it)
+		if done:
 			ps.order["broke"] = true
 			ps.order["took"] = str(where.get(rival, "")) if map.capitals and taken.has(rival) else ""
 		else:
@@ -815,16 +826,21 @@ static func settle(w: Types.World, map: Types.MapDef, living: Array, events: Arr
 
 
 static func _settle_orders(w: Types.World, map: Types.MapDef, living: Array, events: Array) -> Dictionary:
-	## a completed order is a claim, revealed; a claim that stands a round (or at the last round's end)
-	## wins; one that no longer stands is broken
+	## a completed order is a claim, revealed; a claim that stands a round wins; one that no longer stands is
+	## broken. The last round: a claim that has stood its round wins before anything else; with none standing,
+	## an order completed in the last round wins (as a crown count made then does); ties go to the higher score.
+	## (RV-008: an order first completed in the last round used to beat a claim that had stood its round, on score.)
 	var last: bool = w.round >= Setup.rounds_for(map)
-	var due: Array = []
+	var standing: Array = []
+	var fresh: Array = []
 	for pid in _commanders(w, false):
 		var ps: Types.PlayerState = w.players[pid]
 		var done: bool = ps.alive and living.has(pid) and complete(w, map, pid)
 		if done:
-			if k("hold") <= 0.0 or (ps.claim > 0 and ps.claim < w.round) or last:
-				due.append(pid)
+			if k("hold") <= 0.0 or (ps.claim > 0 and ps.claim < w.round):
+				standing.append(pid)
+			elif last:
+				fresh.append(pid)
 			elif ps.claim == 0:
 				ps.claim = w.round
 				var p: Dictionary = progress(w, map, pid)
@@ -833,13 +849,14 @@ static func _settle_orders(w: Types.World, map: Types.MapDef, living: Array, eve
 			ps.claim = 0
 			var p2: Dictionary = progress(w, map, pid)
 			events.append({"kind": Types.EVENT_CLAIM_BROKEN, "how": ORDERS, "playerId": pid, "order": ps.order.duplicate(true), "done": int(p2["done"]), "of": int(p2["of"]), "round": w.round})
+	var due: Array = standing if not standing.is_empty() else fresh
 	if due.is_empty():
 		return {}
 	var best: String = str(due[0])
 	for pid in due:
 		if _outranks(w, map, str(pid), best):
 			best = str(pid)
-	var also: Array = due.duplicate()
+	var also: Array = standing + fresh ## everyone whose order stood complete as the war ended
 	also.erase(best)
 	var since: int = (w.players[best] as Types.PlayerState).claim
 	return {"winner": best, "how": ORDERS, "detail": {"order": order_of(w, best).duplicate(true), "also": also, "since": since if since > 0 else w.round}}

@@ -10,15 +10,17 @@ Status: **done: M1, M2, M3 and M4.** Rules 24. **A Standard war plays exactly as
 claims and plans included: a Standard arena run under rules 24 gives rules 23's fingerprint on the Known World
 (`9f7f539724eb`), the Ring (`7a585ff7e655`) and the Wide World (`bdb0ae44b118`), 120 wars each. The rivals' grudges
 and the draft's variety are the two new ways to win's only (the director's call, 26 Nov: "Has rules 24 cost
-Standard its closeness?" below). `check.sh` green, `tests/test_v27.gd` 101 of 101, every arena run clean of
+Standard its closeness?" below). `check.sh` green, `tests/test_v27.gd` 109 of 109, every arena run clean of
 `VIOLATION`.
 
 ## The two new ways to win (rules 24; `engine/victory.gd`)
 
 Both end the same way: a **claim**. The commander who reaches the goal as a round ends has made his claim,
 and the table is told (`Claimed` event). If it still stands as the next round ends, or as the last round ends,
-the war is his. Everyone else gets that one round to break it (`ClaimBroken`). Four-fifths of the map or the
-last one standing still end any war at once.
+the war is his. Everyone else gets that one round to break it (`ClaimBroken`). Four-fifths of the map and the
+last one standing still end any war at once, and they come first: the crowns and the orders are counted only
+when nobody holds four-fifths of the map (corrected 26 Nov after the outside review, RV-008: they were counted
+first, and a crown count or a claim could take the war from a commander holding the map).
 
 **Capital War** (`victory: "capitals"`, preset "Capital War — hold the crowns")
 - The capitals (the crowns) stay where they were founded. A taken capital doesn't flee: the captor holds it,
@@ -38,8 +40,12 @@ last one standing still end any war at once.
   - **The Wide Realm**: hold N lands (what he starts with and a quarter of the map more).
   - **Two Regions**: hold all of a named region, and all of one more region of his choosing.
   - **The Reckoning** (3+ seats): take a named rival's capital and hold it as a round ends. The rival is the
-    one whose capital lies nearest, never next door. If another takes it, the court flees and the order goes
-    after it; if another puts the rival out of the war, new orders (a Wide Realm from the board as it is).
+    one whose capital lies nearest, never next door. Only the commander who himself takes the capital has done
+    it (with capitals off: who alone takes the last of the rival's lands). If another takes it and the rival
+    stands, the court flees and the order goes after it. If the rival falls and it isn't his (another took the
+    capital, or the rival fell to several at once with no capital to take), new orders: a Wide Realm from the
+    board as it is. (Corrected 26 Nov after the outside review, RV-007: it used to credit everyone who took a
+    land of the rival's in the round he fell, and record the capital as taken by whoever held the order.)
   - **The Strongholds** (the Ring, the Marches): hold two-thirds of the fortresses and passes.
     **The Harbours** (the Thousand Isles): hold 60% of the ports.
   - (**The Road**, hold two named lands joined by your own, is a posting's order only: dealt, the commanders
@@ -47,7 +53,10 @@ last one standing still end any war at once.
 - **No order is nearly done at the deal**: three lands to take at least, a Reckoning's capital never next door.
 - Completing it is a claim, and **the claim reveals the order** (the event carries it). The rivals then go for
   the lands that break it. Two claims due together: the higher score takes the war.
-- Nobody by the last round: points decide.
+- **The last round:** a claim that has stood its round wins before anything else. With none standing, an order
+  completed in the last round wins (as a crown count made then does), ties by score. Nobody's order done: points
+  decide. (RV-008: an order first completed in the last round used to beat a claim that had stood its round, on
+  score.)
 
 ## The contracts as built (1 and 2)
 
@@ -160,13 +169,13 @@ assault seen off against the odds 0.5 (the defender resents the attacker). Each 
 
 ### Tests
 
-`tests/test_v27.gd` under `tools/test_one.gd`: **96 passed, 0 failed**, no `SCRIPT ERROR` (about 2 minutes); `./scripts/check.sh` green.
+`tests/test_v27.gd` under `tools/test_one.gd`: **109 passed, 0 failed**, no `SCRIPT ERROR` (about 2 minutes); `./scripts/check.sh` green.
 Among them: three rules-23 wars recorded on 36549ea before any v2.7 change end on their old worlds
 (`13f4e8f0`, `77fe6b2e`, `b911896e`), and resolved under rules 24 for domination give the same hash every
 round; six whole wars of the new modes (Known World, the Ring, the Wide World, the Isles, the Marches) replay
 round by round to their hashes, conserved, the report agreeing; a posting saved after 3 rounds replays and
 ends as the uninterrupted war did; a claim made, held, broken; the last round's count; the deal (126 orders on
-six maps, none nearly done); a revealed order; the Reckoning's three cases; the grudge's lean and its reason;
+six maps, none nearly done); a revealed order; the Reckoning's cases (one taker, two at once, capitals on and off); the grudge's lean and its reason;
 the pact; the draft's capital (the advisor's and the AI's) and the AI's claims by lot.
 
 ### Arena (`seats=general,veteran,recruit,hask deal=draft levee=3`, the same seeds)
@@ -429,7 +438,9 @@ Verified: the Standard arena's fingerprints under rules 24 match rules 23's on t
    claims are broken. It's also the big moment: everyone is told, and in Secret orders the order is revealed.
 3. **A Capital war's last round counts the crowns**, points breaking a tie (see above).
 4. **The Reckoning is "take his capital and hold it"**, not "take his last land": eliminations are rare in an
-   eight-round war (done 7% of the time); the order follows the court when another takes the capital.
+   eight-round war (done 7% of the time); the order follows the court when another takes the capital. It is
+   done only by the one who takes the capital himself; a rival who falls to another, or to several at once,
+   turns it to new orders (RV-007).
 5. **Two Regions is "a named region and one more of your choosing".** Two named regions were done 0–7% of
    the time; any two of your choosing finished by round 3 on the Wide World. Still the hardest order on the
    Known World (about 7%): its six regions of four are all contested. Said plainly in the order's words.
@@ -543,11 +554,15 @@ own rules. What rules 24 adds is chosen at the table or by a posting.
 - **Secret Orders** (preset "Secret Orders — a mission each"). Before the first man is placed, every
   commander is dealt a sealed order: The Wide Realm (hold a fair share of the map and a quarter more), Two
   Regions (a named region and one more of your choosing), The Reckoning (take a named rival's capital and
-  hold it; the order follows his court if another takes it), The Strongholds or The Harbours on the maps
+  hold it yourself; the order follows his court if another takes it, and gives way to new orders if he falls
+  to another), The Strongholds or The Harbours on the maps
   that have them. Only you see yours. Complete it as a round ends and it's a claim, and the claim reveals it;
   hold it through the next round and the war is yours. No order is nearly done at the deal.
 - **The claim.** One rule ends both: reaching the goal is a claim, held a round. Without it, the first arenas
-  ended Capital wars by round 3 one war in ten, and seven wars of Secret orders in forty by round 3.
+  ended Capital wars by round 3 one war in ten, and seven wars of Secret orders in forty by round 3. Four-fifths
+  of the map, or standing alone, ends every war first: the crowns and the orders count only when nobody holds the
+  map; and at the last round of Secret orders a claim that has stood its round wins before an order completed
+  only then (the outside review, RV-008).
 - **Rivals who hold grudges.** The war keeps its story round by round (who took what from whom, a walk-in, a
   capital fallen, a region won, the lead changing, a battle against the odds, a claim made or broken), and
   from it the feuds: who has hurt whom, and how much it still smarts (a capital taken weighs most, and a hurt
@@ -568,7 +583,7 @@ own rules. What rules 24 adds is chosen at the table or by a posting.
   reinforcements, a handicap of recruits either way, a length, fixed orders, a coalition of AI seats, and an AI
   seat's staged rounds. A posting saves, continues and replays like any war.
 
-Evidence: `tests/test_v27.gd` (101 checks, among them three wars recorded before v2.7 replayed under both rules, six whole wars of the new modes replayed round by round, and a posting saved halfway), and the arena (docs/v27/rules.md has every table):
+Evidence: `tests/test_v27.gd` (109 checks, among them three wars recorded before v2.7 replayed under both rules, six whole wars of the new modes replayed round by round, and a posting saved halfway), and the arena (docs/v27/rules.md has every table):
 
 - **Standard plays as v2.6 did**: a Standard arena run under rules 24 gives rules 23's fingerprint on the Known
   World, the Ring and the Wide World (120 wars each). With the grudges and the variety on, it had cost the Known
@@ -588,7 +603,8 @@ Evidence: `tests/test_v27.gd` (101 checks, among them three wars recorded before
 
 ## Words for How to Play (the shell lane's)
 
-**Three ways to win.** Choose it on the setup screen (Rules).
+**Three ways to win.** Choose it on the setup screen (Rules). Whichever you choose, taking four-fifths of the
+map, or being the last one standing, wins at once, before any crown or order is counted.
 
 **Points** (Standard). When the last round ends, the most points win: a point for every land, and a region's
 bonus for every region you hold whole. Take four-fifths of the map, or be the last one standing, and it ends
@@ -603,4 +619,5 @@ The war is yours. If nobody's claim stands by the last round, the most crowns wi
 lands; hold a named region and one more of your choosing; take a rival's capital and hold it; or hold the
 strongholds. Only you see yours. Complete it as a round ends and you've made your claim: your order is shown
 to the table, and they have one round to break it. Still complete as the next round ends? The war is yours.
-If two claims stand at once, the higher score takes it. If nobody's does by the last round, points decide.
+If two claims stand at once, the higher score takes it. An order completed in the last round wins too, unless
+someone's claim has already stood its round. If nobody completes theirs, points decide.

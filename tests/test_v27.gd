@@ -49,6 +49,9 @@ func run(report: Callable, tree: SceneTree) -> void:
 	_deal(report)
 	_order_claims(report)
 	_reckoning(report)
+	_reckoning_takers(report)
+	_four_fifths_first(report)
+	_standing_claim_first(report)
 	_mode_wars(report)
 	_mode_sessions(report, tree)
 	_table_rule(report)
@@ -707,8 +710,157 @@ func _reckoning(report: Callable) -> void:
 			break
 	var o4: Dictionary = Victory.order_of(r4["world"], "red")
 	var names := {"blue": "Viceroy Ysolde"}
-	report.call(str(o4.get("kind", "")) == "lands" and str(o4.get("was", "")) == "break" and _to_go(r4["world"], m, "red") >= 3 and Victory.text(o4, m, names).begins_with("Another put Viceroy Ysolde out of the war. New orders: hold"),
+	report.call(str(o4.get("kind", "")) == "lands" and str(o4.get("was", "")) == "break" and _to_go(r4["world"], m, "red") >= 3 and Victory.text(o4, m, names).begins_with("Viceroy Ysolde has fallen, and not to you alone. New orders: hold"),
 		"another puts the rival out of the war: new orders, never nearly done (%s)" % Victory.text(o4, m, names))
+
+
+func _takers_world(capitals: bool) -> Types.World:
+	## Blue holds the docks (his capital) and the quarry, a man each; Red at the gate and Green at the harbor
+	## can each reach one of them; both are ordered to break Blue (the review's case, RV-007)
+	var m: Types.MapDef = _crown_map("orders")
+	m.capitals = capitals
+	var w: Types.World = H.paint(m, {"beacon": ["red", 2], "ridge": ["red", 2], "mill": ["red", 2], "gate": ["red", 14],
+		"harbor": ["green", 14], "docks": ["blue", 1], "quarry": ["blue", 1]})
+	(w.players["red"] as Types.PlayerState).capital = "beacon"
+	(w.players["green"] as Types.PlayerState).capital = "harbor"
+	(w.players["blue"] as Types.PlayerState).capital = "docks"
+	(w.players["red"] as Types.PlayerState).order = {"kind": "break", "rival": "blue"}
+	(w.players["green"] as Types.PlayerState).order = {"kind": "break", "rival": "blue"}
+	return w
+
+
+func _blue_falls(m: Types.MapDef, w: Types.World, red: Array, green: Array) -> Dictionary:
+	## the first seed on which Blue is put out by these orders
+	for seed in range(1, 60):
+		var res: Dictionary = H.resolve(w, m, [H.sheet("red", red), H.sheet("green", green), H.sheet("blue")], seed)
+		if not (res["world"].players["blue"] as Types.PlayerState).alive:
+			return res
+	return {}
+
+
+func _changed_for(events: Array, pid: String) -> Dictionary:
+	for e in events:
+		if str(e.get("kind", "")) == Types.EVENT_ORDER_CHANGED and str(e.get("playerId", "")) == pid:
+			return e
+	return {}
+
+
+func _reckoning_takers(report: Callable) -> void:
+	## A Reckoning is done only by the commander who himself takes the rival's capital (with capitals off, who alone
+	## takes the last of his lands). A rival who falls to another, or to several at once with no capital to take,
+	## turns the order to its fallback, as its words promise (RV-007: it used to credit every taker)
+	for capitals in [true, false]:
+		var m: Types.MapDef = _crown_map("orders")
+		m.capitals = capitals
+		var w: Types.World = _takers_world(capitals)
+		var res: Dictionary = _blue_falls(m, w, [H.pkt("gate", "quarry", 12)], [H.pkt("harbor", "docks", 12)])
+		var w2: Types.World = res.get("world", w)
+		var red: Dictionary = Victory.order_of(w2, "red")
+		var green: Dictionary = Victory.order_of(w2, "green")
+		var rc: Dictionary = _changed_for(res.get("events", []), "red")
+		if capitals:
+			report.call(not res.is_empty() and str(red.get("kind", "")) == "lands" and str(red.get("was", "")) == "break" and not red.has("took")
+				and str((rc.get("order", {}) as Dictionary).get("kind", "")) == "lands"
+				and bool(green.get("broke", false)) and str(green.get("took", "")) == "docks" and Victory.complete(w2, m, "green"),
+				"capitals on, Blue falls to two at once: Green took his capital and is done (holding the docks); Red took the quarry and gets new orders (%s; %s)" % [str(red), str(green)])
+		else:
+			var gc: Dictionary = _changed_for(res.get("events", []), "green")
+			report.call(not res.is_empty() and str(red.get("kind", "")) == "lands" and str(green.get("kind", "")) == "lands"
+				and not Victory.complete(w2, m, "red") and not Victory.complete(w2, m, "green") and not rc.is_empty() and not gc.is_empty(),
+				"capitals off, Blue falls to Red and Green at once: neither took the last of his lands alone, so both get new orders (%s; %s)" % [str(red), str(green)])
+	## one taker, as it was: he alone puts Blue out
+	for capitals in [true, false]:
+		var m1: Types.MapDef = _crown_map("orders")
+		m1.capitals = capitals
+		var w1: Types.World = _takers_world(capitals)
+		(w1.players["green"] as Types.PlayerState).order = {"kind": "lands", "n": 6}
+		var r1: Dictionary = _blue_falls(m1, w1, [H.pkt("gate", "quarry", 6), H.pkt("gate", "docks", 6)], [])
+		var o1: Dictionary = Victory.order_of(r1.get("world", w1), "red")
+		var want_took: String = "docks" if capitals else ""
+		report.call(not r1.is_empty() and bool(o1.get("broke", false)) and str(o1.get("took", "x")) == want_took and Victory.complete(r1["world"], m1, "red")
+			and not _changed_for(r1["events"], "red").is_empty(),
+			"capitals %s, Red alone puts Blue out: his Reckoning is done%s (%s)" % ["on" if capitals else "off", ", holding the docks" if capitals else "", str(o1)])
+
+
+func _end_of(res: Dictionary) -> Dictionary:
+	return H.first(res["events"], Types.EVENT_ROUND_ENDED)
+
+
+func _crowned_known(blue_lands: Array, green_land: String) -> Types.World:
+	## the Known World, three commanders: Red holds every land but Blue's and Green's (20 of 24, four-fifths); the
+	## crowns stand on firth (Red's), silk (Blue's) and lantern (Green's)
+	var m: Types.MapDef = _war_map("known24", 24, "capitals")
+	var paint := {}
+	for t in m.territory_ids():
+		paint[str(t)] = ["red", 3]
+	for t in blue_lands:
+		paint[str(t)] = ["blue", 3]
+	paint[green_land] = ["green", 3]
+	var w: Types.World = H.paint(m, paint)
+	(w.players["red"] as Types.PlayerState).capital = "firth"
+	(w.players["blue"] as Types.PlayerState).capital = "silk"
+	(w.players["green"] as Types.PlayerState).capital = "lantern"
+	return w
+
+
+func _four_fifths_first(report: Callable) -> void:
+	## RV-008 F1: four-fifths of the map (and standing alone) end every war at once, whatever the crowns or the
+	## orders say: a war's own way to win is counted only when nobody holds the map
+	var m: Types.MapDef = _war_map("known24", 24, "capitals")
+	var last: int = Setup.rounds_for(m)
+	var need: int = Setup.early_end_threshold(m)
+	## the last round: Blue holds all three crowns (his own, Red's and Green's)
+	var w1: Types.World = _crowned_known(["firth", "silk", "lantern"], "haven")
+	w1.round = last
+	var e1: Dictionary = _end_of(H.resolve(w1, m, [H.sheet("red"), H.sheet("blue"), H.sheet("green")], 3))
+	## the last round: Blue holds two crowns (his and Green's) to Red's one, and no claim
+	var w2: Types.World = _crowned_known(["silk", "lantern", "steppe"], "haven")
+	w2.round = last
+	var e2: Dictionary = _end_of(H.resolve(w2, m, [H.sheet("red"), H.sheet("blue"), H.sheet("green")], 3))
+	## mid-war: Blue's claim to all three crowns has stood a round
+	var w3: Types.World = _crowned_known(["firth", "silk", "lantern"], "haven")
+	w3.round = 3
+	(w3.players["blue"] as Types.PlayerState).claim = 2
+	var e3: Dictionary = _end_of(H.resolve(w3, m, [H.sheet("red"), H.sheet("blue"), H.sheet("green")], 3))
+	report.call(MapLib.player_territory_ids(w1, "red").size() >= need
+		and str(e1.get("winner", "")) == "red" and str(e1.get("how", "")) == "" and bool(e1.get("early", false))
+		and str(e2.get("winner", "")) == "red" and str(e2.get("how", "")) == ""
+		and str(e3.get("winner", "")) == "red" and str(e3.get("how", "")) == "",
+		"a Capital war: Red holding 20 of 24 lands wins by four-fifths, over Blue's three crowns at the last round (%s), his two to one (%s), and his claim held mid-war (%s)" % [
+		str(e1.get("winner", "")), str(e2.get("winner", "")), str(e3.get("winner", ""))])
+	## and in Secret orders: Blue's claim held a round, Red holding four-fifths
+	var mo: Types.MapDef = _war_map("known24", 24, "orders")
+	var w4: Types.World = _crowned_known(["firth", "silk", "lantern"], "haven")
+	(w4.players["blue"] as Types.PlayerState).order = {"kind": "lands", "n": 3}
+	(w4.players["blue"] as Types.PlayerState).claim = 2
+	w4.round = 3
+	var e4: Dictionary = _end_of(H.resolve(w4, mo, [H.sheet("red"), H.sheet("blue"), H.sheet("green")], 3))
+	report.call(str(e4.get("winner", "")) == "red" and str(e4.get("how", "")) == "",
+		"Secret orders: four-fifths of the map beats an order's claim held a round (%s)" % str(e4.get("winner", "")))
+
+
+func _standing_claim_first(report: Callable) -> void:
+	## RV-008 F2, the last round of a war of Secret orders: (a) a claim that has stood its round wins before
+	## anything else; (b) with none standing, an order completed in the last round still wins, ties by score
+	var m: Types.MapDef = _crown_map("orders")
+	var last: int = Setup.rounds_for(m)
+	var w: Types.World = H.paint(m, {"beacon": ["red", 2], "ridge": ["red", 2], "mill": ["red", 2],
+		"gate": ["blue", 2], "harbor": ["blue", 2], "docks": ["blue", 2], "quarry": ["blue", 2]})
+	(w.players["red"] as Types.PlayerState).order = {"kind": "lands", "n": 3}
+	(w.players["red"] as Types.PlayerState).claim = last - 1
+	(w.players["blue"] as Types.PlayerState).order = {"kind": "lands", "n": 4}
+	w.round = last
+	var e: Dictionary = _end_of(H.resolve(w, m, [H.sheet("red"), H.sheet("blue")], 3))
+	report.call(str(e.get("winner", "")) == "red" and str(e.get("how", "")) == "orders"
+		and Income.score_of(w, m, "blue") > Income.score_of(w, m, "red"),
+		"the last round: Red's claim, standing a round, beats Blue's order completed only now, though Blue scores higher (%s; %d to %d)" % [
+		str(e.get("winner", "")), Income.score_of(w, m, "red"), Income.score_of(w, m, "blue")])
+	var w2: Types.World = w.clone()
+	(w2.players["red"] as Types.PlayerState).claim = 0
+	(w2.players["red"] as Types.PlayerState).order = {"kind": "lands", "n": 5}
+	var e2: Dictionary = _end_of(H.resolve(w2, m, [H.sheet("red"), H.sheet("blue")], 3))
+	report.call(str(e2.get("winner", "")) == "blue" and str(e2.get("how", "")) == "orders",
+		"with no claim standing, an order completed in the last round still wins the war (%s)" % str(e2.get("winner", "")))
 
 
 func _mode_wars(report: Callable) -> void:

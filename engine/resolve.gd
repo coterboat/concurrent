@@ -1386,18 +1386,19 @@ static func _upkeep(w: Types.World, map: Types.MapDef, events: Array, held: Dict
 		winner = living[0] if living.size() == 1 else leader
 		early = true
 	else:
-		if map.victory != Victory.DOMINATION:
-			won = Victory.settle(w, map, living, events)
-			if not won.is_empty():
-				winner = str(won["winner"])
-				early = true
 		for pid in living:
-			if winner != "":
-				break
 			if MapLib.player_territory_ids(w, pid).size() >= threshold:
 				winner = pid
 				early = true
 				break
+		## v2.7: a war's own way to win (a Capital war's crowns, a sealed order) is counted only when nobody holds
+		## four-fifths of the map: the map, and standing alone, end every war first (RV-008: the crowns and the
+		## orders were counted first, and could take a war from a commander holding four-fifths of the map)
+		if winner == "" and map.victory != Victory.DOMINATION:
+			won = Victory.settle(w, map, living, events)
+			if not won.is_empty():
+				winner = str(won["winner"])
+				early = true
 		if winner == "" and w.round >= max_rounds:
 			winner = leader
 	var rev: Dictionary = Events.round_ended(w.round, winner, early)
