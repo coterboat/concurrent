@@ -14,6 +14,7 @@ const Validate := preload("res://engine/validate.gd")
 const Session := preload("res://game/core/session.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
+const OddsSaid := preload("res://game/ui/odds_said.gd")
 
 ## item: {key, text, mood: neutral|alarmed|pleased, voice: line key or "", focus: [ids], rank}
 
@@ -154,21 +155,23 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 	for raw in sheet.packets:
 		var p: Types.Packet = raw
 		if not by_target.has(p.to_id):
-			by_target[p.to_id] = {"n": 0, "from": [], "sizes": [], "surge": p.surge_to}
+			by_target[p.to_id] = {"n": 0, "from": [], "by_from": {}, "surge": p.surge_to}
 		by_target[p.to_id]["n"] += p.strength
 		by_target[p.to_id]["from"].append(s.hex_name(p.from_id))
-		by_target[p.to_id]["sizes"].append(p.strength)
+		by_target[p.to_id]["by_from"][p.from_id] = int(by_target[p.to_id]["by_from"].get(p.from_id, 0)) + p.strength
 	for to in by_target.keys():
 		var info: Dictionary = by_target[to]
-		var d: int = s.world.get_territory(to).held()
+		## v2.7: his word is the order card's word for the same attack: priced as session.odds_into prices it (from
+		## two lands it is two fronts, rules 21), against what the land holds now (expected_defense), and said as
+		## the card says it (OddsSaid: "near certain", never "lock"; Combat's bands are the AI's)
+		var d: int = int(s.expected_defense(str(to))["now"])
 		var bonus: int = MapLib.defender_bonus(s.world, s.map, str(to))
-		## v2.3: from two lands it is two fronts (rules 21), and the word says what that is worth
-		var word: String = "certain"
+		var word: String = OddsSaid.CERTAIN
 		if d > 0:
-			if s.map.rules >= 21 and (info["sizes"] as Array).size() > 1:
-				word = Combat.word_for(Combat.fronts_capture_rate(info["sizes"], d, s.map.battle, bonus))
-			else:
-				word = Combat.odds_word(int(info["n"]), maxi(1, d), s.map.battle, bonus)
+			var by_from: Dictionary = info["by_from"]
+			var p: float = Combat.fronts_capture_rate(by_from.values(), d, s.map.battle, bonus) if s.map.rules >= 21 and by_from.size() > 1 \
+				else Combat.capture_rate(int(info["n"]), d, s.map.battle, bonus)
+			word = OddsSaid.word(p)
 		var txt := "Attack %s with %d from %s — %s." % [s.hex_name(to), info["n"], " and ".join(info["from"]), word]
 		if str(info["surge"]) != "":
 			txt += " If it falls, surge on into %s." % s.hex_name(str(info["surge"]))

@@ -413,6 +413,13 @@ Every line of `v27v_voices` got one take, or none, and the batch's own Install p
     the walk-in and captures in parchment, the rival's lead after his fights and in the loss colour, Dad's lead high
     and a gain, spoils' own numbers, a rival's region in parchment). `check.sh` green. Probe `v27v` gains a scene (`08b_red_report`) whose facts
     read the labels and their colours off the screen, and the banners' facts want the full stops.
+- **The advisor's plan says the order card's word (11-26, after the first lane's `OddsSaid`).** His draft read
+  "Attack X with N from Y — lock." where the order card says "near certain". `counsel.gd` `explain` now prices
+  each attack as `session.odds_into` does (from two lands, two fronts: rules 21), against what the land holds now
+  (`expected_defense`), and says it with `OddsSaid.word`, so his word for an attack is the card's. Display only.
+  `test_v27v` **93 passed** (3 new: an attack Combat calls a lock is "near certain", as on the card; two fronts in
+  the card's word, "likely"; his own plan on a live table, three attacks, each in the card's word and none "lock").
+  `test_v27f` 30 passed, `check.sh` green.
 
 ## Files
 

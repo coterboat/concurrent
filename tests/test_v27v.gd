@@ -33,6 +33,7 @@ func run(report: Callable, tree: SceneTree) -> void:
 	_memory(report, tree)
 	_report(report, tree)
 	_red_seat(report, tree)
+	_drafted(report, tree)
 	_claims(report, tree)
 	_capital_words(report, tree)
 	_war(report, tree)
@@ -440,6 +441,83 @@ func _red_seat(report: Callable, tree: SceneTree) -> void:
 	var told: Array = Recap.moments_said(s).filter(func(x): return str(x[1]).begins_with("Commodore Hask holds all of"))
 	report.call(told.size() == 1 and (told[0][2] as Color).is_equal_approx(Style.PARCH), "a rival's region, won: the others' parchment, not his seat's colour (%s)" % str(told))
 	rc.free()
+	s.queue_free()
+
+
+# ---------------------------------------------------------------- the advisor's plan
+
+func _card_word(s: Node, sheet: Types.Sheet, to: String) -> String:
+	## what the order card says for this sheet's attack on `to` (order_card.gd: odds_into against what it holds now)
+	var OddsSaid: Script = load("res://game/ui/odds_said.gd")
+	s.planner = "red"
+	s.drafts["red"] = sheet
+	return OddsSaid.of(s.odds_into(to, int(s.expected_defense(to)["now"])))
+
+
+func _drafted(report: Callable, tree: SceneTree) -> void:
+	## v2.7 (the gate's pre-walk, with the first lane's OddsSaid): the advisor's plan said "Attack X with N from Y —
+	## lock." where the order card says "near certain". His word is now the card's for the same attack, never "lock".
+	var Counsel: Script = load("res://game/core/counsel.gd")
+	var Combat: Script = load("res://engine/combat.gd")
+	var s := _table(tree, 3)
+	var m: Types.MapDef = s.map
+	## a land two of Dad's border, for one front and for two
+	var to := ""
+	var froms: Array = []
+	for t in m.territories.keys():
+		var ns: Array = Array(MapLib.neighbors(m, str(t)))
+		if ns.size() >= 2:
+			to = str(t)
+			froms = [str(ns[0]), str(ns[1])]
+			break
+	var paint := {}
+	for t in m.territories.keys():
+		paint[str(t)] = ["green", 2]
+	paint[froms[0]] = ["red", 25]
+	paint[froms[1]] = ["red", 12]
+	paint[to] = ["blue", 1]
+	s.world = H.paint(m, paint)
+	s.world.round = 3
+	var one := Types.Sheet.new()
+	one.player_id = "red"
+	var pk := Types.Packet.new()
+	pk.from_id = froms[0]
+	pk.to_id = to
+	pk.strength = 20
+	one.packets.append(pk)
+	var bonus: int = MapLib.defender_bonus(s.world, m, to)
+	var was: String = Combat.odds_word(20, 1, m.battle, bonus)
+	var said: Array = Counsel.explain(s, one).filter(func(l): return str(l[0]) == "attack").map(func(l): return str(l[1]))
+	var card: String = _card_word(s, one, to)
+	report.call(was == Combat.ODDS_LOCK and said.size() == 1 and str(said[0]).ends_with("— %s." % card) and card == "near certain" and not str(said[0]).contains("lock"),
+		"an attack Combat calls a lock: the advisor says the order card's word, “near certain” (%s; the card: %s)" % [str(said), card])
+	## two fronts, priced as the card prices them (rules 21)
+	s.world.set_hex(to, "blue", 10)
+	var two := Types.Sheet.new()
+	two.player_id = "red"
+	for f in [[froms[0], 7], [froms[1], 7]]:
+		var q := Types.Packet.new()
+		q.from_id = str(f[0])
+		q.to_id = to
+		q.strength = int(f[1])
+		two.packets.append(q)
+	var said2: Array = Counsel.explain(s, two).filter(func(l): return str(l[0]) == "attack").map(func(l): return str(l[1]))
+	var card2: String = _card_word(s, two, to)
+	report.call(said2.size() == 1 and str(said2[0]).ends_with("— %s." % card2) and card2 != "near certain", "an attack from two lands: his word is the card's for the two fronts (%s; the card: %s)" % [str(said2), card2])
+	## his own plan, on the table as it stands: no line says "lock", each attack the card's word
+	s.world = H.paint(m, {"beacon": ["red", 14], "ridge": ["blue", 2], "mill": ["blue", 1], "gate": ["neutral", 2], "harbor": ["red", 12], "docks": ["green", 1], "quarry": ["green", 3]})
+	s.world.round = 3
+	var plan: Types.Sheet = Counsel.draft(s)
+	var lines: Array = Counsel.explain(s, plan).map(func(l): return str(l[1]))
+	var agree := true
+	var targets := {}
+	for raw in plan.packets:
+		targets[(raw as Types.Packet).to_id] = true
+	for t in targets.keys():
+		var w: String = _card_word(s, plan, str(t))
+		agree = agree and lines.any(func(l): return str(l).begins_with("Attack %s with" % s.hex_name(str(t))) and str(l).contains("— %s." % w))
+	report.call(not targets.is_empty() and agree and not lines.any(func(l): return str(l).contains("lock")),
+		"his own plan: %d attack(s), each in the order card's word, none “lock” (%s)" % [targets.size(), " / ".join(lines)])
 	s.queue_free()
 
 
