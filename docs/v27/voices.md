@@ -48,11 +48,11 @@ nothing here changes a war's outcome or its hashes.
    record under his name ("Met once before: you lost.", "5 wars between you: you won 4, lost 1."). A first
    meeting, or a game without the record lane's `career.gd`, keeps today's greeting.
 6. **Lines with no voice yet.** 132 new sets of words under 97 keys, in `lines.json`, listed under its new
-   `"unvoiced"`. Such a line shows its bubble (over the advisor's head, whose face has none) and holds the
+   `"unvoiced"` while a take of theirs has no voice (since 11-26 only two of Ysolde's). Such a line shows its bubble (over the advisor's head, whose face has none) and holds the
    floor for a reading time (1.8 to 6.5 s by its length), in silence: the voice queue's rules stand around it
    (a line the game starts waits for it, is dropped after 5 s, Space skips it), and the report, the
    battlefield and the seat cards wait for it as they would for a voice.
-7. **The voices** as a review batch, not installed: see below.
+7. **The voices**, from a review batch: 163 of the 165 lines speak now (Claude's picks, on Alex's word; see "The kept takes").
 8. **The round's report** (`recap.gd`, from the review of Dad's first hour: "the report says who, never why").
    His own lines come first: his triumphs (a region won, his walk-in, a capital taken) larger and in gold, then
    the lead changing hands, then the rest of his round, then the others' moments, then the others' fights. His
@@ -100,8 +100,217 @@ nothing here changes a war's outcome or its hashes.
     central. It pays well, and it fights hard." / "Every empire needs a seat of government. Pick ours
     wisely."): the words on the page and the takes still agree, so no new take.
 
+## The kept takes (11-26: Alex's "Install Claude's picks, I review after")
+
+Every line of `v27v_voices` got one take, or none, and the batch's own Install put them in the game: **163 lines speak (80 first takes, 83 second), 2 stay words without a voice.** The batch and every take not chosen are where they were (`review/v27v_voices`, gitignored), and each verdict is in its `review.json` as an accept marked `"by": "claude"`, with no note, so the lessons' notes stay Alex's. Overturn any of them in the table and press Install: `el_v27v.py --pick` never touches a verdict already given. The picks and their reasons are also `review/v27v_voices/claude_picks.json`, and each take's chip in the table says how it measured ("Claude's pick · ends -3.4 st").
+
+**How they were chosen** (no ears here, so these measures stand in for them):
+
+- **The words, heard back.** Every take went through ElevenLabs speech-to-text (`scribe_v1`, word timings). No take drops, adds or changes a word. The only differences are the ear model's spellings (favor, harbor, capitol, around for "a round", anyone for "any one") and sound-alikes ("won"/"one", Oren's "Shan't" heard as "chant" in both takes), plus Hask's "Ha ha!" heard as a laugh. One exception decides a line: Hask's second `claim_lost` says "Ah" for "Argh".
+- **The close** (`tools/ludo/voice_measure.py`, the redo's own measure: the last 350 ms against the line, in semitones). Lower wins for every voice, most for those the cast table wants falling, cold or measured (Varek, Ysolde, Imre, Quill, the advisor), least for the two who shout (Oren, Hask). It is measured against **the lines Alex has already kept in that voice**: Varek's end below +0.7 st nine times in ten, Ysolde's +0.3, Imre's +0.6, Quill's +1.5, the advisor's +1.6, Oren's +1.7, Hask's +0.9.
+- **The pauses**, from the word timings. Every `...` has its air (0.38 s at the least; PROMPTING.md rule 1). A stop of 0.2 s or more where the words have no mark counts against a take (Quill's "odd mid-line pauses").
+- **The pitch**: the take's median against the voice's own kept lines (higher counts against Varek, Ysolde, Oren and the advisor: "low and cold", "no Disney-prince brightness"); a pitch that swings past 14 st is a broken take (vs_casting's junk test: Quill's second `retort`); Varek's slower take wins a near tie ("rushed pacing").
+- **A near tie** (no measure apart) goes to the livelier reading (the pitch moves more), Varek's to the steadier. The measures can't hear feeling, the commonest note there is, so Alex's ear may well overturn some of these.
+
+**Left without a voice** (words and a reading time, as before; their takes are in the batch):
+
+- `ysolde.grudge_walkin` ("You walked into my province as if it had no owner. It has."): both takes end rising (+2.1 and +3.3 st) where Ysolde's close should fall: the lines kept in that voice end below +0.3 st nine times in ten.
+- `ysolde.region` ("Every province of it flies my banner. As it should."): both takes end rising (+7.2 and +6.9 st) where Ysolde's close should fall: the lines kept in that voice end below +0.3 st nine times in ten. Ysolde's `region` still speaks: the game draws only takes that have a voice, so her second set of words ("The whole region. *Mine*. Mark it on your maps.") is the one heard.
+
+**Listen to these first** (chosen, but their close rises past what that voice usually keeps; for Oren and Hask a shout's rise may be just right): `varek.grudge_capital`, `varek.revenge`, `varek.region`, `varek.finisher`, `varek.quarrel`, `oren.greet_ahead`, `oren.grudge_capital`, `oren.finisher`, `oren.claim_lost`, `hask.grudge_walkin`, `hask.region_v2`, `hask.comeback`, `imre.rival_out`, `imre.rival_out_v2`, `imre.last_round`, `imre.claim_lost`.
+
+**Every pick** (t1 = the take the batch shows first, t2 = `.takes/<name>.t2.mp3`):
+
+*Varek*
+- `greet_victor`: t1, ends lower (-5.2 st against -1.8)
+- `greet_beaten`: t1, lower, nearer the voice's own lines (-4.1 st against -2.9)
+- `greet_ahead`: t2, lower, nearer the voice's own lines (+1.9 st against +2.8)
+- `greet_behind`: t2, no stray pause (the other stops 0.34 s between 'i' and 'am'); more air at the '...' (1.10 s against 1.02)
+- `grudge_capital`: t1, ends lower (+1.4 st against +2.1) *(listen first: its close rises (+1.4 st))*
+- `grudge_walkin`: t1, ends lower (-3.4 st against -2.4)
+- `grudge_region`: t2, ends lower (-4.7 st against -3.5)
+- `revenge`: t2, its last word comes down (the other's keeps rising) *(listen first: its close rises (+1.7 st))*
+- `revenge_v2`: t1, a near tie; the steadier reading
+- `region`: t2, a near tie; the steadier reading *(listen first: its close rises (+1.3 st))*
+- `region_v2`: t2, a near tie; the livelier reading (pitch moves 10.0 st against 8.6)
+- `rival_out`: t1, ends lower (-1.0 st against +0.0)
+- `rival_out_v2`: t2, ends lower (-1.3 st against -0.7)
+- `finisher`: t2, ends lower (+0.8 st against +1.3) *(listen first: its close rises (+0.8 st))*
+- `comeback`: t1, ends lower (+0.4 st against +1.0)
+- `last_round`: t2, its close can be measured and falls (-4.4 st)
+- `quarrel`: t2, ends lower (+1.4 st against +2.3) *(listen first: its close rises (+1.4 st))*
+- `quarrel_v2`: t2, ends lower (-5.2 st against -4.2)
+- `retort`: t2, a near tie; the steadier reading
+- `retort_v2`: t1, its close can be measured and falls (-5.3 st); lower, nearer the voice's own lines (-0.2 st against +0.8)
+- `claim_crowns`: t2, ends lower (-8.2 st against -7.7); more air at the '...' (0.78 s against 0.66)
+- `claim_orders`: t2, a near tie on every measure
+- `claim_lost`: t2, a near tie; the livelier reading (pitch moves 9.4 st against 8.7)
+- `claim_breaker`: t1, lower, nearer the voice's own lines (+0.1 st against +2.6)
+
+*Ysolde*
+- `greet_victor`: t2, ends lower (-6.3 st against +0.7); lower, nearer the voice's own lines (+0.7 st against +3.2)
+- `greet_beaten`: t2, a near tie on every measure
+- `greet_ahead`: t1, ends lower (-4.9 st against -3.0)
+- `greet_behind`: t1, a near tie on every measure
+- `grudge_capital`: t2, ends lower (-1.4 st against +1.9); lower, nearer the voice's own lines (-0.6 st against +0.5)
+- `grudge_walkin`: **none**, words only (above)
+- `grudge_region`: t2, a near tie; the livelier reading (pitch moves 9.3 st against 8.6)
+- `revenge`: t2, ends lower (-1.5 st against -0.4)
+- `revenge_v2`: t1, no stray pause (the other stops 0.44 s between 'now' and 'i')
+- `region`: **none**, words only (above)
+- `region_v2`: t1, a near tie on every measure
+- `rival_out`: t2, ends lower (-3.2 st against -2.4)
+- `rival_out_v2`: t2, ends lower (-3.3 st against -1.7)
+- `finisher`: t1, ends lower (-1.6 st against -0.8)
+- `comeback`: t1, ends lower (-1.0 st against -0.4)
+- `last_round`: t1, no stray pause (the other stops 0.24 s between 'take' and 'everything')
+- `quarrel`: t1, ends lower (-2.8 st against -0.9)
+- `quarrel_v2`: t2, a near tie on every measure
+- `retort`: t2, its last word comes down (the other's keeps rising)
+- `retort_v2`: t1, a near tie on every measure
+- `claim_crowns`: t2, ends lower (-1.3 st against +0.7)
+- `claim_orders`: t2, ends lower (-2.9 st against -1.7)
+- `claim_lost`: t1, a near tie on every measure
+- `claim_breaker`: t2, ends lower (-3.8 st against -3.3); no stray pause (the other stops 0.26 s between 'until' and 'i')
+
+*Quill*
+- `greet_victor`: t1, ends lower (-2.6 st against -1.7)
+- `greet_beaten`: t2, ends lower (-5.1 st against -2.0)
+- `greet_ahead`: t2, a near tie on every measure
+- `greet_behind`: t2, a near tie; the livelier reading (pitch moves 13.4 st against 11.5)
+- `grudge_capital`: t2, ends lower (-0.4 st against +0.9)
+- `grudge_walkin`: t1, ends lower (-4.3 st against -1.6)
+- `grudge_region`: t2, no stray pause (the other stops 0.20 s between 'dividend' and 'every')
+- `revenge`: t1, a near tie; the livelier reading (pitch moves 11.0 st against 7.7)
+- `revenge_v2`: t1, ends lower (-1.0 st against -0.3)
+- `region`: t2, ends lower (+0.9 st against +2.1)
+- `region_v2`: t2, a near tie on every measure
+- `rival_out`: t1, ends lower (-0.9 st against +1.9)
+- `rival_out_v2`: t2, a near tie on every measure
+- `finisher`: t1, a near tie on every measure
+- `comeback`: t2, ends lower (+0.0 st against +2.4)
+- `last_round`: t2, a near tie; the livelier reading (pitch moves 11.3 st against 10.8)
+- `quarrel`: t1, ends lower (-2.9 st against +3.9)
+- `quarrel_v2`: t2, ends lower (-8.0 st against +0.2)
+- `retort`: t1, the other's pitch swings like a broken take (15 st)
+- `retort_v2`: t1, ends lower (-5.5 st against -0.1)
+- `claim_crowns`: t2, ends lower (-3.6 st against -2.6)
+- `claim_orders`: t2, ends lower (-3.4 st against -1.7)
+- `claim_lost`: t2, ends lower (-5.3 st against +1.6)
+- `claim_breaker`: t2, a near tie; the livelier reading (pitch moves 9.1 st against 6.8)
+
+*Oren*
+- `greet_victor`: t1, lower, nearer the voice's own lines (-0.3 st against +0.8)
+- `greet_beaten`: t1, a near tie; the livelier reading (pitch moves 9.5 st against 8.9)
+- `greet_ahead`: t2, a near tie on every measure *(listen first: its close rises (+1.9 st))*
+- `greet_behind`: t1, ends lower (+1.1 st against +1.9)
+- `grudge_capital`: t1, a near tie on every measure *(listen first: its close rises (+4.0 st))*
+- `grudge_walkin`: t1, lower, nearer the voice's own lines (-1.1 st against +0.2)
+- `grudge_region`: t1, no stray pause (the other stops 0.20 s between 'you' and 'broke')
+- `revenge`: t1, a near tie on every measure
+- `revenge_v2`: t2, lower, nearer the voice's own lines (-1.5 st against +1.5)
+- `region`: t2, ends lower (+1.6 st against +2.2); lower, nearer the voice's own lines (-0.9 st against -0.1)
+- `region_v2`: t1, lower, nearer the voice's own lines (+1.6 st against +2.7)
+- `rival_out`: t1, ends lower (-1.4 st against -0.8)
+- `rival_out_v2`: t1, ends lower (-2.1 st against -1.5)
+- `finisher`: t2, lower, nearer the voice's own lines (-1.0 st against +0.4) *(listen first: its close rises (+2.4 st))*
+- `comeback`: t1, a near tie; the livelier reading (pitch moves 10.5 st against 8.2)
+- `last_round`: t1, lower, nearer the voice's own lines (+0.9 st against +1.9)
+- `quarrel`: t2, ends lower (+1.3 st against +3.0)
+- `quarrel_v2`: t2, ends lower (-2.0 st against -1.3)
+- `retort`: t2, ends lower (-2.3 st against +2.0); lower, nearer the voice's own lines (-0.3 st against +0.5)
+- `retort_v2`: t2, ends lower (+0.9 st against +1.8)
+- `claim_crowns`: t2, ends lower (-2.1 st against -0.6)
+- `claim_orders`: t1, a near tie; the livelier reading (pitch moves 10.4 st against 8.7)
+- `claim_lost`: t1, ends lower (+3.3 st against +4.1) *(listen first: its close rises (+3.3 st))*
+- `claim_breaker`: t1, ends lower (-2.7 st against -1.6)
+
+*Hask*
+- `greet_victor`: t1, ends lower (+0.2 st against +2.0)
+- `greet_beaten`: t2, ends lower (-5.2 st against -0.4)
+- `greet_ahead`: t1, ends lower (-2.2 st against -1.5)
+- `greet_behind`: t1, a near tie on every measure
+- `grudge_capital`: t1, ends lower (-2.8 st against -1.9)
+- `grudge_walkin`: t2, no stray pause (the other stops 0.26 s between 'now' and 'i') *(listen first: its close rises (+3.1 st))*
+- `grudge_region`: t1, ends lower (-2.0 st against -0.6)
+- `revenge`: t1, a near tie on every measure
+- `revenge_v2`: t1, ends lower (+0.1 st against +1.4)
+- `region`: t2, ends lower (+0.8 st against +2.0)
+- `region_v2`: t2, ends lower (+1.4 st against +3.5) *(listen first: its close rises (+1.4 st))*
+- `rival_out`: t1, ends lower (-2.8 st against -1.3)
+- `rival_out_v2`: t1, ends lower (-5.4 st against +5.1)
+- `finisher`: t2, a near tie; the livelier reading (pitch moves 11.1 st against 10.5)
+- `comeback`: t2, ends lower (+3.2 st against +3.7) *(listen first: its close rises (+3.2 st))*
+- `last_round`: t2, a near tie on every measure
+- `quarrel`: t2, ends lower (-3.2 st against -1.2)
+- `quarrel_v2`: t2, its close can be measured and falls (-3.4 st)
+- `retort`: t1, ends lower (-2.9 st against +1.2)
+- `retort_v2`: t1, ends lower (-6.1 st against +3.0)
+- `claim_crowns`: t1, ends lower (-3.7 st against +1.5)
+- `claim_orders`: t1, a near tie on every measure
+- `claim_lost`: t1, the other drops or changes words (r:argh>ah); ends lower (-5.4 st against +4.9)
+- `claim_breaker`: t2, ends lower (-3.5 st against -2.1)
+
+*Imre*
+- `greet_victor`: t1, a near tie on every measure
+- `greet_beaten`: t1, ends lower (-3.2 st against -2.3); lower, nearer the voice's own lines (-2.4 st against -0.7)
+- `greet_ahead`: t2, a near tie; the livelier reading (pitch moves 12.1 st against 11.7)
+- `greet_behind`: t1, a near tie on every measure
+- `grudge_capital`: t2, ends lower (-4.5 st against -3.8)
+- `grudge_walkin`: t1, ends lower (-1.5 st against +1.1)
+- `grudge_region`: t1, no stray pause (the other stops 0.44 s between 'so' and 'i'); more air at the '...' (1.00 s against 0.90)
+- `revenge`: t2, ends lower (+0.1 st against +0.6)
+- `revenge_v2`: t1, ends lower (-2.9 st against -1.7)
+- `region`: t1, a near tie; the livelier reading (pitch moves 9.3 st against 8.8)
+- `region_v2`: t1, ends lower (-2.9 st against -2.0)
+- `rival_out`: t1, ends lower (+1.3 st against +1.8) *(listen first: its close rises (+1.3 st))*
+- `rival_out_v2`: t2, a near tie; the livelier reading (pitch moves 9.6 st against 6.5) *(listen first: its close rises (+3.0 st))*
+- `finisher`: t2, ends lower (-1.1 st against +0.6)
+- `comeback`: t2, ends lower (-1.6 st against -0.3); lower, nearer the voice's own lines (-2.3 st against -1.0)
+- `last_round`: t2, ends lower (+1.4 st against +2.9) *(listen first: its close rises (+1.4 st))*
+- `quarrel`: t1, a near tie on every measure
+- `quarrel_v2`: t2, a near tie on every measure
+- `retort`: t1, ends lower (-1.6 st against -0.7)
+- `retort_v2`: t1, ends lower (-2.6 st against -1.4)
+- `claim_crowns`: t2, ends lower (-2.6 st against -1.8)
+- `claim_orders`: t2, a near tie; the livelier reading (pitch moves 9.3 st against 8.8)
+- `claim_lost`: t1, ends lower (+1.0 st against +1.8) *(listen first: its close rises (+1.0 st))*
+- `claim_breaker`: t1, a near tie on every measure
+
+*The advisor*
+- `region_them`: t1, a near tie on every measure
+- `region_them_v2`: t1, ends lower (-2.1 st against -1.4)
+- `region_lost`: t1, a near tie on every measure
+- `comeback_us`: t2, ends lower (-0.8 st against -0.1)
+- `comeback_us_v2`: t1, ends lower (-1.8 st against -0.1)
+- `comeback_them`: t2, ends lower (-1.8 st against -0.2)
+- `last_lands`: t1, a near tie on every measure
+- `last_lands_v2`: t2, no stray pause (the other stops 0.28 s between 'or' and 'we')
+- `final_reveal`: t2, a near tie; the livelier reading (pitch moves 7.7 st against 7.1)
+- `final_reveal_v2`: t2, lower, nearer the voice's own lines (+0.6 st against +1.7)
+- `capital_back`: t2, ends lower (-1.6 st against -0.1)
+- `capital_back_v2`: t1, a near tie on every measure
+- `claim_crowns_us`: t2, its close can be measured and falls (-5.7 st)
+- `claim_orders_us`: t1, its close can be measured and falls (-5.5 st); no stray pause (the other stops 0.24 s between 'war' and 'is'); lower, nearer the voice's own lines (+1.4 st against +2.2)
+- `claim_crowns_them`: t2, ends lower (-5.3 st against -3.7)
+- `claim_crowns_them_v2`: t1, ends lower (-2.1 st against -1.2); lower, nearer the voice's own lines (+2.0 st against +2.8)
+- `claim_orders_them`: t2, its close can be measured and falls (-5.3 st); no stray pause (the other stops 0.32 s between 'or' and 'the')
+- `claim_orders_them_v2`: t1, ends lower (-2.8 st against -0.7)
+- `claim_broken_them`: t2, a near tie; the livelier reading (pitch moves 8.8 st against 7.4)
+- `claim_broken_them_v2`: t2, ends lower (-1.3 st against -0.3); lower, nearer the voice's own lines (+2.5 st against +3.4)
+- `claim_broken_us`: t2, a near tie; the livelier reading (pitch moves 5.1 st against 4.3)
+
 ## Evidence
 
+- **With the kept takes in (11-26):** `tests/test_v27v.gd` **79 passed, 0 failed** (26 s): a new line is on the
+  waiting list exactly while a take of it has no voice (125 of the 127 new keys speak; the two that don't are
+  Ysolde's). `./scripts/check.sh` **ok** (compile, tool tests, test_match, test_properties, test_v24, test_v27,
+  test_v27r, test_v27t, test_v27v, test_view_events). Probe `v27v` **ok, 58 facts, 17 shots** (117 s): Ysolde's
+  `grudge_walkin` (no voice) shows its words and holds the floor 4.6 s in silence; Hask's `grudge_walkin` (now
+  voiced) started meanwhile waits, its words not up and nothing playing, and is spoken (its mp3) when the silent
+  one has had its time; a line kept waiting past 5 s is still dropped; the advisor's line with no voice puts its
+  words over his head, and his `last_lands`, now voiced, is spoken with nothing over it (6.7 s). The scene picks
+  its silent line from the waiting list, so it holds whatever Alex keeps.
 - `tests/test_v27v.gd`: **78 passed, 0 failed** (`tools/test_one.gd`, 30 s), on the rules lane's final engine
   (rules 24). New in this pass: the grudge is the one `grudge_of` names; a grudge he doesn't act on (Dad far
   beneath him) goes unsaid though he marches; under rules 23 the march alone is the deed; the claim's report lines
@@ -156,6 +365,15 @@ Changed: `game/core/audio.gd`, `game/core/lines.gd`, `game/data/lines.json`, `ga
 
 Added: `game/core/banter.gd`, `game/ui/table_talk.gd`, `tests/test_v27v.gd`, `tools/shots/v27v.gd`,
 `tools/elevenlabs/el_v27v.py`, `docs/v27/voices.md`. (Their `.uid` files, when Godot writes them, are mine too.)
+
+**The kept takes (11-26), added by the batch's Install:** 163 voice files and their 163 `.import` files,
+`assets/voice13/<who>/<line>.mp3` for the six commanders (24 each, Ysolde 22) and `assets/voice/advisor/<line>.mp3`
+(21), 8.66 MB of mp3 (9,081,008 bytes) and 62 KB of `.import`; and `game/data/lines.json`'s `"unvoiced"` now
+lists only Ysolde's `grudge_walkin` and `region`. No file that was there before was written: every target was
+new, and the advisor's existing lines are untouched. The same Install ran Godot's import, which (4.7.1) also
+rewrote 900 other `.import` files, wrote 59 for assets that had none and 45 `.uid` files: not mine, never carry
+them. The batch folder `review/v27v_voices/` (gitignored, never committed) holds every take, `review.json` (the
+verdicts) and `claude_picks.json`: copy it into the checkout where Alex reviews.
 
 `game/core/counsel.gd`: **one line**, the deployment's capital item in `advice()` (taken from `v27`'s copy,
 with the first lane's changes; `lesson()` is theirs). Carry that line, not the file, if theirs has moved since.
@@ -222,6 +440,13 @@ the base files (`CLAUDE.md`, `docs/V27_PLAN.md`, `tools/probe.gd`, `tools/first_
   is now 330 takes, about $1.57 in all. The key can't read the account (`user_read`), so no balance was checked
   before or after.
 - **`el.py` finds the key in the main checkout's `.env.local`** when a worktree has none (never printed).
+- **Spend, the picks (11-26):** no new takes. All 330 takes went through ElevenLabs speech-to-text once
+  (`scribe_v1`), 26.8 minutes of audio: cents at ElevenLabs' hourly rate for it. The key can't read the account,
+  so the exact charge isn't known here.
+- **Two lines left without a voice rather than given a rising one.** The bar for "neither take": both takes break
+  the voice's close (a voice that should fall rising past what Alex has kept in it, by over a semitone, and still
+  rising at the end or leaping over 5 st). Only Ysolde's two meet it. Rising closes that come down on the last word,
+  or that a shouting voice (Oren, Hask) can carry, are chosen and listed to hear first.
 - **Words changed after the first draft**, by the playbook: the advisor's lines no longer end on "Commander"
   (the cast table: a rising end there); Quill's money word goes last ("cost you *dearly*"); `revenge` is worded
   to fit both of its moments (his own capital back, or a capital for a capital).
@@ -447,9 +672,10 @@ last stand (down to your last two lands) and the war's last round are all told. 
 by your record against him. Under rules 24 the grudge a rival speaks of is the one he is acting on, against
 the one he is marching on. A claim to the war (a Capital war's crowns, a Secret order done) is told as the
 war's tensest round: the report says it, the claimant has his word, the next round opens on "BREAK THE CLAIM"
-(or "HOLD THE CROWNS") and the advisor says what must be done, and a broken claim brings relief. 165 new lines;
-they're in the game as words now, and their voices (ElevenLabs, two takes each) wait in the review batch
-`v27v_voices`. Display only: no rules change, every war replays as before.
+(or "HOLD THE CROWNS") and the advisor says what must be done, and a broken claim brings relief. 165 new lines,
+in the cast's ElevenLabs voices: 163 speak (Claude's picks of two takes each, on Alex's word; he reviews them in
+the batch `v27v_voices`), and two of Ysolde's show their words for a reading time until a take of theirs is kept.
+Display only: no rules change, every war replays as before.
 
 ## Words for How to Play (shell lane)
 

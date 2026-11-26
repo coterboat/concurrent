@@ -13,6 +13,12 @@ Nothing goes into the game until the owner keeps a take in the review table.
     python tools/elevenlabs/el_v27v.py --install  # the table's button: kept takes into the game, their keys
                                                   # off the "unvoiced" list once every take of a line has a voice
     python tools/elevenlabs/el_v27v.py --regen    # re-roll the rejected; a note steers the words
+    python tools/elevenlabs/el_v27v.py --pick     # Claude's picks (claude_picks.json) as verdicts, then --install
+
+The owner's call on this batch (11-26): "Install Claude's picks, I review after". The picks, with why, are in
+review/v27v_voices/claude_picks.json (and docs/v27/voices.md); each take's chip in the table says how it measured.
+--pick accepts the picked take of every line still pending, and leaves a line with no pick pending: it never
+changes a verdict the owner has given, so overturning one in the table and installing again is all it takes.
 
 The batch is review/v27v_voices in the checkout this runs in (paths in it are relative: copy the folder
 into another checkout's review/ to review it there).
@@ -94,6 +100,14 @@ def plan():
             for i, t in enumerate(v if isinstance(v, list) else [v]):
                 out.append((who, key if i == 0 else "%s_v%d" % (key, i + 1), key, str(t)))
     return out
+
+
+def picks():
+    """Claude's picks: {item id: {take: batch-relative file or None, why, labels: {file: a word for its chip}}}"""
+    try:
+        return json.load(io.open(os.path.join(BATCH_DIR, "claude_picks.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 def take_path(who, name, k):
@@ -188,6 +202,7 @@ def generate(takes=TAKES, only=None):
 def write_batch():
     cast = el_cast.load()
     st = state()
+    pk = picks()
     items = []
     for who, name, key, text in plan():
         if not os.path.exists(take_path(who, name, 1)):
@@ -197,7 +212,8 @@ def write_batch():
         for k in range(1, 10):
             p = take_path(who, name, k)
             if os.path.exists(p):
-                info[os.path.relpath(p, BATCH_DIR).replace(os.sep, "/")] = ""
+                rel = os.path.relpath(p, BATCH_DIR).replace(os.sep, "/")
+                info[rel] = pk.get(aid, {}).get("labels", {}).get(rel, "")
         tdir = os.path.join(BATCH_DIR, who, ".takes")
         if os.path.isdir(tdir):
             for f in sorted(os.listdir(tdir)):
@@ -270,6 +286,34 @@ def install():
             break
 
 
+def pick():
+    """Claude's picks as verdicts: the picked take of every line still pending is accepted (marked "by": "claude",
+    with no note, so the lessons' notes stay the owner's); a line with no pick stays pending, words without a voice."""
+    sys.path.insert(0, os.path.join(ROOT, "tools", "review"))
+    import review
+    pk = picks()
+    if not pk:
+        sys.exit("no claude_picks.json in %s" % BATCH_DIR)
+    write_batch()
+    d = review.batch_dir(BATCH)
+    given = review.load_review(d)["items"]
+    done, none = [], []
+    for it in review.merged_batch(BATCH)["items"]:
+        p = pk.get(it["id"], {})
+        if (given.get(it["id"]) or {}).get("verdict", "pending") != "pending":
+            continue  # the owner's verdict stands
+        if not p.get("take"):
+            none.append(it["id"])
+            continue
+        review.decide(BATCH, it["id"], "accept", take=p["take"])
+        done.append(it["id"])
+    rv = review.load_review(d)
+    for i in done:
+        rv["items"][i]["by"] = "claude"
+    review.atomic_write_json(d / "review.json", rv)
+    print("accepted Claude's pick on %d lines; %d left with no voice: %s" % (len(done), len(none), ", ".join(none) or "none"))
+
+
 def regen():
     sys.path.insert(0, os.path.join(ROOT, "tools", "review"))
     import review
@@ -315,6 +359,8 @@ if __name__ == "__main__":
         install()
     elif "--regen" in sys.argv:
         regen()
+    elif "--pick" in sys.argv:
+        pick()
     elif "--batch" in sys.argv:
         write_batch()
     elif "--plan" in sys.argv:

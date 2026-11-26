@@ -87,28 +87,37 @@ func _soundless() -> void:
 	bg.color = Color(0.16, 0.12, 0.09)
 	bg.size = Vector2(1440, 900)
 	stage.add_child(bg)
-	var v: Control = _face(stage, "varek", "blue", Vector2(140, 160), "right")
+	## (11-26: the kept takes are in, so the line with no voice is one still waiting on the review, and the line
+	## behind it one that speaks: Hask's grudge, kept then, or his old "win" if the owner has since taken it back)
+	var silent: Array = _silent_line()
+	var sw: String = str(silent[0]) if silent.size() == 2 else "ysolde"
+	var sk: String = str(silent[1]) if silent.size() == 2 else "grudge_walkin"
+	var hk: String = "grudge_walkin" if Lines._voice_of("hask", "grudge_walkin", 0) != "" else "win"
+	var v: Control = _face(stage, sw, "blue", Vector2(140, 160), "right")
 	var h: Control = _face(stage, "hask", "green", Vector2(140, 480), "right")
 	var a: Control = _face(stage, "advisor", "", Vector2(980, 600), "none")
 	await p.frames(4)
 	Audio.skip_voice()
-	p.ok(Lines.voice_path("varek", "grudge_capital") == "" and Lines.unvoiced("varek", "grudge_capital"),
-		"Varek's grudge has its words and no voice yet (it waits on the review)")
-	var secs: float = v.react("alarm", "grudge_capital", 3.0)
+	p.ok(silent.size() == 2 and Lines.voice_path(sw, sk) == "" and Lines.unvoiced(sw, sk),
+		"%s's %s has its words and no voice (it waits on the review)" % [sw.capitalize(), sk])
+	var secs: float = v.react("alarm", sk, 3.0)
 	await p.frames(2)
-	var words: String = Lines.text("varek", "grudge_capital")
-	p.ok(v._bubble.visible and v._bubble_text.text == "“%s”" % words, "a line with no voice shows its words in his bubble: %s" % v._bubble_text.text)
+	var words: String = Lines.text(sw, sk)
+	p.ok(v._bubble.visible and v._bubble_text.text == "“%s”" % words, "a line with no voice shows its words in the bubble: %s" % v._bubble_text.text)
 	p.ok(secs >= 1.8 and Audio.voice_playing() and not Audio._voice.playing,
 		"...and holds the floor for a reading time, in silence (%.1f s, nothing played)" % secs)
-	h.react("win", "grudge_walkin", 3.0)
+	var hp: String = Lines.voice_path("hask", hk)
+	h.react("win", hk, 3.0)
 	await p.frames(2)
-	p.ok(Audio.voice_waiting() and not h._bubble.visible, "a line the game starts meanwhile waits its turn (Hask's words aren't up yet)")
+	p.ok(hp != "" and Audio.voice_waiting() and not h._bubble.visible and not Audio._voice.playing,
+		"a line with a voice the game starts meanwhile waits its turn (Hask's %s: his words aren't up, nothing plays)" % hk)
 	await _snap("01_soundless")
 	var t0 := Time.get_ticks_msec()
 	var up: bool = await _until(func(): return h._bubble.visible, int((secs + 2.0) * 60.0))
 	var waited: float = float(Time.get_ticks_msec() - t0) / 1000.0
-	p.ok(up and _is("hask", "grudge_walkin", h.said) and waited >= secs - 0.6,
-		"...and comes up when his have had their time (after %.1f s of his %.1f)" % [waited, secs])
+	var spoken: bool = Audio._voice.playing and Audio._voice.stream != null and Audio._voice.stream.resource_path == hp
+	p.ok(up and _is("hask", hk, h.said) and waited >= secs - 0.6 and spoken,
+		"...and is spoken when the silent one has had its time (after %.1f s of its %.1f: %s)" % [waited, secs, hp.get_file()])
 	## a line that waits past five seconds for a silent one is dropped, as it is behind a spoken one
 	Audio.skip_voice()
 	var held: float = Audio.voice("", false, Callable(), 6.2)
@@ -128,13 +137,26 @@ func _soundless() -> void:
 	await p.secs(2.6)
 	p.ok(queued and not Audio.voice_playing() and not Audio.voice_waiting(),
 		"a line queued by a face since freed is dropped when its turn comes, and nothing plays")
-	## the advisor's face has no bubble: a line of his with no voice puts its words over his head
+	## the advisor's face has no bubble: a line of his with no voice puts its words over his head (one still
+	## waiting on the review, or, with every line of his voiced since 11-26, the words-only path itself)
 	Audio.skip_voice()
-	a.react("alarm", "last_lands", 3.0)
+	var ak: String = _silent_line("advisor")[1] if _silent_line("advisor").size() == 2 else ""
+	if ak != "":
+		a.react("alarm", ak, 3.0)
+	else:
+		ak = "last_lands"
+		a.say_text(Lines.text("advisor", ak), 3.0, "", true)
 	await p.frames(3)
 	var ar: Rect2 = Rect2(a._bubble.global_position, a._bubble.size)
-	p.ok(a._bubble.visible and _is("advisor", "last_lands", a.said) and ar.end.y <= a.get_global_rect().position.y + 2.0,
+	p.ok(a._bubble.visible and _is("advisor", ak, a.said) and ar.end.y <= a.get_global_rect().position.y + 2.0,
 		"the advisor's line with no voice: its words over his head (%s)" % a._bubble_text.text)
+	## ...and one with its voice is heard, not read: nothing over his head
+	Audio.skip_voice()
+	a._bubble.visible = false
+	var said_one: float = a.react("alarm", "last_lands", 3.0) if Lines._voice_of("advisor", "last_lands", 0) != "" else -1.0
+	await p.frames(3)
+	p.ok(said_one < 0.0 or (said_one > 0.5 and not a._bubble.visible and Audio._voice.playing),
+		"the advisor's line with its voice (last_lands, kept 11-26) is spoken, with nothing over his head (%.1f s)" % said_one)
 	## a word for someone at the table names them
 	v.say_text(Lines.text("varek", "quarrel"), 3.0, "Hask")
 	await p.frames(2)
@@ -700,6 +722,18 @@ func _quiet() -> void:
 	## past the 5 s the queue allows (and drop it, as the game would)
 	Audio.skip_voice()
 	await p.frames(3)
+
+
+func _silent_line(only := "") -> Array:
+	## [who, key]: the first line on lines.json's waiting list that has no voice at all (a commander's, or `only`'s)
+	Lines.unvoiced("", "") ## (loads the table)
+	for who in Lines._unvoiced:
+		if (only != "" and who != only) or (only == "" and who == "advisor"):
+			continue
+		for key in Lines._unvoiced[who]:
+			if Lines.voice_path(who, key) == "":
+				return [who, key]
+	return []
 
 
 func _is(who: String, key: String, said: String) -> bool:

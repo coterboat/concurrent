@@ -46,27 +46,43 @@ func _lines(report: Callable) -> void:
 	var missing: Array = []
 	var takes_short: Array = []
 	var marks: Array = []
-	for who in CAST:
-		for k in NEW_KEYS:
+	## (11-26, the owner's call "Install Claude's picks, I review after": the kept takes are in, so a line is on
+	## the waiting list exactly while one of its takes has no voice, as el_v27v.py --install keeps it)
+	var listed: Array = []
+	var voiced := 0
+	var lines := 0
+	for who in CAST + ["advisor"]:
+		for k in (ADVISOR_KEYS if who == "advisor" else NEW_KEYS):
 			if not Lines.has(who, k):
 				missing.append("%s.%s" % [who, k])
-			if not Lines.unvoiced(who, k):
-				missing.append("%s.%s (not marked unvoiced)" % [who, k])
+				continue
+			lines += 1
+			var short: bool = _short_of_voice(who, k)
+			if Lines.unvoiced(who, k) != short:
+				listed.append("%s.%s (%s)" % [who, k, "listed, yet every take has its voice" if not short else "a take has no voice, yet it isn't listed"])
+			if not short:
+				voiced += 1
 			for t in Lines.takes(who, k):
 				if str(t).contains("<") or str(t).contains("[") or str(t).ends_with("..."):
 					marks.append("%s.%s" % [who, k])
-	for k in ADVISOR_KEYS:
-		if not Lines.has("advisor", k):
-			missing.append("advisor.%s" % k)
+	report.call(listed.is_empty(), "a new line is on the waiting list exactly while a take of it has no voice (%d of %d speak) %s" % [voiced, lines, str(listed)])
 	## two takes where a moment comes round more than once a war
 	for who in CAST:
 		for k in ["revenge", "region", "rival_out", "quarrel", "retort"]:
 			if Lines.takes(who, k).size() < 2:
 				takes_short.append("%s.%s" % [who, k])
-	report.call(missing.is_empty(), "every commander has all %d new lines, the advisor his %d, each marked as waiting on its voice %s" % [NEW_KEYS.size(), ADVISOR_KEYS.size(), str(missing)])
+	report.call(missing.is_empty(), "every commander has all %d new lines, the advisor his %d %s" % [NEW_KEYS.size(), ADVISOR_KEYS.size(), str(missing)])
 	report.call(takes_short.is_empty(), "the moments that come round twice have two sets of words %s" % str(takes_short))
 	report.call(marks.is_empty(), "no line carries a tag the voice would read aloud, nor ends on a rising '...' (PROMPTING.md) %s" % str(marks))
 	report.call(not Lines.unvoiced("varek", "greet") and not Lines.unvoiced("advisor", "reveal"), "a line that has its voice is not on the waiting list")
+
+
+func _short_of_voice(who: String, key: String) -> bool:
+	## a take of the line has no file in the game (Lines._voice_of: the game's own lookup, the commanders' voice13 first)
+	for i in Lines.takes(who, key).size():
+		if Lines._voice_of(who, key, i) == "":
+			return true
+	return false
 
 
 # ---------------------------------------------------------------- a region won, a region broken
