@@ -8,7 +8,33 @@ Status: **M1 in, and carried into `v27` by the director** (the designed tutorial
 card, the board's marks; `tests/test_v27f.gd` registered there). **M2: Oren's staged rounds are live** on the
 rules lane's `scenario.script` (copied from `v27`: `engine/`, `session.gd`, `rules.gd`, `view_events.gd`), and
 the one change for the director to carry is The Gate's 6 in `game/core/tutorial.gd` (and `tests/test_v27f.gd`,
-30 facts now, `tools/tutorial_study.gd`, `tools/shots/v23.gd`, this note).
+30 facts now, `tools/tutorial_study.gd`, `tools/shots/v23.gd`, this note). All of it is in `v27` (5856f3c).
+
+**M3 (26 Nov), the final gate's two probes**, worked on `v27`'s tree copied here:
+- **v24b: a regression, mine.** M1 moved a battle's reason ("4 attackers on 1 front against 2 defenders, whose
+  whole firing line answers every front") off the screen into ? Dice. In a storm on more than one front that is
+  the line that says what the column still fighting faces when the other falls back, and it changes mid-battle,
+  so it's back under the odds bar for a storm (a battle with fronts), at 17 (15 px on the laptop; it was 14),
+  with the plain rule moved below it (`battle_theater.gd` `_bar_odds`, `_OddsBar._draw`, the rule line's offsets).
+  A duel keeps its single plain line, its reason in ? Dice. v27f now holds the storm's line too (its battle is a
+  storm from two lands): at 15 px or more, ending above the rule line.
+- **v114: the map lane's two lines, refined** (`map_board.gd` `_bonus_spot`, measured, not guessed: a temporary
+  log of each region's best spot on and off its own name, on both maps). The Ring's Crown has no clear spot (seven
+  lands packed in the middle): its best on its own name covers 32% of a token's box, its best off it 37%. The
+  Breckenridge and Vail's Eagle at Large text has a spot off its name over 16%. So no flat price for the own name
+  does both (counted like a token, the Crown went onto the tokens; not counted, the Eagle stayed on its letters).
+  Now: a spot on its own name isn't clear; where none is clear, sitting on its own name costs a quarter of the box,
+  and token cover past a quarter costs six times over, so the bonus leaves its name only for a spot that keeps the
+  tokens readable. With that, two more things the search hadn't counted: a land's name weighs 21 times a token
+  (it was 3: the Crown chose a land's name over its own), the other regions' names weigh as a land's (Divide went
+  onto Tenmile's), and the CUT OFF plates count as a token's box. Result: the Crown at 23% of a token's box,
+  clear of every land's name; every alpine region clear of every name at both text sizes. Still seen, and left:
+  in v114's picture of a Ring cut to pieces, the Crown's "+7" sits under Wind Gate's CUT OFF plate (before v2.7
+  its pips sat on Ember Gate's). Weighing the plates heavier (5 or 21 times) broke one probe or the other.
+- **M3's evidence**, on `v27`'s tree at 5856f3c with these changes: **v24b ok 28 facts, v114 ok 23, v27m ok 31,
+  v201 ok 24, v27f ok 28 (the new storm-line fact: 15.3 px on the laptop, above the rule line), v23 ok 57;
+  check.sh green** (test_v27f, test_v27m and the rest). Files to carry: `game/board/map_board.gd`,
+  `game/ui/battle_theater.gd`, `tools/shots/v27f.gd`, this note.
 
 ## What's built
 

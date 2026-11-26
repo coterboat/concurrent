@@ -812,6 +812,8 @@ func _next_engagement() -> void:
 	else:
 		formula = "One throw: men + pips. The higher total wins."
 	_score.text = plain_rule(_melee, _scramble, _volley_mode, _fort_bonus() > 0 and Combat.line > 0)
+	_score.offset_top = 168.0 if _melee else 148.0 ## (a storm's reason sits between the bar and the rule)
+	_score.offset_bottom = _score.offset_top + 28.0
 	_score.tooltip_text = formula
 	_clear_dice()
 	_update_odds()
@@ -1495,7 +1497,11 @@ static func plain_rule(melee: bool, scramble: bool, volleys: bool, walls: bool) 
 
 func _bar_odds(np: float, a: String, b: String, head: String, edge: String) -> void:
 	## v2.7: the bar shows who's favoured; the reason ("4 men against 4: ...") goes to ? Dice and the rule
-	## line's tooltip, and the line under the bar stays the plain rule until the battle is decided
+	## line's tooltip, and the line under the bar stays the plain rule until the battle is decided. A storm on
+	## more than one front keeps its reason under the bar too, at 17: who still fights on how many fronts against
+	## how many is what a commander with two columns needs as one falls back (probe v24b), and it changes
+	## mid-battle where a duel's doesn't
+	var shown := ""
 	if edge.begins_with("Decided"):
 		_score.text = edge
 	else:
@@ -1503,7 +1509,9 @@ func _bar_odds(np: float, a: String, b: String, head: String, edge: String) -> v
 		if _help_now != null and is_instance_valid(_help_now):
 			_help_now.text = edge
 			_help_now.visible = edge != ""
-	_odds_bar.show_odds(np, a, b, head, "")
+		if _melee:
+			shown = edge
+	_odds_bar.show_odds(np, a, b, head, shown)
 
 
 func _update_odds() -> void:
@@ -2564,7 +2572,8 @@ class _OddsBar extends Control:
 			draw_rect(Rect2(r.position, Vector2(split, r.size.y)), Style.seat_color(a_pid).lightened(0.1))
 			draw_rect(Rect2(r.position + Vector2(split, 0), Vector2(r.size.x - split, r.size.y)), Style.seat_color(b_pid).lightened(0.1) if b_pid != "neutral" else Color(0.55, 0.53, 0.5))
 			draw_rect(Rect2(r.position + Vector2(split - 2.0, -4), Vector2(4, r.size.y + 8)), Style.GOLD)
-		var ew: float = fi.get_string_size(edge, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		var ey: float = 52.0 if (p >= 0.0 or not multi.is_empty()) else 36.0
-		draw_string_outline(fi, Vector2((w - ew) * 0.5, ey), edge, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0, 0, 0, 0.85))
-		draw_string(fi, Vector2((w - ew) * 0.5, ey), edge, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Style.PARCH)
+		## v2.7: only a storm's reason is drawn here now, at 17 (15 px on the laptop; it was 14)
+		var ew: float = fi.get_string_size(edge, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		var ey: float = 54.0 if (p >= 0.0 or not multi.is_empty()) else 36.0
+		draw_string_outline(fi, Vector2((w - ew) * 0.5, ey), edge, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 5, Color(0, 0, 0, 0.85))
+		draw_string(fi, Vector2((w - ew) * 0.5, ey), edge, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Style.PARCH)

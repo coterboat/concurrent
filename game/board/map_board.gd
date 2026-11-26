@@ -1324,19 +1324,51 @@ func _bonus_spot(r: String, p: Vector2, home: Vector2, box: Vector2, name_w: flo
 		_bonus_offsets.sort_custom(func(a, b): return a.x * a.x + 1.7 * a.y * a.y < b.x * b.x + 1.7 * b.y * b.y)
 	var step := Vector2(minf(8.0, (name_w * 0.5 + 60.0) / 40.0), float(sz) * 0.16)
 	var reach := Rect2(p + home - Vector2(name_w * 0.5 + 60.0, step.y * 16.0), box + Vector2(name_w + 120.0, step.y * 32.0))
-	## a land's name weighs three times a token's box (whose corners are mostly empty)
+	## a land's name weighs twenty-one times a token's box (whose corners are mostly empty): a bonus is never set on
+	## a land's name where any other spot will do (v2.7: at three times, once a quarter-box of tokens cost six times
+	## over, the Ring's Crown chose a land's name over its own)
 	var near: Array = []
 	for b in token_boxes():
 		if reach.intersects(b as Rect2):
 			near.append(b)
 	for other in drawn_bonus.values():
 		near.append(other)
+	## v2.7: and the CUT OFF plate over a land with no road home, as a token's box. (Heavier, it pushed the Ring's
+	## Crown onto the tokens or the Breckenridge and Vail's Divide onto its own name: probes v114 and v27m. Where the
+	## Crown has no room, its "+7" may still sit under a plate in v114's picture of a war cut to pieces.)
+	for cp in _cut_plates():
+		if reach.intersects(cp as Rect2):
+			near.append(cp)
 	## its own region's name is covered too: else, the ground under it full of tokens, the bonus was set on its letters
-	near.append(Rect2(p + Vector2(-name_w * 0.5, -float(sz) * 0.74), Vector2(name_w, float(sz) * 0.74)))
+	## (the map lane, v2.7). A spot on its own name isn't clear. Where no spot is, sitting on its own name costs as
+	## much as covering a quarter of the box with tokens, and covering more than a quarter costs six times over: it
+	## leaves its name only for a spot that keeps the tokens readable. Measured: the Breckenridge and Vail's Eagle at
+	## Large text has a spot off its name over 16% of a token's box (probe v27m wants it off its name); the Ring's
+	## Crown, seven lands packed in the middle, has none under 37%, and stays on its own name over 32%, where it
+	## hides no man (probe v114 allows it 35%). A flat price can't do both: counted like a token, the name pushed the
+	## Crown onto the tokens; not counted, it kept the Eagle on its letters
+	var own_name := Rect2(p + Vector2(-name_w * 0.5, -float(sz) * 0.74), Vector2(name_w, float(sz) * 0.74)).grow(-2.0)
+	var quarter: float = 0.25 * box.x * box.y
+	var toks: Array = []
+	for b in token_boxes(false, true):
+		if reach.intersects(b as Rect2):
+			toks.append(b)
 	var names: Array = []
 	for b in token_boxes(true, false):
 		if reach.intersects(b as Rect2):
 			names.append(b)
+	## v2.7: and the other regions' names, as heavy as a land's (it read as the other region's: probe v27m, the
+	## Breckenridge and Vail's Divide on Tenmile's name once the CUT OFF plates were counted)
+	for o in art.regions.keys():
+		if str(o) == r or not map.region_bonus.has(o):
+			continue
+		var on: String = str(map.region_names.get(o, o)).to_upper()
+		var ow: float = _region_font.get_string_size(on, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x if _region_font != null else 0.0
+		var op: Vector2 = map_to_screen(art.regions[o])
+		var orr := Rect2(op + Vector2(-ow * 0.5, -float(sz) * 0.74), Vector2(ow, float(sz) * 0.74)).grow(-2.0)
+		if reach.intersects(orr):
+			near.append(orr)
+			names.append(orr)
 	var view := Rect2(Vector2(0, pad_top), size - Vector2(0, pad_top + pad_bottom))
 	var lift := Vector2(0, -box.y * 0.8)
 	var keep_in: bool = view.encloses(Rect2(p + home + lift, box))
@@ -1354,7 +1386,13 @@ func _bonus_spot(r: String, p: Vector2, home: Vector2, box: Vector2, name_w: flo
 		if keep_in and not view.encloses(rect):
 			continue
 		var hit: float = _overlap(rect, near)
-		var cost: float = hit + (2.0 * _overlap(rect, names) if hit > 0.0 else 0.0) + 0.05 * c.distance_squared_to(home)
+		var on_own: bool = rect.intersects(own_name)
+		var clear: bool = hit <= 0.0 and not on_own
+		var cost: float = hit + (20.0 * _overlap(rect, names) if hit > 0.0 else 0.0) + 0.05 * c.distance_squared_to(home)
+		if on_own:
+			cost += quarter
+		if hit > 0.0:
+			cost += 6.0 * maxf(0.0, _overlap(rect, toks) - quarter)
 		if hit > 0.0 and cost >= own_cost:
 			## v2.4: whose ground it is can't change a thing here (only a clear spot, or one cheaper
 			## than the best on its own lands, is weighed by it): the land isn't asked
@@ -1366,11 +1404,11 @@ func _bonus_spot(r: String, p: Vector2, home: Vector2, box: Vector2, name_w: flo
 		var ends: Array = [_region_at(rect.position + Vector2(4, box.y * 0.5)), _region_at(rect.end - Vector2(4, box.y * 0.5))]
 		var own: bool = mid == r and (ends[0] == r or ends[1] == r)
 		var off_shore: bool = (mid == r or mid == "") and ends.all(func(e): return e == r or e == "") and not own
-		if hit <= 0.0 and own:
+		if clear and own:
 			own_best = c
 			wet = Vector2.INF
 			break
-		if hit <= 0.0 and off_shore and wet == Vector2.INF:
+		if clear and off_shore and wet == Vector2.INF:
 			wet = c
 		if own and cost < own_cost:
 			own_cost = cost
@@ -1452,6 +1490,22 @@ func token_boxes(names: bool = true, tokens: bool = true) -> Array:
 		if td != null and names:
 			var nw: float = f.get_string_size(td.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, ns).x
 			out.append(Rect2(p + Vector2(-nw * 0.5 - 2.0, r + 2.0), Vector2(nw + 4.0, float(ns) + 3.0)))
+	return out
+
+
+func _cut_plates() -> Array:
+	## v2.7: the screen rects of the CUT OFF plates, where _draw_token sets them (above the token)
+	var out: Array = []
+	if map == null or world == null or not map.supply:
+		return out
+	var r := token_radius()
+	var cw: float = Style.font("bold").get_string_size("CUT OFF", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	for id in art.order:
+		var ts: Types.TerritoryState = world.get_territory(str(id))
+		if ts == null or ts.owner == Types.UNOCCUPIED or ts.owner == "neutral" or MapLib.in_supply(world, map, str(id)):
+			continue
+		var cc: Vector2 = anchor(str(id)) + Vector2(0, -r - 14)
+		out.append(Rect2(cc - Vector2(cw * 0.5 + 4, 8), Vector2(cw + 8, 15)))
 	return out
 
 

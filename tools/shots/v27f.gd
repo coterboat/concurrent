@@ -216,6 +216,14 @@ func _battle() -> void:
 		var inner := Rect2(r.get_center().x - text_w * 0.5, r.position.y, text_w, r.size.y)
 		p.ok(plain and px >= LEAST_PX and vis.encloses(inner) and not inner.grow(-1.0).intersects(bar_r.grow(-1.0)) and line.tooltip_text.contains("pips × 5"),
 			"%s: the battle explains itself in one plain line at %.1f px, clear of the odds bar, the formula in its tooltip (\"%s\")" % [sc[2], px, line.text])
+		if th._melee:
+			## a storm on several fronts keeps its reason under the bar (who still fights on how many fronts, against
+			## how many: probe v24b), at 17 design px, its words ending above the rule line
+			var edge: String = th._odds_bar.edge
+			var epx: float = 17.0 * k
+			var edge_bottom: float = bar_r.position.y + 54.0 + 5.0
+			p.ok(edge.contains("against") and edge.contains("front") and epx >= LEAST_PX and edge_bottom < inner.position.y,
+				"%s: the storm's reason under the odds at %.1f px, above the rule line (\"%s\")" % [sc[2], epx, edge])
 		await _snap("v27f_battle_%s" % sc[2])
 	var help_now: Label = th.get("_help_now")
 	p.ok(help_now != null and help_now.text.contains("against"), "the battle's edge is in ? Dice now (\"%s\")" % (help_now.text if help_now else ""))
