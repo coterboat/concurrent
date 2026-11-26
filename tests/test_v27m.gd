@@ -21,6 +21,8 @@ const Terrain := preload("res://game/world3d/terrain.gd")
 
 const PATH := "res://maps/alps23.json"
 const VALLEYS := ["gore", "tenmile", "eagle", "blue"] ## NW, NE, SW, SE
+## (ids, fixed whatever the names: the draft's tie-breaks follow their order. Two read differently now: the NE
+## valley's pass `fremontpass` is Searle Pass, the south pass over the top `boreaspass` is Fremont Pass)
 const STAIRS := ["shrinepass", "fremontpass", "tennesseepass", "hoosierpass"]
 const FORTS := ["rivaridge", "mountroyal", "battlemountain", "imperialbowl"]
 const ROOF := ["vailpass", "camphale", "boreaspass"] ## the road over the top, north to south
@@ -65,6 +67,36 @@ func _names(report: Callable, map: Types.MapDef) -> void:
 		if td.has_trait("pass") and id != CAMP and not td.display_name.ends_with(" Pass"):
 			real = false
 	report.call(real, "every pass but Camp Hale says so in its name")
+	_ground(report, map, art)
+
+
+func _ground(report: Callable, map: Types.MapDef, art: RefCounted) -> void:
+	## The names sit as on the real ground (Alex and his dad ski there, so they'll see it): by name, who borders
+	## whom and which way is north and east, so a rename can't put a pass back where it isn't. (A fresh-eyes walk
+	## found Boreas Pass where Fremont Pass is, and Fremont Pass between Vail Pass and Copper, 11-26.)
+	var by_name := {}
+	for id in map.territory_ids():
+		by_name[(map.get_territory(id) as Types.TerritoryDef).display_name] = id
+	var wrong: Array = []
+	var want: Array = [
+		["Vail Pass", "Shrine Pass"], ["Vail Pass", "Searle Pass"], ["Vail Pass", "Camp Hale"], ["Camp Hale", "Fremont Pass"],
+		["Searle Pass", "Copper Mountain"], ["Copper Mountain", "Officers Gulch"], ["Officers Gulch", "Frisco"], ["Frisco", "Dillon"],
+		["Fremont Pass", "Tennessee Pass"], ["Fremont Pass", "Hoosier Pass"], ["Hoosier Pass", "Breckenridge"], ["Breckenridge", "Peak 8"],
+		["Peak 8", "Imperial Bowl"], ["Tennessee Pass", "Red Cliff"], ["Red Cliff", "Minturn"], ["Minturn", "Battle Mountain"],
+		["Minturn", "Beaver Creek"], ["Beaver Creek", "Lionshead"], ["Lionshead", "Vail"], ["Vail", "Shrine Pass"],
+		["Back Bowls", "Riva Ridge"]]
+	for pr in want:
+		if not by_name.has(pr[0]) or not by_name.has(pr[1]) or not map.is_adjacent(by_name[pr[0]], by_name[pr[1]]):
+			wrong.append("%s-%s" % pr)
+	var at := func(nm: String) -> Vector2: return art.anchors[by_name[nm]] if by_name.has(nm) else Vector2(-1, -1)
+	## west to east along the south: Tennessee, Fremont, Hoosier; up the Eagle, Minturn north of Red Cliff; Lionshead
+	## at Vail's west end; Searle Pass between Vail Pass and Copper; Fremont Pass south of Copper
+	var order: bool = at.call("Tennessee Pass").x < at.call("Fremont Pass").x and at.call("Fremont Pass").x < at.call("Hoosier Pass").x
+	order = order and at.call("Minturn").y < at.call("Red Cliff").y and at.call("Lionshead").x < at.call("Vail").x
+	order = order and at.call("Vail Pass").x < at.call("Searle Pass").x and at.call("Searle Pass").x < at.call("Copper Mountain").x
+	order = order and at.call("Copper Mountain").y < at.call("Fremont Pass").y
+	report.call(wrong.is_empty() and order and not by_name.has("Boreas Pass"),
+		"the names sit as on the real ground: Fremont Pass between Tennessee and Hoosier, Searle Pass up from Copper, Minturn then Red Cliff up the Eagle, Lionshead towards Beaver Creek; no Boreas Pass (%s)" % (", ".join(wrong) if wrong else "every border right"))
 
 
 func _graph(report: Callable, map: Types.MapDef) -> void:
@@ -154,13 +186,13 @@ func _traits(report: Callable, map: Types.MapDef) -> void:
 	report.call(forts == want_f, "the fortresses: Riva Ridge, Mount Royal, Battle Mountain, Imperial Bowl (%s)" % ", ".join(forts))
 	report.call(MapLib.trait_ids(map, "port").is_empty() and map.supply and map.fort_bonus == 1 and map.pass_cap == 6,
 		"no ports; supply on; a fortress fires one more, a pass takes six at a time")
-	report.call(Array(MapLib.neighbors(map, CAMP)) == ["boreaspass", "vailpass"], "Camp Hale is reached only from Vail Pass and Boreas Pass")
+	report.call(Array(MapLib.neighbors(map, CAMP)) == ["boreaspass", "vailpass"], "Camp Hale is reached only from Vail Pass and Fremont Pass")
 	var forts_up := true
 	for i in 4:
 		var col: String = ROOF[0] if i < 2 else ROOF[2]
 		forts_up = forts_up and map.is_adjacent(FORTS[i], col) and map.is_adjacent(STAIRS[i], col)
-	report.call(forts_up, "every fortress and every valley's pass looks up at its pass over the top (Vail Pass, Boreas Pass)")
-	report.call(map.is_adjacent("backbowls", "beavercreek") and map.is_adjacent("frisco", "dillon"), "the lake crossings: Back Bowls to Beaver Creek, Frisco to Dillon")
+	report.call(forts_up, "every fortress and every valley's pass looks up at its pass over the top (Vail Pass, Fremont Pass)")
+	report.call(map.is_adjacent("backbowls", "beavercreek") and map.is_adjacent("frisco", "dillon"), "the lake crossings: Lionshead to Beaver Creek, Frisco to Dillon")
 	report.call(map.pin_neutral == CAMP and map.neutral_armies == 5 and map.neutral_leftover and map.neutral_leftover_armies == 2 and map.deal_each == 5,
 		"a duel: Camp Hale held by a neutral five, five lands each, the rest neutral twos")
 	report.call(map.amendments.is_empty(), "no amendments: it plays as drawn under every rules version")
@@ -305,7 +337,7 @@ func _land(report: Callable, map: Types.MapDef) -> void:
 		stage_lo = minf(stage_lo, h)
 	report.call(t.alpine > 0.0 and share > 0.03 and share < 0.45, "the land climbs to peaks above the snow line (%.0f%% of it), built in %d ms" % [share * 100.0, t.millis])
 	report.call(t.height_at(art.anchors[CAMP]) > t.height_at(art.anchors["lionshead"]) + 20.0,
-		"Camp Hale stands high over the valleys (%.0f, Lionshead's floor %.0f)" % [t.height_at(art.anchors[CAMP]), t.height_at(art.anchors["lionshead"])])
+		"Camp Hale stands high over the valleys (%.0f, the Back Bowls' floor %.0f)" % [t.height_at(art.anchors[CAMP]), t.height_at(art.anchors["lionshead"])])
 	report.call(stage_hi < snow_line + 40.0 and stage_lo >= 1.0, "every land's battlefield is a stage the armies can stand on (%.0f to %.0f)" % [stage_lo, stage_hi])
 	var m2: Types.MapDef = Types.MapDef.from_file("res://maps/marches18.json")
 	var t2: RefCounted = Terrain.build(MapArt.load_for("marches18"), m2, 3)

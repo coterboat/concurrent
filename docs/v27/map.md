@@ -11,22 +11,22 @@ supply. Four valleys, each the mirror image of the others, round the Divide down
 
 ```
  GORE CREEK (NW, Vail's)              THE DIVIDE (snow)              TENMILE (NE)
- Vail        Shrine Pass ───────── Vail Pass ───────── Fremont Pass    Copper Mountain
- Back Bowls  Lionshead  Riva Ridge ─────┘  │  └───── Mount Royal  Officers Gulch  Frisco
+ Vail        Shrine Pass ───────── Vail Pass ───────── Searle Pass     Copper Mountain
+ Lionshead  Back Bowls  Riva Ridge ─────┘  │  └───── Mount Royal  Officers Gulch  Frisco
     ┆             ~~ lake ~~           Camp Hale           ~~ lake ~~               ┆
- Beaver Creek  Red Cliff  Battle Mountain ─┐  │  ┌─ Imperial Bowl  Peak 8        Dillon
- Minturn     Tennessee Pass ────── Boreas Pass ────── Hoosier Pass    Breckenridge
+ Beaver Creek  Minturn  Battle Mountain ──┐  │  ┌─ Imperial Bowl  Peak 8        Dillon
+ Red Cliff   Tennessee Pass ────── Fremont Pass ────── Hoosier Pass   Breckenridge
  EAGLE RIVER (SW)                                                    BLUE RIVER (SE, Breckenridge's)
 ```
 
-- **Every valley is the same valley**: 5 lands, worth 3: a home town at its far end (Vail, Copper Mountain, Minturn,
-  Breckenridge), a town in the middle on the lake, the valley's own **pass** (six men at a time: Shrine, Fremont,
+- **Every valley is the same valley**: 5 lands, worth 3: a home town at its far end (Vail, Copper Mountain, Red Cliff,
+  Breckenridge), a land in the middle by the lake, the valley's own **pass** (six men at a time: Shrine, Searle,
   Tennessee, Hoosier), a **fortress** (Riva Ridge, Mount Royal, Battle Mountain, Imperial Bowl), both under the
   valley's pass over the top, and a ford on the lake shore.
-- **The Divide** (worth 2): Vail Pass, Camp Hale, Boreas Pass, all three passes. The road over the top runs Vail Pass,
-  Camp Hale, Boreas Pass; Camp Hale is reached only from the two passes. In a duel it starts held by a neutral five,
+- **The Divide** (worth 2): Vail Pass, Camp Hale, Fremont Pass, all three passes. The road over the top runs Vail Pass,
+  Camp Hale, Fremont Pass; Camp Hale is reached only from the two passes. In a duel it starts held by a neutral five,
   and taking it means columns of six up from the passes.
-- **Lakes**: a long lake parts the north valleys from the south on each side, crossed at its far end (Back Bowls to
+- **Lakes**: a long lake parts the north valleys from the south on each side, crossed at its far end (Lionshead to
   Beaver Creek; Frisco to Dillon, which is Lake Dillon on the real ground). The summit stands between the two lakes.
 - **Vail and Breckenridge** are two of the four home towns, at the far ends of opposite valleys, Vail to the north-west
   as on the real ground. A duel's capitals are drafted (each commander's first claim), so no land is a fixed start:
@@ -54,24 +54,71 @@ land, at Normal and Large text.
 | **Vail**, **Breckenridge** | Where Alex and his dad ski: the home towns of Gore Creek and the Blue River, across the map from each other |
 | **Vail Pass** | The pass over the top in the north. On the ground it lies between Vail and the Tenmile valley that leads to Breckenridge, and parts the Gore Range from the Tenmile Range |
 | **Camp Hale** | The middle of the road over the top, between Vail Pass and Tennessee Pass as on the ground: where the 10th Mountain Division trained for war in the mountains (1942 to 1945). Tents by its blockhouse on the land |
-| **Boreas Pass** | The pass over the top in the south: Breckenridge's own pass road, named for the north wind |
+| **Fremont Pass** | The pass over the top in the south: south of Copper, between Tennessee Pass and Hoosier Pass, as on the ground |
 | **Shrine Pass** | Vail's way up: the road from the top of Vail Pass down to Red Cliff |
-| **Fremont Pass**, **Tennessee Pass**, **Hoosier Pass** | The tops of the Tenmile, the Eagle (over Camp Hale) and the Blue River (south of Breckenridge); all three, and Boreas, are on the Continental Divide |
+| **Searle Pass** | Copper's way up: the Colorado Trail's climb from Copper Mountain towards Kokomo Pass and Camp Hale |
+| **Tennessee Pass**, **Hoosier Pass** | The tops of the Eagle (over Camp Hale) and the Blue River (south of Breckenridge); both, and Fremont, are on the Continental Divide |
 | **Riva Ridge** | Vail's fortress: Vail's run, named for the 10th Mountain's night climb and battle at Riva Ridge in Italy, 1945 |
-| **Lionshead**, **Back Bowls** | Vail's west village; Vail's bowls |
+| **Lionshead**, **Back Bowls** | Vail's west village, towards Beaver Creek across the lake; Vail's bowls, south of town |
 | **Copper Mountain**, **Officers Gulch**, **Mount Royal**, **Frisco** | The Tenmile: Copper at its head, the gulch in its canyon, Frisco's mountain as its fortress, and Frisco on Lake Dillon |
-| **Minturn**, **Red Cliff**, **Battle Mountain**, **Beaver Creek** | The Eagle: the two old towns up the river, the mountain above them (its real name) as its fortress, and Beaver Creek |
+| **Minturn**, **Battle Mountain**, **Red Cliff**, **Beaver Creek** | The Eagle, in their order up the river: Minturn beside Beaver Creek, Battle Mountain (its real name) above it as the fortress, and Red Cliff at the far end, under Tennessee Pass |
 | **Peak 8**, **Imperial Bowl**, **Dillon** | Breckenridge's: where its skiing began (1961); its top bowl, under the highest chair in North America, as its fortress; and Dillon, across Lake Dillon from Frisco |
 
 Regions: **The Divide** (the Continental Divide), **Gore Creek** (Vail's valley), **Tenmile**, **Eagle River**, **Blue
 River** (Breckenridge's). The map's id stays `alps23` (it never shows; the setup list and the Road name it).
 
+### Checked against the ground (11-26)
+
+A fresh-eyes walk found Boreas Pass where Fremont Pass is and Fremont Pass between Vail Pass and Copper; every name
+was checked against the real ground again. Six display names changed, ids and their order untouched:
+
+| land id | was | is | why |
+|---|---|---|---|
+| `boreaspass` | Boreas Pass | **Fremont Pass** | The south pass over the top sits between Tennessee Pass and Hoosier Pass, south of Copper: that's Fremont. Boreas is south-east of Breckenridge, where the map has no land, so it's gone |
+| `fremontpass` | Fremont Pass | **Searle Pass** | The pass between Vail Pass and Copper Mountain: Copper's real way up towards Camp Hale (Colorado Trail) |
+| `minturn` | Minturn | **Red Cliff** | Up the Eagle the order is Minturn, Battle Mountain, Red Cliff, Camp Hale, Tennessee Pass: Red Cliff is the far end, beside Tennessee Pass |
+| `redcliff` | Red Cliff | **Minturn** | Minturn is the Eagle town by Beaver Creek and Vail, not the far end |
+| `backbowls` | Back Bowls | **Lionshead** | Lionshead is Vail's west end, towards Beaver Creek across the lake |
+| `lionshead` | Lionshead | **Back Bowls** | The bowls are south of town, beside Riva Ridge and Shrine Pass |
+
+**The land ids are fixed** (`IDS` at the top of `tools/mapgen/alps23.py`): the AI's draft breaks its ties in the order of
+the ids, and the tables below were measured on these, so a rename changes names only. The regenerated map differs from
+the last in those six names alone (ids and their order, roads, traits; the art, the data texture and the preview are
+byte-identical), so every table stands. `tests/test_v27m.gd` now holds the ground: by name, who borders whom (Fremont
+Pass beside Tennessee and Hoosier, Searle Pass beside Copper, Red Cliff beside Tennessee Pass, Minturn beside Beaver
+Creek and Battle Mountain, Lionshead beside Vail and across from Beaver Creek, …) and which way is north and east; on the
+old names it fails.
+
+### How a New War opens (CUT OFF)
+
+The probe opens on lands dealt at random (seed 41) so the chart is full at once, and that deal scatters each side's
+lands: seven start CUT OFF there. A New War claims its lands in turn (Standard), and `tools/study/alps_opening.gd`
+plays that as the session does, the advisor claiming for the human and the AI for itself, and counts each side's
+lands out of supply when round 1 begins:
+
+| | wars | lands cut off a war (each side) | wars with any |
+|---|---|---|---|
+| **Breckenridge and Vail, a duel, claimed in turn** | 100 | **0 · 0** | **0** |
+| …at 3 seats | 60 | 0.25 (Dad) · 0.82 · 0.73 of 7 | 51 (mostly one land: 32 wars) |
+| …at 4 seats | 60 | 0.05 (Dad) · 0.18 · 0.05 · 0.07 of 5 | 12 |
+| …a duel dealt at random (the probe's deal) | 100 | 2.77 · 2.70 of 5 | 100 |
+| The Marches, a duel, claimed in turn | 100 | 0 · 0.05 of 3 | 4 |
+| The Thousand Isles, a duel, claimed in turn | 100 | 0 · 0.02 of 3 | 2 |
+| The Ring, 3 seats / 4 seats, claimed in turn | 60 / 60 | 0.17 · 0.55 · 0.75 / 0.18 · 0.23 · 0.53 · 0.35 | 29 / 43 |
+
+(The Known World, the Wide World and the Isthmus have no supply rule: none ever.) So the duel opens clean, and so does
+Dad's own side: the advisor's claims join up. At 3 seats a commander claims 7 lands, more than a valley holds, and the
+AI's claims spill across the lake or the Divide; that is the supply rule doing what it does (the Ring at 3 and 4 seats
+the same or worse). Nothing to change on the map. If it's wanted, the draft AI could weigh a claim's road home
+(`engine/ai.gd`, the rules lane). The probe now says in a comment and a log line that its deal is not a New War's.
+
 ## Evidence
 
 ### Tests and gates
 
-- `tests/test_v27m.gd`, under `tools/test_one.gd`: **40 passed, 0 failed, no SCRIPT ERROR**. The names (Vail and
-  Breckenridge at the far ends of opposite valleys, Vail to the north-west; every pass but Camp Hale named a Pass),
+- `tests/test_v27m.gd`, under `tools/test_one.gd`: **41 passed, 0 failed, no SCRIPT ERROR**. The names (Vail and
+  Breckenridge at the far ends of opposite valleys, Vail to the north-west; every pass but Camp Hale named a Pass;
+  the names where they sit on the real ground, which fails on the old names),
   the graph (23 lands, the regions sum, every road both ways, every land reachable, the four valleys the same shape),
   the traits where they stand, the art agreeing with the graph (every token on its land, the two crossings, every
   road a border or a crossing, the data texture on Keep File), the deal at 2, 3 and 4 seats, **three whole wars (2 and
@@ -84,7 +131,7 @@ River** (Breckenridge's). The map's id stays `alps23` (it never shows; the setup
   region's name, **no ship of the chart on a name**); the land's look (peaks to 215 over the snow line at 112,
   glacier water, 3,429 pines under the tree line, 4 star forts, 7 blockhouses, Camp Hale's tents, 37 of 37 buildings
   on their shadows); its cost to draw against the Marches' at the fit (4.2 ms a frame, the Marches 4.2; 6.6 against
-  6.6 on a busier run); and swoops to Camp Hale, Riva Ridge, Officers Gulch, Boreas Pass, Vail and Breckenridge.
+  6.6 on a busier run); and swoops to Camp Hale, Riva Ridge, Officers Gulch, Fremont Pass, Vail and Breckenridge (the shots named for them).
 - **The rename moved no ground**: every land's anchor, depth and region spot is the same under its new id, the 38
   borders and the two crossings the same pairs (`maps/art/alps23_art.json` compared land by land); only the order of
   the lands (by id) and the data texture's index colours changed.
@@ -181,7 +228,7 @@ lane (`engine/ai.gd` `draft_pick`); the map is not bent to hide it.
   alpine height cap), `world_view.gd` (snow line, lake colour), `water.gdshader` (its colours as uniforms, same
   defaults)
 - `game/ui/setup_screen.gd`: **the `MAPS` line only** (in `v27` it is on the shell's file)
-- `tools/study/alps.gd`, `tests/test_v27m.gd`, `tools/shots/v27m.gd` (new, with their `.uid`)
+- `tools/study/alps.gd`, `tools/study/alps_opening.gd`, `tests/test_v27m.gd`, `tools/shots/v27m.gd` (new, with their `.uid`)
 - `tools/export_smoke.gd`: reads the maps from the setup screen's list (no lane owns it; a seven-map smoke needed it)
 - `docs/v27/map.md`
 
@@ -238,7 +285,7 @@ two lines in `map_board.gd` `_bonus_spot`. After the rename, words in other lane
 
 ## To poke at
 
-- A duel from Vail against Breckenridge (diagonal), and from Vail against Minturn (across the lake).
+- A duel from Vail against Breckenridge (diagonal), and from Vail against Red Cliff (across the lake).
 - Take Camp Hale from a neutral five with columns of six; then hold it.
 - A battle on the Divide and one in a valley: the stage is level, the peaks round it don't hide the armies.
 - Dad's laptop: the land costs what the Marches' does (4.2 ms a frame at the fit here, the Marches 4.2).
@@ -247,10 +294,10 @@ two lines in `map_board.gd` `_bonus_spot`. After the rename, words in other lane
 
 | region | worth | lands |
 |---|---|---|
-| The Divide (snow, the middle) | 2 | Vail Pass · Camp Hale · Boreas Pass |
-| Gore Creek (forest, NW: Vail's) | 3 | Vail · Shrine Pass · Lionshead · Riva Ridge · Back Bowls |
-| Tenmile (mountain, NE) | 3 | Copper Mountain · Fremont Pass · Officers Gulch · Mount Royal · Frisco |
-| Eagle River (grass, SW) | 3 | Minturn · Tennessee Pass · Red Cliff · Battle Mountain · Beaver Creek |
+| The Divide (snow, the middle) | 2 | Vail Pass · Camp Hale · Fremont Pass |
+| Gore Creek (forest, NW: Vail's) | 3 | Vail · Shrine Pass · Back Bowls · Riva Ridge · Lionshead |
+| Tenmile (mountain, NE) | 3 | Copper Mountain · Searle Pass · Officers Gulch · Mount Royal · Frisco |
+| Eagle River (grass, SW) | 3 | Red Cliff · Tennessee Pass · Minturn · Battle Mountain · Beaver Creek |
 | Blue River (moor, SE: Breckenridge's) | 3 | Breckenridge · Hoosier Pass · Peak 8 · Imperial Bowl · Dillon |
 
 ## Words for the CHANGELOG and How to Play
@@ -258,7 +305,7 @@ two lines in `map_board.gd` `_bonus_spot`. After the rename, words in other lane
 **CHANGELOG (v2.7): Breckenridge and Vail.** A seventh map, named for where Alex and his dad ski, and the first for a
 duel that lasts. Four valleys, each the mirror image of the others, round the Divide: every way up is a pass that
 takes six men at a time, each valley's fortress stands under its pass over the top, and Camp Hale at the summit, where
-the 10th Mountain Division trained, is reached only from Vail Pass and Boreas Pass. Two long lakes part the north
+the 10th Mountain Division trained, is reached only from Vail Pass and Fremont Pass. Two long lakes part the north
 valleys from the south, crossed at their far ends (Frisco to Dillon is Lake Dillon). On the land it's the high
 country: valleys under peaks, snow from the snow line up, dark pines to the tree line, glacier lakes. Measured on the
 same seeds (200 wars, the quick brain): two commanders conquer each other in 15 wars of 200 (the Marches: 162),
@@ -268,4 +315,4 @@ chair wins its share.
 
 **How to Play, Maps:** *Breckenridge and Vail* (23, 2–4 commanders): four valleys under the Divide. Every way up is a
 pass (six men at a time), each valley's fortress guards its pass over the top, and Camp Hale at the summit is reached
-only from Vail Pass and Boreas Pass. The duel that lasts.
+only from Vail Pass and Fremont Pass. The duel that lasts.

@@ -5,13 +5,17 @@
 The north-west valley is written out once; the other three are its mirror images across the map's two
 axes, so all four valleys are the same valley and four commanders start equal (a half-turn, the first
 draft's symmetry, pairs them only two by two: at 4 seats its two big valleys' capitals won 38 of 40 wars).
-The Divide runs down the middle. Every name is here, at the top: a rename is an edit here and the two
-commands above (the land ids follow the names; tests/test_v27m.gd, tools/shots/v27m.gd and scenery.gd's
-ALSO_BY_NAME name a few of them).
+The Divide runs down the middle. Every name is here, at the top: a rename is an edit to the names here and
+the two commands above. The land ids are fixed (IDS, below) and never follow a rename: the AI's draft breaks
+its ties in the order of the ids, and the fairness tables in docs/v27/map.md were measured on these
+(tests/test_v27m.gd, tools/shots/v27m.gd and scenery.gd's ALSO_BY_NAME name a few of them).
 The names are Alex's: where he and his dad ski. Every one is a real place, spelt as the place spells it
 (Colorado's Tenmile and Gore country, between Breckenridge and Vail); Vail lies north-west of
 Breckenridge, and so here. Camp Hale, in the middle, is where the 10th Mountain Division trained for war
-in the mountains; Riva Ridge, Vail's run, is named for its battle in Italy.
+in the mountains; Riva Ridge, Vail's run, is named for its battle in Italy. Checked against the ground
+(11-26): Vail Pass between Vail and Copper; Searle Pass the climb from Copper towards Camp Hale; Fremont
+Pass south of Copper, between Tennessee Pass and Hoosier Pass; Minturn, Battle Mountain, Red Cliff and
+Tennessee Pass in their order up the Eagle; Lionshead at Vail's west end, towards Beaver Creek.
 Why each piece is where it is: docs/v27/map.md, and tools/study/alps.gd measures it.
 """
 import json
@@ -27,19 +31,29 @@ REGIONS = {  # id: (name, worth, terrain, chart colour); short names: the board 
     "divide": ("The Divide", 2, "snow", "#b9c9d8"),
     "gore": ("Gore Creek", 3, "forest", "#5f8a55"),      # Vail's valley
     "tenmile": ("Tenmile", 3, "mountain", "#8b8fa0"),    # Copper Mountain's and Frisco's
-    "eagle": ("Eagle River", 3, "grass", "#c9a85a"),     # Minturn's and Beaver Creek's
+    "eagle": ("Eagle River", 3, "grass", "#c9a85a"),     # Minturn's, Red Cliff's and Beaver Creek's
     "blue": ("Blue River", 3, "moor", "#9a7aa8"),        # Breckenridge's
 }
 VALLEY = {"nw": "gore", "ne": "tenmile", "sw": "eagle", "se": "blue"}
-# one valley's five lands, by the part each plays; their names in the NW, NE, SW and SE valleys
+# one valley's five lands, by the part each plays; their names in the NW, NE, SW and SE valleys (north is up: the
+# north valleys' heads are at the top, the south valleys' at the bottom)
 LANDS = {
-    "head": ["Vail", "Copper Mountain", "Minturn", "Breckenridge"],              # the valley's far end: its home town
-    "stair": ["Shrine Pass", "Fremont Pass", "Tennessee Pass", "Hoosier Pass"],  # a pass up to the valley's col
-    "mere": ["Lionshead", "Officers Gulch", "Red Cliff", "Peak 8"],             # the town in the middle, on the lake
+    "head": ["Vail", "Copper Mountain", "Red Cliff", "Breckenridge"],            # the valley's far end: its home town
+    "stair": ["Shrine Pass", "Searle Pass", "Tennessee Pass", "Hoosier Pass"],   # a pass up to the valley's col
+    "mere": ["Back Bowls", "Officers Gulch", "Minturn", "Peak 8"],              # the middle of the valley
     "fort": ["Riva Ridge", "Mount Royal", "Battle Mountain", "Imperial Bowl"],  # the fortress under the col
-    "ford": ["Back Bowls", "Frisco", "Beaver Creek", "Dillon"],                # on the lake, across from the next valley
+    "ford": ["Lionshead", "Frisco", "Beaver Creek", "Dillon"],                 # on the lake, across from the next valley
 }                                                                            # (Frisco to Dillon: Lake Dillon, truly)
-ROOF = {"ncol": "Vail Pass", "camp": "Camp Hale", "scol": "Boreas Pass"}  # the road over the top
+ROOF = {"ncol": "Vail Pass", "camp": "Camp Hale", "scol": "Fremont Pass"}  # the road over the top
+# the land ids: fixed, whatever the names (the first names' ids; the draft's tie-breaks and the tables stand on them)
+IDS = {
+    "head": ["vail", "coppermountain", "minturn", "breckenridge"],
+    "stair": ["shrinepass", "fremontpass", "tennesseepass", "hoosierpass"],
+    "mere": ["lionshead", "officersgulch", "redcliff", "peak8"],
+    "fort": ["rivaridge", "mountroyal", "battlemountain", "imperialbowl"],
+    "ford": ["backbowls", "frisco", "beavercreek", "dillon"],
+}
+ROOF_IDS = {"ncol": "vailpass", "camp": "camphale", "scol": "boreaspass"}
 
 # the valley's roads; and its traits
 INSIDE = [("head", "stair"), ("head", "mere"), ("head", "ford"), ("stair", "mere"), ("stair", "fort"),
@@ -67,17 +81,13 @@ LOOK = {"alpine": 1.0, "snowLine": 112, "treeLine": 96, "glacier": True}
 TOP = "divide"  # the region the road over the top is
 
 
-def land_id(name):
-    return "".join(c for c in name.lower().replace("the ", "") if c.isalnum())  # Peak 8: peak8
-
-
 def build():
     ids = {}
-    for part, names in LANDS.items():
-        for q, nm in zip(QUARTER, names):
-            ids[(q, part)] = land_id(nm)
-    for r, nm in ROOF.items():
-        ids[("roof", r)] = land_id(nm)
+    for part, pids in IDS.items():
+        for q, pid in zip(QUARTER, pids):
+            ids[(q, part)] = pid
+    for r, pid in ROOF_IDS.items():
+        ids[("roof", r)] = pid
     assert len(set(ids.values())) == len(ids), "two lands with one id"
     terr = {}
     for part, names in LANDS.items():

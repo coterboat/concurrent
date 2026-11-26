@@ -277,7 +277,7 @@ A seventh map, and the first for a duel that lasts, named for where Alex and his
 Breckenridge as on the ground. 23 lands in 5 regions, for 2 to 4 commanders, 10 rounds. Four valleys, each the mirror
 image of the others (Gore Creek, Vail's; the Tenmile; the Eagle River; the Blue River, Breckenridge's: 5 lands worth 3,
 each with its town, a pass and a fortress: Riva Ridge, Mount Royal, Battle Mountain, Imperial Bowl), round the Divide
-(worth 2: Vail Pass, Camp Hale and Boreas Pass, all passes; Camp Hale, where the 10th Mountain Division trained, is
+(worth 2: Vail Pass, Camp Hale and Fremont Pass, all passes; Camp Hale, where the 10th Mountain Division trained, is
 reached only from the two passes and held by a neutral five in a duel). Two long lakes part the north valleys from the
 south. No new rules. Second in the map list: "Four valleys under the Divide, and every way up takes six men at a
 time." (It was built as "the High Passes" with invented names; the ground didn't move when it was renamed.)
@@ -293,6 +293,18 @@ time." (It was built as "the High Passes" with invented names; the ground didn't
   brain conquers in 7 duels of 40. Its shape came from the arena: a first draft's half-turn left two big
   valleys whose capitals won 38 of 40 four-seat wars, and a Roof worth 4 that touched all four forts won its
   holder 151 of 151 duels.
+- **The names sit where the places do** (26 Nov, after a fresh-eyes read of the map: Boreas Pass had been put where
+  Fremont Pass is). Six display names changed and nothing else: the land ids, their order, the roads and the art are
+  byte for byte the same, so the AI's draft and the fairness numbers above stand. `boreaspass` reads Fremont Pass (the
+  pass between Tennessee and Hoosier, south of Copper; the real Boreas is south-east of Breckenridge, off the map),
+  `fremontpass` reads Searle Pass (Copper's climb toward Camp Hale), Minturn and Red Cliff changed places (up the Eagle
+  it runs Minturn, Battle Mountain, Red Cliff, Camp Hale, Tennessee Pass), and so did Lionshead and the Back Bowls.
+  The ids are pinned in `tools/mapgen/alps23.py`, and `tests/test_v27m.gd` holds the ground by name (who borders whom,
+  which way is north and east).
+- **A duel opens with every land in supply** (`tools/study/alps_opening.gd`: a New War as the session plays it, lands
+  claimed in turn, the advisor claiming for the player): no land CUT OFF as round 1 begins in 100 of 100 duels. A
+  random deal averages 5.5 a war, which is what the probe's opening shot shows. At 3 seats 1.8 a war (seven claims
+  don't fit a five-land valley); at 4 seats some land is cut off in 12 of 60 wars, against the Ring's 43 of 60.
 - **On the land it is the Alps** (`game/world3d/`, only for a map whose art asks): valley floors under peaks, snow from
   the snow line up, dark pines to a tree line, glacier-green lakes, a star fort on each fortress, a blockhouse on all
   seven passes, Camp Hale's tents by its blockhouse. The six other maps' land is unchanged (heights, ground colours and terrain
@@ -300,7 +312,7 @@ time." (It was built as "the High Passes" with invented names; the ground didn't
   the Marches 4.3 to 5.1).
 - **The bonus label, on every map** (`map_board.gd` `_bonus_spot`): a region's own name now counts as covered, so where
   the ground under a name is full of tokens the "+3 ●●○○○" no longer sits on its letters.
-- Evidence: `tests/test_v27m.gd` 38 checks (the graph, the four valleys the same shape, the art agreeing with the graph,
+- Evidence: `tests/test_v27m.gd` 41 checks (the graph, the four valleys the same shape, the art agreeing with the graph,
   the data texture on Keep File, three whole wars at 2, 3 and 4 seats replayed to their hashes); probe `v27m`; the
   six maps' land probes (`v20`, `v201`, `v204`, `board3d`) unchanged; in the map lane's tree, the export smoke in a pack
   started a war on all 7 maps (`tools/export_smoke.gd` now reads the maps from the setup screen's list).

@@ -118,6 +118,11 @@ func _game(path: String, seat_n: int = 2) -> Array:
 	var seats := [{"id": "red", "name": "Dad", "kind": "human", "ai": "", "portrait": "player"},
 		{"id": "blue", "name": "Grand Marshal Varek", "kind": "human", "ai": "", "portrait": "varek"},
 		{"id": "green", "name": "Viceroy Ysolde", "kind": "human", "ai": "", "portrait": "ysolde"}]
+	## Lands DEALT AT RANDOM (seed 41), so every land has a token at once and the chart and land are drawn full.
+	## That deal scatters each side's lands, and the supply rule tags those away from their capital CUT OFF
+	## (seven here). A New War claims its lands in turn: a duel then opens with none cut off, 100 duels of 100
+	## (tools/study/alps_opening.gd; a random deal averages 5.5, both sides together). These shots are not
+	## what a New War's first round looks like.
 	main.start_game({"map": path, "seed": 41, "length": "standard", "timer": 0, "open_sheets": true, "deal": "random", "seats": seats.slice(0, seat_n)})
 	await p.frames(5)
 	var s: Node = main.session
@@ -250,6 +255,13 @@ func _land() -> float:
 	var t = wv.terrain
 	var look: Dictionary = wv.art.look
 	p.log("land: built in %d ms, heights %.0f..%.0f, %d trees and rocks" % [t.millis, t.lo, t.hi, wv.props.count])
+	var s: Node = main.session
+	var cut := 0
+	for id in s.map.territory_ids():
+		var ts = s.world.get_territory(id)
+		if ts.owner in ["red", "blue"] and not load("res://engine/map.gd").in_supply(s.world, s.map, id):
+			cut += 1
+	p.log("opening: %d lands CUT OFF on this random deal (seed 41); a New War duel claims in turn and opens with none (tools/study/alps_opening.gd)" % cut)
 	p.ok(t.alpine > 0.0 and t.hi > float(look["snowLine"]) + 20.0, "the land is the Alps: peaks to %.0f, over a snow line at %d" % [t.hi, int(look["snowLine"])])
 	p.ok(is_equal_approx(float(wv.gmat.get_shader_parameter("snow_line")), float(look["snowLine"])), "the ground's snow comes down to the map's snow line")
 	p.ok((wv.wmat.get_shader_parameter("shallow_col") as Vector3).is_equal_approx(Vector3(0.20, 0.50, 0.50)), "the lakes are glacier water, milky green-blue in the shallows")
@@ -294,10 +306,12 @@ func _land() -> float:
 	await snap("v27m_land_00_fit")
 	var ms: float = await _measure(land)
 	var k := 1
+	## (by land id, fixed; the shots are named for the land's name: `boreaspass` is Fremont Pass)
 	for spot in [["camphale", 2.6], ["rivaridge", 2.6], ["officersgulch", 2.4], ["boreaspass", 1.8], ["vail", 2.4], ["breckenridge", 2.4]]:
+		var shown: String = str(b.map.get_territory(str(spot[0])).display_name).to_lower().replace(" ", "")
 		b.swoop_to([spot[0]], float(spot[1]), 0.05)
 		await p.frames(70)
-		await snap("v27m_land_%02d_%s" % [k, spot[0]])
+		await snap("v27m_land_%02d_%s" % [k, shown])
 		k += 1
 	b.restore_view()
 	main.queue_free()

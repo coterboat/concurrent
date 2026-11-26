@@ -50,7 +50,7 @@
  },
  "territories": {
   "backbowls": {
-   "name": "Back Bowls",
+   "name": "Lionshead",
    "region": "gore",
    "adjacent": [
     "beavercreek",
@@ -80,7 +80,7 @@
    ]
   },
   "boreaspass": {
-   "name": "Boreas Pass",
+   "name": "Fremont Pass",
    "region": "divide",
    "adjacent": [
     "battlemountain",
@@ -132,7 +132,7 @@
    ]
   },
   "fremontpass": {
-   "name": "Fremont Pass",
+   "name": "Searle Pass",
    "region": "tenmile",
    "adjacent": [
     "coppermountain",
@@ -179,7 +179,7 @@
    ]
   },
   "lionshead": {
-   "name": "Lionshead",
+   "name": "Back Bowls",
    "region": "gore",
    "adjacent": [
     "backbowls",
@@ -189,7 +189,7 @@
    ]
   },
   "minturn": {
-   "name": "Minturn",
+   "name": "Red Cliff",
    "region": "eagle",
    "adjacent": [
     "beavercreek",
@@ -230,7 +230,7 @@
    ]
   },
   "redcliff": {
-   "name": "Red Cliff",
+   "name": "Minturn",
    "region": "eagle",
    "adjacent": [
     "battlemountain",
