@@ -391,6 +391,28 @@ Every line of `v27v_voices` got one take, or none, and the batch's own Install p
   **ok**; `v25` (45) ok on the code before the report's rewrite.
 - The voice batch: **330 takes of 165 lines**, none out of line with its words (0.084 s a character median, no
   take outside 0.55× to 1.8× of it; the 66 claim takes 0.080).
+- **The report for a red seat (11-26, the director's pre-walk of the gate's screenshots, `ui/08_recap`).** Dad sits
+  red by default, and the report read wrongly for him. Fixed in `recap.gd` (display only: no rules, no replay):
+  - His gains were in his seat's colour lightened, the same pink as the loss colour, so "Dad took Cape from
+    Captain Oren, 3 against 3." read as a loss. Every line's colour now says what it is to the table, never whose
+    seat it is: GOOD for a gain at the table, the loss colour for a loss, parchment for the others'. This covers
+    his assault won, his captures, his scramble won (or lost), and Dad taking the lead. A rival's captures and a
+    rival's region won were in his seat colour (Quill's green read as a gain), and a rival's last lands in the loss
+    colour: now parchment.
+  - "Governor Quill took Vale from Dad." had no numbers: a land taken in a melee (or in the spoils after) never
+    found its fight. Now each land taken says the numbers of the fight it was taken in, between those two: "Commodore Hask took
+    Harbor from Dad, 4 against 3, with Grand Marshal Varek's 2 storming it too." It also stops lending one
+    commander's assault numbers to another who took the land after it in the spoils (that bug was there before).
+  - A walk-in between two rivals was in the loss colour; now it is parchment unless the land was a seat's at the table.
+  - The order: a rival's lead line came before Dad's own fights. Now **Dad's lead (and any claim on the war) stays high,
+    above his fights; a rival taking the lead comes right after Dad's own lines, before the others' moments**
+    (`Recap.RIVAL_LEAD`; the walk says "your own fights first", and that holds).
+  - The claim banner's two sentences (`table_talk.gd` `claim_banner`) have their full stops; at Large they had
+    read as one run.
+  - `test_v27v`: **90 passed** (7 new: the gains' colour, the lost melee's numbers and the others who stormed it,
+    the walk-in and captures in parchment, the rival's lead after his fights and in the loss colour, Dad's lead high
+    and a gain, spoils' own numbers, a rival's region in parchment). `check.sh` green. Probe `v27v` gains a scene (`08b_red_report`) whose facts
+    read the labels and their colours off the screen, and the banners' facts want the full stops.
 
 ## Files
 
@@ -723,6 +745,9 @@ war's tensest round: the report says it, the claimant has his word, the next rou
 (or "HOLD THE CROWNS") and the advisor says what must be done, and a broken claim brings relief. 165 new lines,
 in the cast's ElevenLabs voices: 163 speak (Claude's picks of two takes each, on Alex's word; he reviews them in
 the batch `v27v_voices`), and two of Ysolde's show their words for a reading time until a take of theirs is kept.
+The round's report reads true for a red seat (Dad's by default): its colours say what a line is to you (a gain,
+a loss, another's), never whose seat it is, so your gains are no longer the loss colour's pink. A land lost in a melee
+says how many against how many and who stormed it with the taker, and a rival taking the lead comes after your own fights.
 Display only: no rules change, every war replays as before.
 
 ## Words for How to Play (shell lane)

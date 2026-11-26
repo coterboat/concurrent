@@ -11,6 +11,8 @@ const Moments := preload("res://game/ui/moments.gd")
 const Banter := preload("res://game/core/banter.gd")
 const Lines := preload("res://game/core/lines.gd")
 const Session := preload("res://game/core/session.gd")
+const Style := preload("res://game/core/style.gd")
+const MapLib := preload("res://engine/map.gd")
 
 const NEW_KEYS := ["greet_victor", "greet_beaten", "greet_ahead", "greet_behind", "grudge_capital", "grudge_walkin",
 	"grudge_region", "revenge", "region", "rival_out", "finisher", "comeback", "last_round", "quarrel", "retort",
@@ -30,6 +32,7 @@ func run(report: Callable, tree: SceneTree) -> void:
 	_greeting(report)
 	_memory(report, tree)
 	_report(report, tree)
+	_red_seat(report, tree)
 	_claims(report, tree)
 	_capital_words(report, tree)
 	_war(report, tree)
@@ -350,6 +353,92 @@ func _report(report: Callable, tree: SceneTree) -> void:
 	report.call(str(q.get("text", "")) == "“A capital is only stone. You should have held it.”  — Grand Marshal Varek", "the round's best quip is quoted: the most telling kind (%s)" % str(q.get("text", "")))
 	report.call(rc.quote(s, 150).is_empty() and Banter.best_quip(135).is_empty(), "...said in this round's report only, and never a greeting or chatter")
 	Banter.quips.clear()
+	rc.free()
+	s.queue_free()
+
+
+func red_seat_events() -> Array:
+	## a round for Dad in the red seat on knife7: his assault won, his melee won on two fronts, a melee he lost
+	## (two rivals storming it, then their spoils), a walk-in between rivals, a rival's land taken unopposed
+	return [
+		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "attackerSize": 3, "defenderSize": 3, "attackerWon": true, "winnerRemaining": 1, "to": "ridge", "from": "beacon"},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": "ridge", "playerId": "red", "previousOwner": "blue", "armies": 1},
+		{"kind": Types.EVENT_MELEE, "to": "quarry", "defenderId": "green", "defenderSize": 3, "defenderLeft": 0, "fronts": [{"attackerId": "red", "size": 3, "left": 2}, {"attackerId": "red", "size": 2, "reservesAdded": 1, "left": 2}]},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": "quarry", "playerId": "red", "previousOwner": "green", "armies": 4},
+		{"kind": Types.EVENT_MELEE, "to": "harbor", "defenderId": "red", "defenderSize": 3, "defenderLeft": 0, "fronts": [{"attackerId": "green", "size": 4, "left": 2}, {"attackerId": "blue", "size": 2, "left": 1}]},
+		{"kind": Types.EVENT_SPOILS, "to": "harbor", "playerA": "green", "playerB": "blue", "sizeA": 2, "sizeB": 1, "winnerId": "green", "winnerRemaining": 2},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": "harbor", "playerId": "green", "previousOwner": "red", "armies": 2},
+		{"kind": Types.EVENT_VACATED, "from": "docks", "to": "quarry", "playerId": "green", "strength": 3},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": "docks", "playerId": "blue", "previousOwner": "green", "armies": 2},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": "gate", "playerId": "green", "previousOwner": "neutral", "armies": 2}]
+
+
+func _red_seat(report: Callable, tree: SceneTree) -> void:
+	## v2.7 (the pre-walk): the report read wrongly for a red seat, Dad's by default. His gains were in his seat's
+	## colour, the same pink as a loss; a melee he lost had no numbers; a walk-in between rivals was in the loss
+	## colour; a rival's lead came before his own fights.
+	var s := _table(tree, 3)
+	var Recap: Script = load("res://game/ui/recap.gd")
+	var bad: Color = Style.CRIMSON.lightened(0.35)
+	s.events = red_seat_events()
+	s.history[2]["score"] = {"red": 9, "blue": 7, "green": 4}
+	s.history[3]["score"] = {"red": 9, "blue": 10, "green": 4} ## Varek takes the lead from Dad
+	var rc: Control = Recap.new()
+	rc.session = s
+	var lines: Array = rc.lines_of_round()
+	var by := {}
+	for l in lines:
+		by[str(l["text"])] = l
+	var took: Dictionary = by.get("Dad took Ridge from Grand Marshal Varek, 3 against 3.", {})
+	var stormed: Dictionary = by.get("Dad took Quarry from Commodore Hask, 6 against 3.", {})
+	report.call(not took.is_empty() and (took["color"] as Color).is_equal_approx(Style.GOOD) and not stormed.is_empty() and (stormed["color"] as Color).is_equal_approx(Style.GOOD),
+		"a red seat's gains read as gains, never the loss colour: his assault won and his melee won on two fronts, with its numbers (%s)" % str(lines.map(func(l): return str(l["text"]))))
+	var lost: Dictionary = by.get("Commodore Hask took Harbor from Dad, 4 against 3, with Grand Marshal Varek's 2 storming it too.", {})
+	report.call(not lost.is_empty() and (lost["color"] as Color).is_equal_approx(bad) and int(lost["rank"]) == Recap.HIS,
+		"a melee he lost carries its numbers, and the others who stormed it, in the loss colour")
+	var walk: Dictionary = by.get("Walk-in: Grand Marshal Varek took Docks while Commodore Hask was away.", {})
+	var cap: Dictionary = by.get("Commodore Hask captured The Gate.", {})
+	report.call(not walk.is_empty() and (walk["color"] as Color).is_equal_approx(Style.PARCH) and int(walk["rank"]) == Recap.OTHERS and not cap.is_empty() and (cap["color"] as Color).is_equal_approx(Style.PARCH),
+		"a walk-in between rivals, and a rival's land taken, in the others' parchment: nobody at the table lost anything")
+	var li: int = lines.find(by.get("Grand Marshal Varek takes the lead from Dad.", {}))
+	var last_his := -1
+	var first_rest := lines.size()
+	for i in lines.size():
+		if int(lines[i]["rank"]) <= Recap.HIS:
+			last_his = i
+		elif i != li:
+			first_rest = mini(first_rest, i)
+	report.call(li >= 0 and last_his < li and li < first_rest and int(lines[li]["rank"]) == Recap.RIVAL_LEAD and (lines[li]["color"] as Color).is_equal_approx(bad),
+		"a rival taking the lead comes after Dad's own fights and before the others' (line %d of %d), in the loss colour: it was his" % [li + 1, lines.size()])
+	s.history[3]["score"] = {"red": 11, "blue": 10, "green": 4} ## Dad keeps it
+	s.history[2]["score"] = {"red": 9, "blue": 10, "green": 4} ## ...having taken it this round
+	var lines2: Array = rc.lines_of_round()
+	report.call(not lines2.is_empty() and str(lines2[0]["text"]) == "Dad takes the lead from Grand Marshal Varek." and int(lines2[0]["rank"]) == Recap.LEAD and (lines2[0]["color"] as Color).is_equal_approx(Style.GOOD),
+		"Dad taking the lead stays high, above his fights, and reads as a gain (%s)" % (str(lines2[0]["text"]) if not lines2.is_empty() else "none"))
+	## a land taken in the scramble for spoils from the one who had just taken it, and an assault's numbers
+	## never lent to another who took the land after it
+	s.events = [
+		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "attackerSize": 5, "defenderSize": 2, "attackerWon": true, "winnerRemaining": 4, "to": "ridge", "from": "beacon"},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": "ridge", "playerId": "red", "previousOwner": "blue", "armies": 4},
+		{"kind": Types.EVENT_SPOILS, "to": "ridge", "playerA": "green", "playerB": "red", "sizeA": 6, "sizeB": 4, "winnerId": "green", "winnerRemaining": 3},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": "ridge", "playerId": "green", "previousOwner": "red", "armies": 3}]
+	var texts3: Array = rc.lines_of_round().map(func(l): return str(l["text"]))
+	report.call(texts3.has("Dad took Ridge from Grand Marshal Varek, 5 against 2.") and texts3.has("Commodore Hask took Ridge from Dad, 6 against 4."),
+		"spoils say their own numbers, and Dad's assault's numbers stay his (%s)" % str(texts3))
+	## a rival's region whole: the others' parchment, not his seat's green (which read as a gain at the table)
+	var m: Types.MapDef = s.map
+	var r0: String = ""
+	for r in m.region_bonus.keys():
+		if Moments.region_holder(s.world, m, str(r)) != "green":
+			r0 = str(r)
+			break
+	var post: Types.World = s.world.clone()
+	for t in MapLib.region_members(m, r0):
+		post.set_hex(str(t), "green", 2)
+	s.pre_world = s.world.clone()
+	s.world = post
+	var told: Array = Recap.moments_said(s).filter(func(x): return str(x[1]).begins_with("Commodore Hask holds all of"))
+	report.call(told.size() == 1 and (told[0][2] as Color).is_equal_approx(Style.PARCH), "a rival's region, won: the others' parchment, not his seat's colour (%s)" % str(told))
 	rc.free()
 	s.queue_free()
 

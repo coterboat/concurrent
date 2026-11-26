@@ -10,6 +10,8 @@
 ##   region; a rival's fall and another's view of it; the comeback; the last stand; the war's last round;
 ## - a claim to the war (rules 24): the report says it, the claimant has his word, the next round opens on
 ##   it (the banner, the advisor saying what must be done; an order revealed), a broken one brings relief;
+## - the report reads true for a red seat (Dad's by default): his gains in the gain colour, not his seat's pink,
+##   a melee he lost with its numbers, a walk-in between rivals nobody's loss, a rival's lead after his fights;
 ## - nobody says the same words twice, one grudge a round; and every bubble and card fits at 1440×900 and
 ##   at Large text (1252×783).
 ## The moments are set on a live war by hand (its story, its marches, its record) and the table's own hooks
@@ -29,6 +31,7 @@ const Career := preload("res://game/core/career.gd")
 const Ai := preload("res://engine/ai.gd")
 const Rng := preload("res://engine/rng.gd")
 const Victory := preload("res://engine/victory.gd")
+const Style := preload("res://game/core/style.gd")
 
 ## [the window, its text size, a name]
 const SCREENS := [[Vector2i(1440, 900), 1.0, "1440"], [Vector2i(1440, 900), 1.15, "large"]]
@@ -573,7 +576,7 @@ func _claim() -> void:
 	await p.frames(20)
 	var banner: String = _texts(gs._banner_node) if gs._banner_node != null and is_instance_valid(gs._banner_node) else ""
 	var adv: bool = await _said("advisor", "advisor", "claim_crowns_them", 300)
-	p.ok(told and banner.contains("BREAK THE CLAIM") and banner.contains("Varek holds 3 of the 4 crowns") and banner.contains("Take one back this round, or the war is lost") and adv,
+	p.ok(told and banner.contains("BREAK THE CLAIM") and banner.contains("Varek holds 3 of the 4 crowns.\n") and banner.contains("Take one back this round, or the war is lost.") and adv,
 		"...the next round opens on it: the banner says whose and what must be done, and the advisor: “%s”" % gs.bar.advisor.said)
 	p.ok(_banner_inside(), "...the banner fits at 1440×900")
 	await _snap("14_claim_banner")
@@ -605,7 +608,7 @@ func _claim() -> void:
 	await p.frames(20)
 	var banner2: String = _texts(gs._banner_node) if gs._banner_node != null and is_instance_valid(gs._banner_node) else ""
 	var adv2: bool = await _said("advisor", "advisor", "claim_orders_them", 300)
-	p.ok(told2 and banner2.contains("Varek's orders, revealed: Two Regions, to hold all of %s and one more region" % str(s.map.region_names.get(long_region, long_region))) and adv2,
+	p.ok(told2 and banner2.contains("Varek's orders, revealed: Two Regions, to hold all of %s and one more region.\n" % str(s.map.region_names.get(long_region, long_region))) and banner2.contains("Break them this round, or the war is lost.") and adv2,
 		"Secret orders: the round opens on Varek's order, revealed (%s), and the advisor: “%s”" % [banner2.replace("\n", " / "), gs.bar.advisor.said])
 	p.ok(_banner_inside(), "...the longest of them fits at 1440×900")
 	_long_banner = gs.talk.claim_banner("blue", "red")
@@ -706,6 +709,58 @@ func _report() -> void:
 	s.pre_world = was.clone()
 	s.events = []
 	gs.recap.visible = false
+	await _red_report()
+
+
+func _red_report() -> void:
+	## v2.7 (the pre-walk's 08_recap): Dad sits in the red seat, as he does by default. On the screen his gains
+	## read as gains (not his seat's pink, the loss colour), a melee he lost says how many against how many,
+	## a walk-in between rivals is nobody's loss at the table, and a rival's lead comes after Dad's own fights.
+	await _quiet()
+	var vr: Array = _border("red", "blue") ## Dad storms Varek's land
+	var gr: Array = _border("green", "red") ## Hask and Varek storm Dad's
+	var hg: Array = _border("green", "gold") ## Hask walks into Imre's while he is away
+	s.events = [
+		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "attackerSize": 3, "defenderSize": 3, "attackerWon": true, "winnerRemaining": 1, "to": vr[1], "from": vr[0]},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": vr[1], "playerId": "red", "previousOwner": "blue", "armies": 1},
+		{"kind": Types.EVENT_MELEE, "to": gr[1], "defenderId": "red", "defenderSize": 3, "defenderLeft": 0, "fronts": [{"attackerId": "green", "size": 4, "left": 2}, {"attackerId": "blue", "size": 2, "left": 1}]},
+		{"kind": Types.EVENT_SPOILS, "to": gr[1], "playerA": "green", "playerB": "blue", "sizeA": 2, "sizeB": 1, "winnerId": "green", "winnerRemaining": 2},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": gr[1], "playerId": "green", "previousOwner": "red", "armies": 2},
+		{"kind": Types.EVENT_VACATED, "from": hg[1], "to": hg[0], "playerId": "gold", "strength": 2},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": hg[1], "playerId": "green", "previousOwner": "gold", "armies": 2}]
+	_hist(3, {}, {2: {"red": 9, "blue": 7, "green": 6, "gold": 5}, 3: {"red": 9, "blue": 10, "green": 6, "gold": 5}})
+	gs.recap._since = Time.get_ticks_msec()
+	gs.recap.show_round()
+	await p.frames(6)
+	var shown: Array = [] ## [text, colour] of each line on the screen, in order
+	_shown_lines(gs.recap, shown)
+	var texts: Array = shown.map(func(x): return str(x[0]))
+	var bad: Color = Style.CRIMSON.lightened(0.35)
+	var won: String = "Dad took %s from Grand Marshal Varek, 3 against 3." % s.hex_name(vr[1])
+	var lost: String = "Commodore Hask took %s from Dad, 4 against 3, with Grand Marshal Varek's 2 storming it too." % s.hex_name(gr[1])
+	var walk: String = "Walk-in: Commodore Hask took %s while Admiral Imre was away." % s.hex_name(hg[1])
+	var lead: String = "Grand Marshal Varek takes the lead from Dad."
+	var wi: int = texts.find(won)
+	p.ok(wi >= 0 and (shown[wi][1] as Color).is_equal_approx(Style.GOOD) and not (shown[wi][1] as Color).is_equal_approx(bad),
+		"a red seat's gain is not the loss colour: “%s” in %s (the loss colour %s, his seat's %s)" % [won, (shown[wi][1] as Color).to_html(false) if wi >= 0 else "none", bad.to_html(false), Style.seat_color("red").to_html(false)])
+	var li: int = texts.find(lost)
+	p.ok(li >= 0 and (shown[li][1] as Color).is_equal_approx(bad), "a lost melee's line carries its numbers, in the loss colour: %s" % (texts[li] if li >= 0 else str(texts)))
+	var ki: int = texts.find(walk)
+	p.ok(ki >= 0 and (shown[ki][1] as Color).is_equal_approx(Style.PARCH), "a walk-in between rivals is nobody's loss at the table: parchment, not the loss colour (%s)" % walk)
+	var di: int = texts.find(lead)
+	p.ok(di > wi and di > li and wi >= 0 and li >= 0 and (ki < 0 or di < ki), "a rival's lead comes after Dad's own fights (line %d, his at %d and %d) and before the others' (%d)" % [di + 1, wi + 1, li + 1, ki + 1])
+	await p.secs(0.5) ## (the report fades in over a quarter of a second: the shot shows it settled)
+	await _snap("08b_red_report")
+	s.events = []
+	gs.recap.visible = false
+
+
+func _shown_lines(n: Node, out: Array) -> void:
+	## every Label under n, as [text, its font colour]
+	if n is Label:
+		out.append([(n as Label).text, (n as Label).get_theme_color("font_color")])
+	for k in n.get_children():
+		_shown_lines(k, out)
 
 
 # ------------------------------------------------------------------ the war is over
@@ -751,6 +806,8 @@ func _large() -> void:
 	await p.frames(30)
 	var cb: Control = gs._banner_node.get_child(0) if gs._banner_node != null and gs._banner_node.get_child_count() > 0 else null
 	p.ok(not _long_banner.is_empty() and _banner_inside(), "Large text: the longest claim banner (an order revealed) fits (%s)" % (str(cb.get_global_rect()) if cb else "none"))
+	var sentences: Array = Array(str(_long_banner[1]).split("\n")) if not _long_banner.is_empty() else []
+	p.ok(sentences.size() == 2 and sentences.all(func(x): return str(x).ends_with(".")), "Large text: the claim banner's two sentences each end in a full stop, so wrapped they don't read as one run (%s)" % " / ".join(sentences))
 	await _snap("16_claim_banner")
 	await _on(SCREENS[0])
 

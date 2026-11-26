@@ -19,13 +19,16 @@ var _panel: PanelContainer
 var _box: VBoxContainer
 var _since := 0 ## v2.7: when this round's report began (the quote is of a line said after it)
 
-## The report's order: his triumphs, the lead changing hands, the rest of his round, the others' moments,
-## the others' fights
+## The report's order: his triumphs, the lead his or a claim on the war, the rest of his round, a rival
+## taking the lead, the others' moments, the others' fights
 const TRIUMPH := 0
 const LEAD := 1
 const HIS := 2
-const MOMENT := 3
-const OTHERS := 4
+const RIVAL_LEAD := 3 ## v2.7: a rival's lead comes after his own fights (the walk: "your own fights first")
+const MOMENT := 4
+const OTHERS := 5
+## Its colours say what a line is to the table, never whose seat it is (a red seat's gain read as the loss
+## colour): GOOD for a commander at the table's gain, bad (CRIMSON lightened) for his loss, PARCH for the others'.
 const MOST := 11 ## lines shown before "…and N more"
 
 
@@ -56,7 +59,7 @@ static func moments_said(s: Node) -> Array:
 		var pid: String = str(rw["pid"])
 		var ours: bool = s.is_human(pid)
 		out.append(["flag", "%s all of %s%s +%d recruits every round." % [Style.says(s.name_of(pid), "holds"), str(map.region_names.get(r, r)), "!" if ours else ":", int(map.region_bonus.get(r, 0))],
-			Style.GOLD if ours else Style.seat_color(pid).lightened(0.45), ours, ours])
+			Style.GOLD if ours else Style.PARCH, ours, ours]) ## (a rival's in the others' parchment, not his seat's colour)
 	for br in Moments.regions_broken(s.pre_world, s.world, map):
 		if not Moments._real(str(br["by"])):
 			continue
@@ -68,7 +71,7 @@ static func moments_said(s: Node) -> Array:
 	for st in s.seats:
 		var n: int = Moments.last_lands(s.history, str(st["id"]))
 		if n > 0:
-			out.append(["skull", "%s only %s left." % [Style.says(s.name_of(str(st["id"])), "has"), Style.plural(n, "land")], Style.CRIMSON.lightened(0.35), s.is_human(str(st["id"])), false])
+			out.append(["skull", "%s only %s left." % [Style.says(s.name_of(str(st["id"])), "has"), Style.plural(n, "land")], Style.CRIMSON.lightened(0.35) if s.is_human(str(st["id"])) else Style.PARCH, s.is_human(str(st["id"])), false])
 	return out
 
 
@@ -201,7 +204,9 @@ func lines_of_round() -> Array:
 		var lead: String = lead_said(s.name_of(str(lc["to"])), s.name_of(from) if from != "" else "")
 		if Moments.comeback(s.history, 0 if s.conquest() else s.rounds_total()) == str(lc["to"]):
 			lead += " Last at the halfway mark, first now." ## v2.7: the comeback
-		lines.append(_l("crown", lead, Style.seat_color(str(lc["to"])).lightened(0.45), LEAD))
+		var his: bool = s.is_human(str(lc["to"]))
+		var col: Color = Style.GOOD if his else (Style.CRIMSON.lightened(0.35) if s.is_human(from) else Style.PARCH)
+		lines.append(_l("crown", lead, col, LEAD if his else RIVAL_LEAD))
 	return ordered(lines)
 
 
@@ -272,7 +277,7 @@ func _lines(evs: Array) -> Array:
 	var s = session
 	var out: Array = []
 	var vacated := {}
-	var won_at := {} ## land -> the assault that has just taken it (its numbers)
+	var won_at := {} ## land -> [the fights that took it this round: an assault won, a melee stormed, spoils] (their numbers)
 	var took := {} ## pid -> [hex names]: lands taken that need no line of their own
 	var bad: Color = Style.CRIMSON.lightened(0.35)
 	for e in evs:
@@ -284,28 +289,32 @@ func _lines(evs: Array) -> Array:
 				var hex: String = str(e["terrId"])
 				var who: String = str(e["playerId"])
 				var prev: String = str(e.get("previousOwner", ""))
+				var mine0: bool = s.is_human(who) or s.is_human(prev)
+				var nums: String = taken_said(s, won_at.get(hex, []), who, prev) if Moments._real(prev) and prev != who and mine0 else ""
 				if vacated.has(hex) and vacated[hex] != who:
 					var victim: String = str(vacated[hex])
 					if s.is_human(who):
 						out.append(_l("flag", "Walk-in! %s into %s while %s away." % [Style.says(s.name_of(who), "marched"), s.hex_name(hex), Style.says(Style.who(s.name_of(victim)), "was")], Style.GOLD, TRIUMPH, true))
 					else:
-						out.append(_l("skull", "Walk-in: %s took %s while %s away." % [s.name_of(who), s.hex_name(hex), Style.says(Style.who(s.name_of(victim)), "was")], bad, HIS if s.is_human(victim) else OTHERS))
-				elif won_at.has(hex) and Moments._real(prev) and prev != who and (s.is_human(who) or s.is_human(prev)):
-					var inv: Dictionary = won_at[hex]
-					out.append(_l("attack", "%s took %s from %s, %d against %d." % [s.name_of(who), s.hex_name(hex), Style.who(s.name_of(prev)),
-						int(inv.get("attackerSize", 0)) + int(inv.get("reservesAdded", 0)), int(inv.get("defenderSize", 0))],
-						Style.seat_color(who).lightened(0.4) if s.is_human(who) else bad, HIS))
-				elif Moments._real(prev) and prev != who and s.is_human(prev):
-					out.append(_l("attack", "%s took %s from %s." % [s.name_of(who), s.hex_name(hex), Style.who(s.name_of(prev))], bad, HIS))
+						## v2.7: the loss colour only when it is a loss at the table
+						out.append(_l("skull", "Walk-in: %s took %s while %s away." % [s.name_of(who), s.hex_name(hex), Style.says(Style.who(s.name_of(victim)), "was")],
+							bad if s.is_human(victim) else Style.PARCH, HIS if s.is_human(victim) else OTHERS))
+				elif nums != "" or (Moments._real(prev) and prev != who and s.is_human(prev)):
+					## v2.7: his gain reads as a gain whatever his seat's colour (a red seat's was the loss colour), and a
+					## land taken in a melee or a scramble for spoils says its numbers too
+					out.append(_l("attack", "%s took %s from %s%s." % [s.name_of(who), s.hex_name(hex), Style.who(s.name_of(prev)), nums],
+						Style.GOOD if s.is_human(who) else bad, HIS))
 				else:
 					if not took.has(who):
 						took[who] = []
 					took[who].append(s.hex_name(hex))
+			Types.EVENT_SPOILS:
+				_fought(won_at, e)
 			Types.EVENT_INVASION:
 				var att: String = str(e["attackerId"])
 				var def: String = str(e["defenderId"])
 				if bool(e["attackerWon"]):
-					won_at[str(e["to"])] = e
+					_fought(won_at, e)
 				else:
 					var fell: String = ""
 					if bool(e.get("fellBack", false)):
@@ -316,6 +325,8 @@ func _lines(evs: Array) -> Array:
 						Style.GOOD if s.is_human(def) else (bad if s.is_human(att) else Style.PARCH), HIS if mine else OTHERS))
 			Types.EVENT_MELEE:
 				## v1.13: several at once against one land
+				if int(e.get("defenderLeft", 0)) <= 0 and not bool(e.get("pending", false)):
+					_fought(won_at, e) ## stormed: whoever takes it says its numbers
 				if int(e.get("defenderLeft", 0)) > 0:
 					var foes: Array = []
 					var sizes := {}
@@ -338,7 +349,8 @@ func _lines(evs: Array) -> Array:
 					mine3 = mine3 or s.is_human(str(f.get("playerId", "")))
 					if str(f.get("playerId", "")) != str(e.get("winnerId", "")):
 						rivals.append(Style.who(s.name_of(str(f.get("playerId", "")))))
-				out.append(_l("attack", "%s won the scramble for %s against %s." % [s.name_of(str(e.get("winnerId", ""))), s.hex_name(str(e.get("to", ""))), _join(rivals)], Style.PARCH, HIS if mine3 else OTHERS))
+				out.append(_l("attack", "%s won the scramble for %s against %s." % [s.name_of(str(e.get("winnerId", ""))), s.hex_name(str(e.get("to", ""))), _join(rivals)],
+					Style.GOOD if s.is_human(str(e.get("winnerId", ""))) else (bad if mine3 else Style.PARCH), HIS if mine3 else OTHERS))
 			Types.EVENT_CAPITAL_TAKEN:
 				var by: String = str(e.get("by", ""))
 				var lost: String = str(e.get("playerId", ""))
@@ -371,8 +383,55 @@ func _lines(evs: Array) -> Array:
 				out.append(broken_said(s, e, Banter.told_facts(s)))
 	for who in took.keys():
 		var names: Array = took[who]
-		out.insert(0, _l("flag", "%s captured %s." % [s.name_of(who), _join(names)], Style.seat_color(who).lightened(0.4), HIS if s.is_human(str(who)) else OTHERS))
+		out.insert(0, _l("flag", "%s captured %s." % [s.name_of(who), _join(names)], Style.GOOD if s.is_human(str(who)) else Style.PARCH, HIS if s.is_human(str(who)) else OTHERS))
 	return out
+
+
+static func _fought(won_at: Dictionary, e: Dictionary) -> void:
+	var to: String = str(e.get("to", ""))
+	if not won_at.has(to):
+		won_at[to] = []
+	(won_at[to] as Array).append(e)
+
+
+static func taken_said(s: Node, fights: Array, who: String, prev: String) -> String:
+	## ", 6 against 4": the numbers of the fight in which `who` took a land from `prev` this round (the last one
+	## between them), or "" when none was fought. A melee counts all his columns, and names the others who
+	## stormed it with him: ", 6 against 4, with Captain Oren's 3 storming it too".
+	for i in range(fights.size() - 1, -1, -1):
+		var e: Dictionary = fights[i]
+		match str(e.get("kind", "")):
+			Types.EVENT_INVASION:
+				if str(e.get("attackerId", "")) == who and str(e.get("defenderId", "")) == prev:
+					return ", %d against %d" % [int(e.get("attackerSize", 0)) + int(e.get("reservesAdded", 0)), int(e.get("defenderSize", 0))]
+			Types.EVENT_SPOILS:
+				var a: String = str(e.get("playerA", ""))
+				var b: String = str(e.get("playerB", ""))
+				if str(e.get("winnerId", "")) == who and (a == prev or b == prev):
+					return ", %d against %d" % [int(e.get("sizeA", 0)) if a == who else int(e.get("sizeB", 0)), int(e.get("sizeB", 0)) if a == who else int(e.get("sizeA", 0))]
+			Types.EVENT_MELEE:
+				if str(e.get("defenderId", "")) != prev:
+					continue
+				var men := {}
+				var order: Array = []
+				for f in e.get("fronts", []):
+					var ap: String = str(f.get("attackerId", ""))
+					if not men.has(ap):
+						men[ap] = 0
+						order.append(ap)
+					men[ap] = int(men[ap]) + int(f.get("size", 0)) + int(f.get("reservesAdded", 0))
+				if not men.has(who):
+					continue
+				var others: Array = []
+				for ap in order:
+					if ap != who:
+						others.append("%s %d" % [Style.owns(s.name_of(ap)), int(men[ap])])
+				var also := ""
+				if not others.is_empty():
+					var them: String = str(others[0]) if others.size() == 1 else ", ".join(others.slice(0, others.size() - 1)) + " and " + str(others[-1])
+					also = ", with %s storming it too" % them
+				return ", %d against %d%s" % [int(men[who]), int(e.get("defenderSize", 0)), also]
+	return ""
 
 
 func _join(names: Array) -> String:

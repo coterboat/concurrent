@@ -292,18 +292,19 @@ func told_broken(pid: String) -> bool:
 
 func claim_banner(pid: String, me: String) -> Array:
 	## [title, two lines: what stands, and what must be done] for a round that opens on a claim. (Two short
-	## lines: the banner is up for two seconds, and an order's words run long.)
+	## lines: the banner is up for two seconds, and an order's words run long.) Each line is a sentence with its
+	## full stop: at Large text, wrapped, two lines without them read as one run (v2.7).
 	var ours: bool = pid == me ## (another commander at the table, sharing it hot-seat, is a rival here)
 	if Victory.orders_war(session.map):
 		var o: String = Recap.order_said(Victory.order_of(session.world, pid), session)
 		if ours:
-			return ["HOLD YOUR ORDERS", "Done, and revealed: %s\nHold on to the end of this round, and the war is won" % o]
-		return ["BREAK THE CLAIM", "%s orders, revealed: %s\nBreak them this round, or the war is lost" % [Style.owns(Banter.short_name(session, pid)), o]]
+			return ["HOLD YOUR ORDERS", "Done, and revealed: %s.\nHold on to the end of this round, and the war is won." % o]
+		return ["BREAK THE CLAIM", "%s orders, revealed: %s.\nBreak them this round, or the war is lost." % [Style.owns(Banter.short_name(session, pid)), o]]
 	var all: int = (session.crowns().get("crowns", []) as Array).size()
 	var held: int = Victory.crowns_held(session.world, pid)
 	if ours:
-		return ["HOLD THE CROWNS", "Your claim: %d of the %d crowns\nHold them to the end of this round, and the war is won" % [held, all]]
-	return ["BREAK THE CLAIM", "%s holds %d of the %d crowns\nTake one back this round, or the war is lost" % [Banter.short_name(session, pid), held, all]]
+		return ["HOLD THE CROWNS", "Your claim: %d of the %d crowns.\nHold them to the end of this round, and the war is won." % [held, all]]
+	return ["BREAK THE CLAIM", "%s holds %d of the %d crowns.\nTake one back this round, or the war is lost." % [Banter.short_name(session, pid), held, all]]
 
 
 func _won_back() -> Array:
