@@ -60,6 +60,12 @@ const CROWN_LAND := 2.5 ## a crown in a Capital war, and more for every crown he
 const CROWN_MORE := 1.5
 const CROWN_WIN := 12.0 ## the crown that makes his count: the war
 const CROWN_BLOCK := 5.0 ## a crown held by a rival one short of his count
+## v2.7 (rules 24): lands claimed in turn, the first claim is the capital. It was being weighed like any land, so
+## every empty neighbour counted for it and the first chooser took the most open land on the map: the capital
+## in the middle, the first chooser losing for it (docs/v27/rules.md has the tables). A capital wants few roads in.
+const CAPITAL_BORDER := 1.0 ## every land it borders (times Victory MEASURES cap_border, tuned by the chairs: docs/v27/rules.md)
+const CAPITAL_RIVAL := 1.2 ## ...and more for a rival already there
+const CAPITAL_HOME := 0.5 ## a neighbour of its own region, free or his: a friend to come
 
 
 static func profile_for(spec: String) -> Dictionary:
@@ -1045,6 +1051,7 @@ static func draft_pick(world: Types.World, map: Types.MapDef, pid: String, rng: 
 		var ranked: Array = _draft_rank(world, map, pid, rng, prof, picks_left)
 		var best_l := ""
 		var best_s := -INF
+		var scored: Array = [] ## [[score, land]]
 		for k in mini(6, ranked.size()):
 			var cand: String = str(ranked[k][1])
 			var w2: Types.World = world.clone()
@@ -1061,13 +1068,59 @@ static func draft_pick(world: Types.World, map: Types.MapDef, pid: String, rng: 
 				w2.set_hex(str(r_rank[0][1]), str(rival), 1)
 				left2[str(rival)] = int(left2.get(str(rival), 1)) - 1
 			var score: float = _draft_eval(w2, map, pid, left2) + 0.35 * float(ranked[k][0])
+			if _capital_claim(world, map, pid) and _capital_weight(prof) > 0.0:
+				score += 0.65 * _capital_fit(world, map, pid, cand, _capital_weight(prof)) ## (the rank carries a third of it)
+			scored.append([score, cand])
 			if score > best_s:
 				best_s = score
 				best_l = cand
 		if best_l != "":
-			return best_l
+			return _varied(scored, best_s, best_l, map, rng, prof)
 	var r: Array = _draft_rank(world, map, pid, rng, prof, picks_left)
-	return str(r[0][1]) if not r.is_empty() else ""
+	if r.is_empty():
+		return ""
+	return _varied(r, float(r[0][0]), str(r[0][1]), map, rng, prof)
+
+
+static func _varied(scored: Array, best_s: float, best_l: String, map: Types.MapDef, rng: RefCounted, prof: Dictionary) -> String:
+	## v2.7 (rules 24): an AI commander takes any claim nearly as good as his best, by lot. Choosing the very
+	## best every time, the commanders drafted nearly the same board war after war, so a place in the draft's
+	## order meant the same lands, and on every map one place lost (docs/v27/rules.md, the draft's chairs).
+	## The advisor (no noise) always gives the best.
+	var spread: float = Victory.k("draft_var") * maxf(1.0, absf(best_s))
+	if map.rules < 24 or float(prof.get("noise", 0.0)) <= 0.0 or spread <= 0.0:
+		return best_l
+	var near: Array = []
+	for c in scored:
+		if float(c[0]) >= best_s - spread:
+			near.append(str(c[1]))
+	near.sort()
+	return str(near[rng.rand_index(near.size())]) if not near.is_empty() else best_l
+
+
+static func _capital_claim(world: Types.World, map: Types.MapDef, pid: String) -> bool:
+	## v2.7: is this claim his capital? (his first, in a war with capitals, under rules 24)
+	return map.capitals and map.rules >= 24 and MapLib.player_territory_ids(world, pid).is_empty() and not Victory.deploy_capital(map)
+
+
+static func _capital_weight(prof: Dictionary) -> float:
+	## v2.7: how much a capital's borders weigh: the advisor's pick for a human wants a capital he can hold
+	## (few roads in); an AI's is set so that no place in the draft's order is a losing one (docs/v27/rules.md)
+	return Victory.k("cap_advisor") if bool(prof.get("advisor", false)) else Victory.k("cap_border")
+
+
+static func _capital_fit(world: Types.World, map: Types.MapDef, pid: String, t: String, weight: float = 1.0) -> float:
+	## v2.7: how well a land would serve as his capital: few borders, no rival beside it, its own region round it
+	var td: Types.TerritoryDef = map.get_territory(t)
+	var v := 0.0
+	for n in MapLib.neighbors(map, t):
+		v -= CAPITAL_BORDER * weight
+		var o: String = world.get_territory(n).owner
+		if o != pid and o != Types.UNOCCUPIED and o != Income.NEUTRAL_ID:
+			v -= CAPITAL_RIVAL
+		elif td != null and td.region != "" and map.get_territory(n).region == td.region:
+			v += CAPITAL_HOME
+	return v
 
 
 static func _draft_eval(world: Types.World, map: Types.MapDef, pid: String, picks_left: Dictionary) -> float:
@@ -1124,6 +1177,7 @@ static func _draft_rank(world: Types.World, map: Types.MapDef, pid: String, rng:
 		return out
 	free.sort()
 	var mine_left: int = int(picks_left.get(pid, 1))
+	var capital: bool = _capital_claim(world, map, pid) and _capital_weight(prof) > 0.0 ## (a weight of 0: v2.6's claim, exactly)
 	var region_w: float = float(prof.get("region", 1.0))
 	var noise: float = float(prof.get("noise", 0.1))
 	for t in free:
@@ -1161,20 +1215,23 @@ static func _draft_rank(world: Types.World, map: Types.MapDef, pid: String, rng:
 					if int(theirs[o]) + open == size and int(theirs[o]) >= maxi(1, size - 3):
 						v += region_w * (1.2 + 0.9 * bonus) * float(theirs[o]) / float(size)
 		## neighbours
-		var friends := 0
-		var rivals := 0
-		var empty := 0
-		for n in MapLib.neighbors(map, t):
-			var o2: String = world.get_territory(str(n)).owner
-			if o2 == pid:
-				friends += 1
-			elif o2 == Types.UNOCCUPIED:
-				empty += 1
-			elif o2 != Income.NEUTRAL_ID:
-				rivals += 1
-		v += 1.6 * friends - 0.9 * rivals + 0.35 * empty
-		var deg: int = MapLib.neighbors(map, t).size()
-		v += 0.25 * float(maxi(0, 5 - deg)) ## a land with few borders is easy to hold
+		if capital:
+			v += _capital_fit(world, map, pid, t, _capital_weight(prof)) ## v2.7: his first claim is his capital
+		else:
+			var friends := 0
+			var rivals := 0
+			var empty := 0
+			for n in MapLib.neighbors(map, t):
+				var o2: String = world.get_territory(str(n)).owner
+				if o2 == pid:
+					friends += 1
+				elif o2 == Types.UNOCCUPIED:
+					empty += 1
+				elif o2 != Income.NEUTRAL_ID:
+					rivals += 1
+			v += 1.6 * friends - 0.9 * rivals + 0.35 * empty
+			var deg: int = MapLib.neighbors(map, t).size()
+			v += 0.25 * float(maxi(0, 5 - deg)) ## a land with few borders is easy to hold
 		if noise > 0.0:
 			v *= 1.0 + noise * (float(rng.roll_int(0, 1000)) / 1000.0 - 0.5) * 2.0
 			v += noise * float(rng.roll_int(0, 1000)) / 1000.0

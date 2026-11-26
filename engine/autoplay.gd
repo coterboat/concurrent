@@ -173,6 +173,7 @@ static func draft_deal(map: Types.MapDef, seats: Array, match_seed: int, brains:
 		if land == "":
 			break
 		w.set_hex(land, pid, 1)
-		Capitals.claimed(w, map, pid, land) ## v1.8: the first claim is the capital
+		if not Victory.deploy_capital(map):
+			Capitals.claimed(w, map, pid, land) ## v1.8: the first claim is the capital (v2.7: unless named at deployment)
 	Setup.finish_draft(w, map, seats.size())
 	return w

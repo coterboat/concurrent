@@ -54,6 +54,8 @@ func run(report: Callable, tree: SceneTree) -> void:
 	_table_rule(report)
 	_grudges(report, tree)
 	_pacts(report, tree)
+	_capital_claims(report, tree)
+	_capital_at_deployment(report, tree)
 	Session.new().clear_save()
 	Session.SAVE_PATH = _save_was
 	Combat.use_rules(null)
@@ -872,6 +874,132 @@ func _pacts(report: Callable, tree: SceneTree) -> void:
 	var s: Node = _session(tree, cfg)
 	report.call(s.map.pacts == [["blue", "green"]], "a pact is of AI seats: the human named in one keeps his own counsel (%s)" % str(s.map.pacts))
 	s.queue_free()
+
+
+func _capital_claims(report: Callable, tree: SceneTree) -> void:
+	## lands claimed in turn: the first claim is the capital. The advisor's pick for a human is a capital he can
+	## hold; the AI's is weighed so that no place in the draft's order loses, and taken by lot among its near-best
+	var Ai = load("res://engine/ai.gd")
+	var bad: Array = []
+	var deg := {23: [], 24: []}
+	var ai_deg := {23: [], 24: []}
+	for id in ["known24", "ring26", "world30"]:
+		for rules in [23, 24]:
+			var m: Types.MapDef = _war_map(id, rules)
+			var low := 99
+			for t in m.territory_ids():
+				low = mini(low, MapLib.neighbors(m, str(t)).size())
+			for seed in [400, 401, 402, 403]:
+				var w: Types.World = Setup.draft_world(m, _seats(3), seed)
+				var left := {"red": 8, "blue": 8, "green": 8}
+				var up: Array = ["blue", "green", "red", "blue", "green"]
+				var chief: String = Ai.draft_pick(w, m, "red", Rng.derive_stream(seed, 0, "draft|0"), {"search": true, "region": 1.25, "noise": 0.0, "advisor": true}, left, up)
+				(deg[rules] as Array).append(MapLib.neighbors(m, chief).size())
+				if rules == 24 and MapLib.neighbors(m, chief).size() > low + 1:
+					bad.append("%s %d: %s, %d borders (the quietest has %d)" % [id, seed, chief, MapLib.neighbors(m, chief).size(), low])
+				for who in ["general", "veteran"]:
+					var land: String = Ai.draft_pick(w, m, "red", Rng.derive_stream(seed, 0, "draft|0"), Ai.profile_for(who), left, up)
+					(ai_deg[rules] as Array).append(MapLib.neighbors(m, land).size())
+	var mean := {}
+	var ai_mean := {}
+	for r in [23, 24]:
+		mean[r] = _avg(deg[r])
+		ai_mean[r] = _avg(ai_deg[r])
+	report.call(bad.is_empty() and float(mean[24]) < float(mean[23]),
+		"the advisor's pick for your capital is one you can hold: %.1f borders on average against %.1f before, never more than one past the quietest land (three maps) %s" % [mean[24], mean[23], str(bad)])
+	## the commanders claim as v2.6 did, but by lot among their near-best: with no variety their claim is v2.6's exactly
+	var keep_var: Variant = Victory.tune.get("draft_var", null)
+	Victory.tune["draft_var"] = 0.0
+	var same_claim := true
+	for id2 in ["known24", "ring26", "world30"]:
+		var w23: Types.World = Setup.draft_world(_war_map(id2, 23), _seats(3), 404)
+		for who2 in ["general", "veteran"]:
+			var c23: String = Ai.draft_pick(w23, _war_map(id2, 23), "red", Rng.derive_stream(404, 0, "draft|0"), Ai.profile_for(who2), {"red": 8, "blue": 8, "green": 8}, ["blue", "green"])
+			var c24: String = Ai.draft_pick(w23, _war_map(id2, 24), "red", Rng.derive_stream(404, 0, "draft|0"), Ai.profile_for(who2), {"red": 8, "blue": 8, "green": 8}, ["blue", "green"])
+			same_claim = same_claim and c23 == c24
+	if keep_var == null:
+		Victory.tune.erase("draft_var")
+	else:
+		Victory.tune["draft_var"] = keep_var
+	report.call(same_claim, "the commanders' capital claim is v2.6's (with no variety, the same land under rules 24 as under 23, on three maps)")
+	## by lot among his near-best: the same seed the same claim, other wars other claims; the advisor never varies
+	var m2: Types.MapDef = _war_map("known24", 24)
+	var w2: Types.World = Setup.draft_world(m2, _seats(3), 410)
+	var seen := {}
+	var again := true
+	var advised := {}
+	for seed in range(410, 430):
+		var rng_a: RefCounted = Rng.derive_stream(seed, 0, "draft|0")
+		var rng_b: RefCounted = Rng.derive_stream(seed, 0, "draft|0")
+		var a: String = Ai.draft_pick(w2, m2, "red", rng_a, Ai.profile_for("general"), {"red": 8, "blue": 8, "green": 8}, ["blue", "green"])
+		var b: String = Ai.draft_pick(w2, m2, "red", rng_b, Ai.profile_for("general"), {"red": 8, "blue": 8, "green": 8}, ["blue", "green"])
+		again = again and a == b
+		seen[a] = true
+		advised[Ai.draft_pick(w2, m2, "red", Rng.derive_stream(seed, 0, "draft|0"), {"search": true, "region": 1.25, "noise": 0.0, "advisor": true}, {"red": 8, "blue": 8, "green": 8}, ["blue", "green"])] = true
+	var m23: Types.MapDef = _war_map("known24", 23)
+	var old := {}
+	for seed in range(410, 430):
+		old[Ai.draft_pick(w2, m23, "red", Rng.derive_stream(seed, 0, "draft|0"), Ai.profile_for("general"), {"red": 8, "blue": 8, "green": 8}, ["blue", "green"])] = true
+	report.call(again and seen.size() >= 3 and advised.size() == 1,
+		"an AI's claim is taken by lot among its near-best, and the same seed takes the same one (%d different capitals over 20 wars; %d under rules 23); the advisor always gives the one" % [seen.size(), old.size()])
+	## the advisor's PICK for a human's first claim comes from the same place
+	var s: Node = Session.new()
+	s.instant = false ## (an instant session claims every land at once, the human's too)
+	tree.root.add_child(s)
+	s.new_game({"map": "res://maps/known24.json", "seed": 402, "length": "short", "deal": "draft", "seats": [
+		{"id": "red", "name": "You", "kind": "human", "ai": ""}, {"id": "blue", "name": "Hask", "kind": "ai", "ai": "hask"}, {"id": "green", "name": "Imre", "kind": "ai", "ai": "imre"}]})
+	var guard := 0
+	while s.drafting() and s.draft_turn() != "red" and guard < 30:
+		s.ai_claim()
+		guard += 1
+	var pick: String = s.draft_pick_for("red") if s.draft_turn() == "red" else ""
+	report.call(pick != "" and MapLib.neighbors(s.map, pick).size() <= 3, "the advisor's pick for your capital has few borders too (%s, %d)" % [pick, MapLib.neighbors(s.map, pick).size() if pick != "" else -1])
+	s.queue_free()
+
+
+func _capital_at_deployment(report: Callable, tree: SceneTree) -> void:
+	## a Capital war with lands claimed in turn names its capitals at deployment, sealed and at once: the last to
+	## claim no longer places his knowing where everyone else's stands. Every other war keeps the first claim.
+	var m: Types.MapDef = _war_map("known24", 24, "capitals")
+	var w: Types.World = Autoplay.draft_deal(m, _seats(4), 500, {})
+	var none := true
+	for pid in MapLib.living_player_ids(w):
+		none = none and (w.players[pid] as Types.PlayerState).capital == ""
+	Setup.apply_opening(w, m, {})
+	var all := true
+	for pid in MapLib.living_player_ids(w):
+		all = all and MapLib.capital_of(w, m, pid) != ""
+	var md: Types.MapDef = _war_map("known24", 24)
+	var wd: Types.World = Autoplay.draft_deal(md, _seats(4), 500, {})
+	var first := true
+	for pid in MapLib.living_player_ids(wd):
+		first = first and (wd.players[pid] as Types.PlayerState).capital != ""
+	report.call(none and all and first, "a Capital war's capitals are named at deployment, all at once; in a war for points the first claim is still the capital")
+	var s: Node = Session.new()
+	s.instant = false
+	tree.root.add_child(s)
+	s.new_game({"map": "res://maps/known24.json", "seed": 501, "length": "short", "deal": "draft", "victory": "capitals", "seats": [
+		{"id": "red", "name": "You", "kind": "human", "ai": ""}, {"id": "blue", "name": "Hask", "kind": "ai", "ai": "hask"}, {"id": "green", "name": "Imre", "kind": "ai", "ai": "imre"}]})
+	var guard := 0
+	while s.drafting() and guard < 40:
+		if s.draft_turn() == "red":
+			s.claim(s.draft_pick_for("red"))
+		else:
+			s.ai_claim()
+		guard += 1
+	if s.phase == Session.Phase.PASS:
+		s.seated()
+	report.call(s.phase == Session.Phase.OPENING and s.capital_choosable() and (s.world.players["red"] as Types.PlayerState).capital == "",
+		"and the human names his on the deployment screen, as after a random deal (phase %d)" % s.phase)
+	s.queue_free()
+
+
+func _avg(xs: Array) -> float:
+	var sum := 0.0
+	for x in xs:
+		sum += float(x)
+	return sum / maxf(1.0, float(xs.size()))
+
 
 
 func _to_go(w: Types.World, m: Types.MapDef, pid: String) -> int:

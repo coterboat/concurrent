@@ -576,7 +576,8 @@ func claim(id: String) -> String:
 		return "%s is already taken — pick a free land." % hex_name(id)
 	var pid: String = draft_turn()
 	world.set_hex(id, pid, 1)
-	Capitals.claimed(world, map, pid, id) ## v1.8: your first claim is your capital
+	if not Victory.deploy_capital(map):
+		Capitals.claimed(world, map, pid, id) ## v1.8: your first claim is your capital (v2.7: unless a Capital war names them at deployment)
 	(draft["claims"] as Array).append({"pid": pid, "land": id})
 	draft["i"] = int(draft["i"]) + 1
 	if int(draft["i"]) >= (draft["turns"] as Array).size():
@@ -598,7 +599,7 @@ func draft_pick_for(pid: String) -> String:
 		picks[str(s["id"])] = draft_left(str(s["id"]))
 	var rng: RefCounted = Rng.derive_stream(match_seed, 0, "draft|%d" % int(draft.get("i", 0)))
 	## a human's "pick for me" gets the chief of staff, who thinks like the hard commanders
-	var prof: Dictionary = Ai.profile_for(ai_of(pid)) if not is_human(pid) else {"search": true, "region": 1.25, "noise": 0.0}
+	var prof: Dictionary = Ai.profile_for(ai_of(pid)) if not is_human(pid) else {"search": true, "region": 1.25, "noise": 0.0, "advisor": true}
 	var upcoming: Array = (draft["turns"] as Array).slice(int(draft.get("i", 0)) + 1)
 	return Ai.draft_pick(world, map, pid, rng, prof, picks, upcoming)
 

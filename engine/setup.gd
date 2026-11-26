@@ -347,11 +347,19 @@ static func order_roll(match_seed: int, pids: Array) -> Dictionary:
 	return {"throws": throws, "order": order}
 
 
+## v2.7 tuning instrument only (tools/arena.gd `snake=1`; the game never sets it): claim in a snake, the order
+## reversed every other round (docs/v27/rules.md, the draft's chairs)
+static var snake := false
+
+
 static func draft_turns(order: Array, quota: int, free: int) -> Array:
 	## straight round the table in the rolled order, as in Risk, until everyone has their quota
 	var turns: Array = []
 	for r in quota:
-		for pid in order:
+		var round_order: Array = order.duplicate()
+		if snake and r % 2 == 1:
+			round_order.reverse()
+		for pid in round_order:
 			if turns.size() >= free:
 				return turns
 			turns.append(pid)

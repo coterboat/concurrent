@@ -57,6 +57,10 @@ const MEASURES := {
 	"g_floor": 0.9, ## (0.6, 0.4 tried: the same drama within noise over 240 wars; this one never takes revenge on the weak)
 	"g_span": 0.3,
 	"g_k": 1.0,
+	"cap_border": 0.0, ## the AI's capital claim in a draft: how much each border weighs, times engine/ai.gd CAPITAL_BORDER. 0: v2.6's claim exactly (0.5–1.4 tried: each moved a losing chair to another, and with variety it cost more than it gave)
+	"cap_advisor": 1.4, ## ...and the advisor's pick for a human: the quietest lands (1.4: every pick on three maps within one border of the fewest)
+	"cap_deploy": 1, ## a Capital war with lands claimed in turn: 1 the capitals are named at deployment, sealed and at once (the first claim is no capital); 0 the first claim, as in any war. (The last to claim won 38% of four-seat Capital wars on the Ring knowing where every other crown stood; named at deployment, 30%)
+	"draft_var": 0.5, ## an AI's claim: any within this share of his best, by lot (0: always his best). With 0.7 above, no place in the draft's order loses (docs/v27/rules.md)
 	"final": 1, ## a Capital war nobody claimed by the last round: 1 the most crowns wins (points break a tie); 0 points
 }
 static var tune := {}
@@ -68,6 +72,11 @@ static func k(name: String) -> float:
 
 static func capital_war(map: Types.MapDef) -> bool:
 	return MapLib.crown_war(map)
+
+
+static func deploy_capital(map: Types.MapDef) -> bool:
+	## v2.7: is a capital named at deployment rather than by the first claim? (a Capital war, cap_deploy)
+	return capital_war(map) and k("cap_deploy") >= 1.0
 
 
 static func orders_war(map: Types.MapDef) -> bool:

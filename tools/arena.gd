@@ -20,6 +20,7 @@ func _initialize() -> void:
 	load("res://engine/fortune.gd").tune_bar = int(args["fbar"])
 	load("res://engine/fortune.gd").tune_floor = int(args["ffloor"])
 	load("res://engine/fortune.gd").tune_rebate = int(args["frebate"])
+	load("res://engine/setup.gd").snake = str(args.get("snake", "0")) == "1" ## v2.7: try a snake draft (an instrument)
 	## v2.7: try other measures for the ways to win on the same seeds: vt=lands:0.3,road:0.12,hold:0
 	if args.has("vt"):
 		for pair in str(args["vt"]).split(","):
@@ -62,6 +63,9 @@ func _initialize() -> void:
 	var seat_wins := {}
 	var dealt := {} ## order kind -> times dealt
 	var done_kind := {} ## order kind -> wars won by completing it
+	var chairs: Array = [] ## v2.7: wins by place in the draft's order (1st chooser, 2nd, ...), lands claimed in turn
+	for _c in brains.size():
+		chairs.append(0)
 	var claims := 0 ## v2.7 a Capital war: claims to the crowns made...
 	var broken := 0 ## ...and broken before they could be held
 	for i in n:
@@ -150,6 +154,13 @@ func _initialize() -> void:
 		if how != "points" and int(r["roundsPlayed"]) <= third:
 			first_third += 1
 		seat_wins[str(r["winner"])] = int(seat_wins.get(str(r["winner"]), 0)) + 1
+		if str(args["deal"]) == "draft":
+			var ids: Array = []
+			for s in seats:
+				ids.append(str(s["id"]))
+			var at: int = (Setup.order_roll(int(args["seed"]) + i, ids)["order"] as Array).find(str(r["winner"]))
+			if at >= 0:
+				chairs[at] = int(chairs[at]) + 1
 		for rd in r["rounds"]:
 			claims += int(rd.get("claims", 0))
 			broken += int(rd.get("broken", 0))
@@ -180,6 +191,8 @@ func _initialize() -> void:
 	for k in brains.size():
 		seat_bits.append("%s %d" % [Setup.SEAT_IDS[k], int(seat_wins.get(Setup.SEAT_IDS[k], 0))])
 	print("  seats       %s" % ", ".join(seat_bits))
+	if str(args["deal"]) == "draft":
+		print("  chairs      wins by place in the draft: %s (first chooser first)" % " ".join(chairs.map(func(x): return str(x))))
 	if not dealt.is_empty():
 		var kind_bits: Array = []
 		var kinds: Array = dealt.keys()

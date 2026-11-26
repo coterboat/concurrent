@@ -4,7 +4,8 @@ Branch `claude/v27-rules-2057ae`, worktree `.claude/worktrees/ecstatic-fermi-212
 Test file for the director to register in `tests/runner.gd`: **`tests/test_v27.gd`** (already registered in `v27`).
 
 Status: **done: M1, M2, M3 and M4.** Rules 24. A Standard war resolves exactly as v2.6's did; the rivals plan by
-their grudges. `check.sh` green, `tests/test_v27.gd` 90 of 90, every arena run clean of `VIOLATION`.
+their grudges, and the draft's capital fix (the director's finding of 25 Nov) is in. `check.sh` green,
+`tests/test_v27.gd` 96 of 96, every arena run clean of `VIOLATION`.
 
 ## The two new ways to win (rules 24; `engine/victory.gd`)
 
@@ -21,7 +22,9 @@ last one standing still end any war at once.
 - **The last round: the most crowns wins** if no claim stood; points break a tie among those with the most.
   So every Capital war is decided by its crowns. (Changed from the starting point, where the last round fell
   back on points: then three wars in four ended on points, a Standard war with crowns on. Evidence below.)
-- A Capital war always has capitals, whatever the Capitals row says.
+- A Capital war always has capitals, whatever the Capitals row says. With the lands claimed in turn, they're named
+  at deployment, sealed and all at once (the first claim is no capital), so nobody places his crown knowing
+  where the others stand.
 
 **Secret Orders** (`victory: "orders"`, preset "Secret Orders — a mission each")
 - Once the lands are settled (after the claiming, or the deal, or a posting's start) and before a man is
@@ -135,37 +138,44 @@ assault seen off against the odds 0.5 (the defender resents the attacker). Each 
   revenge, never piling on the weak. `session.grudge_of(pid)` names the rival he is acting on (`{"on", "heat",
   "lean"}`, or `{}`): **the voices should speak of that one**, so what he says is what he does.
 - **Pacts**: a pact's members never march on one another and don't fear one another while its enemy stands.
+- **The draft** (lands claimed in turn): it weighs a claim as v2.6 did, and takes any claim within half its
+  best's worth, by lot, so that no place in the draft's order loses (below). The advisor's pick for a human never
+  varies, and for his first claim (his capital) weighs every border (`cap_advisor` 1.4): a capital he can hold.
 - It never peeks: an order is seen only when its claim reveals it; the crowns are public.
 
 ## Evidence
 
 ### Tests
 
-`tests/test_v27.gd` under `tools/test_one.gd`: **90 passed, 0 failed**, no `SCRIPT ERROR` (about 2 minutes); `./scripts/check.sh` green.
+`tests/test_v27.gd` under `tools/test_one.gd`: **96 passed, 0 failed**, no `SCRIPT ERROR` (about 2 minutes); `./scripts/check.sh` green.
 Among them: three rules-23 wars recorded on 36549ea before any v2.7 change end on their old worlds
 (`13f4e8f0`, `77fe6b2e`, `b911896e`), and resolved under rules 24 for domination give the same hash every
 round; six whole wars of the new modes (Known World, the Ring, the Wide World, the Isles, the Marches) replay
 round by round to their hashes, conserved, the report agreeing; a posting saved after 3 rounds replays and
 ends as the uninterrupted war did; a claim made, held, broken; the last round's count; the deal (126 orders on
 six maps, none nearly done); a revealed order; the Reckoning's three cases; the grudge's lean and its reason;
-the pact.
+the pact; the draft's capital (the advisor's and the AI's) and the AI's claims by lot.
 
-### Arena (40 wars each, `seats=general,veteran,recruit,hask deal=draft levee=3`, the same seeds)
+### Arena (`seats=general,veteran,recruit,hask deal=draft levee=3`, the same seeds)
+
+Which code: the four-seat mode rows below were run with the draft's 0.7 capital term and variety 0.5; the
+shipped draft drops the capital term and names a Capital war's capitals at deployment (the sweep, further down).
+The Capital war's runs on that code (100 wars, the Ring and the Known World) are still decided by the crowns
+every time, 91–98 of 100 in the last third of the war, with even chairs. The other mode rows weren't rerun.
 
 The design targets: median length at or under Standard's; seat wins within noise of each other; more wars
-decided late than Standard. Standard decides 3 wars in 120 other than on points (Known World, the Ring), all of
-them in the last round.
+decided late than Standard. Standard decides 3 to 7 wars in 120 other than on points, all in the last round or so.
 
-**Capital War**
+**Capital War** (40 wars each)
 
-| map, seats | decided by the crowns | median length (Standard's) | decided in the last third / the first | claims a war (broken) | lead changes (Standard's) | won from behind (Standard's) | seat wins |
-|---|---|---|---|---|---|---|---|
-| Known World, 4 | 40 of 40 | 8 (8) | 37 / 0 | 0.42 (0.13) | 1.4 (1.8) | 27% (27%) | 13 9 8 10 |
-| The Ring, 4 | 40 of 40 | 10 (10) | 36 / 2 | 0.33 (0.10) | 2.0 (2.2) | 30% (25%) | 4 12 15 9 ‡ |
-| Wide World, 4 | 40 of 40 | 10 (10) | 37 / 2 | 0.50 (0.10) | 1.6 (2.0) | 25% (25%) | 9 11 14 6 |
-| Thousand Isles, 3 † | 36 of 40 (4 by four-fifths) | 10 (10) | 31 / 0 | 0.53 (0.17) | 1.3 (1.0) | 37% (17%) | 19 13 8 |
-| Known World, 5 † | 40 of 40 | 8 (8) | 32 / 3 | 0.47 (0.03) | 1.9 (2.0) | 52% (27%) | 8 9 7 6 10 |
-| The Marches, duel † | 33 of 40 (7 by four-fifths) | 5 (6) | 8 / 17 | 1.58 (0.68) | 0.8 (0.9) | 22% (5%) | 15 25 |
+| map, seats | decided by the crowns | median length (Standard's) | decided in the last third / the first | claims a war (broken) | lead changes (Standard's) | won from behind (Standard's) | seat wins | wins by place in the draft |
+|---|---|---|---|---|---|---|---|---|
+| Known World, 4 | 40 of 40 | 8 (8) | 37 / 0 | 0.42 (0.15) | 1.5 (1.6) | 17% (20%) | 2 11 19 8 ‡ | 10 9 8 13 |
+| The Ring, 4 | 39 of 40 (1 by four-fifths) | 10 (10) | 37 / 3 | 0.42 (0.13) | 1.7 (2.1) | 30% (26%) | 6 10 13 11 | 7 8 7 18 |
+| Wide World, 4 | 40 of 40 | 10 (10) | 33 / 2 | 0.57 (0.07) | 1.8 (1.8) | 20% (18%) | 16 4 13 7 ‡ | 9 7 12 12 |
+| Thousand Isles, 3 † | 36 of 40 (4 by four-fifths) | 10 (10) | 31 / 0 | 0.53 (0.17) | 1.3 (1.0) | 37% (17%) | 19 13 8 | |
+| Known World, 5 † | 40 of 40 | 8 (8) | 32 / 3 | 0.47 (0.03) | 1.9 (2.0) | 52% (27%) | 8 9 7 6 10 | |
+| The Marches, duel † | 33 of 40 (7 by four-fifths) | 5 (6) | 8 / 17 | 1.58 (0.68) | 0.8 (0.9) | 22% (5%) | 15 25 | |
 
 "Won from behind" counts the points leader at 60% of the war not winning: in a Capital war the crowns decide.
 The duel is a knife fight in every mode (Standard's ends by four-fifths 36 times in 40, median round 6).
@@ -180,20 +190,19 @@ How the Capital war got here (the Known World, 40 wars each, the AI aware of the
 | half the crowns (tried) | 39 of 40 | 3 | 20 | 57% |
 | two of three at three seats (the Isles; tried) | 40 of 40 | 3 | 27 | 27% |
 
-**Secret Orders**
+**Secret Orders** (40 wars each)
 
-| map, seats | decided by an order | median length (Standard's) | decided in the last third / the first | claims a war (broken) | lead changes (Standard's) | won from behind (Standard's) | seat wins | won by the order, of those dealt: Wide Realm / Two Regions / Reckoning / Strongholds or Harbours |
-|---|---|---|---|---|---|---|---|---|
-| Known World, 4 | 17 of 40 | 8 (8) | 9 / 1 | 0.50 (0.13) | 1.8 (1.8) | 35% (27%) | 12 8 7 13 | 16% / 5% / 9% / — |
-| The Ring, 4 | 19 of 40 | 10 (10) | 9 / 3 | 0.68 (0.25) | 2.3 (2.2) | 52% (25%) | 8 7 13 12 | 17% / 9% / 15% / 5% |
-| Wide World, 4 | 28 of 40 (1 by four-fifths) | 10 (10) | 20 / 3 | 0.90 (0.30) | 1.4 (2.0) | 30% (25%) | 9 9 12 10 | 20% / 17% / 15% / — |
-| Thousand Isles, 3 † | 25 of 40 (3 by four-fifths) | 9 (10) | 12 / 7 | 1.25 (0.57) | 1.1 (1.0) | 25% (17%) | 14 12 14 | 8% / 23% / 16% / 42% |
-| Known World, 5 † | 17 of 40 | 8 (8) | 13 / 0 | 0.50 (0.15) | 1.7 (2.0) | 30% (27%) | 4 13 7 7 9 | 4% / 10% / 11% / — |
-| The Marches, duel † | 21 of 40 (16 by four-fifths) | 6 (6) | 14 / 11 | 1.15 (0.30) | 0.7 (0.9) | 2% (5%) | 15 25 | 15% / 31% / — / 57% |
+| map, seats | decided by an order | median length (Standard's) | decided in the last third / the first | claims a war (broken) | lead changes (Standard's) | won from behind (Standard's) | seat wins | wins by place in the draft | won by the order, of those dealt: Wide Realm / Two Regions / Reckoning / Strongholds or Harbours |
+|---|---|---|---|---|---|---|---|---|---|
+| Known World, 4 | 25 of 40 (1 by four-fifths) | 8 (8) | 18 / 1 | 0.70 (0.15) | 1.5 (1.6) | 27% (20%) | 6 12 16 6 | 8 7 6 19 | 20% / 9% / 16% / — |
+| The Ring, 4 | 19 of 40 | 10 (10) | 12 / 3 | 0.82 (0.42) | 2.0 (2.1) | 35% (26%) | 10 7 12 11 | 10 7 8 15 | 13% / 9% / 10% / 13% |
+| Wide World, 4 | 22 of 40 | 10 (10) | 12 / 4 | 0.68 (0.25) | 2.1 (1.8) | 42% (18%) | 10 6 9 15 | 3 10 13 14 | 10% / 16% / 13% / — |
+| Thousand Isles, 3 † | 25 of 40 (3 by four-fifths) | 9 (10) | 12 / 7 | 1.25 (0.57) | 1.1 (1.0) | 25% (17%) | 14 12 14 | | 8% / 23% / 16% / 42% |
+| Known World, 5 † | 17 of 40 | 8 (8) | 13 / 0 | 0.50 (0.15) | 1.7 (2.0) | 30% (27%) | 4 13 7 7 9 | | 4% / 10% / 11% / — |
+| The Marches, duel † | 21 of 40 (16 by four-fifths) | 6 (6) | 14 / 11 | 1.15 (0.30) | 0.7 (0.9) | 2% (5%) | 15 25 | | 15% / 31% / — / 57% |
 
 The orders aren't equal: Two Regions is the hardest on the Known World (six regions of four, all contested),
-the Harbours the easiest on the Isles. The AI pulls 2.5× toward a regions order to make up some of it (5% → 17%
-on the Wide World). A human dealt Two Regions on the Known World has the hardest of the three there.
+the Harbours the easiest on the Isles. The AI pulls 2.5× toward a regions order to make up some of it.
 
 How the orders got here (the Known World, 40 wars, `tools/study/v27_orders.gd`, done of dealt):
 
@@ -205,28 +214,148 @@ How the orders got here (the Known World, 40 wars, `tools/study/v27_orders.gd`, 
 | + the Reckoning takes a capital, the road retired | 15% | 7% | 19% | — | |
 | + a named region and one of his choosing; final measures | 16–19% | 5–9% | 9–12% | — | 17 of 40 / 1 |
 
-**Standard, rules 23 against rules 24** (the grudges are the only difference in play; the same seeds)
+‡ **Seats, an open finding.** Two of the six four-seat mode tables have a seat well off a quarter (red 2 of 40,
+blue 4 of 40), and earlier the Ring's Capital war gave blue 36% and red 16% over 120 wars (p ≈ 0.02) where its
+Standard seats are even. The brains rotate through the seats, so it's the seat id, not the commander; I haven't
+found the mechanism. 40 wars is thin and many tables were run, but a 120-war check of the Capital war's seats on
+each map is the next thing to do before vouching for it.
 
-| map, seats, wars | lead changes | won from behind | within 3 points | seat wins under 24 (under 23) |
-|---|---|---|---|---|
-| Known World, 4, 120 | 1.8 → 1.7 | 27% → 23% | 35 → 29 of 117 | 34 35 18 33 (32 36 22 30) |
-| The Ring, 4, 120 | 2.2 → 2.3 | 25% → 25% | 32 of 117 → 37 of 114 | 29 26 37 28 (26 31 32 31) |
-| Wide World, 4, 120 | 1.6 → 1.7 | 20% → 25% | 23 of 113 → 18 of 112 | 31 30 33 26 (25 31 31 33) |
-| Thousand Isles, 3, 40 † | 1.0 → 1.0 | 17% → 20% | 8 of 31 → 2 of 26 | 16 16 8 (15 12 13) |
-| Known World, 5, 40 † | 2.0 → 2.3 | 27% → 32% | 9 → 8 of 40 | 4 16 5 4 11 (4 12 8 4 12) |
-| The Marches, duel, 40 † | 0.9 → 0.9 | 5% → 5% | 1 of 4 → 1 of 5 | 20 20 (17 23) |
+**120 wars a mode, on the final code** (the director's questions of 25 Nov):
 
-The grudge's shape, over the Known World and the Ring together (240 wars): rules 23 2.0 lead changes, 26% from
-behind, 67 close finishes; a 60% floor 1.95, 24%, 69; the 90% floor (kept) 2.0, 24%, 66; half strength 2.0, 24%, 67.
+| mode, map | general | Hask | veteran | recruit | seat wins | wins by place in the draft |
+|---|---|---|---|---|---|---|
+| Capital war, Known World | 35 | 35 | 31 | 19 | 21 35 37 27 | 31 32 22 35 |
+| Capital war, the Ring | 36 | 31 | 36 | 17 | 23 34 28 35 | 21 29 24 **46** |
+| Secret orders, Known World | 45 | 33 | 25 | 17 | 25 32 35 28 | 37 28 19 36 |
+| Standard, Known World | 42 | 30 | 27 | 21 | 35 30 28 27 | 35 31 17 37 |
+
+- **The hard commander wins a Capital war more than the easy one**: nearly two to one over the recruit on both
+  maps. His lead is narrower than in Standard or Secret orders (he ties Hask on the Known World), but the ladder
+  is the right way up. The earlier 40-war run that had the recruit on top was before the draft fix: noise and
+  the old draft together. Nothing to fix.
+- **The Ring's blue seat**: gone with the draft fix (seats 23 34 28 35, p ≈ 0.4; it was blue 36%, red 16%).
+- **But the Ring's Capital war favours the draft's last chooser**: 46 of 120 (38%, p < 0.01). On the Known
+  World its chairs are even. That's the pairing to watch (see below).
+
+**In both new modes the last chooser of the draft wins more**: 91 of the six four-seat tables' 240 wars (38%,
+a quarter would be even; in Standard 29%). Choosing last, he places his capital knowing where everyone else's
+stands, and a capital matters more in these modes (it's a crown; a Reckoning goes for the nearest). An open
+finding too; the draft's chairs below are otherwise even.
+
+**Standard, rules 23 against rules 24** (the grudges and the draft fix are the only differences in play; 120 wars, the same seeds)
+
+| map, seats | lead changes | won from behind | within 3 points | seat wins under 24 (under 23) | wins by place in the draft under 24 |
+|---|---|---|---|---|---|
+| Known World, 4 | 1.8 → 1.6 | 27% → 20% | 35 → 22 of 113–117 | 35 30 28 27 (32 36 22 30) | 35 31 17 37 |
+| The Ring, 4 | 2.2 → 2.1 | 25% → 26% | 32 → 35 of 117 | 26 25 28 41 (26 31 32 31) | 25 32 28 35 |
+| Wide World, 4 | 1.6 → 1.8 | 20% → 18% | 23 of 113 → 22 of 114 | 39 31 23 27 (25 31 31 33) | 24 30 32 34 |
+
+The Known World's closeness is the one real cost (22 close finishes against 35). Before the draft fix, with the
+grudges alone, it was 29 against 35, and the Ring and the Wide World were even. The draft fix adds a little to
+it: an AI now sometimes claims its second-best land, so some wars start lopsided. See the draft's chairs below
+for what that buys; `draft_var` is the dial.
+
+The grudge's shape, over the Known World and the Ring together (240 wars, before the draft fix): rules 23 2.0
+lead changes, 26% from behind, 67 close finishes; a 60% floor 1.95, 24%, 69; the 90% floor (kept) 2.0, 24%, 66;
+half strength 2.0, 24%, 67.
 
 Do they do what they say? `tools/study/v27_grudges.gd`, 30 wars: of the lands a commander attacked while next
 door to the rival he held his hottest grudge against, that rival's share, rules 23 → 24: 52% → 55% (Known
 World), 52% → 52% (Wide World); when the grudge is hot (a capital taken, a region broken): 53% → 57%, 55% → 56%.
 
-† run with the grudge's earlier 60% floor; the move to 90% played Standard the same within noise (above).
-The four-seat rows are on the final code.
+† run before the grudge's 90% floor and the draft fix.
 
-‡ **An open finding: the Ring's Capital war favours blue's seat.** 80 more wars on other seeds: 15 31 17 17. Over all 120, blue won 36% and red 16% (p ≈ 0.02), where Standard's seats on the Ring are even (29 26 37 28). The brains rotate through the seats, so it's the seat, not the commander. I haven't found the cause; until someone has, Capital war on the Ring is the one combination I wouldn't vouch for.
+### The draft's chairs (the director's finding of 25 Nov; the AI and the advisor, rules 24)
+
+The finding: the AI's first claim, its capital, walked into the middle of the map, and the first chooser lost for
+it; and the advisor's PICK for a human comes from the same place. Reproduced, three seats, AI in every chair
+(general, veteran, Hask rotating), 100 wars each, the same seeds. Wins by place in the draft's order:
+
+| the draft | The Ring | Known World | Wide World |
+|---|---|---|---|
+| as it was | **2** 52 46 | 31 34 35 | 38 58 **4** |
+| a capital weighs its borders (1.4) | 42 35 23 | 63 15 22 | 10 **4** 86 |
+| ... at 0.9 | **4** 57 39 | 43 50 **7** | 30 27 43 |
+| ... at 0.5 | **3** 56 41 | 32 46 22 | 30 59 11 |
+| a snake order (an instrument), no capital term | **1** 47 52 | 16 30 54 | 49 50 **1** |
+| a snake order, 0.9 | **4** 47 49 | 37 55 **8** | 21 26 53 |
+| near-best by lot (0.3), no capital term | 12 50 38 | 39 34 27 | 47 31 22 |
+| near-best by lot (0.3), 0.5 | 17 42 41 | 35 42 23 | 43 31 26 |
+| near-best by lot (0.5), 0.5 | 28 35 37 | 29 39 32 | 42 24 34 |
+| near-best by lot (0.5), 0.7 | 29 37 34 | 30 35 35 | 29 32 39 |
+| **near-best by lot (0.5), no capital term (shipped: see the sweep below)** | **34 26 40** | **30 35 35** | **32 38 30** |
+
+**The capital was not the cause.** Weighing its borders only moved the loss from one chair to another, and so did a
+snake order: on each map, with every commander choosing his very best claim, one place in the order kept losing.
+**What cures it is variety:** an AI commander takes any claim within half its best's worth, by lot (`Ai._varied`,
+`draft_var` 0.5). Every chair is then within noise of a third on all three maps. (The capital term, `cap_border`,
+is off for the AI: the sweep below shows it cost more than it gave once variety was on.) Why it works I can't show: I first took it for the AI drafting the same board every war,
+but its first claim already varied (7 different capitals in 20 wars under rules 23), so the mechanism is in the
+claims that follow, unproven. The tables are the evidence.
+
+**The advisor** (a human's PICK, `session.draft_pick_for`) never varies: it always gives the best, and its capital
+weighs its borders harder (`cap_advisor` 1.4), so it's always one of the map's quietest lands (within one border
+of the fewest, tested on three maps: 2.0 borders on average where it was 4.7). The commanders' own capitals
+have fewer borders too (3.3 against 3.8). The variety's cost is in the Standard table above (the Known World's
+close finishes).
+
+Old wars replay as they were: claims are saved, and under rules 23 the pick is unchanged (tested).
+
+### The draft, the sweep (the director's 90 minutes, 25–26 Nov): what I'd ship
+
+**Recommendation: ship it as set now.** The commanders claim lands as v2.6 did, but by lot among their
+near-best (`draft_var` 0.5, `cap_border` 0: no capital term for the AI). The advisor's pick for a human
+weighs a capital's borders (`cap_advisor` 1.4). A Capital war names its capitals at deployment (`cap_deploy` 1).
+**The price**: the Known World's Standard close finishes, 29 → 24 of about 115 (one standard deviation; v2.6's
+own rules 23 had 35, and the grudges alone took it to 29). **What it buys**: no chair at three seats below 26 of
+100 (it was 2 on the Ring and 4 on the Wide World). If the director would rather keep the Known World's
+closeness, the other honest choice is v2.6's draft (`draft_var` 0), with the chairs written up as a known fault
+of all-AI wars. The deployment capital and the advisor stand either way.
+
+**(1) The sweep.** Same seeds; three seats 100 wars, the Known World's four-seat Standard 120 wars. "v2.6's
+scoring" is the claim exactly as v2.6 weighed it. (My first "no capital term" runs weren't that: a zero weight
+still swapped out the old neighbour scoring. Fixed: a zero weight is now v2.6's claim, tested.)
+
+| the commanders' draft | the Ring | Known World | Wide World | Known close finishes | Known four-seat chairs |
+|---|---|---|---|---|---|
+| v2.6's draft, rules 23 (v2.6 itself) | — | — | — | 35 of 117 | 33 29 26 32 |
+| v2.6's draft, rules 24 (grudges) | **2** 52 46 | 31 34 35 | 38 58 **4** | 29 of 117 | 33 38 24 25 |
+| capital term 0.7, variety 0.15 | 14 37 49 | 48 35 17 | 34 41 25 | 21 of 116 | 48 43 16 13 |
+| capital term 0.7, variety 0.25 | 21 44 35 | 35 41 24 | 34 31 35 | 29 of 112 | 39 46 19 16 |
+| capital term 0.7, variety 0.35 | 21 31 48 | 48 36 16 | 32 32 36 | 31 of 116 | 43 31 32 14 |
+| capital term 0.7, variety 0.5 | 29 37 34 | 30 35 35 | 29 32 39 | 22 of 113 | 35 31 17 37 |
+| v2.6's scoring, variety 0.25 | **11** 41 48 | 31 37 32 | 37 37 26 | 19 of 113 | 35 33 27 25 |
+| v2.6's scoring, variety 0.375 | 21 41 38 | 37 31 32 | 22 35 43 | 21 of 117 | 29 30 22 39 |
+| **v2.6's scoring, variety 0.5 (shipped)** | **34 26 40** | **30 35 35** | **32 38 30** | **24 of 114** | **29 40 23 28** |
+
+No setting both keeps every chair above 25 and costs the Known World nothing. The capital term never helped
+once variety was on: at the same variety it left the Known World's late choosers losing at four seats (16–17 of
+120) and cost as much closeness. v2.6's scoring with variety 0.5 is the smallest variety that keeps every
+three-seat chair above 25; 0.25 and 0.375 left the Ring's first chooser at 11 and 21. Close finishes vary by
+about ±5 between runs of this size, so the steps between 19, 21 and 24 are within noise; the drop from 29 is
+about one deviation.
+
+**(2) The last chooser in the new modes** (four seats, 100 wars, with variety):
+
+| change | the Ring, Capital war | the Known World |
+|---|---|---|
+| as it was (120 wars) | 21 29 24 **46** | Capital war 31 32 22 35 |
+| a snake order (an instrument) | 16 23 **38** 23 | Secret orders 35 22 20 23 |
+| **the capital named at deployment (shipped)** | **19 26 25 30** | **Capital war 23 29 25 23** |
+
+A snake order only moves the advantage (to the Ring's third chooser). Naming the capitals at deployment, sealed
+and at once, takes away what the last chooser knew: every chair within noise. It's the game's own way (a dealt
+war already does it). A human names his on the deployment screen, as after a random deal; an AI takes its deepest,
+best-held land (`Capitals.auto_pick`). In Secret orders the last chooser wasn't the problem (37 28 19 36 over 120
+wars), so it stays as it was there.
+
+**(3) Red, Dad's seat, in a Capital war: noise.** Four equal veterans, 120 wars each (seat wins, then wins by
+place in the draft): the Known World 34 26 22 38 (25 26 42 27); the Ring 35 22 34 29 (28 26 27 39); the Wide
+World 28 22 35 35 (27 22 37 34). Red is never low with equal brains; the 2-of-40 was a small sample with the
+brains rotating through the seats.
+
+**(4) The difficulty ladder in a Capital war**: answered above (120 wars a mode): the general wins nearly twice as
+often as the recruit; the ladder is the right way up in every mode.
 
 ## Files changed or added
 
@@ -236,9 +365,10 @@ The four-seat rows are on the final code.
 - `engine/story.gd` (new): the story's facts, the feuds.
 - `engine/map.gd`: `crown_war`, `crown_of`, `crowns_held`; `is_capital` in a Capital war.
 - `engine/income.gd`: the handicap; a Capital war's treasury per crown.
-- `engine/setup.gd`: `scenario_world`.
+- `engine/setup.gd`: `scenario_world`; `snake` (a tuning instrument the arena sets, the game never does).
 - `engine/resolve.gd`: the crowns' upkeep, the orders' round end, the claim in `_upkeep`.
-- `engine/ai.gd`: `aims`, `allies_of`, `staged`, grudges, the crowns, the orders, blocking a claim.
+- `engine/ai.gd`: `aims`, `allies_of`, `staged`, grudges, the crowns, the orders, blocking a claim; the draft's
+  capital (`_capital_claim`, `_capital_fit`, `_capital_weight`) and claims by lot (`_varied`).
 - `engine/autoplay.gd`: deals the orders; keeps the story and hands the grudges in.
 - `engine/telemetry.gd`: `how`, `claims`, `broken`.
 - `game/view_events.gd`: `Claimed`, `ClaimBroken`, `OrderChanged`; a Capital war's crown outlives its founder.
@@ -246,7 +376,7 @@ The four-seat rows are on the final code.
   `stories()`, `feuds()`, `brain_of()`, `staged_for()`, the deal of orders.
 - `game/core/rules.gd`: the "Way to win" rule, the Capital War and Secret Orders presets.
 - `tools/arena.gd`: `victory=`, `vt=` (try other measures), how each war was decided and when, seat wins,
-  orders completed by kind, claims.
+  orders completed by kind, claims, wins by place in the draft (`chairs`), `snake=1`.
 - `tools/study/v27_golden.gd`, `v27_orders.gd`, `v27_grudges.gd` (new). `tests/test_v27.gd` (new).
 
 ## Calls made
@@ -272,6 +402,14 @@ The four-seat rows are on the final code.
 10. **A random deal deals the orders before capitals are named**, so a Reckoning there is chosen without
     knowing where the capital will stand. Standard claims the lands in turn, where the first claim is the
     capital, so the order knows.
+11. **The draft: variety, not a formula.** No weight on a capital's borders, and not a snake order, evened the
+    draft's chairs; an AI taking its claims by lot among its near-best did (worst three-seat chair 2 in 100 →
+    26), on v2.6's own way of weighing a claim. It costs the Known World's Standard about one deviation of
+    closeness (29 → 24 close finishes of ~115). `draft_var` 0 is v2.6's draft, if the director prefers the
+    closeness. The advisor never varies, and gives a capital with few borders.
+12. **A Capital war names its capitals at deployment** when the lands are claimed in turn (`cap_deploy`): the
+    last to claim no longer places his crown knowing where every other one stands (38% of the Ring's four-seat
+    Capital wars → 30%).
 
 ## Needed from others
 
@@ -295,7 +433,8 @@ The four-seat rows are on the final code.
 - Secret orders: your order at deployment; the reveal when someone claims; a Reckoning whose rival's court
   flees; a Reckoning whose rival someone else puts out.
 - Hask with a grudge: take his capital and watch where his next attacks go.
-- **The Ring's Capital war and blue's seat** (‡ above): worth a look before the Ring is offered for it.
+- **The Ring's Capital war and the draft's last chooser** (38% of wins over 120 wars): the blue-seat skew is gone,
+  this one isn't. A human who claims last there has the best seat; one who claims first, the worst (21 of 120).
 - A posting whose `start` leaves a seat with no land: out at the end of round 1 (the tour shouldn't draw one).
 
 ## Words for the CHANGELOG (the director's to place)
@@ -326,19 +465,25 @@ own rules. What rules 24 adds is chosen at the table or by a posting.
   cools by a fifth a round). A commander leans toward the one who has hurt him most, by his temper (Hask
   most, Varek least), and only against a rival who stands as high as he does: revenge, not piling on the weak.
   The voices speak from the same feuds, so what a rival says is what he does.
+- **The draft's chairs.** With every commander claiming his very best land, one place in the draft's order
+  lost on every map: the first chooser won 2 three-seat wars in 100 on the Ring, the third 4 in 100 on the Wide
+  World. The commanders now take any claim nearly as good as their best, by lot; every place wins within noise
+  of a third (worst 26 in 100). The advisor's pick for your first claim, your capital, is now always one you can
+  hold: one of the map's quietest lands. In a Capital war the capitals are named at deployment, all at once.
 - **The posting's seam** (for the Marshal's Road and the tutorial): a fixed start that opens on round 1's
   reinforcements, a handicap of recruits either way, a length, fixed orders, a coalition of AI seats, and an AI
   seat's staged rounds. A posting saves, continues and replays like any war.
 
-Evidence: `tests/test_v27.gd` (90 checks, among them three wars recorded before v2.7 replayed under both rules, six whole wars of the new modes replayed round by round, and a posting saved halfway), and the arena (docs/v27/rules.md has every table):
+Evidence: `tests/test_v27.gd` (96 checks, among them three wars recorded before v2.7 replayed under both rules, six whole wars of the new modes replayed round by round, and a posting saved halfway), and the arena (docs/v27/rules.md has every table):
 
-- **Standard, rules 23 → 24** (120 wars each, the same seeds): lead changes 1.8 → 1.7 (Known World), 2.2 → 2.3
-  (the Ring), 1.6 → 1.7 (Wide World); wins from behind 27% → 23%, 25% → 25%, 20% → 25%. Within noise.
-- **Capital War** (40 wars each, four seats): every war decided by its crowns, 36–37 of 40 in the last third
+- **Standard, rules 23 → 24** (120 wars each, the same seeds): lead changes 1.8 → 1.6 (Known World), 2.2 → 2.1
+  (the Ring), 1.6 → 1.8 (Wide World); wins from behind 27% → 20%, 25% → 26%, 20% → 18%. The Known World's
+  close finishes fall (35 → 24 of ~115: the grudges 6, the draft's chairs 5); the others hold.
+- **Capital War** (40 wars each, four seats): every war decided by its crowns, 33–37 of 40 in the last third
   of the war (Standard: 3 in 120 other than on points); median length the same as Standard's; a claim made
   0.3–0.5 times a war, a third of them broken.
-- **Secret Orders**: 17–28 wars in 40 decided by an order, mostly in the last third; median length at or under
-  Standard's; wins from behind 30–52%.
+- **Secret Orders**: 19–25 wars in 40 decided by an order (four seats), mostly in the last third; median
+  length at or under Standard's; wins from behind 27–42%.
 
 ## Words for How to Play (the shell lane's)
 
