@@ -1,4 +1,8 @@
 {
+  "exportFakes": [
+    "game/core/rules.gd",
+    "tools/review/review.py"
+  ],
   "sensitive": [
     {
       "glob": "engine/**",

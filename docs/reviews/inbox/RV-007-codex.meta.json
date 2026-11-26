@@ -1,0 +1,20 @@
+{
+  "round": "RV-007",
+  "reviewer": "codex",
+  "rubric_sha256": "3cf12b0c80b95d9c99981702afbb7c96dba3101003b7d9d028a51a1bf3438726",
+  "packet_sha256": "bb3d8f32b29aadd1ddfef1655e06b1f5c7e0dca285b2fa0ceece5b7f5513091e",
+  "prompt_sha256": "c88f2616441d2a624761cb4ddcb66f46746e8caf0c78056043c32065739949a6",
+  "response_sha256": "c6da3c3dbb6edd3543070ee1ddbbbfa2d354f7354ff2b30e364cf10426d5d371",
+  "started_at": "2026-11-26T16:51:25.164Z",
+  "duration_ms": 32336,
+  "canary": "CANARY: I can see tools and environment context beyond the packet; the working folder is empty.",
+  "export": false,
+  "packet_only": false,
+  "export_off": "secret-shaped values in game/core/rules.gd:53 (secret-named setting, digest db5c63bcb181645e), tools/review/review.py:52 (secret-named setting, digest b72758aa57e4caba)",
+  "secrets_allowed": {
+    "why": "the one hit (secret-named setting) is game/core/rules.gd:53, the preset label \"secret_orders\": \"Secret Orders — a mission each\", a display string for the Secret Orders way to win, not a credential; checked by eye",
+    "where": [
+      "the packet:2551 (secret-named setting)"
+    ]
+  }
+}

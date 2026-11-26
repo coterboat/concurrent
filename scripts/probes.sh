@@ -28,17 +28,35 @@ failed=""
 ## holder has gone (killed, crashed) is taken over.
 LOCK="$(git rev-parse --git-common-dir 2>/dev/null)/concurrent_probe.lock"
 [ "$LOCK" = "/concurrent_probe.lock" ] && LOCK="${TMPDIR:-/tmp}/concurrent_probe.lock"
+## Clearing a turn whose holder has gone is one waiter's job at a time (the outside review, RV-010: two
+## waiters who both saw the dead holder could each remove "it", the second removing the first's new turn,
+## and two probes then ran at once). The one who holds $LOCK.clear looks again before removing anything;
+## a clearer that died itself is given a minute or two.
+clear_dead() {
+	if ! mkdir "$LOCK.clear" 2>/dev/null; then
+		[ -n "$(find "$LOCK.clear" -maxdepth 0 -mmin +1 2>/dev/null)" ] && rmdir "$LOCK.clear" 2>/dev/null
+		return 0
+	fi
+	now="$(cat "$LOCK/pid" 2>/dev/null)"
+	if [ "$now" = "$1" ]; then
+		if [ -z "$now" ] || ! kill -0 "$now" 2>/dev/null; then
+			rm -rf "$LOCK"
+		fi
+	fi
+	rmdir "$LOCK.clear" 2>/dev/null
+	return 0
+}
 take_turn() {
 	said=0
 	blank=0
 	while ! mkdir "$LOCK" 2>/dev/null; do
 		holder="$(cat "$LOCK/pid" 2>/dev/null)"
 		if [ -n "$holder" ]; then
-			kill -0 "$holder" 2>/dev/null || { rm -rf "$LOCK"; continue; }
+			kill -0 "$holder" 2>/dev/null || { clear_dead "$holder"; continue; }
 		else
 			## taken, and no name on it yet: its holder is between two lines, or died there
 			blank=$((blank + 1))
-			[ $blank -ge 10 ] && { rm -rf "$LOCK"; blank=0; continue; }
+			[ $blank -ge 10 ] && { clear_dead ""; blank=0; continue; }
 		fi
 		[ $said = 0 ] && echo "probes: waiting for another session's probe to finish" && said=1
 		sleep 2
