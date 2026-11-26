@@ -531,6 +531,14 @@ func _howto() -> void:
 	var caps: String = words["Capitals"]
 	p.ok(caps.contains("you choose yours at deployment") and caps.contains("marks one with the crown") and not caps.contains("name yours") and not caps.contains("pencils"),
 		"Capitals: you choose yours at deployment, the advisor marking one with the crown, as his card says (no naming it)")
+	## (the rules lane's last pass: a Capital war's capitals are chosen at deployment, sealed and at once, never by
+	## the first claim, engine/victory.gd cap_deploy; and a Capital war's crown never flees)
+	var deploy: bool = float((load("res://engine/victory.gd") as GDScript).call("k", "cap_deploy")) >= 1.0
+	p.ok(deploy and caps.contains("When lands are claimed in turn, your first claim is your capital") and caps.contains("In a Capital war everyone chooses at deployment")
+		and caps.contains("In a Capital war the court never flees")
+		and cw.contains("THE CROWNS ARE CHOSEN UNSEEN") and cw.contains("your first claim is no capital here") and cw.contains("Every crown is shown when the deployment is sealed")
+		and not cw.contains("names one"),
+		"each mode's capital as the engine has it: the first claim in a war for points, chosen at deployment and sealed in a Capital war (cap_deploy %s), its crown never fleeing" % ("on" if deploy else "OFF"))
 	var card_src: String = FileAccess.get_file_as_string("res://game/ui/order_card.gd")
 	p.ok(card_src.contains("\"%s · %s keeps %d at home\"") and words["Attack — and leave home"].contains("\"5 go · Wold keeps 1 at home\""),
 		"\"Attack — and leave home\" quotes the attack's card as it reads (order_card.gd)")

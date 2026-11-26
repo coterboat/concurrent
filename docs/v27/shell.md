@@ -57,6 +57,16 @@ first lane's `start_tutorial()` and the map lane's `MAPS` line, untouched).
    - "Capitals" (the voices lane's finding, after the carry): "you choose yours at deployment: the advisor marks
      one with the crown, deep in your lands, and 'Make this our capital' on any other land of yours moves it", as
      the advisor's card now says ("name yours… pencils one in" read as typing a name). A v27s fact holds it.
+   - Each mode's capital (the rules lane's last pass, `engine/victory.gd` `cap_deploy`: a Capital war's capitals
+     are chosen at deployment, sealed and at once, never by the first claim). "Capitals" says the first claim is
+     your capital when lands are claimed in turn, then "In a Capital war everyone chooses at deployment, however
+     the lands came (its own page)", and ends "(In a Capital war the court never flees: the crown stays where it
+     fell.)". "Capital war" opens with a bullet of its own: "THE CROWNS ARE CHOSEN UNSEEN — your first claim is no
+     capital here. At deployment every commander chooses one at once, sealed: the advisor marks yours with the
+     crown, and 'Make this our capital' moves it. Every crown is shown when the deployment is sealed." ("chooses",
+     not "names", by the voices lane's lesson.) A v27s fact reads `cap_deploy` from the engine and holds both pages
+     to it, so the words fail if the rule turns back. The setup's "To win" for a Capital war ("Take three of the
+     four crowns and hold them a round…") says nothing about how the crowns are chosen, and stands.
    - (The battle's one plain line, "the higher throw wins the volley; the loser loses a man", already agrees
      with "Battles" and "The dice".)
 6. **The seven maps**: the High Passes second; at every size each card holds its words (nothing past its
@@ -301,6 +311,9 @@ On this PC (Godot 4.7.1, Forward+ on an RTX 3070; the OpenGL check on the Compat
 - **Synced again at the end** (21 files had changed in `v27` since the first copy: `game_screen.gd`, `tour.gd`,
   `tour_screen.gd`, `tutorial.gd`, the voices' and others): compile 138, 0 failed; **`v27s` ok, 126 facts;
   `v26` ok, 73 facts.** `v27`'s copies of my three files hadn't changed since I took them.
+- **Each mode's capital, on `v27` at 056bd95** (233 files `v27` had committed since v2.6 and that differed here copied
+  in first, its new assets imported): compile 138, 0 failed; **`v27s` ok, 128 facts, 43 shots**, all 23 pages
+  fitting at 1440, Large and the laptop; the Capital war page looked at.
 - Screenshots looked at: the setup at Large before and after the column fix, the laptop setup with the High Passes
   chosen, the rules card at Large, the Capital war, Secret orders, Road and record pages.
 
@@ -377,7 +390,9 @@ func _confirm(title: String, body: String, choices: Array) -> void:
   (`setup_screen.gd`, `howto_screen.gd`, `v27s.gd`), `title_screen.gd` (the dedication taken off) and this note. Register nothing (no test file). Bump `main.VERSION` if the build ships as something other
   than v2.7. The first-time walk is the one automated run with the fades on (it plays the main scene).
 - **Rules**: nothing to change. If `Victory.crowns_needed` changes, `SetupScreen.crowns_needed` must follow
-  (v27s fails until it does). A new way to win wants its line in `WIN_WORDS` in `setup_screen.gd`.
+  (v27s fails until it does). A new way to win wants its line in `WIN_WORDS` in `setup_screen.gd`. The deal's
+  help in `rules.gd` (line 14) still says "(your first claim is your capital)", which isn't so in a Capital war:
+  "(your first claim is your capital, except in a Capital war)" would do. It's your file, so I've left it.
 - **War**: your defeat offer (`war_watch.gd` `offer`) can now be the game's own dialog:
   `gs._confirm(Recap.defeat_title(fell), still_standing(s), [["Watch on", cb, "The reports run by themselves, at
   speed. Stop when you've seen enough."], ["See how it ends", cb, "…"], ["A new war", cb, "…"], ["Main menu", cb]])`
