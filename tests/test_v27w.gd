@@ -94,6 +94,8 @@ func _crowns(report: Callable) -> void:
 	s.map.rules = 24
 	s.map.victory = "capitals"
 	s.world = H.paint(s.map, {"mill": ["red", 3], "beacon": ["red", 1], "gate": ["blue", 4], "harbor": ["green", 3], "quarry": ["gold", 3], "docks": ["gold", 1], "ridge": ["blue", 2]})
+	report.call(Facts.crowns_at_deployment(s) and Facts.crowns(s).is_empty(),
+		"a Capital war names its crowns at deployment (the lands' first claim is no capital): before then the table has none to show")
 	var caps := {"red": "mill", "blue": "gate", "green": "harbor", "gold": "quarry"}
 	for pid in caps.keys():
 		(s.world.players[pid] as Types.PlayerState).capital = caps[pid]
@@ -117,7 +119,7 @@ func _crowns(report: Callable) -> void:
 	report.call(str(cc.get("by", "")) == "blue" and int(cc.get("since", 0)) == 5 and Facts.claimants(s) == ["blue"], "three crowns as a round ends: a claim on the war, Varek's, made in round 5 (%s)" % str(cc))
 	s.config["victory"] = "domination"
 	s.map.victory = "domination"
-	report.call(Facts.crowns(s).is_empty() and Facts.need(s) == 0 and Facts.crown_claim(s).is_empty(), "a war for domination has no crowns on the table")
+	report.call(Facts.crowns(s).is_empty() and Facts.need(s) == 0 and Facts.crown_claim(s).is_empty() and not Facts.crowns_at_deployment(s), "a war for domination has no crowns on the table (and its first claim is still a capital)")
 	s.free()
 
 

@@ -513,6 +513,9 @@ func _fill_crowns(s: Node) -> void:
 	var view: Types.World = gs.board.world if s.phase == Session.Phase.CINEMA and gs.board.world != null else null
 	var cr: Array = Facts.crowns(s, view)
 	var n: int = Facts.need(s)
+	if cr.is_empty() and s.phase in [Session.Phase.DRAFT, Session.Phase.OPENING]:
+		_crowns_to_come(s)
+		return
 	if cr.is_empty() or s.phase == Session.Phase.GAME_OVER or s.phase == Session.Phase.PASS or s.phase == Session.Phase.NONE:
 		panel.visible = false
 		shown_crowns = []
@@ -571,6 +574,32 @@ func _fill_crowns(s: Node) -> void:
 	_warn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_warn.visible = alarm
 	_box.add_child(_warn)
+	_fit()
+
+
+func _crowns_to_come(s: Node) -> void:
+	## before a crown stands: while the lands are claimed (a Capital war names its capitals at deployment, so the first
+	## claim is no crown), and at the deployment, each commander naming his own unseen
+	var at_deploy: bool = Facts.crowns_at_deployment(s)
+	var sig: String = "crowns-to-come|%d|%s" % [s.phase, at_deploy]
+	panel.visible = true
+	if sig == _sig:
+		return
+	_sig = sig
+	shown_crowns = []
+	short = []
+	claim = {}
+	_clear()
+	_rows = null
+	panel.add_theme_stylebox_override("panel", Style.flat(Color(0.03, 0.045, 0.08, 0.9), Color(Style.GOLD, 0.55), 1, 8, 10))
+	_head = Style.label("THE CROWNS", 15, Style.GOLD, "display")
+	_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.add_child(_head)
+	var t: String = "Name your capital as you deploy: it is your crown. The others name theirs unseen. Every crown is shown when the deployment is sealed."
+	if s.phase == Session.Phase.DRAFT:
+		t = "No capital is claimed with the lands. At deployment each commander names one, unseen by the others, and those are the crowns the war is won by." if at_deploy \
+			else "Each commander's first claim is his capital, and a crown: the crowns the war is won by."
+	_box.add_child(_quiet(t))
 	_fit()
 
 

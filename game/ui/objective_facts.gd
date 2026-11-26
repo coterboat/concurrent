@@ -32,6 +32,12 @@ static func capital_war(s: Node) -> bool:
 	return victory(s) == "capitals"
 
 
+static func crowns_at_deployment(s: Node) -> bool:
+	## a Capital war names its capitals at deployment, sealed and all at once: the draft's first claim is no capital
+	## (the rules lane's last pass: the last chooser placed his crown knowing where everyone's stood)
+	return capital_war(s) and s.map != null and Session.Victory.deploy_capital(s.map)
+
+
 # ================================================================ Secret orders
 
 static func orders(s: Node, pid: String) -> Dictionary:

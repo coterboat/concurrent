@@ -57,6 +57,8 @@ func run(probe) -> void:
 		await _hotseat()
 	if _wants("crowns"):
 		await _crowns()
+	if _wants("crowndraft"):
+		await _crown_draft()
 	if _wants("seal"):
 		await _seal()
 	if _wants("clock"):
@@ -495,6 +497,8 @@ func _crowns() -> void:
 		await _key(KEY_ESCAPE)
 	await _until(func(): return s.phase == Session.Phase.OPENING and s.is_human(s.planner) and not gs._seating_now(), 600)
 	await p.frames(6)
+	p.ok(gs.objective.panel.visible and _label_with(gs.objective.panel, "Every crown is shown when the deployment is sealed") and gs.objective.shown_crowns.is_empty() and s.capital_choosable(),
+		"the crowns: at deployment none stands yet, and the plate says each names his own unseen, and when they're shown")
 	s.auto_deploy()
 	s.lock()
 	await _until(func(): return s.phase == Session.Phase.CINEMA and bool(gs.cinema.get("_active")), 900)
@@ -610,6 +614,67 @@ func _crowns() -> void:
 	gs.objective._sig = ""
 	var add: Array = gs.objective.with_counsel([])
 	p.ok(not add.is_empty() and str(add[0]["key"]) == "crowns_ours" and str(add[0]["text"]).begins_with("We hold 2 of the 3 crowns that win"), "the crowns: and when it's ours: \"%s\"" % (add[0]["text"] if not add.is_empty() else ""))
+
+
+func _crown_draft() -> void:
+	## a Capital war with the lands claimed in turn: no capital is claimed with them (each commander names his at
+	## deployment, sealed and all at once), and neither the bar nor the plate says otherwise
+	await _settle()
+	main.start_game({"map": "res://maps/known24.json", "seed": 282, "length": "standard", "timer": 0, "deal": "draft", "victory": "capitals", "seats": SEATS4})
+	s = main.session
+	gs = main.current
+	await _until(func(): return gs._seating_now(), 300)
+	await _key(KEY_ESCAPE)
+	await _until(func(): return gs._draft_state == "picking" and s.drafting() and s.is_human(s.draft_turn()) and not gs._claim_wait, 3000)
+	await p.frames(10)
+	var tally: Label = gs.bar.get("_tally")
+	var sub: Label = gs.bar.get("_tally_sub")
+	var plate: Control = gs.objective.panel
+	p.ok(Facts.crowns_at_deployment(s) and tally.text == "Dad's pick" and str(gs.bar.get("_hint")) == "No capital yet: each is named at deployment, sealed." and not _visible_text("Pick Dad's capital"),
+		"crowns drafted: before his first claim the bar says no capital is claimed: \"%s\", \"%s\"" % [tally.text, gs.bar.get("_hint")])
+	p.ok(plate.visible and _label_with(plate, "No capital is claimed with the lands") and gs.objective.shown_crowns.is_empty() and gs.objective.get("_rows") == null,
+		"crowns drafted: the crowns' plate says the same while the lands are claimed, and shows no crown")
+	for sc in SCREENS:
+		await _on(sc)
+		await p.frames(4)
+		var r: Rect2 = plate.get_global_rect()
+		var vis: Rect2 = main.get_viewport().get_visible_rect()
+		var k: float = main.get_viewport().get_final_transform().get_scale().y
+		p.ok(vis.encloses(r) and _clear_of_roster(r) and r.end.y < gs.bar.get_global_rect().position.y and sub.text == str(gs.bar.get("_hint")) and sub.get_theme_font_size("font_size") * k >= 13.5,
+			"crowns drafted, %s: the plate on the screen, clear of the roster and the bar; the bar's line in full" % sc[2])
+		await _snap("v27w_crowndraft_%s" % _tag(sc))
+	await _on(SCREENS[0])
+	await _click(_chip(gs.bar, "Advisor's pick"))
+	await _until(func(): return MapLib.player_territory_ids(s.world, "red").size() == 1, 120)
+	await p.frames(6)
+	p.ok(s.world.players["red"].capital == "" and _logged("is Dad's capital") == 0 and not _visible_text("CAPITAL"),
+		"crowns drafted: his first claim is a land like any: no capital, and nothing says it is one")
+	var guard := 0
+	while s.phase == Session.Phase.DRAFT and guard < 6000:
+		guard += 1
+		if gs._draft_state == "picking" and s.drafting() and s.is_human(s.draft_turn()) and not gs._claim_wait:
+			gs.draft_advise()
+		await p.frames(1)
+	await _until(func(): return s.phase == Session.Phase.OPENING and s.is_human(s.planner) and not gs._seating_now(), 2400)
+	await p.frames(10)
+	var none_yet := true
+	for seat in s.seats:
+		none_yet = none_yet and s.world.players[str(seat["id"])].capital == ""
+	var br: Rect2 = _stage_banner_rect()
+	p.ok(none_yet and s.capital_choosable() and plate.visible and _label_with(plate, "Every crown is shown when the deployment is sealed") and (br == Rect2() or not br.intersects(plate.get_global_rect())),
+		"crowns drafted: at deployment no crown stands; he names his, and the plate says the others name theirs unseen")
+	await _snap("v27w_crowndraft_deploy")
+	s.auto_deploy()
+	s.lock()
+	await _until(func(): return s.phase == Session.Phase.CINEMA and bool(gs.cinema.get("_active")), 900)
+	gs.cinema.skip()
+	await _until(func(): return s.phase == Session.Phase.PLANNING and s.is_human(s.planner), 900)
+	await p.frames(10)
+	var cr: Array = Facts.crowns(s)
+	var founders: Array = cr.map(func(c): return str(c["founder"]))
+	p.ok(cr.size() == 4 and founders.has("red") and founders.has("blue") and founders.has("green") and founders.has("gold") and _has_text(plate, "THE CROWNS · %d TO WIN" % Facts.need(s)) and not _label_with(plate, "deployment"),
+		"crowns drafted: sealed, the four crowns stand on the plate, one each (%s)" % ", ".join(cr.map(func(c): return "%s (%s)" % [s.hex_name(str(c["land"])), s.name_of(str(c["founder"]))])))
+	await _snap("v27w_crowndraft_round1")
 
 
 const BANNER_WAIT := 3.0 ## past the moment this plate's banner would cross (2.4 s into the orders)

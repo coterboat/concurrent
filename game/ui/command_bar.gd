@@ -11,6 +11,7 @@ const Types := preload("res://engine/types.gd")
 const Cards := preload("res://engine/cards.gd")
 const Session := preload("res://game/core/session.gd")
 const LeaderFace := preload("res://game/ui/leader_face.gd")
+const Facts := preload("res://game/ui/objective_facts.gd")
 
 const HEIGHT := 156
 const PAD_TOP := 16 ## the row under the brass rim
@@ -521,9 +522,13 @@ func refresh() -> void:
 					free += 1
 			_hint = "%d land%s each · %d still free" % [int(s.draft.get("quota", 0)), "" if int(s.draft.get("quota", 0)) == 1 else "s", free]
 			if picking and s.is_human(turn) and s.map.capitals and s.draft_left(turn) == int(s.draft.get("quota", 0)):
-				## v2.7 (the review of Dad's first hour): his first claim became his capital and nothing said so
-				_tally.text = "Pick %s capital" % Style.owns(s.name_of(turn))
-				_hint = "The land you claim first is your capital, and your crown in this war." if str(s.config.get("victory", "")) == "capitals" 					else "The land you claim first is your capital: +2 recruits a round."
+				if Facts.crowns_at_deployment(s):
+					## a Capital war: no capital is claimed; each is named at deployment, sealed (the first claim is a land like any)
+					_hint = "No capital yet: each is named at deployment, sealed."
+				else:
+					## v2.7 (the review of Dad's first hour): his first claim became his capital and nothing said so
+					_tally.text = "Pick %s capital" % Style.owns(s.name_of(turn))
+					_hint = "The land you claim first is your capital: +2 recruits a round."
 			if picking and s.is_human(turn):
 				_tally_row.add_child(_chip("Advisor's pick", func(): gs.draft_advise(), Style.CREAM))
 				_dial.set_label("PICK", "for me")

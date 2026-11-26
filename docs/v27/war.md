@@ -72,6 +72,13 @@ wins if it still stands as the next round ends. On the table, louder than "one s
   or the war ends with it."), a drum, his crowns pulsing; and it's the advisor's first page, naming the crowns to
   take back. The banner comes once while it stands (the plate and the page keep saying it), and again if it lapses
   and comes back. When it's ours: a gold banner, and the advisor names the crown nearest our lands.
+- **Before any crown stands** (the rules lane's last pass: a Capital war names its capitals at deployment, sealed and
+  all at once, so the draft's last chooser no longer places his knowing the others'): while the lands are claimed the
+  plate reads THE CROWNS, "No capital is claimed with the lands. At deployment each commander names one, unseen by
+  the others, and those are the crowns the war is won by."; at the deployment, "Name your capital as you deploy: it
+  is your crown. The others name theirs unseen. Every crown is shown when the deployment is sealed." (also after a
+  random deal). No count yet: the engine counts the crowns that win from the crowns named. Once sealed, the four
+  crowns and THE CROWNS · 3 TO WIN.
 
 ### 3. A knocked-out commander's way on (`war_watch.gd`)
 
@@ -121,9 +128,13 @@ open). **Go back** or **Seal anyway**. Said once: the same sheet seals the secon
   of yours beside it."), the tooltip adding that they go home at the seal. The count is 20 px, the reason 14 px or
   more on every screen, both in full. (The advisor's own words there are the "first" lane's.)
 - **His first claim is his capital, said before and as he makes it.** On his first pick the tally reads **"Pick
-  Dad's capital"** over "The land you claim first is your capital: +2 recruits a round." (in a Capital war: "…your
-  capital, and your crown in this war."); as he claims it the dispatches say "Ridge is Dad's capital: 2 recruits a
-  round, and it fights like a fortress." and ♛ CAPITAL rises off the land. His second pick reads "Dad's pick".
+  Dad's capital"** over "The land you claim first is your capital: +2 recruits a round."; as he claims it the
+  dispatches say "Ridge is Dad's capital: 2 recruits a round, and it fights like a fortress." and ♛ CAPITAL rises off
+  the land. His second pick reads "Dad's pick".
+- **Except in a Capital war, where it isn't true any more** (`Facts.crowns_at_deployment`, the engine's
+  `Victory.deploy_capital`): the first pick reads "Dad's pick" over **"No capital yet: each is named at deployment,
+  sealed."**, the claim says nothing of a capital (none is founded: the session doesn't call `Capitals.claimed`), and
+  the game's own DEPLOYMENT banner asks for the capital, as after a random deal.
 
 ## Evidence
 
@@ -145,6 +156,16 @@ outcome "orders" for Dad. The Capital war: one short (banner, page), VAREK CLAIM
 crowns marked, the banner clear of the plate on all three screens, page rank 99), the claim kept off the plate during
 its own report, THE CLAIM IS BROKEN and the plate standing down. Hotseat with the session's own orders: each sees only
 their own, nothing on the pass screen.
+
+**With the rules lane's final pass** (`engine/`, `session.gd`, `rules.gd` copied from `v27` on 26 Nov: a Capital war
+names its capitals at deployment; the commanders claim by lot among their near-best): `check.sh` green, all thirteen
+steps; `test_v27w` **25 passed**. `v27w` whole: **116 of 119**, every fact on the new drafts and wars green; the three
+red were the new "crowns to come" facts matching a whole label where they meant a phrase (the plate itself right in
+the screenshots). Fixed, and the crowns parts re-run: **27 of 27**, among them a Capital war drafted on seed 282 (the
+first pick "Dad's pick" over "No capital yet: each is named at deployment, sealed."; the plate's words while the lands
+are claimed, clear of the roster and the bar on all three screens; his first claim founds no capital and nothing says
+so; at the deployment no crown stands and the plate says the others name theirs unseen; sealed, four crowns, one each).
+**`v26` 73 of 73.**
 
 **With the voices lane's stage** (`table_talk.gd`, `banter.gd`, `moments.gd`, `recap.gd`, `lines.json`,
 `game_screen.gd` copied from `v27`): `v27w`'s orders-and-claims and crowns sections, 46 of 46 at first, then with the
@@ -201,8 +222,12 @@ through the screen, the ones the walk-in warning could stop.
 
 ## Files changed or added
 
-- This round (the claim, the stand-in out): `game/ui/objective_facts.gd`, `game/ui/objective_plate.gd`,
-  `tests/test_v27w.gd`, `tools/shots/v27w.gd`; the rest of the tree is `v27`'s as copied.
+- This round (capitals named at deployment): `game/ui/command_bar.gd` (the draft's first pick),
+  `game/ui/objective_facts.gd` (`crowns_at_deployment`), `game/ui/objective_plate.gd` (`_crowns_to_come`),
+  `tests/test_v27w.gd`, `tools/shots/v27w.gd` (the `crowndraft` part). Before it (the claim, the stand-in out):
+  `objective_facts.gd`, `objective_plate.gd`, the test and the probe. The rest of the tree is `v27`'s as copied.
+- **Committed on `claude/v27-war-470ec1`** (Alex's yes, by the director, 26 Nov): this lane's files only, by path.
+  `game/ui/game_screen.gd` is left out: `v27`'s copy is newer and already holds the hook lines below.
 - New, mine: `game/ui/war_watch.gd`, `game/ui/seal_warning.gd`, `game/ui/objective_facts.gd`,
   `game/ui/objective_plate.gd`, `game/ui/objective_reveal.gd`, `game/ui/objective_bar.gd`, `tests/test_v27w.gd`,
   `tools/shots/v27w.gd`, `docs/v27/war.md` (and the `.uid` Godot writes beside each new script)
@@ -270,7 +295,8 @@ fine; `v27w`'s `_settle()` waits out `RESOLVING` before every new war.
 - Set a 90-second clock: the ring, the half minute, the last ten seconds.
 - Attack with everything from a border land that touches a second rival: SEAL stops once and names it. Then press
   Advisor's plan and SEAL: it seals at once.
-- Claim lands in turn: the first pick says it's your capital.
+- Claim lands in turn: the first pick says it's your capital. In a Capital war it says the capitals are named at
+  deployment, and the crowns' plate says the same until they are.
 - A Secret orders war (once rules' M2 is in): the seal cracks at the deployment; point at the plate; watch the bar
   after a good round. Hotseat: neither commander sees the other's.
 - A Capital war: take a rival's crown and hold your own; then let one rival hold two of three.
@@ -290,7 +316,8 @@ fine; `v27w`'s `_settle()` waits out `RESOLVING` before every new war.
   advisor may say one is close to something.
 - **The crowns** (Capital war): which land, who holds it, how many win; one short, the plate turns crimson, a
   banner crosses the map and the advisor says which to take back.
-- **Dad's first hour:** recruits that can't fit say so and why; the first land claimed says it is the capital.
+- **Dad's first hour:** recruits that can't fit say so and why; the first land claimed says it is the capital (in a
+  Capital war, that the capitals are named at deployment).
 
 ## Words for How to Play (the shell lane's pages)
 
@@ -304,5 +331,6 @@ fine; `v27w`'s `_settle()` waits out `RESOLVING` before every new war.
   sealed as it stands.
 - **Walk-ins.** If your orders leave a land bare to a neighbour you aren't attacking, SEAL asks once before it seals.
 - **Claiming lands.** The first land you claim is your capital: 2 recruits a round, and it fights like a fortress.
+  In a Capital war every commander names his capital at deployment instead, unseen by the others.
 - **Room for recruits.** A land holds 1 recruit, plus 1 for each land of yours beside it; recruits with no room go
   home at the seal.
