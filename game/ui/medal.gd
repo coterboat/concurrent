@@ -1,6 +1,7 @@
 ## v2.7: a decoration, drawn. Its picture when one is installed (assets/medals/<id>.webp); until then
 ## it is drawn here from its entry in Career.MEDALS: a ribbon in its colours, a body in its metal and
-## shape, and its device. One not yet earned is its outline in the case, waiting.
+## shape, and its device. One not yet earned is its shadow in the case, waiting, whichever way it is
+## drawn (a picture and a drawing side by side in the case must not look like two kinds of thing).
 ##   var m := Medal.new(); m.setup("latchkey", true, 2); m.custom_minimum_size = Vector2(72, 104)
 extends Control
 
@@ -8,6 +9,7 @@ const Style := preload("res://game/core/style.gd")
 const Career := preload("res://game/core/career.gd")
 
 const ART := "res://assets/medals/%s.webp"
+const SHADOW := Color(0.02, 0.03, 0.05, 0.6) ## one not yet earned: its shape, in shadow
 const METALS := {
 	"gold": [Color(0.86, 0.69, 0.34), Color(1.0, 0.9, 0.6), Color(0.5, 0.36, 0.13)],
 	"silver": [Color(0.76, 0.78, 0.82), Color(0.96, 0.97, 1.0), Color(0.36, 0.39, 0.45)],
@@ -32,6 +34,8 @@ func setup(p_id: String, p_earned: bool = true, p_count: int = 1, p_spec: Dictio
 	spec = p_spec if not p_spec.is_empty() else Career.medal(p_id)
 	if custom_minimum_size == Vector2.ZERO:
 		custom_minimum_size = Vector2(72, 104)
+	## (on this item's own drawing only: a picture's and a drawing's shadows are the same shade)
+	self_modulate = Color.WHITE if earned else SHADOW
 	queue_redraw()
 
 
@@ -47,7 +51,7 @@ func _draw() -> void:
 		var ts: Vector2 = art.get_size()
 		var k: float = minf(size.x / ts.x, size.y / ts.y)
 		var r := Rect2((size - ts * k) * 0.5, ts * k)
-		draw_texture_rect(art, r, false, Color.WHITE if earned else Color(0.02, 0.03, 0.05, 0.6))
+		draw_texture_rect(art, r, false)
 		_extras()
 		return
 	var s: float = minf(size.x / 72.0, size.y / 104.0)
@@ -56,55 +60,45 @@ func _draw() -> void:
 	var c := Vector2(cx, top + 70.0 * s)
 	var r: float = 27.0 * s
 	var metal: Array = METALS.get(str(spec.get("metal", "gold")), METALS["gold"])
-	var ghost := Color(Style.MUTED, 0.5)
+	## (drawn whole whether earned or not: one not yet earned is this drawing in shadow, self_modulate)
 	## the ribbon, hung from its bar and drawn in to the ring
 	var rib: Array = spec.get("ribbon", ["9c2b22", "e6dcc4"])
 	var rw: float = 34.0 * s
 	var r_top: float = top + 4.0 * s
 	var r_bot: float = top + 36.0 * s
 	var poly := PackedVector2Array([Vector2(cx - rw * 0.5, r_top), Vector2(cx + rw * 0.5, r_top), Vector2(cx + rw * 0.5, r_bot), Vector2(cx, r_bot + 8.0 * s), Vector2(cx - rw * 0.5, r_bot)])
-	if earned:
-		var n: int = rib.size()
-		for i in n:
-			var x0: float = cx - rw * 0.5 + rw * float(i) / float(n)
-			var x1: float = cx - rw * 0.5 + rw * float(i + 1) / float(n)
-			## each stripe runs down to the ribbon's point
-			var y0: float = r_bot + 8.0 * s * (1.0 - absf(x0 - cx) / (rw * 0.5))
-			var y1: float = r_bot + 8.0 * s * (1.0 - absf(x1 - cx) / (rw * 0.5))
-			var pts := PackedVector2Array([Vector2(x0, r_top), Vector2(x1, r_top), Vector2(x1, y1)])
-			if x0 < cx and x1 > cx:
-				pts.append(Vector2(cx, r_bot + 8.0 * s))
-			pts.append(Vector2(x0, y0))
-			draw_colored_polygon(pts, Color(str(rib[i])))
-		draw_rect(Rect2(cx - rw * 0.5, r_top, rw * 0.22, r_bot - r_top), Color(1, 1, 1, 0.08), true)
-		draw_rect(Rect2(cx + rw * 0.28, r_top, rw * 0.22, r_bot - r_top), Color(0, 0, 0, 0.14), true)
-		_outline(poly, Color(0, 0, 0, 0.55), 1.2 * s)
-		draw_rect(Rect2(cx - rw * 0.5 - 2.0 * s, r_top - 3.0 * s, rw + 4.0 * s, 5.0 * s), metal[2], true)
-		draw_rect(Rect2(cx - rw * 0.5 - 2.0 * s, r_top - 3.0 * s, rw + 4.0 * s, 2.0 * s), metal[0], true)
-		draw_arc(Vector2(cx, r_bot + 9.0 * s), 4.0 * s, 0, TAU, 16, metal[2], 2.2 * s, true)
-		draw_arc(Vector2(cx, r_bot + 9.0 * s), 4.0 * s, PI, TAU, 10, metal[1], 1.2 * s, true)
-	else:
-		_outline(poly, ghost, 1.3 * s)
-		draw_arc(Vector2(cx, r_bot + 9.0 * s), 4.0 * s, 0, TAU, 16, ghost, 1.3 * s, true)
+	var n: int = rib.size()
+	for i in n:
+		var x0: float = cx - rw * 0.5 + rw * float(i) / float(n)
+		var x1: float = cx - rw * 0.5 + rw * float(i + 1) / float(n)
+		## each stripe runs down to the ribbon's point
+		var y0: float = r_bot + 8.0 * s * (1.0 - absf(x0 - cx) / (rw * 0.5))
+		var y1: float = r_bot + 8.0 * s * (1.0 - absf(x1 - cx) / (rw * 0.5))
+		var pts := PackedVector2Array([Vector2(x0, r_top), Vector2(x1, r_top), Vector2(x1, y1)])
+		if x0 < cx and x1 > cx:
+			pts.append(Vector2(cx, r_bot + 8.0 * s))
+		pts.append(Vector2(x0, y0))
+		draw_colored_polygon(pts, Color(str(rib[i])))
+	draw_rect(Rect2(cx - rw * 0.5, r_top, rw * 0.22, r_bot - r_top), Color(1, 1, 1, 0.08), true)
+	draw_rect(Rect2(cx + rw * 0.28, r_top, rw * 0.22, r_bot - r_top), Color(0, 0, 0, 0.14), true)
+	_outline(poly, Color(0, 0, 0, 0.55), 1.2 * s)
+	draw_rect(Rect2(cx - rw * 0.5 - 2.0 * s, r_top - 3.0 * s, rw + 4.0 * s, 5.0 * s), metal[2], true)
+	draw_rect(Rect2(cx - rw * 0.5 - 2.0 * s, r_top - 3.0 * s, rw + 4.0 * s, 2.0 * s), metal[0], true)
+	draw_arc(Vector2(cx, r_bot + 9.0 * s), 4.0 * s, 0, TAU, 16, metal[2], 2.2 * s, true)
+	draw_arc(Vector2(cx, r_bot + 9.0 * s), 4.0 * s, PI, TAU, 10, metal[1], 1.2 * s, true)
 	## the body
 	var shape: String = str(spec.get("shape", "disc"))
 	var body: PackedVector2Array = _body(shape, c, r)
-	if earned:
-		draw_colored_polygon(_grown(body, c, 1.5 * s), Color(0, 0, 0, 0.5))
-		draw_colored_polygon(body, metal[0])
-		_outline(body, metal[2], 1.6 * s)
-		if shape == "wreath":
-			_leaves(c, r, metal[0], metal[2], s)
-		## the field its device sits on, and the light across its upper left
-		draw_circle(c, r * 0.62, metal[2].lerp(metal[0], 0.35))
-		draw_arc(c, r * 0.62, 0, TAU, 40, metal[1], 1.3 * s, true)
-		draw_arc(c, r * 0.56, PI * 0.95, PI * 1.6, 14, Color(1, 1, 1, 0.4), 1.6 * s, true)
-		_device(str(spec.get("device", "star")), c, r * 0.46, metal[1], metal[2], s)
-	else:
-		draw_colored_polygon(body, Color(0, 0, 0, 0.28))
-		_outline(body, ghost, 1.3 * s)
-		draw_arc(c, r * 0.62, 0, TAU, 40, Color(ghost, 0.3), 1.0 * s, true)
-		_device(str(spec.get("device", "star")), c, r * 0.46, Color(ghost, 0.42), Color(ghost, 0.42), s)
+	draw_colored_polygon(_grown(body, c, 1.5 * s), Color(0, 0, 0, 0.5))
+	draw_colored_polygon(body, metal[0])
+	_outline(body, metal[2], 1.6 * s)
+	if shape == "wreath":
+		_leaves(c, r, metal[0], metal[2], s)
+	## the field its device sits on, and the light across its upper left
+	draw_circle(c, r * 0.62, metal[2].lerp(metal[0], 0.35))
+	draw_arc(c, r * 0.62, 0, TAU, 40, metal[1], 1.3 * s, true)
+	draw_arc(c, r * 0.56, PI * 0.95, PI * 1.6, 14, Color(1, 1, 1, 0.4), 1.6 * s, true)
+	_device(str(spec.get("device", "star")), c, r * 0.46, metal[1], metal[2], s)
 	_extras()
 
 

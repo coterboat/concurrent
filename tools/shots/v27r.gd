@@ -245,6 +245,24 @@ func _shelf_facts(go: Control, medals: Array, tag: String) -> void:
 	var road_n: int = 1 if not go.road.is_empty() else 0
 	p.ok(pinned and medals.has("ribbon") and not on_shelf.is_empty() and on_shelf.size() + left + road_n >= medals.size() + road_n and _inside(shelf),
 		"%s: the decorations pinned on: %s%s" % [tag, ", ".join(PackedStringArray(on_shelf)), (" (and %d more)" % left) if left > 0 else ""])
+	var pics := _pictured_as_installed(go, medals.slice(0, go.SHOWN))
+	p.ok(pics[0], "%s: each decoration on the shelf as its picture where one is installed, its drawing where not (%d of %d pictured)" % [tag, pics[1], pics[2]])
+
+
+func _pictured_as_installed(root: Node, ids: Array) -> Array:
+	## [every medal found shows its picture exactly when one is installed, how many pictured, how many found]
+	var agree := true
+	var n := 0
+	var found := 0
+	for id in ids:
+		var md: Control = root.find_child("Medal_" + str(id), true, false)
+		if md == null:
+			continue
+		found += 1
+		var has: bool = ResourceLoader.exists(Medal.ART % str(id))
+		agree = agree and md.pictured() == has
+		n += 1 if has else 0
+	return [agree and found > 0, n, found]
 
 
 func _posting_endings() -> void:
@@ -582,6 +600,21 @@ func _record_facts(rec: Control, c: Dictionary, whose: String) -> void:
 				if md.get_script() == Medal and bool(md.get("earned")):
 					lit += 1
 	p.ok(cells == Career.MEDALS.size() and lit == (c["medals"] as Dictionary).size(), "%s record: the case of %d, %d of them won and lit" % [whose, cells, lit])
+	## v2.7: each as its picture where one is installed, its drawing where not; one not yet won its shadow either way
+	var agree := true
+	var pictured := 0
+	var shaded := true
+	if grid != null:
+		for cell in grid.get_children():
+			var mid: String = str(cell.name).trim_prefix("Cell_")
+			for md in cell.get_children():
+				if md.get_script() != Medal:
+					continue
+				var has: bool = ResourceLoader.exists(Medal.ART % mid)
+				agree = agree and md.pictured() == has
+				pictured += 1 if has else 0
+				shaded = shaded and (md as CanvasItem).self_modulate == (Color.WHITE if bool(md.get("earned")) else Medal.SHADOW)
+	p.ok(agree and shaded, "%s record: each decoration as its picture where one is installed, its drawing where not (%d of %d pictured), the ones not won in shadow" % [whose, pictured, cells])
 	var rivals := 0
 	for ai_id in Career.COMMANDERS:
 		rivals += 1 if rec.find_child("Rival_" + ai_id, true, false) != null else 0
@@ -627,6 +660,8 @@ func _seasoned() -> void:
 	await p.frames(2)
 	var plate: Control = rec.find_child("Plate", true, false)
 	p.ok(_text_of(plate).contains("For a capital lost and taken back."), "a decoration picked: what it was for")
+	var pm: Control = rec.get("_plate_medal")
+	p.ok(pm != null and pm.pictured() == ResourceLoader.exists(Medal.ART % "restoration"), "the plate shows the decoration as the case does (%s)" % ("its picture" if pm != null and pm.pictured() else "its drawing"))
 	rec.pick("throne_room")
 	await p.frames(2)
 	p.ok(_text_of(plate).contains("Not yet won.") and _text_of(plate).contains("Win a Capital war."), "one not won: what it asks")

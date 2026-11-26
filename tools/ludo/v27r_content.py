@@ -4,14 +4,18 @@
 The game is whole without them: game/ui/medal.gd draws every decoration in code (a ribbon in its colours,
 a body in its metal and shape, its device) until its picture is installed at assets/medals/<id>.webp.
 This script asks Ludo for a picture of each, generated into the review batch `v27r_medals` and nothing
-more: a picture reaches the game only when the owner accepts it in the review table and installs it.
+more: a picture reaches the game only when the owner accepts it in the review table and installs it (or, at his
+word in v2.7, as Claude's pick until he decides: CLAUDE_LEFT_IN_CODE below).
 
     python tools/ludo/v27r_content.py --cost          # what a run would spend (free)
     python tools/ludo/v27r_content.py --make          # write the manifest, generate what's missing, build the batch
     python tools/ludo/v27r_content.py --make latchkey # just these
     python tools/ludo/v27r_content.py --batch         # rebuild review/v27r_medals/batch.json from what's there
     python tools/ludo/v27r_content.py --redo honest_die broken_sword   # a new take of these, the first kept beside it
-    python tools/ludo/v27r_content.py --install       # copy the accepted pictures to assets/medals/ (the batch's button)
+    python tools/ludo/v27r_content.py --edit reprieve # an image edit of the nearest take (EDITS), that take kept beside it
+    python tools/ludo/v27r_content.py --install       # copy the accepted pictures to assets/medals/ (the batch's button);
+                                                      # a rejected one is taken out, back to its drawing in code
+    python tools/ludo/v27r_content.py --install --picks   # and Claude's pick for each one not yet decided (v2.7, Alex's word)
 
 The words of each decoration (its name, what it was for, its colours, metal, shape and device) come from
 game/core/career.gd, read here so the picture and the case never disagree.
@@ -104,12 +108,54 @@ def prompt_of(m):
 ## past the ledger's), and its first take kept beside the new one in the batch for the owner to choose between
 VERSIONS = {"honest_die": 2, "broken_sword": 3, "compass": 2, "reprieve": 2}
 
+## v2.7, at Alex's word ("Install Claude's picks, I review after"): the take Claude chose for each decoration, which
+## `--install --picks` puts in the game for every one the owner hasn't decided in the review table. His verdicts always
+## win: one he accepts installs the take he chose, one he rejects goes back to its drawing in code. Claude's pick is the
+## newest take (the batch item's own file), except any here, left drawn in code because no take shows the device.
+## (None now: the Broken Sword's takes A to C drew whole blades and The Reprieve's take B its seal uncracked, and a
+## drawing beside the paintings read as a mistake, so each became an image edit of its nearest take: EDITS.)
+CLAUDE_LEFT_IN_CODE = {}
+## and what the owner may want to look at twice among the picks
+CLAUDE_NOTES = {
+    "broken_sword": "take D, an image edit of take C: the blade snapped, its point standing apart (and a little past the shield's rim)",
+    "reprieve": "take C, an image edit of take B: the seal cracked across (a thin crack at the case's size)",
+    "honest_die": "take B: the die at an angle, five pips and three (take A drew a button with five holes)",
+    "compass": "take B: the compass rose on its boss (take A a plain star)",
+    "long_service": "the ring has twelve stars, not ten",
+    "trophy_hask": "a chequered flag on a staff more than a long pennant on a mast: the weakest pick",
+}
+
+
+def claude_pick(mid):
+    """The batch file Claude picked for a decoration, or None where it stays drawn in code."""
+    return None if mid in CLAUDE_LEFT_IN_CODE else "medals/%s.webp" % mid
+
+
+## v2.7: a decoration whose device no fresh take would draw is an image edit of its nearest take instead: the take
+## (raw/<id>.v<n>.png, kept as an earlier take) and what to change on it, said as the shape the eye must find
+EDITS = {
+    "broken_sword": {"from": 3, "v": 4, "prompt":
+        "Break the sabre on the shield in two: its blade snapped clean through halfway up, the lower half still on the hilt "
+        "and ending in a jagged break, the upper half with the point lying a little apart and tilted, a clear gap of plain "
+        "silver shield between the two jagged ends. Keep everything else exactly as it is: the hilt and its guard, the "
+        "shield, the ribbon, the bar, the light and the painted style."},
+    "reprieve": {"from": 2, "v": 3, "prompt":
+        "Crack the red wax seal at the centre of the cross: one bold jagged black crack running right across the seal from "
+        "edge to edge, splitting it into two pieces with a thin dark gap between them, the crown on it cut through. Keep "
+        "everything else exactly as it is: the silver cross, the ribbon, the bar, the light and the painted style."},
+}
+
 
 def entries():
     out = []
     for m in medals():
-        out.append({"id": "v27r_medal_" + m["id"], "kind": "image", "type": "item-icon", "art_style": "Hand-Painted", "aspect": "ar_3_4",
-                    "style": False, "cutout": True, "out": "%s/%s" % (RAW, m["id"]), "prompt": prompt_of(m), "v": VERSIONS.get(m["id"], 1)})
+        e = {"id": "v27r_medal_" + m["id"], "kind": "image", "type": "item-icon", "art_style": "Hand-Painted", "aspect": "ar_3_4",
+             "style": False, "cutout": True, "out": "%s/%s" % (RAW, m["id"]), "prompt": prompt_of(m), "v": VERSIONS.get(m["id"], 1)}
+        ed = EDITS.get(m["id"])
+        if ed:
+            e = {"id": e["id"], "kind": "edit", "from_file": "%s/%s.v%d.png" % (RAW, m["id"], ed["from"]), "prompt": ed["prompt"],
+                 "augment": False, "cutout": True, "out": e["out"], "v": ed["v"]}
+        out.append(e)
     return out
 
 
@@ -172,6 +218,12 @@ def write_batch():
         group = "trophies taken off the commanders" if m["id"].startswith("trophy_") else "decorations"
         item = {"id": m["id"], "kind": "image", "group": group, "label": m["name"], "text": "%s  (%s, %s, %s)" % (m["for"], m["metal"], m["shape"], m["device"]),
                 "prompt": prompt_of(m), "target": TARGET % m["id"], "file": rel}
+        ## Claude's pick, said where the owner reviews (its chip, when there are takes to choose between)
+        if m["id"] in CLAUDE_LEFT_IN_CODE:
+            item["text"] += "  · Claude left this one drawn in code: " + CLAUDE_LEFT_IN_CODE[m["id"]] + "."
+        else:
+            item["text"] += "  · Claude's pick, in the game until you decide" + (": " + CLAUDE_NOTES[m["id"]] if m["id"] in CLAUDE_NOTES else "") + "."
+            item["meta"] = {"take_info": {claude_pick(m["id"]): "Claude's pick"}}
         earlier = earlier_takes(m["id"])
         if earlier:
             names = "ABCDEFGHI"
@@ -206,21 +258,41 @@ def verdicts():
     return items if isinstance(items, dict) else {}
 
 
-def install(dry):
+def install(dry, picks=False):
+    """The owner's verdicts into the game: an accepted picture copied to assets/medals/ (the take he chose), a rejected
+    one taken out with its .import (the decoration goes back to its drawing in code), an undecided one left as it is.
+    With --picks, Claude's pick (CLAUDE_LEFT_IN_CODE, claude_pick) for each one he hasn't decided."""
     v = verdicts()
-    n = 0
+    n = out = 0
     for m in medals():
         e = v.get(m["id"], {})
-        if str(e.get("verdict", "")) != "accept":
-            continue
-        src = os.path.join(BD, str(e.get("pick") or "medals/%s.webp" % m["id"]))  ## the take the owner chose
+        verdict = str(e.get("verdict", ""))
         dst = os.path.join(ROOT, TARGET % m["id"])
-        print(("would copy" if dry else "copy"), os.path.relpath(src, ROOT), "->", os.path.relpath(dst, ROOT))
+        if verdict == "accept":
+            rel = str(e.get("pick") or "medals/%s.webp" % m["id"])  ## the take the owner chose
+        elif verdict == "reject":
+            for p in (dst, dst + ".import"):
+                if os.path.exists(p):
+                    print(("would take out" if dry else "take out"), os.path.relpath(p, ROOT), "(rejected: drawn in code)")
+                    if not dry:
+                        os.remove(p)
+                        out += p == dst
+            continue
+        elif picks:
+            rel = claude_pick(m["id"])
+            if rel is None:
+                print("leave %s drawn in code (%s)" % (m["id"], CLAUDE_LEFT_IN_CODE[m["id"]]))
+                continue
+        else:
+            continue
+        src = os.path.join(BD, rel)
+        print(("would copy" if dry else "copy"), os.path.relpath(src, ROOT), "->", os.path.relpath(dst, ROOT),
+              "" if verdict == "accept" else "(Claude's pick)")
         if not dry and os.path.exists(src):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(src, dst)
             n += 1
-    print("installed %d" % n)
+    print("installed %d, taken out %d" % (n, out))
 
 
 def ludo(ids, force=False):
@@ -260,7 +332,7 @@ def main(argv):
         print("%d pictures: about %.1f credits (an image 0.5, its cut-out 0.5)" % (n, n * 1.0))
         return
     if "--install" in argv:
-        install("--dry-run" in argv)
+        install("--dry-run" in argv, "--picks" in argv)
         return
     if "--regen" in argv:
         regen()
@@ -268,6 +340,18 @@ def main(argv):
     if "--batch" in argv:
         write_batch()
         return
+    if "--edit" in argv:
+        ## an image edit of the nearest take (EDITS): the newest take kept beside it as the earlier one it was made from
+        for mid in only:
+            ed = EDITS[mid]
+            src = raw_of(mid)
+            keep = os.path.join(ROOT, RAW, "%s.v%d.png" % (mid, ed["from"]))
+            if src and not os.path.exists(keep):
+                shutil.copyfile(src, keep)
+        write_manifest()
+        rc = ludo(["v27r_medal_" + mid for mid in only])
+        write_batch()
+        sys.exit(rc)
     if "--redo" in argv:
         ## a new take of each named decoration at its new version (VERSIONS), its first take kept beside it
         for mid in only:

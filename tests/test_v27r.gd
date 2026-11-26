@@ -13,6 +13,7 @@ const Session := preload("res://game/core/session.gd")
 const Career := preload("res://game/core/career.gd")
 const Chronicle := preload("res://game/ui/chronicle.gd")
 const Hash := preload("res://engine/hash.gd")
+const Medal := preload("res://game/ui/medal.gd")
 
 var _path := "" ## a career file for this run alone
 
@@ -24,6 +25,7 @@ func run(report: Callable, tree: SceneTree) -> void:
 	_fenced(report, tree)
 	_ranks(report)
 	_decorations(report)
+	_pictures(report)
 	_real_war(report, tree)
 	_tables(report, tree)
 	_words(report, tree)
@@ -240,6 +242,43 @@ func _decorations(report: Callable) -> void:
 		ids[m["id"]] = true
 	report.call(all_seen and Career.MEDALS.size() == 29, "every one of the %d decorations has its condition tested here" % Career.MEDALS.size())
 	report.call(words_ok, "and each has a name, what it was for, a hint for its empty place, and a ribbon, a metal and a shape to be drawn by")
+
+
+func _pictures(report: Callable) -> void:
+	## v2.7: each decoration as its picture where one is installed (assets/medals/<id>.webp), as its drawing in code
+	## where not; one not yet won is its shadow either way
+	var pictured := 0
+	var agree := true
+	for spec in Career.MEDALS:
+		var mid: String = str(spec["id"])
+		var md: Control = Medal.new()
+		md.setup(mid)
+		var has: bool = ResourceLoader.exists(Medal.ART % mid)
+		agree = agree and md.pictured() == has
+		pictured += 1 if has else 0
+		md.free()
+	report.call(agree, "each decoration is its picture where one is installed, its drawing where not (%d of %d pictured)" % [pictured, Career.MEDALS.size()])
+	var stray: Array = []
+	for f in DirAccess.get_files_at("res://assets/medals"):
+		if f.ends_with(".webp") and Career.medal(f.get_basename()).is_empty():
+			stray.append(f)
+	report.call(stray.is_empty(), "every picture installed is a decoration's (%s)" % (", ".join(PackedStringArray(stray)) if stray else "none stray"))
+	var road: Control = Medal.new()
+	road.setup("", true, 1, {"ribbon": ["1f3558", "d9b45a"], "metal": "silver", "shape": "star", "device": "flag"})
+	report.call(not road.pictured(), "a medal with no picture of its own (a posting's) is drawn")
+	road.free()
+	var shade_ok := true
+	for mid in ["ribbon", "reprieve"]:
+		for won in [true, false]:
+			var m2: Control = Medal.new()
+			m2.setup(mid, won)
+			shade_ok = shade_ok and m2.self_modulate == (Color.WHITE if won else Medal.SHADOW)
+			m2.free()
+	var drawn: Control = Medal.new()
+	drawn.setup("", false, 1, {"ribbon": ["1f3558"], "metal": "gold", "shape": "disc", "device": "star"})
+	shade_ok = shade_ok and drawn.self_modulate == Medal.SHADOW
+	drawn.free()
+	report.call(shade_ok, "one not yet won is its shadow, a picture's and a drawing's in the same shade")
 
 
 func _rivals(ais: Array) -> Array:

@@ -12,9 +12,10 @@ Nothing committed. Test file for the runner: `tests/test_v27r.gd` (already regis
 | M3 | The ending as a ceremony, with the director's four review findings | **in** |
 | M4 | The map played back (`chronicle.gd`'s film) | **in** |
 | M5 | The service record screen (contract 4's door) | **in** |
-| M6 | Medal pictures as review batch `v27r_medals` | **in**: 29 pictures (The Reprieve at M8, two takes), and three made again; **34.0 credits** in all (3,030.7 → 2,996.7); nothing installed |
+| M6 | Medal pictures as review batch `v27r_medals` | **in**: 29 pictures (The Reprieve at M8, two takes), and three made again; **34.0 credits** in all (3,030.7 → 2,996.7) |
 | M7 | The tour lane's request: a posting's terms, a medal earned in a war lost leads, Back to the Road first | **in** |
 | M8 | The rules lane's M2: a Capital war and Secret orders, each won by a claim held through a round, in the ending's words, the chronicle, the playback and the record; The Reprieve | **in** |
+| M9 | Alex's word, "Install Claude's picks, I review after": a picture for each of the 29 installed, two of them image edits; his review table left undecided | **in**: 2.0 credits (2,996.7 → 2,994.7); the lane's total **36.0** |
 
 ## What's built
 
@@ -98,7 +99,9 @@ fought, newest first, with the decorations each earned. Esc or Back to the title
 **Medals drawn in code** (`game/ui/medal.gd`): a ribbon in its stripes from a bar, a body in its metal
 (gold, silver, bronze, blued iron) and shape (disc, cross pattée, star, shield, laurel), its device struck on its
 face (28 devices, from a key to a spyglass and a cracked seal), a glint for the pinning. A picture at `assets/medals/<id>.webp`
-replaces it once installed. Unwon: its outline.
+replaces it once installed (**all 29 are, since M9**: the drawing is the fallback for one Alex rejects, and the posting's
+medal, which has no picture). **Unwon: its shadow, the same shade for a picture and a drawing** (`self_modulate`), so
+one falling back to its drawing doesn't stand out in the case as a wire outline among shadows.
 
 ## Contract 3 as built (`res://game/core/career.gd`)
 
@@ -211,26 +214,42 @@ winner who led from the first round; the first blow; a single round's sweep; the
 high-water mark; a big set of cards; the ending, by how it was won. Each line has two turns of phrase where it
 recurs, picked by the war's seed: the same war reads the same every time.
 
-## The medal pictures (for Alex's verdicts)
+## The medal pictures (installed as Claude's picks; Alex reviews after)
 
 Batch `v27r_medals` in the review table (`Review Table.command`, or `python tools/review/review.py serve --open`),
 29 items in two groups (decorations, trophies). Each is a hand-painted decoration on its ribbon, cut out, set on
-a 2:3 transparent canvas (`assets/medals/<id>.webp`, 256×384). **Install accepted** copies the kept ones in: the
-case, the shelf and the plate then show the picture instead of the drawing. **Redo rejected** folds the note into
-the prompt (about 1 credit each). My look at the contact sheet, not a verdict: the metals, ribbons and framing are
-right throughout; three devices drifted in the first takes, and were made again into the same batch (the
-director's call, 4.0 credits: 3,002.7 → 2,998.7), each with its earlier takes beside it to choose between:
-- **The Reprieve** (M8, 2.0 credits: 2,998.7 → 2,996.7): take A drew the cross and its five-stripe ribbon and left
-  the centre a plain boss; **take B** has a red wax seal with a crown on the cross's centre, but the crack didn't
-  come through. If both are rejected, an image edit of take B that cracks the seal is the next step.
-- **The Honest Die**: take A was a button with five holes; **take B** is a die, a cube with its pips. Fixed.
-- **The Wanderer's Compass**: take A was a plain star; **take B** has the compass rose on a boss at its centre. Fixed.
-- **The Broken Sword**: takes A and B drew the sword whole, though asked for it "broken in two" and "snapped in
-  two"; **take C** asked for a hilt with only a jagged stump of blade and drew a shorter blade, which may read as
-  a dagger. If all three are rejected, the next step is an image edit of one take that snaps its blade.
-The device words now say the shape the eye must find (`DEVICES` in the script). Install copies the take chosen.
+a 2:3 transparent canvas (`assets/medals/<id>.webp`, 256×384). **The batch lives in this worktree's `review/`
+(gitignored)**: to review it in the main checkout's table, copy `review/v27r_medals/` across whole (its `raw/` and
+`.takes/` with it).
+
+**M9, at Alex's word ("Install Claude's picks, I review after"):** every one of the 29 is installed as my pick,
+through the batch's own install step: `python tools/ludo/v27r_content.py --install --picks`. **His review table is
+left as it was, every item undecided**: no verdict is written for him. Each item's text says it's my pick (and why,
+where it's worth a second look), and the picked take's chip says "Claude's pick". **His verdicts win**: the table's
+**Install accepted** installs the take he accepts, takes out one he rejects (picture and `.import`: the decoration
+goes back to its drawing), and leaves my pick where he hasn't decided. **Redo rejected** folds his note into the prompt
+(about 1 credit each).
+
+What I picked, and what to look at twice:
+- **25 are the only take there is**, and each shows its device in its metal and shape. Two to look at twice: **The Long
+  Service Stripe**'s ring has twelve stars, not ten; **The Commodore's Pennant** is a chequered flag on a staff more
+  than a long pennant on a mast (the weakest pick: it is near The Campaign Ribbon's flag).
+- **The Honest Die: take B** (take A was a button with five holes). **The Wanderer's Compass: take B** (take A a plain
+  star).
+- **The Broken Sword: take D, an image edit of take C.** Takes A to C drew the blade whole, asked three ways. **The
+  Reprieve: take C, an image edit of take B**, whose seal had no crack. I first left those two drawn in code, and the
+  case read badly: the earned Broken Sword was a flat drawing among paintings, repeated down the wars-fought list, and
+  the unwon Reprieve a wire outline among shadows. Both looked like mistakes. So each became one image edit of its
+  nearest take (`EDITS`, `--edit <id>`), 1.0 credit each (2,996.7 → 2,994.7): the blade snapped with its point
+  standing apart (a little past the shield's rim), and the seal cracked across (thin at the case's size). The
+  drawing stays as the fallback, now shaded like a picture when unwon (above).
+Every earlier take is kept in the batch beside the one picked: `review/v27r_medals/medals/.takes/`, `raw/`.
+**One medal is still drawn: a posting's** (bronze, silver or gold, on the ending's shelf in a war on the Marshal's
+Road, `03b_posting_*`). Beside the painted decorations it reads flatter, though at its size not as a mistake. It has
+no picture because how a posting's medal looks is shared with the Road's own screen (the tour lane's); three
+pictures (about 3 credits) are the director's call, made with that screen in view.
 Regenerate: `python tools/ludo/v27r_content.py --make` (only what's missing), `--redo <id> …` (a new take, the
-earlier ones kept), `--cost` first.
+earlier ones kept), `--edit <id>` (an image edit of its nearest take), `--cost` first.
 
 ## Calls made
 
@@ -262,6 +281,11 @@ earlier ones kept), `--cost` first.
   orders, ten lines don't fit, and the claim and the ending are the ones to see.
 - **Medal pictures**: 28 at 1 credit each into `v27r_medals`, by `docs/PROMPTING.md` (the whole object in frame
   with margin, said positively, numerals described as things since generated letters come out garbled).
+- **Claude's picks installed without a verdict in Alex's table** (M9): his word was to install my picks and review
+  after, so the review table stays his to decide. A `--picks` switch on the batch's install step installs them,
+  and a rejection now takes a picture out, so his review can overturn any pick with the table's own button.
+- **No decoration left drawn among the paintings**: the mixed case read as a mistake, so the two without a right take
+  became image edits of their nearest takes, and an unwon drawing is now a shadow like an unwon picture.
 
 ## What I need from other lanes
 
@@ -279,13 +303,18 @@ earlier ones kept), `--cost` first.
 
 ## Evidence
 
-- `tests/test_v27r.gd` under `tools/test_one.gd`: **94 passed, 0 failed**, no `SCRIPT ERROR`, on the rules lane's
+- `tests/test_v27r.gd` under `tools/test_one.gd`: **98 passed, 0 failed**, no `SCRIPT ERROR`, on the rules lane's
   M2 files (copied from `v27`) and the tour lane's. (One more without `tour.gd`: "with no Road in the build, 70
   merit is the baton" only runs when the Road isn't there.) M8's: twelve Capital wars and twelve Secret orders wars
   on the Known World (four AI seats) read back: the claim in the sentence, the claim told (and the claim broken,
   where a war broke one), no court fleeing in a Capital war, its crowns counted from the story, every order opened,
-  and the three older ways each in a sentence that names the winner; The Reprieve's condition; 29 decorations.
-- Probe `v27r` (`./scripts/probes.sh v27r`): **98 facts, 0 failed**, no `SCRIPT ERROR`, 19 shots. M8 adds a
+  and the three older ways each in a sentence that names the winner; The Reprieve's condition; 29 decorations. M9's:
+  each decoration is its picture exactly where one is installed (29 of 29), no picture installed that isn't a
+  decoration's, a medal with no picture of its own (a posting's) drawn, and one not yet won the same shadow for a
+  picture and a drawing.
+- Probe `v27r` (`./scripts/probes.sh v27r`): **104 facts, 0 failed**, no `SCRIPT ERROR`, 19 shots. M9 adds, at 1440
+  and at Large: the case, the plate and the ending's shelf each showing every decoration as its picture exactly where
+  one is installed (29 of 29 in the case), the ones not won in shadow. M8 adds a
   Capital war (seed 72: Hask claimed it with three of the four crowns in round 5 and held all four through round 6)
   and a Secret orders war (seed 91: Hask's twelve lands from round 7 through round 8, Quill's order done the same
   round), each played by the commanders and shown with Dad's chair handed back, at 1440 and at Large: the claim in
@@ -304,11 +333,13 @@ earlier ones kept), `--cost` first.
   shelf showing what fits and counting the rest; after the tutorial "Now a real war" first; a posting's three
   terms ticked; a medal earned in a war lost leading; the playback playing on its own, the reel taking a click,
   every line on its round, the last round the world the war ended on, no leftover flourishes after a drag; the
-  service record's rank, case of 28, six commanders and the war in the list; the player's own career and Road
+  service record's rank, case of 29, six commanders and the war in the list; the player's own career and Road
   untouched.
   Looked at: `02_ending_1440/large`, `03_tutorial_ending_large`, `03b_posting_1440/large`, `04_played_back_1440/large`,
   `05_record_1440/large`, `06_seasoned_1440/large`, `08_capital_war_1440/large/played_back`,
-  `09_secret_orders_1440/large/played_back`, `reprieve_two_takes`.
+  `09_secret_orders_1440/large/played_back`, `reprieve_two_takes`; at M9 every shot again with the pictures in, and
+  `m9_picks` (the 29 as installed), `m9_edits` (the two edits beside their takes), `m9_mixed_case` (the case as it
+  read with two left in code, for the record).
 - **The see-through tutorial shot (the director's question) was the probe's:** it was taken a third of a second
   into the ending's 0.6 s fade-in. `finish()` now settles the fade with the rest of the ceremony (a click mid-fade
   does too), and the probe takes every ending shot settled, with the fact above.
@@ -324,7 +355,10 @@ Added: `game/core/career.gd`, `game/ui/chronicle.gd`, `game/ui/medal.gd`, `game/
 `tests/test_v27r.gd`, `tools/shots/v27r.gd`, `tools/ludo/v27r_content.py`, `docs/v27/record.md`,
 `docs/v27/record_shots/` (screenshots, for looking at: the director's call whether they're committed).
 Changed: `game/ui/game_over.gd`. Written by the Ludo runs: `tools/ludo/manifest.json` (29 `v27r_medal_*`
-entries; `honest_die`, `compass` and `reprieve` at v2, `broken_sword` at v3), `assets/ludo_ledger.json`.
+entries; `honest_die` and `compass` at v2; `reprieve` at v3 and `broken_sword` at v4, both `edit` now), `assets/ludo_ledger.json`.
+**Installed at M9 (new, to carry): `assets/medals/`, 29 `<id>.webp` (553,794 bytes, 16 to 24 KB each, 256×384) and
+their 29 `<id>.webp.import` (27,620 bytes)**, written by `--install --picks` and Godot's import. The import's
+rewrites of other `.import` files and the `.uid` files it added were put back: none are carried.
 Copied in, not mine (the director's, the rules lane's and the tour lane's): `game/tour/tour.gd`, `game/tour/trial.gd`,
 `engine/types.gd`, `engine/income.gd`, `engine/setup.gd`, `engine/story.gd`, and at M8 `engine/ai.gd`,
 `engine/autoplay.gd`, `engine/map.gd`, `engine/resolve.gd`, `engine/telemetry.gd`, `engine/victory.gd`,
@@ -333,7 +367,8 @@ Copied in, not mine (the director's, the rules lane's and the tour lane's): `gam
 
 ## Waiting on
 
-- Nothing. Alex's verdicts on `v27r_medals` (29 items now, The Reprieve's two takes among them) are his.
+- Nothing. Alex's review of `v27r_medals` after the fact: all 29 installed as my picks, every item undecided in his
+  table, and any verdict he gives wins at the next Install accepted.
 
 ## What to poke at
 
@@ -353,8 +388,8 @@ Copied in, not mine (the director's, the rules lane's and the tour lane's): `gam
 > Battles won, and whether the dice were kind or cruel), and the tutorial's are shorter. Beside the chart, the war
 > told in six to ten lines (the round it swung, the capital that fell, the walk-in, who broke whom), and the map
 > played back round by round, the lands changing colour as they changed hands, with a reel to scrub along.
-> Then what it leaves behind: a **service record** (from the title), a rank that climbs from Ensign to Marshal, 28
-> decorations pinned on when a war earns them (The Latchkey, The Forlorn Hope, The Restoration Cross, a trophy off
+> Then what it leaves behind: a **service record** (from the title), a rank that climbs from Ensign to Marshal, 29
+> hand-painted decorations pinned on when a war earns them (The Latchkey, The Forlorn Hope, The Restoration Cross, a trophy off
 > each commander…), and the score against each of the six. A Capital war's ending names who holds each crown and
 > how the claim stood; a Secret orders war's opens every commander's orders; the chronicle and the playback mark the
 > claims made and broken, and breaking one earns The Reprieve. A Rematch on the same lands; after the tutorial, "Now a

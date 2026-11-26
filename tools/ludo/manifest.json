@@ -10149,15 +10149,13 @@
   },
   {
    "id": "v27r_medal_broken_sword",
-   "kind": "image",
-   "type": "item-icon",
-   "art_style": "Hand-Painted",
-   "aspect": "ar_3_4",
-   "style": false,
+   "kind": "edit",
+   "from_file": "review/v27r_medals/raw/broken_sword.v3.png",
+   "prompt": "Break the sabre on the shield in two: its blade snapped clean through halfway up, the lower half still on the hilt and ending in a jagged break, the upper half with the point lying a little apart and tilted, a clear gap of plain silver shield between the two jagged ends. Keep everything else exactly as it is: the hilt and its guard, the shield, the ribbon, the bar, the light and the painted style.",
+   "augment": false,
    "cutout": true,
    "out": "review/v27r_medals/raw/broken_sword",
-   "prompt": "A single Napoleonic-era military decoration, as awarded to an officer around 1805: a small heater shield with a raised border in bright silver, hanging from a short folded silk ribbon crimson with a broad steel grey stripe down its middle, with a small metal bar at the ribbon's top. Raised on its face: the hilt of a sword pointing upward with only a short jagged stump of blade left above its guard, the rest of the blade broken away, crisply struck. Seen straight on, upright and centred, the whole decoration and its ribbon in frame with generous empty margin on every side, on a plain flat white background. Rich hand-painted detail, soft light from the upper left glinting on the metal, a slight wear on the edges, the colours deep and true.",
-   "v": 3
+   "v": 4
   },
   {
    "id": "v27r_medal_hairs_breadth",
@@ -10233,15 +10231,13 @@
   },
   {
    "id": "v27r_medal_reprieve",
-   "kind": "image",
-   "type": "item-icon",
-   "art_style": "Hand-Painted",
-   "aspect": "ar_3_4",
-   "style": false,
+   "kind": "edit",
+   "from_file": "review/v27r_medals/raw/reprieve.v2.png",
+   "prompt": "Crack the red wax seal at the centre of the cross: one bold jagged black crack running right across the seal from edge to edge, splitting it into two pieces with a thin dark gap between them, the crown on it cut through. Keep everything else exactly as it is: the silver cross, the ribbon, the bar, the light and the painted style.",
+   "augment": false,
    "cutout": true,
    "out": "review/v27r_medals/raw/reprieve",
-   "prompt": "A single Napoleonic-era military decoration, as awarded to an officer around 1805: a cross patt\u00e9e, its four arms widening to their ends in bright silver, hanging from a short folded silk ribbon striped steel grey, crimson, ivory, crimson and steel grey, with a small metal bar at the ribbon's top. Raised on its face: at the very centre, a raised disc of deep red sealing wax stamped with a small crown, broken by one jagged black crack running across it from edge to edge, crisply struck. Seen straight on, upright and centred, the whole decoration and its ribbon in frame with generous empty margin on every side, on a plain flat white background. Rich hand-painted detail, soft light from the upper left glinting on the metal, a slight wear on the edges, the colours deep and true.",
-   "v": 2
+   "v": 3
   },
   {
    "id": "v27r_medal_triple_laurel",
