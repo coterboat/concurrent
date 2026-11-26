@@ -299,6 +299,11 @@ func _conditions(report: Callable, tree: SceneTree) -> void:
 	(s.history[2] as Dictionary)["own"] = {"beacon": other, "ridge": "red", "mill": "red"}
 	report.call(int((s.history[2] as Dictionary)["round"]) == 2 and not Tour._holds(["region_from", "northshore", 2], s) and Tour._holds(["region_from", "northshore", 3], s),
 		"a region kept from a round on: lost in round 2, it wasn't kept from round 2, but was from round 3")
+	## RV-009 F4: "from the seventh round to the end" needs a seventh round. A war won sooner, the region held all
+	## through it, hasn't held it from a round it never reached
+	var last: int = Tour.rounds_played(s)
+	report.call(Tour._holds(["region_from", "northshore", last], s) and not Tour._holds(["region_from", "northshore", last + 1], s),
+		"a region held from round %d to the end counts; from round %d, a round the war never reached, it doesn't" % [last, last + 1])
 	s.world.set_hex("beacon", other, 1)
 	report.call(not Tour._holds(["region_from", "northshore", 3], s), "...and not if it's lost at the end")
 	s.world.set_hex("ridge", other, 1)
@@ -325,6 +330,22 @@ func _conditions(report: Callable, tree: SceneTree) -> void:
 		(snap as Dictionary)["own"] = {"gate": "red"}
 	report.call(Tour._holds(["kept", "gate"], s) and Tour._holds(["alive"], s) and Tour._holds(["out", 0], s) and not Tour._holds(["order"], s),
 		"and one that never did was (and a war without secret orders never carries one out)")
+	## RV-009 F1: "put one of them out" means by our own hand. A rival who fell to another commander (the story's
+	## "out" fact says who did it) doesn't count; one who fell to us does, once however often it's told
+	(s.world.players[other] as Types.PlayerState).alive = false
+	for snap in s.history:
+		(snap as Dictionary)["story"] = []
+	(s.history[2] as Dictionary)["story"] = [{"kind": "out", "from": other, "by": "green", "land": "harbor"}]
+	report.call(not Tour._holds(["out", 1], s), "a rival put out by another commander's hand isn't ours to count")
+	(s.history[2] as Dictionary)["story"] = [{"kind": "out", "from": other, "by": "red", "land": "harbor"}]
+	(s.history[3] as Dictionary)["story"] = [{"kind": "out", "from": other, "by": "red", "land": "harbor"}]
+	report.call(Tour._holds(["out", 1], s) and not Tour._holds(["out", 2], s), "one put out by ours is one, however often the story tells it")
+	(s.history[2] as Dictionary)["story"] = [{"kind": "out", "from": "red", "by": "red", "land": "harbor"}]
+	(s.history[3] as Dictionary)["story"] = []
+	report.call(not Tour._holds(["out", 1], s), "and we never count ourselves")
+	(s.world.players[other] as Types.PlayerState).alive = true
+	for snap in s.history:
+		(snap as Dictionary)["story"] = []
 	## an order is judged by the session's answer, whatever the build: none, half done, done, and a count of nought
 	report.call(Tour._order_done({}) == false and Tour._order_done({"done": 1, "of": 2}) == false and Tour._order_done({"done": 2, "of": 2}) == true and Tour._order_done({"done": 0, "of": 0}) == false,
 		"a secret order counts only when the session says it's done (done == of, of > 0)")
@@ -355,6 +376,7 @@ func _progress(report: Callable, tree: SceneTree) -> void:
 	var prog: Dictionary = Tour.progress()
 	report.call(str(prog[ids[0]]["medal"]) == "bronze" and int(prog[ids[0]]["rounds"]) == rounds and int(prog[ids[0]]["tries"]) == 1 and int(prog[ids[0]]["wins"]) == 1 and FileAccess.file_exists(Tour.PATH) and not FileAccess.file_exists(Tour.PATH + ".part"),
 		"and it's kept: written whole, nothing left beside it (%s)" % str(prog[ids[0]]))
+	report.call(bool(r.get("counted", false)) and not bool(r.get("unsaved", false)), "and the ending is told it was counted (RV-009 F2)")
 	var again: Dictionary = Tour.war_ended(s)
 	report.call(again == r and int(Tour.progress()[ids[0]]["tries"]) == 1, "asked again about the same war, the Road answers the same and counts nothing twice")
 	report.call(Tour.fresh() == r, "the Road has the war's result to show when it's next opened")
@@ -377,6 +399,18 @@ func _progress(report: Callable, tree: SceneTree) -> void:
 	r = Tour.war_ended(s)
 	prog = Tour.progress()
 	report.call(str(r["medal"]) == "" and not bool(r["won"]) and str(r["best"]) == "gold" and int(prog[ids[0]]["tries"]) == 4 and int(prog[ids[0]]["wins"]) == 3, "a war lost is a try and no more (%d tries, %d won)" % [int(prog[ids[0]]["tries"]), int(prog[ids[0]]["wins"])])
+	## RV-009 F2: a Road that can't be written says so. The medal is still told, but not as counted, and the file
+	## that was there stands as it was (here: a folder that isn't there, so the file can't even be opened)
+	var path_was: String = Tour.PATH
+	var kept_was: Dictionary = Tour.progress()
+	Tour.PATH = "user://v27t_no_such_folder/tour.json"
+	s.war_id = "test-war-unwritable"
+	s.winner = "red"
+	r = Tour.war_ended(s)
+	Tour.PATH = path_was
+	report.call(str(r["medal"]) != "" and not bool(r.get("counted", true)) and bool(r.get("unsaved", false)) and Tour.progress() == kept_was,
+		"a Road that can't be written says so: the %s medal told, not counted, and the file as it was" % str(r["medal"]))
+	s.winner = "blue"
 	## a medal earned in a war lost (holding a pass): "won" says the war, "medal" the medal
 	if Tour.playable(Tour.posting("highford")):
 		var hold: Node = _war(tree, "highford", "veteran", 2701)

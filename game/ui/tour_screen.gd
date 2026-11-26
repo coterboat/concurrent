@@ -373,6 +373,16 @@ func _chart(p: Dictionary) -> Control:
 						keys.append(str(t))
 				if labels.is_empty():
 					labels.append(["region", str(c[1]), str(m.region_names.get(str(c[1]), str(c[1])))])
+	## and every land the briefing names that isn't written yet (Lowmeadow, where the Commodore has massed; Camp
+	## Hale), in cream: named on the page, so found on the sketch, but not what the medals ask for
+	var brief_words: String = str(p.get("brief", ""))
+	for t in m.territory_ids():
+		var nm: String = m.get_territory(str(t)).display_name
+		var written := false
+		for lb in labels:
+			written = written or (str(lb[0]) == "land" and str(lb[1]) == str(t))
+		if not written and _names(brief_words, nm.substr(4) if nm.begins_with("The ") else nm):
+			labels.append(["land", str(t), nm, "named"])
 	var sketch: Control = Sketch.new()
 	sketch.setup(m, world, keys, labels, str(p["id"]))
 	frame.add_child(sketch)
@@ -381,6 +391,20 @@ func _chart(p: Dictionary) -> Control:
 		frame.self_modulate.a = 1.0 if sketch.visible else 0.0) ## (and no empty box where it stood)
 	chart = sketch
 	return frame
+
+
+static func _names(text: String, name: String) -> bool:
+	## does `text` name `name` as a word of its own (case and all: "Camp Hale", not "a gate" for The Gate)?
+	if name.length() < 3:
+		return false
+	var at := text.find(name)
+	while at >= 0:
+		var before: String = text[at - 1] if at > 0 else " "
+		var after: String = text[at + name.length()] if at + name.length() < text.length() else " "
+		if not (before.to_lower() != before.to_upper() or after.to_lower() != after.to_upper()):
+			return true
+		at = text.find(name, at + 1)
+	return false
 
 
 func _sealed_page() -> void:

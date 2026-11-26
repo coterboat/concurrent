@@ -78,7 +78,9 @@ seat; the medals counted, and how often each condition held in the wars won and 
 - `Tour.war_ended(session) -> {"posting", "name", "medal", "was", "next"}` as the plan says, plus `"best"` (held
   now), `"won"` (**the war itself**: Highford and the Crown give a medal in a war lost), `"rounds"`, `"opened"`
   (postings whose seals this war broke), `"baton"` (this war finished the Road), `"terms"` (`[{"medal", "text",
-  "met"}]`, for the ceremony to tick off). `{}` for a war that isn't a posting.
+  "met"}]`, for the ceremony to tick off), `"counted"` (written to the Road: true only once `tour.json` has really
+  been replaced, as the career's `counted`) and, only when the write was tried and failed, `"unsaved": true` (the
+  ending can say the medal wasn't kept; RV-009 F2). `{}` for a war that isn't a posting.
 - Also: `Tour.medals(prog)`, `Tour.baton(prog)`, `Tour.open_ids(prog)`, `Tour.next_id(prog, after)`,
   `Tour.config_for(id, name, face)`, `Tour.brief(config)` (the posting a war is, for the pause menu or an objective
   card: number, name, task, briefing, the medals' words), `Tour.judge(session)`, `Tour.fresh()`/`seen()`,
@@ -198,7 +200,7 @@ brains=recruit,veteran,general` (`income=you:1` tries a handicap, `rivals=`, `ma
 | VII Sealed Orders | Isles, Imre and Quill, Secret Orders, **+1 for us** | 27% | 43% | won by the orders (a claim held) 27 / 27%; the Vane held 20 / 20% |
 | VIII A Third of the Map | fixed start, Varek's twenty lands thin, +2 us / -3 him | 30% | 67% | twenty lands at the end 3 / 33%; his capital 7 / 30% |
 | IX The Crown Besieged | fixed start, the four in a pact, **+1 for us** | win 20% | win 10% | the Throne held at the end 53 / 37%; never lost 43 / 17%; the whole Crown and the war 20 / 7% |
-| X The Marshal's Baton | Breckenridge and Vail, Varek, Ysolde, Imre, even (44 wars) | 23% | 25% | a commander put out: 57 / 45%; two put out: 5 / 5% |
+| X The Marshal's Baton | Breckenridge and Vail, Varek, Ysolde, Imre, even (44 wars) | 23% | 25% | a commander put out by our hand: 16 / 14% (70 / 36% of the wars won); two: 2 / 2%. Medals: silver 14 / 7%, gold 2 / 2% (RV-009 F1: it had counted rivals put out by anyone, 57 / 45%) |
 
 **The last bench (11-26), against the one before it (11-25, when every war had the draft by lot and the
 grudges):** nothing left its band, so nothing was changed. The wars for domination (I, II, III, VI, X, and the
@@ -346,6 +348,33 @@ your picks") and it accepts the nine and runs `--install`, or he accepts them in
 and presses "Put accepted in the game". Either way each lands as `assets/voice/advisor/tour_<id>.mp3`; then
 `--headless --import` writes their `.import` files, and probe `v27t` checks the Road reads the nine and leaves
 the Third silent.
+
+## The outside review, RV-009 (11-26)
+
+Codex's round RV-009 (`docs/reviews/inbox/RV-009-codex.md` in `v27`) and the fresh-eyes pre-walk. Tests for F1 and
+F4 were watched failing first (three facts on the old judge), then the judge fixed.
+
+- **F1, the summit's medals counted rivals anyone put out.** "Put one / two of them out" now counts the distinct
+  rivals whose "out" fact in the war's story (engine/story.gd: who fell, and who took his last land) says we did it.
+  A war without the story can't say, so it counts none. Re-judged on the same 44 wars: put out by our hand 16 / 14%
+  of all wars (70 / 36% of the wars won), where the old count gave 57 / 45%. Silver 14 / 7%, gold 2 / 2%: still
+  there to earn, gold the Road's rarest, so the medals stand as written.
+- **F4, the Ledger's gold for a war won before round 7.** "From the seventh round to the end" now needs round 7
+  to have been played. Re-judged on the same 60 wars: unchanged (gold 13 / 10%; none of them was won that soon with
+  the Heartlands held), but the medal now means what it says.
+- **F2, a save that fails was silent.** `Tour._write` says whether it wrote (1), wasn't asked to (0: a test, a
+  probe) or failed (-1: the folder can't be written, the rename failed), and `war_ended` reports `counted` and, on a
+  failure, `unsaved`; the file that was there stands. Tested with the Road pointed at a folder that isn't there. The
+  career's own writer (career.gd:159) is the record lane's.
+- **F3, the ending works out the rank before the Road is written** (game_over.gd, the record lane's). Nothing new
+  is needed from Tour: the career reads the Road live, so if the ending calls `Tour.war_ended` first it should take
+  `Career.rank()` beforehand for the rank before the war. A `Tour.progress_before(result)` can be added if they'd
+  rather.
+- **Pre-walk: the sketches.** A sealed posting has no sketch (its page is under seal); the blank ones were open
+  postings whose lands are claimed when the war begins (I, II, V, VI, X), plain paper on grey. Each region of the
+  ground is now washed in a muted tone of its own (`tour_chart.gd` `TONES`). And every land a briefing names is
+  written on the sketch in cream (the prize stays gold): Lowmeadow on Highford's, Camp Hale on the summit's. Probe
+  facts for all three; the screenshots looked at.
 
 ## What to poke at
 

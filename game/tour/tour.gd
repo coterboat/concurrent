@@ -377,17 +377,23 @@ static func _read() -> Dictionary:
 	return json.data
 
 
-static func _write(data: Dictionary) -> void:
+static func _write(data: Dictionary) -> int:
+	## 1: written and in its place; 0: not written (not the player's own war: a test, a probe, a trial);
+	## -1: tried and failed (the folder can't be written, the disk is full), and the file that was there stands
 	if not writes():
-		return
+		return 0
 	data["version"] = VERSION
 	## written whole beside the file, then put in its place (as the save is, v2.5)
 	var part: String = PATH + ".part"
 	var f := FileAccess.open(part, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(data))
-		f.close()
-		DirAccess.rename_absolute(ProjectSettings.globalize_path(part), ProjectSettings.globalize_path(PATH))
+	if f == null:
+		return -1
+	f.store_string(JSON.stringify(data))
+	var bad: bool = f.get_error() != OK
+	f.close()
+	if bad:
+		return -1
+	return 1 if DirAccess.rename_absolute(ProjectSettings.globalize_path(part), ProjectSettings.globalize_path(PATH)) == OK else -1
 
 
 static func _progress_in(data: Dictionary) -> Dictionary:
@@ -537,8 +543,9 @@ static func _holds(c: Array, s: Node) -> bool:
 				if typeof(own) == TYPE_DICTIONARY and str((own as Dictionary).get(str(c[1]), YOU)) != YOU:
 					return false
 			return _owner(s, str(c[1])) == YOU
-		"region_from": ## a whole region ours at the end of every round from round n (the seam's holdings; without them, at the end)
-			if not MapLib.holds_region(s.world, s.map, YOU, str(c[1])):
+		"region_from": ## a whole region ours at the end of every round from round n (the seam's holdings; without them, at the end).
+			## Round n has to have been played: a war won before it never held the region "from round n" (RV-009 F4)
+			if rounds_played(s) < int(c[2]) or not MapLib.holds_region(s.world, s.map, YOU, str(c[1])):
 				return false
 			var members: PackedStringArray = MapLib.region_members(s.map, str(c[1]))
 			for snap in s.history:
@@ -549,13 +556,18 @@ static func _holds(c: Array, s: Node) -> bool:
 					if str((own2 as Dictionary).get(land, YOU)) != YOU:
 						return false
 			return true
-		"out": ## n rivals knocked out of the war
-			var gone := 0
-			for seat in s.seats:
-				var pid2: String = str(seat["id"])
-				if pid2 != YOU and not (s.world.players.has(pid2) and s.world.players[pid2].alive):
-					gone += 1
-			return gone >= int(c[1])
+		"out": ## n rivals put out of the war by our own hand: the story's "out" facts (engine/story.gd: who fell, and
+			## who took his last land), each rival counted once. One who fell to another commander isn't ours (RV-009 F1);
+			## a war without the story (a build before it) can't say, so it counts none
+			var ours := {}
+			for snap in s.history:
+				var story: Variant = (snap as Dictionary).get("story")
+				if typeof(story) != TYPE_ARRAY:
+					continue
+				for f in story:
+					if typeof(f) == TYPE_DICTIONARY and str(f.get("kind", "")) == "out" and str(f.get("by", "")) == YOU and str(f.get("from", "")) not in ["", YOU]:
+						ours[str(f["from"])] = true
+			return ours.size() >= int(c[1])
 		"how": ## won this way: "capitals" (by the crowns), "orders" (by the sealed orders), "domination", "conquest", "points" (the seam's outcome)
 			if str(s.winner) != YOU or not s.has_method("outcome"):
 				return false
@@ -599,7 +611,8 @@ static func war_ended(session: Node) -> Dictionary:
 	##   {"posting", "name", "medal" (this war's), "was" (held before), "next" (the posting to go on to),
 	##    "best" (held now), "won" (the war itself: a medal can be earned in a war lost, holding a pass),
 	##    "rounds", "opened": [ids whose seals this broke], "baton" (the Road
-	##    finished by this war), "terms": [{"medal", "text", "met"}]}
+	##    finished by this war), "terms": [{"medal", "text", "met"}], "counted" (written to the Road),
+	##    "unsaved" (only when the write was tried and failed: the ending can say the medal wasn't kept)}
 	## Empty when the war wasn't a posting. Asked again for the same war, it answers the same and
 	## counts nothing twice.
 	var j: Dictionary = judge(session)
@@ -644,8 +657,15 @@ static func war_ended(session: Node) -> Dictionary:
 		"baton": baton(after) and not baton(before), "terms": terms}
 	data["last"] = {"war": war, "result": result}
 	data["fresh"] = result ## what the Road hasn't shown yet: the medal set in its place, the seal broken
-	_write(data)
-	return result
+	## RV-009 F2: the ending is told whether the medal was kept. "counted": written to the Road; "unsaved": the
+	## write was tried and failed (a test or probe writes nothing, and is neither)
+	var saved: int = _write(data)
+	var out: Dictionary = result.duplicate()
+	out["counted"] = saved == 1
+	if saved < 0:
+		out["unsaved"] = true
+		push_warning("tour: the Road couldn't be written to %s; this war's result isn't kept" % PATH)
+	return out
 
 
 static func fresh() -> Dictionary:
@@ -655,9 +675,13 @@ static func fresh() -> Dictionary:
 
 
 static func _result(d: Dictionary) -> Dictionary:
-	## a result read back from the file is the one that was written (JSON keeps every number as a float)
+	## a result read back from the file is the one that was written (JSON keeps every number as a float), and
+	## counted: it's there
+	if d.is_empty():
+		return d ## (nothing to show stays nothing)
 	if d.has("rounds"):
 		d["rounds"] = int(d["rounds"])
+	d["counted"] = true
 	return d
 
 

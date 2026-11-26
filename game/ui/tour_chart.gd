@@ -1,8 +1,9 @@
 ## v2.7 a posting's sketch map, for its dispatch on the Road: the map's own land shapes (read from its
 ## data image, maps/art/<id>_data.png) washed in the colour of whoever holds each land when the war opens,
 ## the sea and the borders in ink, the land or region the posting is about outlined in gold and named, and
-## a crown on each capital already standing. An ordinary posting's lands are claimed when the war begins,
-## so its sketch shows the ground alone, with the posting's prize picked out.
+## a crown on each capital already standing, and any land the briefing names written in cream. An ordinary
+## posting's lands are claimed when the war begins, so its sketch shows the ground alone, each region in a
+## muted tone of its own, with the posting's prize picked out.
 extends Control
 
 const Style := preload("res://game/core/style.gd")
@@ -13,7 +14,12 @@ const SEA := Color(0.52, 0.58, 0.6)
 const PAPER := Color(0.86, 0.79, 0.63)
 const INK := Color(0.17, 0.12, 0.08)
 const GOLD := Color(0.96, 0.76, 0.26)
+const CREAM := Color(0.98, 0.93, 0.82) ## a land the briefing names, not the prize
 const WIDE := 300 ## the sketch's width in pixels, however big the map
+## RV-009 pre-walk: the ground alone was paper on grey, and read as a sketch not yet drawn. Its regions are washed
+## each in a muted tone of their own (ochre, sage, slate, rose, umber, olive), so the shape of the ground reads
+const TONES := [Color(0.80, 0.64, 0.38), Color(0.58, 0.68, 0.48), Color(0.56, 0.62, 0.72), Color(0.78, 0.56, 0.52),
+	Color(0.66, 0.54, 0.42), Color(0.72, 0.72, 0.46)]
 
 static var _cache := {} ## key -> {tex, art, size}
 
@@ -22,6 +28,7 @@ var world: Types.World ## who holds what as the war opens (an empty world: the g
 var keys: Array = [] ## the lands to pick out in gold
 var labels: Array = [] ## [["land" | "region", id, words]]: the prize named on the sketch
 var crowns := {} ## land -> the commander whose capital it is
+var tones := 0 ## the regions washed in tones of their own (a sketch of the ground alone; 0 when lands are held)
 var _tex: Texture2D
 var _art: RefCounted
 var _px := Vector2.ONE ## the sketch's pixels for one of the art's
@@ -47,6 +54,7 @@ func setup(p_map: Types.MapDef, p_world: Types.World, p_keys: Array, p_labels: A
 	_tex = e.get("tex")
 	_art = e.get("art")
 	_px = e.get("px", Vector2.ONE)
+	tones = int(e.get("tones", 0))
 	queue_redraw()
 
 
@@ -74,10 +82,20 @@ func _paint() -> Dictionary:
 			idx[y * w + x] = int(round(c.r * 255.0)) if coast >= 0.0 else -1
 	var colour := {}
 	var key_i := {}
+	var bare := true
+	for land in art.order:
+		bare = bare and owner_at(str(land)) == ""
+	var regions: Array = map.region_bonus.keys()
+	regions.sort()
+	var toned := {}
 	for i in art.order.size():
 		var land: String = art.order[i]
 		var who: String = owner_at(land)
 		var col: Color = PAPER.darkened(0.06) if who == "" else Style.seat_color(who).lerp(PAPER, 0.32)
+		var td: Types.TerritoryDef = map.get_territory(land)
+		if bare and td != null and regions.has(td.region):
+			col = PAPER.lerp(TONES[regions.find(td.region) % TONES.size()], 0.55)
+			toned[td.region] = true
 		colour[i] = col
 		if keys.has(land):
 			key_i[i] = true
@@ -99,7 +117,7 @@ func _paint() -> Dictionary:
 			elif r != i or d != i:
 				col = INK.lerp(col, 0.35) ## a border
 			out.set_pixel(x, y, col)
-	return {"tex": ImageTexture.create_from_image(out), "art": art, "px": Vector2(1.0 / step, 1.0 / step)}
+	return {"tex": ImageTexture.create_from_image(out), "art": art, "px": Vector2(1.0 / step, 1.0 / step), "tones": toned.size()}
 
 
 func _draw() -> void:
@@ -134,4 +152,4 @@ func _draw() -> void:
 		var tw: float = f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var pos := Vector2(clampf(c2.x - tw * 0.5, rect.position.x + 2.0, rect.end.x - tw - 2.0), c2.y - 12.0)
 		draw_string_outline(f, pos, words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.85))
-		draw_string(f, pos, words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GOLD.lightened(0.2))
+		draw_string(f, pos, words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, CREAM if lb.size() > 3 and str(lb[3]) == "named" else GOLD.lightened(0.2))

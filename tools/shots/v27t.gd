@@ -129,6 +129,9 @@ func _midway() -> void:
 		and (road_screen.dispatch.get_parent() as Control).get_global_rect().encloses(crect) and not crect.intersects(road_screen.take_button.get_global_rect()),
 		"Highford's page shows its map as the war opens, the pass ours and Lowmeadow the Commodore's, above the seal (%s)" % str(Rect2i(crect)))
 	p.ok(_says("2 commanders · 10 rounds · Standard rules · the lands already held"), "Highford's page says its lands are already held")
+	## RV-009 pre-walk: the briefing names Lowmeadow, so the sketch writes it (in cream: named, not the prize)
+	p.ok(ch.labels.has(["land", "highford", "Highford"]) and ch.labels.has(["land", "lowmeadow", "Lowmeadow", "named"]),
+		"Highford's sketch names the pass in gold and Lowmeadow, where the briefing says the Commodore has massed, in cream (%s)" % str(ch.labels))
 	await _snap("v27t_highford_page_1440")
 	road_screen.choose("third_of_map")
 	await p.frames(4)
@@ -142,7 +145,9 @@ func _midway() -> void:
 		for t in road_screen.chart.map.territory_ids():
 			if road_screen.chart.owner_at(str(t)) != "":
 				bare = false
-	p.ok(bare, "an ordinary posting's map shows the ground alone: its lands are claimed when the war begins")
+	p.ok(bare and int(road_screen.chart.tones) == road_screen.chart.map.region_bonus.size() and road_screen.chart.tones >= 2,
+		"an ordinary posting's map shows the ground alone (its lands are claimed when the war begins), each of its %d regions in a tone of its own" % int(road_screen.chart.tones))
+	await _snap("v27t_first_page_1440")
 	road_screen.choose("company_ledger")
 	await p.frames(4)
 	p.ok(road_screen.chart.keys.size() == 6 and road_screen.chart.labels == [["region", "heartlands", "The Heartlands"]], "the Ledger's sketch picks out the Heartlands in gold, and names them")
@@ -251,6 +256,13 @@ func _baton() -> void:
 	await _on(SCREENS[0])
 	await _open()
 	p.ok(road_screen.news.text.contains("the baton is yours") and road_screen.take_button.text == "Fight it again", "opened again it stands finished, every posting still there to better")
+	## RV-009 pre-walk: the summit's briefing names Camp Hale, so its sketch writes it, over the five regions' tones
+	road_screen.choose("baton")
+	await p.frames(4)
+	var cx: Control = road_screen.chart
+	p.ok(cx != null and cx.labels.has(["land", "camphale", "Camp Hale", "named"]) and int(cx.tones) == 5,
+		"the summit's sketch writes Camp Hale, the land its briefing names, on Breckenridge and Vail's five regions (%s)" % (str(cx.labels) if cx != null else "no sketch"))
+	await _snap("v27t_baton_page_1440")
 
 
 func _voices() -> void:
