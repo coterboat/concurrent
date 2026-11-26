@@ -419,11 +419,14 @@ func _setup() -> void:
 		said_crowns.append(SetupScreen.win_words({"victory": "capitals"}, "standard", n))
 	var cap_ok: bool = str(said_crowns[0]).contains("both crowns") and str(said_crowns[1]).contains("all three crowns") \
 		and str(said_crowns[2]).contains("three of the four crowns") and str(said_crowns[3]).contains("three of the five crowns")
-	cap_ok = cap_ok and said_crowns.all(func(s): return str(s).contains("hold them a round") and str(s).contains("one round to stop you") and str(s).contains("most crowns at the last round"))
+	cap_ok = cap_ok and said_crowns.all(func(s): return str(s).contains("hold them a round") and str(s).contains("one round to stop you") and str(s).contains("most crowns at the last round") and str(s).ends_with("80% of the map, or standing alone, still wins at once."))
 	var ord_words: String = SetupScreen.win_words({"victory": "orders"}, "standard", 4)
 	var endless: String = SetupScreen.win_words({"victory": "capitals"}, "conquest", 4)
-	p.ok(cap_ok and ord_words.contains("secret order") and ord_words.contains("keep it a round") and ord_words.contains("points at the last round")
-		and endless.contains("No round limit") and not endless.contains("last round") and SetupScreen.win_words({}, "conquest").contains("No round limit"),
+	## (the rules lane's RV-008: an order completed in the last round wins too, unless a claim has already stood its
+	## round; and the map ends every war first, whichever way it's won)
+	p.ok(cap_ok and ord_words.contains("secret order") and ord_words.contains("keep it a round") and ord_words.contains("In the last round, carrying it out is enough, unless a claim already stands. Otherwise points.")
+		and ord_words.ends_with("still wins at once.")
+		and endless.contains("No round limit") and not endless.contains("last round") and endless.ends_with("still wins at once.") and SetupScreen.win_words({}, "conquest").contains("No round limit"),
 		"and words for a Capital war, its crowns counted for the table (\"%s\"), Secret orders (\"%s\") and a war with no round limit (\"%s\")" % [said_crowns[2], ord_words, endless])
 	## the setup's count is the engine's (engine/victory.gd crowns_needed, on a world of n crowns)
 	if ResourceLoader.exists("res://engine/victory.gd"):
@@ -543,6 +546,12 @@ func _howto() -> void:
 		"Capital war: more than half the crowns (three at least, both in a duel) is a claim, held a round; else the most crowns")
 	p.ok(so.contains("claim") and so.contains("shown to the table") and so.contains("one round to break it") and so.contains("points decide") and not so.contains("road"),
 		"Secret orders: a completed order is a claim that shows it to the table, held a round; else points (and no road: a posting's order only)")
+	## (the rules lane's RV-008, the director's sentence: the map ends every war first; in Secret orders an order
+	## completed in the last round wins too, unless a claim has already stood its round)
+	var at_once := "whichever way to win you choose, taking four-fifths of the map, or being the last one standing, wins at once"
+	p.ok(cw.contains(at_once) and so.contains(at_once) and so.contains("an order completed in it wins too, unless someone's claim has already stood its round")
+		and not cw.contains("80% of the map or the last one standing still ends it"),
+		"both ways-to-win pages: four-fifths of the map, or the last one standing, wins at once whichever the way; Secret orders' last round, an order completed in it winning unless a claim has stood its round")
 	var road: String = words["The Marshal's Road"]
 	p.ok(road.contains("ten postings") and road.contains("bronze") and road.contains("Two are always open") and road.contains("baton"),
 		"the Marshal's Road: ten postings, three medals, two always open, the baton")
@@ -663,6 +672,18 @@ func _fits() -> void:
 		await _on_screen("%s: a Capital war of five (\"%s\")" % [tag, cw._win_line.text], "v27s_%s_setup_capital" % tag, cw)
 		p.ok(cw._win_line.get_visible_line_count() == cw._win_line.get_line_count() and cw._win_line.get_line_count() <= 3,
 			"%s: the \"To win\" line is whole, in %d lines" % [tag, cw._win_line.get_line_count()])
+		## and Secret orders' line, the longest the screen says (its last round, and the map ending any war)
+		var cap_rules: Dictionary = cw.rules
+		cw.rules = Rules.values_of("secret_orders")
+		cw._refresh_rules()
+		await p.frames(6)
+		var ord_seal: bool = main.get_viewport().get_visible_rect().encloses(cw.begin_button.get_global_rect())
+		p.ok(cw._win_line.text.contains("carrying it out is enough") and cw._win_line.get_visible_line_count() == cw._win_line.get_line_count() and cw._win_line.get_line_count() <= 3 and ord_seal,
+			"%s: Secret orders' \"To win\" line whole in %d lines, Begin the War on the screen (\"%s\")" % [tag, cw._win_line.get_line_count(), cw._win_line.text])
+		await _snap("v27s_%s_setup_orders" % tag)
+		cw.rules = cap_rules
+		cw._refresh_rules()
+		await p.frames(4)
 		## the column gives way only on a screen too short for it (the Options heading first)
 		var seal_in: bool = main.get_viewport().get_visible_rect().encloses(cw.begin_button.get_global_rect())
 		var gave: String = "nothing" if cw._options_head.visible else ("the Options heading" + (", some air" if cw._column.get_theme_constant("separation") < 8 else "") + (", the seal's height" if cw.begin_button.custom_minimum_size.y < 70 else ""))

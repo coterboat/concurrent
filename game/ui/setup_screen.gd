@@ -33,8 +33,11 @@ const WIN_WORDS := {
 	"capitals": "Take %s and hold them a round: the table is told, and gets one round to stop you.",
 	"orders": "Carry out your secret order and keep it a round: the table is told what it was, and gets one round to stop you.",
 }
-## what decides a Capital war or Secret orders that nobody's claim has won by the last round
-const LAST_ROUND := {"capitals": "Otherwise the most crowns at the last round.", "orders": "Otherwise points at the last round."}
+## what decides a Capital war or Secret orders that nobody's claim has won by the last round (the rules lane's
+## RV-008: in Secret orders an order completed in the last round wins too, unless a claim has already stood its round)
+const LAST_ROUND := {"capitals": "Otherwise the most crowns at the last round.", "orders": "In the last round, carrying it out is enough, unless a claim already stands. Otherwise points."}
+## and in every war, whichever way it's won (engine/victory.gd: the map ends every war first)
+const AT_ONCE := "80% of the map, or standing alone, still wins at once."
 const NUMBER := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"]
 
 var main: Control
@@ -608,8 +611,13 @@ static func win_words(values: Dictionary, game_length: String = "standard", seat
 	var said: String = str(WIN_WORDS[how])
 	if how == "capitals":
 		said = said % crowns_words(seat_count)
+	var parts: Array = [said]
 	var after: String = "No round limit." if game_length == "conquest" else str(LAST_ROUND.get(how, ""))
-	return said if after == "" else said + " " + after
+	if after != "":
+		parts.append(after)
+	if how != "domination":
+		parts.append(AT_ONCE) ## (Points says it in its own words)
+	return " ".join(parts)
 
 
 static func crowns_needed(seat_count: int) -> int:

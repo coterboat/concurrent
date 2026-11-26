@@ -9,6 +9,32 @@ and the dedication, since taken off: Alex, "don't address him directly just keep
 merged `v27` (M3, next): the setup screen for the five presets and the claim, How to Play corrected from the
 lanes' final notes, and the seven maps checked at every size.
 
+## The last round, and the map ending every war (the rules lane's RV-008, on `v27` at 43d2df9)
+
+The director's sentence: "Whichever way to win you choose, taking four-fifths of the map, or being the last one
+standing, wins at once. In Secret orders, an order completed in the last round wins too, unless someone's claim
+has already stood its round."
+
+- **Capital war** (How to Play): THE LAST ROUND keeps the most crowns and points breaking a tie; a new bullet,
+  "AT ONCE — whichever way to win you choose, taking four-fifths of the map, or being the last one standing, wins
+  at once", in place of the old "80% of the map or the last one standing still ends it at once".
+- **Secret orders** (How to Play): a paragraph of its own, "The last round leaves no round to wait: an order
+  completed in it wins too, unless someone's claim has already stood its round. If nobody's order is done, points
+  decide. And whichever way to win you choose, taking four-fifths of the map, or being the last one standing,
+  wins at once." The tip after it now opens "Until you claim, nobody knows your order" ("Until then" had lost
+  what it pointed at).
+- **The setup's "To win"** reads from this screen's `WIN_WORDS`, not `rules.gd`, so it says the same in its own
+  words: Secret orders ends "In the last round, carrying it out is enough, unless a claim already stands.
+  Otherwise points.", and both new ways end "80% of the map, or standing alone, still wins at once." (`AT_ONCE`;
+  Points already said it). `rules.gd`'s help and its deal's help agree (the rules lane's).
+- v27s: the words, both pages holding the sentence, and at each size Secret orders' line (the longest the screen
+  says, five commanders) whole in three lines or fewer with Begin the War on the screen.
+- Evidence (this worktree holding `v27` at 43d2df9, with only `setup_screen.gd`, `howto_screen.gd`, `v27s.gd` and
+  this note changed): **`v27s` ok, 136 facts, 49 shots** (Secret orders' line 3 lines at 1440, Large and the
+  laptop; the Capital war's 2; all 23 pages fit at each size); **`v25` ok, 45 facts**; **`check.sh` ok** (13 steps,
+  no `SCRIPT ERROR`). Looked at: the Secret orders page, the setup at Large with Secret orders (the Options heading
+  gives way, Begin the War on the screen).
+
 ## After the gate's pre-walk (on `v27` at 0b80dd0)
 
 A fresh-eyes walk of the gate's screenshots found three things cut off or unlit on this lane's screens.
@@ -429,9 +455,8 @@ func _confirm(title: String, body: String, choices: Array) -> void:
   (`setup_screen.gd`, `howto_screen.gd`, `v27s.gd`), `title_screen.gd` (the dedication taken off) and this note. Register nothing (no test file). Bump `main.VERSION` if the build ships as something other
   than v2.7. The first-time walk is the one automated run with the fades on (it plays the main scene).
 - **Rules**: nothing to change. If `Victory.crowns_needed` changes, `SetupScreen.crowns_needed` must follow
-  (v27s fails until it does). A new way to win wants its line in `WIN_WORDS` in `setup_screen.gd`. The deal's
-  help in `rules.gd` (line 14) still says "(your first claim is your capital)", which isn't so in a Capital war:
-  "(your first claim is your capital, except in a Capital war)" would do. It's your file, so I've left it.
+  (v27s fails until it does). A new way to win wants its line in `WIN_WORDS` in `setup_screen.gd`. (The deal's
+  help in `rules.gd` now says "except in a Capital war, where everyone chooses theirs at deployment": done.)
 - **War**: your defeat offer (`war_watch.gd` `offer`) can now be the game's own dialog:
   `gs._confirm(Recap.defeat_title(fell), still_standing(s), [["Watch on", cb, "The reports run by themselves, at
   speed. Stop when you've seen enough."], ["See how it ends", cb, "…"], ["A new war", cb, "…"], ["Main menu", cb]])`
