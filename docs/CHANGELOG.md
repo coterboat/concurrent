@@ -11,8 +11,10 @@ rounds. A fresh-eyes review of a first-time player's first hour also found that 
 `docs/v27/`). One rule protected it: **a Standard war from New War resolves exactly as v2.6 did.** Rules 24 for
 domination gives the same world hash every round as rules 23 on three wars recorded before any change
 (`tests/test_v27.gd`), and every save replays by its own rules. What rules 24 adds is chosen at the table or by a
-posting, except the rivals' grudges, which move where an AI commander attacks: Standard plays within noise of rules
-23 on the arena (below).
+posting. In a Standard war the AI commanders draft and plan exactly as under rules 23 (`Ai.leans`: the grudge's lean
+and the draft by lot are the two new ways to win's only): the same 16 AI wars give the arena's fingerprint
+`c8eb04e0cf68` on v2.6.1 and on v2.7, and a 120-war Standard arena under rules 24 gives rules 23's fingerprint on
+the Known World, the Ring and the Wide World (below).
 
 ### The first hour
 
@@ -24,11 +26,12 @@ posting, except the rivals' grudges, which move where an AI commander attacks: S
     every order happens at once. Oren has his eye on Beacon; his staged sheet empties Ridge onto it, and nine march
     from The Gate into the one man left. The regroup names it: "That was a walk-in".
   - **Round 2, his danger.** About to empty Ridge beside Oren's men, the advisor stops the seal, once: Ridge ringed
-    with its minus, Oren's column drawn coming in from Beacon, "Ridge would keep 1", and **Hold Ridge**, **Seal
-    anyway**, **Go back**. Oren's staged sheet throws Beacon's men at Ridge: they break on a Ridge that kept its men.
+    with its minus, Oren's column drawn coming in from Beacon, "Ridge would keep 1", and **Hold Ridge** (lit: Enter
+    takes it), **Seal anyway**, **Go back**. Oren's staged sheet throws Beacon's men at Ridge: they break on a Ridge
+    that kept its men.
   - Through the whole tutorial, a sheet that leaves the capital for the taking is stopped (once a turn). The board's
-    marks arrive with their lessons. Rounds 3 to 5 teach digging in, Fortune, the ≤ and the surge, and that only land
-    counts.
+    marks arrive with their lessons, and rounds 1 and 2 say neither "shield" nor "dug in" before round 3 teaches it.
+    Rounds 3 to 5 teach digging in, Fortune, the ≤ and the surge, and that only land counts.
   - **The study** (`tools/tutorial_study.gd`, 40 seeds each, on the real seam):
 
     | who | won | capital held | walked into Ridge, round 1 | Ridge held after round 2 |
@@ -38,17 +41,27 @@ posting, except the rivals' grudges, which move where an AI commander attacks: S
     | follows the lessons, Oren's own brain (no script) | 40 | 40 | 37 | 29 |
 
     The Gate starts with 6, not 4: with 4, seven marched on Ridge's lone man, and he held them off in 1 seed of 40.
-    From round 3 Oren plays his own game; with or without the grudges rules 24 gives him, 11 attacks in 40 wars and
-    the same 40 wins (4 of our lands taken with them, 5 without).
+    From round 3 Oren plays his own game, and a tutorial is a war for points, so his plans lean on no grudge: 11
+    attacks in 40 wars, 5 of our lands taken, the same 40 wins (the table was run with his grudges on from round 3,
+    as first built: 11 attacks, 4 lands taken, the same 40 wins).
 - **A first battle he can read** (`battle_theater.gd`, every war): one plain line under the odds bar at 19 px (17 on
   a laptop), "The higher throw wins the volley; the loser loses a man." The formula is its tooltip and in **? Dice**,
-  with the battle's edge. **Fortune's plate is honest about a long shot:** under 15% it says "still a long shot", its
-  button reads "Throw it again anyway" and doesn't shine; above, "That exchange cost you dear: 92% → 50%. Thrown
-  again, you're back to 92%." Its top line says what Fortune is, every time it's offered.
+  with the battle's edge; a storm from more than one land keeps its reason line under the odds too (what the column
+  still fighting faces), at 17 px. "How a throw is scored" no longer opens by itself over the rival's name and dice
+  in the first two battles: **? Dice** opens it. **Fortune's plate is honest about a long shot:** under 15% it says
+  "still a long shot", its button reads "Throw it again anyway" and doesn't shine; above, "That exchange cost you
+  dear: 92% → 50%. Thrown again, you're back to 92%." ("dear" only for a drop of ten points or more). **At 90% or
+  more after the exchange it isn't offered:** the exchange stands, as LET IT STAND makes it stand (the tutorial had
+  offered it for 99% → 96%, a round before the lesson says to save it); the engine's pause is untouched, so a war
+  replays as played. Its top line says what Fortune is, every time it's offered.
 - **The order card leads with what matters** (`order_card.gd`): the slider, then "5 go · Wold keeps 1 at home" at 19
   bold (crimson when a rival could walk in, with "Varek could bring up to 7 from Shoal." under it), the odds, then
-  **More ▾** for the rest (the odds if they reinforce, Fortune, the reserves, *If it turns*, *Surge onward…*), open or
-  shut as left for the session.
+  **More ▾** for the rest (the odds if they reinforce, with their numbers, Fortune, the reserves, *If it turns*,
+  *Surge onward…*), open or shut as left for the session.
+- **The odds word is the number's** (`game/ui/odds_said.gd`): near certain at 95 and over (never "lock"), likely 61 to
+  94, a toss-up 40 to 60, unlikely 15 to 39, a long shot under 15. The order card had read "TOSS-UP 70%". The order
+  card, the land card's Attack, the battle's call plate, the orders panel and the advisor's drafted plan all take it;
+  `Combat.odds_word` and the AI keep their bands. **No land's tip while a land card or an order card is open.**
 - **The board isn't wearing five marks a land** (`game/board/board_marks.gd`): a land whose men all stay home wears its
   shield on its face with the count in it (the walk: "his capital reads a big 0 with four men in it"). The sword plate
   points where it matters: before the first battles only on the capital; while placing, on the two lands in the worst
@@ -56,12 +69,16 @@ posting, except the rivals' grudges, which move where an AI commander attacks: S
 - **Recruits with no room say so, and why:** "3 placed · 2 can't fit", and under it "A land holds 1 recruit, plus 1
   for each land of yours beside it." (It read "3 of 5 recruits placed · 2 no room" while his advisor said "All
   placed".) **His first claim is his capital,** said before he makes it ("Pick Dad's capital" over "The land you claim
-  first is your capital: +2 recruits a round.") and as he does (♛ CAPITAL rises off the land).
-- Evidence: `tests/test_v27f.gd` 30 checks; probe `v23` (the tutorial at 1366×705 at Large, clicked as the screen
-  says: the walk-in with 9, the stop once, Ridge held, every lesson in its round, won 8 to 1 after 5 rounds; sealing
-  anyway, Oren takes Ridge); probe `v27f` (a Standard war's first round at three screens: one sword plate, shields on
-  their faces, the card's home line, the battle's line, Fortune's plate); `tools/first_war.gd` step 1 on a fresh
-  folder in the lane's tree, 0 failed.
+  first is your capital: +2 recruits a round.") and as he does (♛ CAPITAL rises off the land). In a Capital war,
+  where it isn't, the first pick reads "No capital yet: each is named at deployment, sealed."
+- Evidence: `tests/test_v27f.gd` 30 checks; probe `v23`, 69 facts (the tutorial at 1366×705 at Large, clicked as the
+  screen says: the walk-in with 9, the stop once with Hold Ridge lit and given by Enter, Ridge held, every lesson in
+  its round, won 8 to 1 after 5 rounds; the first battle opens no panel; round 2's 99% → 96% offers no Fortune; the
+  cards read NEAR CERTAIN 97% and LIKELY 86%; no tip over an open card; no "shield" or "dug in" in the 24 lines of
+  rounds 1 and 2; sealing anyway, Oren takes Ridge); probe `v27f`, 34 facts (a Standard war's first round at three
+  screens: one sword plate, shields on their faces, the card's home line, LIKELY 70%, the battle's line and a storm's,
+  Fortune's plate, and at 99% after the exchange no plate at all); `tools/first_war.gd` step 1 on a fresh folder in
+  the lane's tree, 0 failed.
 
 ### Ways to win (rules 24; `engine/victory.gd`)
 
@@ -70,7 +87,9 @@ win" rule, first on the Customize card).
 
 - **Capital War.** The capitals stand where they were founded and never flee. Take one and it's yours: its walls (the
   fortress line, one deeper dug in), its treasury (2 recruits a round for every crown held) and its crown. A Capital
-  war always has capitals.
+  war always has capitals. With the lands claimed in turn they're named at deployment, sealed and all at once (the
+  first claim is no capital), so the last to claim no longer places his crown knowing where the others stand (the
+  Ring's last chooser had won 46 of 120 four-seat Capital wars; 30 of 100 after).
 - **Secret Orders.** Once the lands are settled and before a man is placed, every commander is dealt a sealed order by
   lot from the seed: **The Wide Realm** (hold what you start with and a quarter of the map more), **Two Regions** (a
   named region and one more of your choosing), **The Reckoning** (3+ seats: take a named rival's capital and hold it;
@@ -80,8 +99,11 @@ win" rule, first on the Customize card).
 - **The claim, held a round.** One rule ends both: the commander who reaches the goal as a round ends has made his
   claim (more than half the crowns: both in a duel, three at three to five seats; or his order done). The table is
   told, and in Secret orders the claim reveals the order. Still standing as the next round ends, the war is his. If
-  no claim stands by the last round: in a Capital war the most crowns win, points breaking a tie; in Secret orders,
-  points. Four-fifths of the map or the last one standing still end any war at once.
+  no claim stands by the last round: in a Capital war the most crowns win, points breaking a tie; in Secret orders an
+  order completed in that last round wins (ties by score), and with nobody's order done, points.
+- **The map comes first.** Four-fifths of the map, or standing alone, ends every war first: a Capital war's crowns and
+  a sealed order count only when nobody holds the map; and at the last round of Secret orders, a claim that has stood
+  its round wins before an order completed only then (the outside review, RV-008, below).
 - **Why the claim:** without it, the first Capital war arenas ended by round 3 one war in ten, and Secret orders seven
   wars in forty. How the Capital war got here (Known World, 40 wars each):
 
@@ -91,21 +113,38 @@ win" rule, first on the Customize card).
   | + a claim held a round | 10 of 40 | 6 | 0 |
   | + the last round counts the crowns | 40 of 40 | 8 | 0 |
 
-- **The arena** (`seats=general,veteran,recruit,hask deal=draft levee=3`, 40 wars each, four seats, the same seeds;
-  Standard's median length and won from behind in brackets):
+- **The draft's chairs** (rules 24; `engine/ai.gd`). With every commander claiming his very best land, one place in
+  the draft's order lost on every map (all-AI, three seats, 100 wars: the Ring's first chooser won 2, the Wide World's
+  third 4). In a Capital war and Secret orders the AI commanders now take any claim within half their best's worth,
+  by lot: so drafting, every place won 26 to 40 of 100 on the Ring, the Known World and the Wide World (measured in
+  wars for points, before the variety was kept to the new ways to win). A Standard war's draft
+  is v2.6's, fault and all (four seats, 120 wars: the Ring's first chooser wins 1, the Wide World's 8), for the reason
+  under Rivals who remember. The advisor's PICK for a human's first claim, his capital, is one of the map's quietest
+  lands in every way to win (2.0 borders on average, where it was 4.7).
+- **The arena** (`seats=general,veteran,recruit,hask deal=draft levee=3 seed=1000`, 40 wars each, four seats, the same
+  seeds; Standard's median length and won from behind in brackets). Re-run on 26 Nov on the engine as it ships, after
+  the draft by lot, capitals at deployment and the outside review's three fixes:
 
   | | decided by the way to win | median length | decided in the last third | claims a war (of them broken) | won from behind | seat wins |
   |---|---|---|---|---|---|---|
-  | Capital War, Known World | 40 of 40 | 8 (8) | 37 | 0.42 (0.13) | 27% (27%) | 13 9 8 10 |
-  | Capital War, the Ring | 40 of 40 | 10 (10) | 36 | 0.33 (0.10) | 30% (25%) | 4 12 15 9 |
-  | Capital War, Wide World | 40 of 40 | 10 (10) | 37 | 0.50 (0.10) | 25% (25%) | 9 11 14 6 |
-  | Secret Orders, Known World | 17 of 40 | 8 (8) | 9 | 0.50 (0.13) | 35% (27%) | 12 8 7 13 |
-  | Secret Orders, the Ring | 19 of 40 | 10 (10) | 9 | 0.68 (0.25) | 52% (25%) | 8 7 13 12 |
-  | Secret Orders, Wide World | 28 of 40 | 10 (10) | 20 | 0.90 (0.30) | 30% (25%) | 9 9 12 10 |
+  | Capital War, Known World | 38 of 40 (2 by four-fifths) | 8 (8) | 36 | 0.38 (0.07) | 37% (27%) | 9 9 11 11 |
+  | Capital War, the Ring | 40 of 40 | 10 (10) | 39 | 0.17 (0.07) | 27% (25%) | 9 9 14 8 |
+  | Capital War, Wide World | 39 of 40 (1 by four-fifths) | 10 (10) | 35 | 0.47 (0.03) | 30% (25%) | 8 11 10 11 |
+  | Secret Orders, Known World | 25 of 40 | 8 (8) | 18 | 0.90 (0.30) | 27% (27%) | 9 9 11 11 |
+  | Secret Orders, the Ring | 20 of 40 (1 by four-fifths) | 10 (10) | 12 | 0.78 (0.33) | 52% (25%) | 6 9 15 10 |
+  | Secret Orders, Wide World | 27 of 40 (1 by four-fifths) | 8 (10) | 12 | 0.88 (0.17) | 15% (25%) | 4 12 12 12 |
 
-  Standard decides 3 wars in 120 other than on points. About a third of all claims are broken. The orders aren't
-  equal: Two Regions is the hardest on the Known World (about 7%: six regions of four, all contested), the Harbours
-  the easiest on the Isles. The Ring's Capital war seat wins are an open finding (below).
+  Fingerprints, in that order: `b246d16fab93`, `930d4cd5c01e`, `62087d8f0e73`, `afecbaeca722`, `8b1c660f0d2b`,
+  `caa3fc453301`; no violations. The outside review's fixes moved no winner in the four runs that could be compared
+  war for war with the runs before them (the same fingerprints): they only name the wars won by a commander holding
+  four-fifths of the map as that. What moved from the table first printed here is the draft: on the Known World Secret
+  orders decides 25 wars of 40 where it decided 17, and on the Wide World wars won from behind fell from 30% to 15%.
+  The orders aren't equal: Two Regions is the hardest on the Known World (about 7%: six regions of four, all
+  contested), the Harbours the easiest on the Isles.
+- **By seat, over 120 wars** (the two findings open at the merge, both closed): a Capital war on the Ring gives its
+  seats 29, 24, 34 and 33 wins (it read 36% against 16%) and its draft places 25, 29, 32 and 34; on the Known World
+  the first chooser wins 27 of 120 (places 27, 36, 29, 28), where a 40-war block had shown 4. One 40-war cell is still
+  low and not yet run longer: Secret orders on the Wide World, the first seat 4 of 40.
 
 ### The scenario seam, and staged orders (rules 24)
 
@@ -119,7 +158,8 @@ plays to the same hashes with and without its `config["tour"]` (`test_v27t`).
 
 ### Rivals who remember
 
-- **Grudges in the AI** (rules 24; `engine/story.gd`, `engine/ai.gd`). The war keeps its story round by round
+- **Grudges in the AI** (rules 24, a Capital war and Secret orders only; `engine/story.gd`, `engine/ai.gd`). The war
+  keeps its story round by round
   (`session.history[i]["story"]`: who took what from whom, a walk-in, a capital fallen, a region won, the lead
   changing, a battle against the odds, a claim made or broken), and from it the feuds: a capital taken weighs 4, a
   claim broken 2, a walk-in 1.5, a land 1, and each cools by a fifth a round. A commander leans toward the one who has
@@ -128,17 +168,23 @@ plays to the same hashes with and without its `config["tour"]` (`test_v27t`).
   (`tools/study/v27_grudges.gd`, 30 wars): of the lands a commander attacked beside the rival he held his hottest
   grudge against, that rival's share went from 52% to 55% (Known World) and stayed at 52% (Wide World); with a hot
   grudge, 53% to 57% and 55% to 56%. The commanders already went after whoever had hurt them about half the time.
-- **Standard, rules 23 against 24** (120 wars each, the same seeds; the grudges are the only difference in play):
-  lead changes 1.8 → 1.7 (Known World), 2.2 → 2.3 (the Ring), 1.6 → 1.7 (Wide World); won from behind 27% → 23%,
-  25% → 25%, 20% → 25%. Within noise.
+- **Not in a Standard war** (the director's call, 26 Nov; docs/v27/rules.md, call 13). As first built the lean and
+  the draft by lot applied in every war: over 360 Standard wars on the Known World they took the close finishes from
+  28.0% to 21.8% and the wins from behind from 22% to 19%, and neither alone gave it back. So in a war for points the
+  commanders plan and draft exactly as v2.6's did: their grudges are in their voices, not their plans. A Standard
+  arena run under rules 24 gives rules 23's fingerprint on the Known World (`9f7f539724eb`), the Ring and the Wide
+  World, 120 wars each.
 - **The voices speak a grudge only on a march** (`game/core/banter.gd`, staged by `game/ui/table_talk.gd`). As the
-  orders open, the one rival with cause who is marching on the one who gave it says so, once: "You are sitting in my
-  capital, Commander. Stand up." Under rules 24 the grudge he speaks of is the one his plans leaned on
-  (`session.grudge_of`), so what he says is what he does: over seven whole wars, the grudge as the table reads it
-  matched the one recorded as his orders were sealed in all 105 rivals' rounds (49 of them leaning on someone). A rival
-  far above the one who hurt him leans on nobody and says nothing. **Quarrels:** a rival marching on another who hurt
-  him (heat 2 or more) has words the table overhears ("To Hask: You are on my ground. Get off it."), every other round
-  at most, and is answered.
+  orders open, the one rival with cause who is marching on the one who gave it says so, once (a grudge against the
+  player before a quarrel, the hottest feud first, one a round): "You are sitting in my capital, Commander. Stand
+  up." In a Standard war, where nobody's plans lean, the march is the deed: he speaks on the round his orders go for
+  the one who hurt him. In a Capital war and Secret orders the grudge he speaks of is the one his plans leaned on
+  (`session.grudge_of`), so what he says is what he does: over seven whole AI wars, 9 grudges were spoken on the march
+  in the three wars for points (`grudge_of` named nobody in their 54 rivals' rounds), and 6 in the four Capital and
+  Secret orders wars, every one of their 51 rivals' rounds matching `grudge_of` (22 leaning on someone). There a
+  rival far above the one who hurt him leans on nobody and says nothing; in a war for points he speaks. **Quarrels:**
+  a rival marching on another who hurt him (heat 2 or more) has words the table overhears ("To Hask: You are on my
+  ground. Get off it."), every other round at most, and is answered, by the same rule.
 - **The turns that passed in silence:** a rival's region (a beat of its own in the report, his word, the advisor once),
   a rival's fall (the one with the hottest feud has a view), the comeback (last at the halfway mark, leading now), the
   last stand (down to your last 2 lands from 4 or more: the next round opens on LAST STAND), and the war's last round
@@ -151,13 +197,21 @@ plays to the same hashes with and without its `config["tour"]` (`test_v27t`).
 - **The round's report says why** (`recap.gd`, from the review of the first hour: "the report says who, never why").
   Your own lines first, your triumphs larger and in gold; your fights with their numbers ("You held Quarry against
   Captain Oren, 5 against 3."); a land you lost reads as your loss, in red; "Walk-in! You marched into Docks while
-  Captain Oren was away."; and the round's best line from the table quoted at its foot.
-- **165 new lines** (`game/data/lines.json`, listed under `"unvoiced"`). A line with no voice yet shows its bubble (the
-  advisor's over his head) and holds the floor for a reading time, 1.8 to 6.5 s by its length, in silence, inside the
-  voice queue's rules. Once the war is over no bubble is drawn over the ending, and a line queued by a screen since
-  freed is dropped quietly (`audio.gd`).
-- Evidence: `tests/test_v27.gd` (the grudge's lean and its reason), `tests/test_v27v.gd` 69 checks (the claim's lines
-  word for word, the seven wars above), probe `v27v`. Display only, beyond the AI's lean: every war replays as before.
+  Captain Oren was away."; and the round's best line from the table quoted at its foot. Its colours say what a line
+  is to you, never whose seat it is: a gain green, a loss the loss colour, the others' lines parchment (in a red seat,
+  the default, the player's gains had been his seat colour lightened, the same pink as a loss). A land lost in a
+  melee, or in the spoils after, says how many against how many and who stormed it with the taker. A rival taking the
+  lead comes right after your own lines; your own lead and any claim on the war stay above them.
+- **165 new lines** (`game/data/lines.json`), in the cast's ElevenLabs voices: 163 speak, installed as Claude's picks
+  of two takes each (batch `v27v_voices`, on Alex's word: he reviews after), and two of Viceroy Ysolde's
+  (`grudge_walkin`, `region`) are still words without sound, listed under `"unvoiced"` (both takes ended rising). A
+  line with no voice yet shows its bubble (the advisor's over his head) and holds the floor for a reading time, 1.8 to
+  6.5 s by its length, in silence, inside the voice queue's rules. Once the war is over no bubble is drawn over the
+  ending, and a line queued by a screen since freed is dropped quietly (`audio.gd`). Two timing faults the installed
+  voices showed are fixed: a new line hidden by the last one's fade, and the advisor's word dropped after a long line.
+- Evidence: `tests/test_v27.gd` (the grudge's lean and its reason), `tests/test_v27v.gd` 93 checks (the claim's lines
+  word for word, the seven wars above, the report's colours and numbers), probe `v27v` 65 facts. Display only, beyond
+  the AI's lean: every war replays as before.
 
 ### The war's screen
 
@@ -169,11 +223,14 @@ plays to the same hashes with and without its `config["tour"]` (`test_v27t`).
   each sees only their own, on their own turn.
 - **The crowns** (Capital war): THE CROWNS · 3 TO WIN, a row a crown, who holds it, a crown pointed at lights its land,
   each changing hands on the plate as it falls in the report. One crown short, the plate turns crimson, a banner
-  crosses the map as the orders open, and the advisor names the crowns to take back.
+  crosses the map as the orders open, and the advisor names the crowns to take back. Before the deployment is sealed,
+  when no crown stands yet, the plate says what is coming: each commander names one at deployment, unseen.
 - **The claim is a third state, louder than one short:** VAREK CLAIMS THE CROWNS with his crowns marked and "Take back
   Cairn, Dune or Sound this round."; in Secret orders his revealed order under your plate with what breaks it ("Break
   it this round: take 2 lands from Grand Marshal Varek."); ours in gold, YOUR CLAIM STANDS. Said once a round: the
-  banner is the voices' stage's, and this plate raises its own only where the stage hasn't spoken.
+  banner is the voices' stage's, and this plate raises its own only where the stage hasn't spoken. The advisor's page
+  quotes the rival's order as his, then the one thing to do ("To break it, take 2 lands from Varek this round, or the
+  war is lost when it ends."): it had read as two orders to the player.
 - **A knocked-out player's three ways on** (`war_watch.gd`; the play critic on cd3b208: out in round 3, "spectating 7
   of 10 rounds"). The moment the last human falls, the game asks: **Watch on** (lit: the reports run by themselves at
   speed, no battlefield, a plate to hold them or go to the end), **See how it ends** (the commanders finish the war in
@@ -187,13 +244,17 @@ plays to the same hashes with and without its `config["tour"]` (`test_v27t`).
 - **The seal's walk-in warning** (`seal_warning.gd`; the play critic on 0b2fe07). Orders that leave a land bare to a
   neighbour you aren't attacking stop the seal once: the land ringed, his column drawn coming in, "Marsh is the
   walk-in. Your orders leave 1 man in Marsh. Grand Marshal Varek could bring up to 6 from Throne and stroll in."
-  **Go back** or **Seal anyway**. **Never over the advisor's own plan:** his plan leaves a walk-in most rounds
-  (measured: 6 of 6 rounds on two maps), and his dispatches already say it. After "Seal anyway" twice in a war it names
-  the land in the dispatches and doesn't wait. In a tutorial war it stands aside: the tutorial's own stop asks first,
+  **Go back** (lit: Enter or Space takes it) or **Seal anyway**. **Never over the advisor's own plan:** his plan
+  leaves a walk-in most rounds (measured: 6 of 6 rounds on two maps), and his dispatches already say it. After "Seal
+  anyway" twice in a war it names the land in the dispatches and doesn't wait. In a tutorial war it stands aside: the tutorial's own stop asks first,
   in the advisor's words.
-- Evidence: `tests/test_v27w.gd` 24 checks; the claim states driven through the real engine (Secret orders on seed
+- **The roster and the orders panel** (the gate's pre-walk): with two or three commanders a trimmed name takes the
+  strip's spare room (a duel's roster had cut "Grand Marsha…" with half the strip empty). The orders panel's Attack
+  chips, their tooltip (with the number now), the review drawer and "if they reinforce" say the order card's odds
+  word: no row reads "lock".
+- Evidence: `tests/test_v27w.gd` 25 checks; the claim states driven through the real engine (Secret orders on seed
   278: Varek close, his claim made and broken, Dad's made and held, winner red by orders; a Capital war on seed 280:
-  one short, a claim, broken); probe `v27w`.
+  one short, a claim, broken); probe `v27w`, 130 facts or more.
 
 ### The ending and the service record
 
@@ -203,7 +264,8 @@ plays to the same hashes with and without its `config["tour"]` (`test_v27t`).
   Battles won, and whether the dice were kind or cruel); the tutorial's and a duel's are shorter. A Capital war's
   ending names who holds each crown; a Secret orders war's opens every commander's order, ticked or crossed.
 - **The chronicle:** "The war, as it will be told", six to ten lines written in one after another (the round it swung,
-  a capital fallen, a walk-in, who drove whom out, a claim made or broken), the same words every time for the same war:
+  a capital fallen, a walk-in, who drove whom out, a claim made or broken), the same words every time for the same war
+  (where they run past the panel the newest stays in sight, and it comes to rest on a whole line):
   > R5 Pass, Oren's capital, fell to Varek.
   > R5 And again: Varek walked into two more lands their own commanders had left empty.
   > After six rounds the count stood 25 to 9 to 2. The war was Varek's.
@@ -218,18 +280,26 @@ plays to the same hashes with and without its `config["tour"]` (`test_v27t`).
   off him), and the wars fought, newest first. **Ranks** by merit: Ensign 0, Lieutenant 1, Captain 5, Major 12, Colonel
   22, Brigadier 35, General 50, Marshal 70 and the Marshal's Road walked to its end. A war seen through is 1 merit; a win
   adds each rival beaten (easy 1, medium 2, hard 3); a decoration 2 the first time; a posting's medal 1 to 3. A rank
-  once held is kept. The tutorial counts: won, it is about 10 merit, a Captain.
+  once held is kept. The tutorial counts: won, it is about 10 merit, a Captain. The ending lets the Road write a
+  posting's medal before it counts the war, so a General one bronze short who wins the Road's last posting is shown
+  General to Marshal (it showed General to General). A record or a Road that couldn't be written claims nothing: no
+  promotion, the plate at the rank the war began at under NOT KEPT, and a posting's medal "(not kept)" with nothing
+  said to have opened. A war's words in the service record wrap whole at Large text.
 - **29 decorations**, pinned on in the ceremony (dropped in with a drum and a glint; the plate counts up through each
   rank passed, then PROMOTED): The Latchkey (three undefended lands walked into in one war), The Forlorn Hope (a battle
   won at worse than one chance in four), The Restoration Cross (a capital lost and taken back), The Sealed Packet, The
-  Throne Room, **The Reprieve** (a rival's claim broken by your hand), a trophy off each commander, and more. A picture
-  replaces the drawn medal (`medal.gd`) once installed.
+  Throne Room, **The Reprieve** (a rival's claim broken by your hand), a trophy off each commander, and more. Each is a
+  hand-painted picture (`assets/medals/`, 29, installed as Claude's picks from batch `v27r_medals`, two of them image
+  edits; Alex reviews after, and a reject takes the picture out so the drawing in `medal.gd` comes back). A posting's
+  medal is still drawn. "And N more" comes in only once the last decoration shown is pinned.
 - **Whose career:** a war with one human is that human's; an all-AI war writes nothing; **a hotseat war is the
   table's** (listed, no merit, no honours). A war is counted once, by its `war_id`. `user://career.json` is written only
   when the save slot is the player's own.
-- Evidence: `tests/test_v27r.gd` 94 checks (among them twelve Capital wars and twelve Secret orders wars read back:
-  the claim in the sentence, the crowns counted from the story, every order opened); probe `v27r` (endings at 1440 and
-  at Large, nothing of the war showing through, the playback, the record, the player's own career and Road untouched).
+- Evidence: `tests/test_v27r.gd` 103 checks (among them twelve Capital wars and twelve Secret orders wars read back:
+  the claim in the sentence, the crowns counted from the story, every order opened; the Road's medal before the rank,
+  watched failing first; a record that can't be written); probe `v27r`, 119 facts (endings at 1440 and at Large,
+  nothing of the war showing through, every decoration its picture, the chronicle at rest on a whole line, NOT KEPT,
+  the playback, the record, the player's own career and Road untouched).
 
 ### The Marshal's Road (`game/tour/`, `game/ui/tour_*.gd`, the title's other new door)
 
@@ -259,16 +329,24 @@ engine never reads `config["tour"]`.
   recruit / veteran / general: First Command 60 / 70 / 70%; The Open Door 23 / 33 / 50%; The Pass at Highford 3 / 20 /
   47% (and Highford held at the end in 53 / 57 / 67%: Highford and The Crown Besieged give bronze without a win); The
   Duel, with its recruit a round, 33% and 70% for the veteran and the general (even, 10–23% and 47–53%); A Third of the
-  Map 10 / 30 / 67% (without the handicap the general's brain lost every war by round 5); The Marshal's Baton on the
-  alpine map (then "the High Passes") 10% for the veteran and for the general (n=20).
-- **Not yet benched on the final rules:** V and VII were set on the rules lane's Capital war and Secret orders while
-  they were still being built, and IX before the pact was: each wants a second bench.
+  Map 10 / 30 / 67% (without the handicap the general's brain lost every war by round 5); The Marshal's Baton on
+  Breckenridge and Vail 23% for the veteran and 25% for the general (44 wars).
+- **Benched again on the final rules** (26 Nov: a war for domination on v2.6's commanders; a Capital war and Secret
+  orders with the draft by lot, the grudges and, in a Capital war, the capitals named at deployment): every posting in
+  its band, nothing changed. A Crown for the Taking 25 / 37% for the veteran and the general (60 wars), Sealed Orders
+  27 / 43%, The Crown Besieged a win 20 / 10% with the Throne held at the end 53 / 37%.
+- **Two medals given only when earned** (the outside review, RV-009): the Marshal's Baton's "put them out" counts only
+  rivals the war's story says we put out, each once (silver 14 / 7%, gold 2 / 2% over the same 44 wars), and the
+  Company's Ledger's gold "from the seventh round" needs round 7 to have been played.
 - On the Road: the medal struck into its place, the next seal cracking and falling away, the next posting pulsing; a
-  sketch map on each posting's page drawn from the map's own lands. A briefing is spoken only once its voice is
-  installed (`v27t_briefings`, below).
-- Evidence: `tests/test_v27t.gd` (every config and fixed start, unlocking, each medal's condition, progress never
-  lowered, counted once, every posting played to its end headless); probe `v27t` (the Road not begun, half walked,
-  after a war won and lost, walked to the baton, at four screen sizes).
+  sketch map on each posting's page drawn from the map's own lands (an open posting whose lands are claimed as the war
+  begins gets its regions in muted tones, and every land a briefing names is written on it). A briefing is spoken
+  only once its voice is installed: the batch `v27t_briefings` is made (three takes of each in the advisor's clone;
+  nine picked by measure, A Third of the Map left as words) and waits on Alex to install it. When `tour.json` can't be
+  replaced the Road says so (`Tour.war_ended` reports "unsaved"), and the file that was there stands.
+- Evidence: `tests/test_v27t.gd` 76 checks (every config and fixed start, unlocking, each medal's condition, progress
+  never lowered, counted once, a save that fails, every posting played to its end headless); probe `v27t`, 35 facts
+  (the Road not begun, half walked, after a war won and lost, walked to the baton, the sketches, at four screen sizes).
 
 ### Breckenridge and Vail (`maps/alps23.json`)
 
@@ -287,12 +365,13 @@ time." (It was built as "the High Passes" with invented names; the ground didn't
   | | median rounds | conquest | won from behind | finishes within 3 | walk-ins | capitals fallen a war |
   |---|---|---|---|---|---|---|
   | The Marches | 8 | 162 of 200 | 7% | 9 of 38 | 11.2 | 2.19 |
-  | Breckenridge and Vail | 10 of 10 | 12 of 200 | 28% | 74 of 188 | 4.5 | 0.25 |
+  | Breckenridge and Vail | 10 of 10 | 15 of 200 | 25% | 61 of 185 | 4.2 | 0.32 |
 
-  By chair, every seat count is fair (2 seats 97 · 103; 3 seats 70 · 68 · 62; 4 seats 60 · 45 · 51 · 44). The hard
-  brain conquers in 7 duels of 40. Its shape came from the arena: a first draft's half-turn left two big
-  valleys whose capitals won 38 of 40 four-seat wars, and a Roof worth 4 that touched all four forts won its
-  holder 151 of 151 duels.
+  By chair, every seat count is fair (2 seats 100 · 100; 3 seats 67 · 64 · 69; 4 seats 40 · 58 · 52 · 50). The hard
+  brain conquers in 9 duels of 40. (Rerun after the rename to real names, which put the lands in another order of
+  ids; under the working names the duel conquered 12 times in 200, 28% won from behind.) Its shape came from the
+  arena: a first draft's half-turn left two big valleys whose capitals won 38 of 40 four-seat wars, and a Roof worth 4
+  that touched all four forts won its holder 151 of 151 duels.
 - **The names sit where the places do** (26 Nov, after a fresh-eyes read of the map: Boreas Pass had been put where
   Fremont Pass is). Six display names changed and nothing else: the land ids, their order, the roads and the art are
   byte for byte the same, so the AI's draft and the fairness numbers above stand. `boreaspass` reads Fremont Pass (the
@@ -308,19 +387,23 @@ time." (It was built as "the High Passes" with invented names; the ground didn't
 - **On the land it is the Alps** (`game/world3d/`, only for a map whose art asks): valley floors under peaks, snow from
   the snow line up, dark pines to a tree line, glacier-green lakes, a star fort on each fortress, a blockhouse on all
   seven passes, Camp Hale's tents by its blockhouse. The six other maps' land is unchanged (heights, ground colours and terrain
-  weights compared: identical on all six). It costs what the Marches' does to draw (4.5 to 5.4 ms a frame at the fit,
-  the Marches 4.3 to 5.1).
-- **The bonus label, on every map** (`map_board.gd` `_bonus_spot`): a region's own name now counts as covered, so where
-  the ground under a name is full of tokens the "+3 ●●○○○" no longer sits on its letters.
-- Evidence: `tests/test_v27m.gd` 41 checks (the graph, the four valleys the same shape, the art agreeing with the graph,
-  the data texture on Keep File, three whole wars at 2, 3 and 4 seats replayed to their hashes); probe `v27m`; the
+  weights compared: identical on all six). It costs what the Marches' does to draw (4.2 ms a frame at the fit, the
+  Marches 4.2; 6.6 against 6.6 on a busier run).
+- **The bonus label, on every map** (`map_board.gd` `_bonus_spot`): the search prices a region's own name, the land
+  names and the tokens together, so the "+3 ●●○○○" keeps off its own letters and off the tokens both (the Ring's
+  Crown at 23% of a token's box, 32% in v2.6; every alpine region clear of every name at both text sizes).
+- Evidence: `tests/test_v27m.gd` 41 checks (the graph, the four valleys the same shape, the names where they sit on
+  the ground, the art agreeing with the graph, the data texture on Keep File, three whole wars at 2, 3 and 4 seats
+  replayed to their hashes); probe `v27m`, 31 facts (the map's name whole on one line on its card at 1440 and at
+  Large); the
   six maps' land probes (`v20`, `v201`, `v204`, `board3d`) unchanged; in the map lane's tree, the export smoke in a pack
   started a war on all 7 maps (`tools/export_smoke.gd` now reads the maps from the setup screen's list).
 
 ### The shell
 
 - **The title** (`title_screen.gd`): two new doors, **The Marshal's Road** (a card of its own, the tallest thing in the
-  column, its ten postings as a row of medals: "3 of 10 won. Next: The Pass at Highford.") and **Service Record**,
+  column, its ten postings as a row of medals: "3 of 10 won. Next: The Pass at Highford."; a fresh Road's "Ten
+  postings, from a first command to the baton." whole on one line, and a longer line wraps) and **Service Record**,
   each shown only when its screen is in the build. The button you most likely want is lit: Continue with a war saved,
   else "First time? Play the Tutorial" for a first-timer. The rest stand two to a row. "v2.7" in the corner with the
   credit. (A dedication stood at the foot for an evening; Alex: "keep it like a normal game", and it came off.)
@@ -330,20 +413,28 @@ time." (It was built as "the High Passes" with invented names; the ground didn't
 - **One dialog** (`confirm.gd`): every question the game asks, the pause menu and "N recruits still unplaced" among
   them. The screen behind goes soft and dark, the answers stand in a column with the first lit, Enter gives it, the
   arrows move the light, Esc goes back; a key in its first 0.35 s answers nothing. "Start a new war?" offers **Keep my
-  war** first.
+  war** first. A card that builds its own buttons (the tutorial's stop, the seal's warning) gets the same through
+  `ConfirmDialog.answers`: the first, safe answer lit, and Enter or Space gives it.
 - **New War** (`setup_screen.gd`): one game is a war everywhere (the title's New War, the screen headed New War, its
   button Begin the War; it said New Game and New Campaign). **"To win"** under the Rules row says how this war is won,
   counting the crowns for this table ("Take three of the five crowns and hold them a round: the table is told, and gets
-  one round to stop you. Otherwise the most crowns at the last round."), and a preset is summed up in a sentence (the
-  list only for Custom: the setup screen was where a first-timer met "levée" before the tutorial taught it). Two seats
-  can no longer be the same AI commander. On a short screen the column gives way a step at a time (it ran 41 px off a
-  783-high screen with five commanders and a two-line "To win").
+  one round to stop you. Otherwise the most crowns at the last round."; for both new ways it adds that 80% of the map,
+  or standing alone, still wins at once, and for Secret orders that in the last round carrying it out is enough
+  unless a claim already stands), and a preset is summed up in a sentence (the list only for Custom: the setup screen
+  was where a first-timer met "levée" before the tutorial taught it). Two seats can no longer be the same AI
+  commander. On a short screen the column gives way a step at a time (it ran 41 px off a 783-high screen with five
+  commanders and a two-line "To win"). Every map's name is whole at every size: at Large text it had been cut at its
+  card's edge ("BRECKENRII"), and now all seven cards put the name across the top.
 - **How to Play** (`howto_screen.gd`): pages for Capital war, Secret orders, the Marshal's Road and the service record,
   and any page about something the build doesn't have is left out. The pages the tutorial teaches from say what the
-  card, the shield and the sword plate now show. The pass and port paintings are used at last.
-- Evidence: probe `v27s` (the doors, the lit button, the fades and the click through one, every question's keys, the
-  setup's crowns counted as `engine/victory.gd` counts them for two to six crowns, all 23 How to Play pages fitting at
-  1440×900, at Large and on the laptop, and the soft backdrop on OpenGL); probes `v25` and `v26`.
+  card, the shield and the sword plate now show. Each mode's page says how it gets its capital (in a Capital war the
+  crowns are chosen unseen at deployment), that four-fifths of the map or standing alone wins at once whichever way to
+  win is chosen, and, for Secret orders, that an order completed in the last round wins too unless a claim has
+  already stood its round. The pass and port paintings are used at last.
+- Evidence: probe `v27s`, 136 facts (the doors, the lit button, the fades and the click through one, every question's
+  keys, a card's own row through `answers()`, the setup's crowns counted as `engine/victory.gd` counts them for two to
+  six crowns, every map's name whole, all 23 How to Play pages fitting at 1440×900, at Large and on the laptop, and the
+  soft backdrop on OpenGL); probes `v25` and `v26`.
 
 ### Tools
 
@@ -351,40 +442,97 @@ time." (It was built as "the High Passes" with invented names; the ground didn't
   `sound` after the walk's step, to hear one).
 - **Probes take turns, machine-wide:** `scripts/probes.sh` (and `shot.sh` through it) runs one probe at a time across
   every checkout and worktree of the clone; a second run waits, and a turn whose holder has gone is taken over. Two
-  windows opening at once had hung a probe (v13) and put a walk's window on the wrong screen (v2.6.1).
+  windows opening at once had hung a probe (v13) and put a walk's window on the wrong screen (v2.6.1). One waiter at a
+  time clears a dead holder's turn (the outside review, RV-010: with eight waiters on a dead turn two probes ran
+  together in 2 runs of 3; 0 of 11 after).
 - **`PROBE_SCREEN=N`** opens the windows on screen N, out of the way of whoever is working at the machine.
 - New: `tools/arena.gd` `victory=` (and `vt=` to try other measures; it prints how each war was decided and when, seat
   wins, orders completed by kind, claims); `tools/study/v27_golden.gd`, `v27_orders.gd`, `v27_grudges.gd`, `alps.gd`;
   `game/tour/trial.gd` (`posting=<id> n=30 brains=recruit,veteran,general`); `tools/tutorial_study.gd`.
 
-### Evidence at the merge
+### The outside review and the pre-walk (26 Nov)
 
-The director's own runs, on the merged tree:
-- **The full suite:** `CONCURRENT ok passed=1246 failed=0`, no SCRIPT ERROR (v2.6: 830).
-- **Before any rule or AI change beyond the seam,** 16 AI wars on the Known World gave the same arena fingerprint on
-  v2.6.1 and on the merged tree under rules 24 (`c8eb04e0cf68`).
-- **Three of the rules lane's tables re-run** (Capital war, Secret orders, Standard; Known World, 4 seats, 40 wars)
-  matched the lane's numbers exactly: fingerprints `477bb460426f`, `9f0de64baea0`, `08d181610357`, zero violations.
-- **Probes green on the merged tree:** v27w 109 facts, v27s 90 (the lane reports 126 on its final probe), v26 73, v27r 66
-  (the lane reports 98 on its final probe), v23 57, v27v 54, v25 45, v27t 32, v27m 27, v27f 25, v18 19, plus v204,
-  board3d and ui.
+Once the gate was green the whole of v2.7 went to a model from another lab (Codex, rounds RV-007 to RV-010, in three
+slices: the rules core; the lasting data and the ending; the rest), and the gate's screenshots to a fresh model
+that hadn't built any of it, reading them as Dad's first evening. Every finding was checked here before it was
+believed, and each fix went to the lane that owns the file.
+
+- **A Capital war could be lost by the commander holding the map** (high, RV-008). The crowns were settled before the
+  four-fifths check: on the Known World, Red holding 20 of 24 lands lost to Blue's three crowns at the last round, to
+  two crowns against one with no claim at all, and mid-war to a claim held. `resolve.gd` `_upkeep` checks the map
+  first again, as v2.6 did, and `Victory.settle` runs only when nobody holds it. A war for points runs v2.6's lines.
+- **A Reckoning credited the wrong commander** (medium, RV-007). When a rival fell to two takers in one round, both
+  were credited, and with capitals on the order recorded a capital its holder never took. It is done only by the
+  commander who himself took the capital (capitals off: he alone took the last land); anyone else is dealt new
+  orders, and the order's words say so.
+- **An order first completed in the last round could beat a claim that had stood its round** (RV-008), on the score
+  tie-break. A standing claim wins first.
+- **Two Road medals were given unearned** (medium, RV-009): the Marshal's Baton's "put them out" counted rivals another
+  commander put out, and the Company's Ledger's gold "from the seventh round" was given for a war won before round 7.
+- **The ending worked out the rank before the Road's medal was written** (medium, RV-009), so winning the Road's last
+  posting one bronze short of Marshal showed "General to General". `Career.war_and_road` reads the rank, lets the Road
+  write, then counts the war.
+- **A record or a Road that couldn't be written was silent** (medium, RV-009): the old file was never harmed, but the
+  ending claimed the award. Both writers now say so, and the ending claims nothing it couldn't keep.
+- **Two probes could run at once after one died** (medium, RV-010; Tools, above).
+- **From the pre-walk, each seen on a screenshot first:** a red seat's gains in the round report read as losses (the
+  default seat is red); the map names on New War were cut at Large text ("BRECKENRII"), which is what a laptop opens
+  with; the title's Road card line was cut on a laptop; the stops' answers had none lit, so Enter did nothing where
+  the readme promised it; a rival's claim read as two orders to the player; a duel's roster cut "Grand Marsha…" with
+  half the bar empty; Boreas Pass stood where Fremont Pass is (the map section, above); and the first battle's dice
+  help, the tutorial's Fortune offer, the order card's odds word, tooltips over open cards and two words used before
+  their lesson (the first hour, above).
+
+### Evidence (the gate, 26 Nov, on `v27` at f982e22)
+
+The director's own runs on the tree as it ships, after every fix above:
+- **The full suite:** `CONCURRENT ok passed=1308 failed=0`, no SCRIPT ERROR (v2.6: 830; the merge on 25 Nov: 1,246).
+- **Every probe, as facts:** 45 of 45, 1,275 facts, none failed (`scripts/probes.sh`, one at a time, silent). The new
+  ones: v27s 136, v27w 134, v27r 119, v23 69, v27v 65, v27t 35, v27f 34, v27m 31. Older ones today's work touched: v26
+  73, v25 45, v113 36, v18 19, v17 11.
+- **A war for points hasn't moved:** the same 16 AI wars on the Known World give the arena's fingerprint `c8eb04e0cf68`
+  on v2.6.1 and here, re-run after the outside review's fixes (`arena.gd -- map=known24 n=16
+  seats=general,veteran,recruit,hask deal=draft levee=3 seed=500`).
+- **The export:** the smoke inside a pack started a war on all seven maps (14 of 14); the Windows export built
+  (605,671,112 bytes); the first-time walk (`tools/first_war.gd`) inside the exported game on a fresh user folder, both
+  launches, 0 failed (113 s, then 279 s); the real exe boots and quits clean.
+- **The outside review:** rounds RV-007 to RV-010 (Codex), nine findings, one a confirmed high; all nine fixed, each
+  with a test watched failing first or a run that reproduced it (`docs/reviews/findings.jsonl`). A confirmation round on the fixes themselves (RV-011, the diff from 0b80dd0 to
+  f982e22) found no high: one medium in part, deferred (below), and the earlier repros re-run on f982e22 all come out
+  right.
+- **The pre-walk:** a model that built none of it read the gate's screenshots (at 0b80dd0) against the nine steps of
+  Alex's walk: twelve findings, each seen on its screenshot here before it went to its lane, each fixed with a probe
+  fact.
 
 ### Open at the time of writing
 
-- **Nothing is committed, and nothing from the three review batches is installed:** `v27v_voices` (330 takes, about
-  $1.57 of ElevenLabs), `v27r_medals` (34 Ludo credits), and `v27t_briefings`, not yet generated (the lane's permission
-  check refused the run). So the new lines are words without sound, and the medals are drawn in code.
-- **A Capital war on the Ring favours one seat:** 36% against 16% over 120 wars. The cause isn't found.
-- **In the director's 40-war Capital war run the easy AI won most and the hard AI least** (13 against 8). Not
-  significant; being measured over 120.
-- **The AI's first claim in a draft** (its capital, and the advisor's PICK) is chosen badly, and the first chooser loses
-  for it: at 3 seats, 100 wars each, the Ring's first chooser wins 6, the Known World's 21, the Wide World's 18 (a fair
-  share 33); Breckenridge and Vail's 46 of 200. A fix is in progress.
-- **Probe v25's OpenGL fact** "the land kept every effect through the war's opening" failed three times for the shell
-  lane under machine load, and passed in the director's earlier run. To be run on a quiet machine.
-- **Not run on the final merged tree:** the full probe set, the export smoke, the export, and the first-time walk
-  inside the pack.
-- **Alex has not walked any of it.**
+- **Alex has not walked it.** WALK-V27, nine steps on the exported build; the first four are Dad's first evening.
+- **Nobody has heard the new voices.** 163 lines are installed as Claude's picks, chosen by measurement (Alex's call:
+  install the picks, review after); `docs/v27/voices.md` marks the ones to listen to first. Two of Viceroy Ysolde's
+  lines are words alone. The 29 medal pictures are installed the same way. The batches wait in their lanes' worktrees
+  (`review/v27v_voices`, `review/v27r_medals`).
+- **The Road's briefings are words alone.** Thirty takes are made and nine picked (A Third of the Map has no pick yet);
+  installing them waits on Alex's word in the tour lane's session (`review/v27t_briefings`).
+- **A posting's medal on the ending is drawn, not painted** (the 29 decorations are painted).
+- **A Standard war's draft in all-AI wars is v2.6's, kept with its fault:** at four seats over 120 wars the Ring's
+  first chooser wins 1 and the Wide World's 8. The draft by lot that mends it cost Standard its close finishes, so it
+  is in the two new ways to win only. A player's own draft has the advisor's pick.
+- **Secret orders on the Wide World, the first seat: 4 wins of 40.** Not yet run longer. (The last 4 of 40, the Known
+  World's Capital war first chooser, was 27 of 120.)
+- **Probe v25's OpenGL fact** "the land kept every effect through the war's opening" failed for the shell lane under
+  machine load on 25 Nov. It has passed in every gate run since.
+- **Seen and left:** v114's staged Ring has the Crown's "+7" under a CUT OFF plate; the tutorial's land card says "1 in
+  the garrison" in round 1, before round 3 teaches digging in; one v23 run had The Gate miss its first click (the probe
+  says so when it clicks again; cause not found).
+- **The outside review's replies for RV-008 on aren't in git:** they carry the reviewing machine's temp paths, and the
+  repository is public. Their verdicts are in `docs/reviews/findings.jsonl`.
+- **A ceremony shown twice after a disk fault can miss its promotion** (RV-011, medium, deferred). If the Road's file
+  can't be written when a posting's ending is first shown and can when the same ending is shown again, the second
+  ceremony shows no promotion. The service record itself shows the right rank. It takes a filesystem fault between two
+  showings of one war.
+- **A claim the map overrides is never said to have fallen:** when four-fifths of the map ends a war over a standing
+  claim, no ClaimBroken is written. The war is over and the ending says how it was won.
+- **LAN play** (Alex's pick for what comes next) is a card, not started.
 
 ## v2.6.1 — 9 Nov 2026: B-018 again, and the bots' loop on the PC (no rule change: rules 23)
 

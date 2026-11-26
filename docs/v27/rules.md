@@ -26,9 +26,10 @@ first, and a crown count or a claim could take the war from a commander holding 
 - The capitals (the crowns) stay where they were founded. A taken capital doesn't flee: the captor holds it,
   with its walls (the fortress line, one deeper dug in) and its treasury (2 recruits a round **per crown held**).
   Taking a crown from its founder plunders half his cards, as ever; every capture raises the captor's 3-man levy.
-- The claim: **more than half the crowns** (2 of 2 or 3, 3 of 4 or 5).
+- The claim: **more than half the crowns, and never fewer than three** (both in a duel, three at three to five seats).
 - **The last round: the most crowns wins** if no claim stood; points break a tie among those with the most.
-  So every Capital war is decided by its crowns. (Changed from the starting point, where the last round fell
+  So a Capital war is decided by its crowns, unless someone takes four-fifths of the map first (2 or 3 wars in 120
+  on today's engine). (Changed from the starting point, where the last round fell
   back on points: then three wars in four ended on points, a Standard war with crowns on. Evidence below.)
 - A Capital war always has capitals, whatever the Capitals row says. With the lands claimed in turn, they're named
   at deployment, sealed and all at once (the first claim is no capital), so nobody places his crown knowing
@@ -180,10 +181,12 @@ the pact; the draft's capital (the advisor's and the AI's) and the AI's claims b
 
 ### Arena (`seats=general,veteran,recruit,hask deal=draft levee=3`, the same seeds)
 
-Which code: the four-seat **Secret orders** rows are on the shipped draft. The four-seat **Capital war** rows
-were run with the draft's earlier 0.7 capital term; the shipped draft drops it and names a Capital war's capitals
-at deployment. Its runs on that code (100 wars, the Ring and the Known World, further down) are still decided by
-the crowns every time, 91–98 of 100 in the last third of the war, with even chairs.
+Which code: the four-seat rows are **today's engine** (26 Nov, after the three victory fixes of the outside review,
+RV-007 and RV-008), re-run for the changelog. Today's fixes moved no winner in any row that could be compared war
+for war (the Known World's two rows and Secret orders on the Ring and the Wide World give the same fingerprints as
+before them); they relabel a few wars from the crowns or an order to four-fifths of the map (2, 0, 1; 0, 1, 1).
+The rows that moved more than that did so on the draft change before them (no capital term for the AI, a Capital
+war's capitals named at deployment), which the changelog's first table predates. The † rows weren't re-run.
 
 The design targets: median length at or under Standard's; seat wins within noise of each other; more wars
 decided late than Standard. Standard decides 3 to 7 wars in 120 other than on points, all in the last round or so.
@@ -192,9 +195,9 @@ decided late than Standard. Standard decides 3 to 7 wars in 120 other than on po
 
 | map, seats | decided by the crowns | median length (Standard's) | decided in the last third / the first | claims a war (broken) | lead changes (Standard's) | won from behind (Standard's) | seat wins | wins by place in the draft |
 |---|---|---|---|---|---|---|---|---|
-| Known World, 4 | 40 of 40 | 8 (8) | 37 / 0 | 0.42 (0.15) | 1.5 (1.6) | 17% (20%) | 2 11 19 8 ‡ | 10 9 8 13 |
-| The Ring, 4 | 39 of 40 (1 by four-fifths) | 10 (10) | 37 / 3 | 0.42 (0.13) | 1.7 (2.1) | 30% (26%) | 6 10 13 11 | 7 8 7 18 |
-| Wide World, 4 | 40 of 40 | 10 (10) | 33 / 2 | 0.57 (0.07) | 1.8 (1.8) | 20% (18%) | 16 4 13 7 ‡ | 9 7 12 12 |
+| Known World, 4 | 38 of 40 (2 by four-fifths) | 8 (8) | 36 / 0 | 0.38 (0.07) | 1.9 (1.8) | 37% (27%) | 9 9 11 11 | 4 16 10 10 |
+| The Ring, 4 | 40 of 40 | 10 (10) | 39 / 0 | 0.17 (0.07) | 2.4 (2.2) | 27% (25%) | 9 9 14 8 | 10 9 8 13 |
+| Wide World, 4 | 39 of 40 (1 by four-fifths) | 10 (10) | 35 / 0 | 0.47 (0.03) | 2.2 (1.6) | 30% (20%) | 8 11 10 11 | 12 7 10 11 |
 | Thousand Isles, 3 † | 36 of 40 (4 by four-fifths) | 10 (10) | 31 / 0 | 0.53 (0.17) | 1.3 (1.0) | 37% (17%) | 19 13 8 | |
 | Known World, 5 † | 40 of 40 | 8 (8) | 32 / 3 | 0.47 (0.03) | 1.9 (2.0) | 52% (27%) | 8 9 7 6 10 | |
 | The Marches, duel † | 33 of 40 (7 by four-fifths) | 5 (6) | 8 / 17 | 1.58 (0.68) | 0.8 (0.9) | 22% (5%) | 15 25 | |
@@ -216,9 +219,9 @@ How the Capital war got here (the Known World, 40 wars each, the AI aware of the
 
 | map, seats | decided by an order | median length (Standard's) | decided in the last third / the first | claims a war (broken) | lead changes (Standard's) | won from behind (Standard's) | seat wins | wins by place in the draft | won by the order, of those dealt: Wide Realm / Two Regions / Reckoning / Strongholds or Harbours |
 |---|---|---|---|---|---|---|---|---|---|
-| Known World, 4 | 25 of 40 | 8 (8) | 18 / 1 | 0.90 (0.30) | 1.9 (1.7) | 27% (19%) | 9 9 11 11 | 7 10 14 9 | 25% / 9% / 11% / — |
-| The Ring, 4 | 21 of 40 | 10 (10) | 12 / 4 | 0.78 (0.33) | 2.0 (2.1) | 52% (26%) | 6 9 15 10 | 8 5 9 18 | 11% / 11% / 22% / 5% |
-| Wide World, 4 | 27 of 40 (1 by four-fifths) | 8 (10) | 12 / 7 | 0.88 (0.17) | 1.2 (1.8) | 15% (18%) | 4 12 12 12 | 11 5 10 14 | 21% / 16% / 11% / — |
+| Known World, 4 | 25 of 40 | 8 (8) | 18 / 1 | 0.90 (0.30) | 1.9 (1.8) | 27% (27%) | 9 9 11 11 | 7 10 14 9 | 25% / 9% / 11% / — |
+| The Ring, 4 | 20 of 40 (1 by four-fifths) | 10 (10) | 12 / 4 | 0.78 (0.33) | 2.0 (2.2) | 52% (25%) | 6 9 15 10 | 8 5 9 18 | 11% / 9% / 22% / 5% |
+| Wide World, 4 | 27 of 40 (1 by four-fifths) | 8 (10) | 12 / 7 | 0.88 (0.17) | 1.2 (1.6) | 15% (20%) | 4 12 12 12 | 11 5 10 14 | 21% / 16% / 11% / — |
 | Thousand Isles, 3 † | 25 of 40 (3 by four-fifths) | 9 (10) | 12 / 7 | 1.25 (0.57) | 1.1 (1.0) | 25% (17%) | 14 12 14 | | 8% / 23% / 16% / 42% |
 | Known World, 5 † | 17 of 40 | 8 (8) | 13 / 0 | 0.50 (0.15) | 1.7 (2.0) | 30% (27%) | 4 13 7 7 9 | | 4% / 10% / 11% / — |
 | The Marches, duel † | 21 of 40 (16 by four-fifths) | 6 (6) | 14 / 11 | 1.15 (0.30) | 0.7 (0.9) | 2% (5%) | 15 25 | | 15% / 31% / — / 57% |
@@ -236,11 +239,11 @@ How the orders got here (the Known World, 40 wars, `tools/study/v27_orders.gd`, 
 | + the Reckoning takes a capital, the road retired | 15% | 7% | 19% | — | |
 | + a named region and one of his choosing; final measures | 16–19% | 5–9% | 9–12% | — | 17 of 40 / 1 |
 
-‡ **Seats, an open finding.** Two of the six four-seat mode tables have a seat well off a quarter (red 2 of 40,
-blue 4 of 40), and earlier the Ring's Capital war gave blue 36% and red 16% over 120 wars (p ≈ 0.02) where its
-Standard seats are even. The brains rotate through the seats, so it's the seat id, not the commander; I haven't
-found the mechanism. 40 wars is thin and many tables were run, but a 120-war check of the Capital war's seats on
-each map is the next thing to do before vouching for it.
+‡ **Seats: closed.** On today's engine, 120 Capital wars on the Ring give seats 29 24 34 33 (even; it read blue
+36%, red 16% before the draft change), and on the Known World 35 28 24 33. With four equal veterans red wins
+34, 35 and 28 of 120 on the three maps. The 2-of-40 and 4-of-40 seats were small samples. One 40-war table still
+shows a low seat (Secret orders on the Wide World, red 4 of 40); it's the size of the sample's noise, untested
+further.
 
 **120 wars a mode, on the final code** (the director's questions of 25 Nov):
 
@@ -524,17 +527,16 @@ Words now wrong in a Capital war:
 - Secret orders: your order at deployment; the reveal when someone claims; a Reckoning whose rival's court
   flees; a Reckoning whose rival someone else puts out.
 - Hask with a grudge: take his capital and watch where his next attacks go.
-- **The Ring's Capital war and the draft's last chooser** (38% of wins over 120 wars): the blue-seat skew is gone,
-  this one isn't. A human who claims last there has the best seat; one who claims first, the worst (21 of 120).
+- **The Ring's Capital war and the draft's last chooser**: closed by naming the capitals at deployment. 120 wars on
+  today's engine: wins by place in the draft 25 29 32 34 (it read 21 29 24 46), seats 29 24 34 33.
 - **The Ring's Secret orders and the draft's last chooser**: 18 of 40 on the shipped draft (15 of 40 before).
   Naming the capitals at deployment might be worth it there too (it's a capital that a Reckoning goes after);
   not tried: a 120-war check first.
 - **A Standard war's draft in all-AI wars** (v2.6's, kept): four seats, 120 wars, the Ring's first chooser wins 1
   and the Wide World's 8. A person at the table chooses for himself (with the advisor's pick), so it's the AI seats'
   fault, written up as known.
-- **The Known World's Capital war on the shipped draft**: the first chooser won 4 of its 40 wars (16 10 10 for the
-  rest). The earlier 100-war runs with the deployment capital were even; a 120-war check on this draft is next. Not
-  re-tuned (the director's instruction).
+- **The Known World's Capital war's first chooser**: noise. 4 of 40 in that block, but 27 of 120 on today's engine
+  (27 36 29 28 by place in the draft; seats 35 28 24 33).
 - A posting whose `start` leaves a seat with no land: out at the end of round 1 (the tour shouldn't draw one).
 
 ## Words for the CHANGELOG (the director's to place)
@@ -550,7 +552,8 @@ own rules. What rules 24 adds is chosen at the table or by a posting.
   every crown you hold) and its crown. Hold more than half the crowns (three at a table of three to five, both
   in a duel) as a round ends and you've made a claim: everyone is told, and they have one round to take a
   crown back. Still holding them as the next round ends, the war is yours. If no claim stands by the last
-  round, the most crowns win it, and points break a tie, so every Capital war is decided by its crowns.
+  round, the most crowns win it, and points break a tie, so a Capital war is decided by its crowns unless someone
+  holds four-fifths of the map first.
 - **Secret Orders** (preset "Secret Orders — a mission each"). Before the first man is placed, every
   commander is dealt a sealed order: The Wide Realm (hold a fair share of the map and a quarter more), Two
   Regions (a named region and one more of your choosing), The Reckoning (take a named rival's capital and
@@ -595,7 +598,8 @@ Evidence: `tests/test_v27.gd` (109 checks, among them three wars recorded before
   | with the grudges and the variety (not shipped) | 21.8% | 9.4 | 1.70 | 19.3% |
   | ... the grudges off | 21.1% | 9.7 | 1.67 | 19.0% |
   | ... the variety off | 22.5% | 8.9 | 1.63 | 22.3% |
-- **Capital War** (40 wars each, four seats): every war decided by its crowns, 33–37 of 40 in the last third
+- **Capital War** (40 wars each, four seats): 38–40 wars in 40 decided by the crowns (the rest by four-fifths of
+  the map), 35–39 in the last third
   of the war (Standard: 3 in 120 other than on points); median length the same as Standard's; a claim made
   0.3–0.5 times a war, a third of them broken.
 - **Secret Orders**: 21–27 wars in 40 decided by an order (four seats), mostly in the last third; median
