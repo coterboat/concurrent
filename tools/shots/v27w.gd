@@ -23,6 +23,8 @@ const SealWarning := preload("res://game/ui/seal_warning.gd")
 const Counsel := preload("res://game/core/counsel.gd")
 const Facts := preload("res://game/ui/objective_facts.gd")
 const ConfirmDialog := preload("res://game/ui/confirm.gd")
+const OrdersPanel := preload("res://game/ui/orders_panel.gd")
+const OddsSaid := preload("res://game/ui/odds_said.gd")
 
 ## [the window as the game gets it, its text size, a name]
 const SCREENS := [
@@ -785,6 +787,28 @@ func _seal() -> void:
 		return
 	var from: String = pick[0]
 	var to: String = pick[1]
+	## (the gate's pre-walk) the orders panel said "lock", and "toss-up" beside 70%, where the order card says "near
+	## certain" and "likely": a land's own Attack chips now say the word of the number (OddsSaid), and never "lock"
+	var op: Control = OrdersPanel.new()
+	op.session = s
+	op.gs = gs
+	gs.add_child(op)
+	op.visible = false
+	gs.selected = from
+	op.refresh()
+	await p.frames(2)
+	var chip_words: Array = _buttons(op).filter(func(b): return (b as Button).text.begins_with("Attack · ")).map(func(b): return (b as Button).text.trim_prefix("Attack · "))
+	var want_words: Array = []
+	for n in MapLib.neighbors(s.map, from):
+		var mx: int = s.max_attack(from, str(n))
+		if s.world.get_territory(str(n)).owner != s.planner and mx >= 1:
+			want_words.append(OddsSaid.of(s.odds(mx, int(s.expected_defense(str(n))["now"]), str(n))))
+	chip_words.sort()
+	want_words.sort()
+	p.ok(not chip_words.is_empty() and chip_words == want_words and not _says_word(op, "lock"),
+		"the odds: %s Attack chips say the word of their number (%s), never \"lock\"" % [s.hex_name(from), ", ".join(chip_words)])
+	gs.selected = ""
+	op.queue_free()
 	var err: String = s.set_attack(from, to, s.max_send(from))
 	await p.frames(4)
 	var found: Array = SealWarning.found(s)
@@ -839,6 +863,35 @@ func _seal() -> void:
 	await p.frames(6)
 	p.ok(gs._modal == null and s.phase == Session.Phase.PLANNING and s.packet_index(from, to) >= 0 and not gs.board.battle.has(land),
 		"the seal: Enter gives the lit answer, Go back: the sheet as it was, the map as the sheet has it")
+	## the review drawer's word for this attack is the order card's word for it, at a strength where the old bands
+	## (Combat.odds_word: a toss-up up to 75%, then "lock") would have said otherwise, where one exists
+	var full_n: int = s.sheet().packets[s.packet_index(from, to)].strength
+	var old_word := ""
+	for k in range(1, full_n + 1):
+		s.set_packet_strength(s.packet_index(from, to), k)
+		var ok_k: Dictionary = s.odds_into(to, int(s.expected_defense(to)["now"]))
+		if OddsSaid.of(ok_k) != str(ok_k["word"]):
+			old_word = str(ok_k["word"])
+			break
+	if old_word == "":
+		s.set_packet_strength(s.packet_index(from, to), full_n)
+	gs.open_drawer()
+	await p.frames(4)
+	var panel_word := ""
+	for l in gs.drawer.find_children("*", "Label", true, false):
+		if str((l as Node).get_meta("odds_to", "")) == to:
+			panel_word = (l as Label).text
+	gs.order_card.show_for(from, to)
+	await p.frames(4)
+	var card_word: String = (gs.order_card.get("_odds_word") as Label).text.to_lower()
+	p.ok(panel_word != "" and panel_word == card_word and panel_word == OddsSaid.of(s.odds_into(to, int(s.expected_defense(to)["now"]))) and not _says_word(gs.drawer, "lock"),
+		"the odds: the orders panel's word for %s ➜ %s is the order card's (\"%s\", %d%%%s), and no row of it reads \"lock\"" % [s.hex_name(from), s.hex_name(to), panel_word,
+			OddsSaid.pct(float(s.odds_into(to, int(s.expected_defense(to)["now"]))["p"])), (", where the old bands said \"%s\"" % old_word) if old_word != "" else ""])
+	await _snap("v27w_odds_drawer")
+	gs.drawer.visible = false
+	gs.order_card.visible = false
+	s.set_packet_strength(s.packet_index(from, to), full_n) ## (the sheet as the walk-in saw it)
+	await p.frames(2)
 	await _key(KEY_ESCAPE) ## (nothing up: Esc lets go of a land, or opens the menu)
 	await p.frames(3)
 	if gs._modal != null:
@@ -1350,6 +1403,17 @@ func _name(c: Control) -> String:
 	if t != null and str(t) != "":
 		return str(t)
 	return str(c.get_meta("choice", c.get_class()))
+
+
+func _says_word(root: Variant, w: String) -> bool:
+	## this word, whole, in any label or button under root (any case)
+	if root == null or not is_instance_valid(root):
+		return false
+	var re := RegEx.create_from_string("(?i)\\b%s\\b" % w)
+	for c in (root as Node).find_children("*", "", true, false):
+		if (c is Label or c is Button) and re.search(str(c.text)) != null:
+			return true
+	return false
 
 
 func _buttons(from: Variant) -> Array:

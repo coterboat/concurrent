@@ -155,6 +155,13 @@ pre-walk). Said once: the same sheet seals the second time.
   `confirm.gd`. Now `Confirm.answers(root, [Go back, Seal anyway])`: Go back, the answer that doesn't lose him a land,
   is lit, and Enter takes it. On `v27` at 43d2df9: `v27w`'s seal part **15 of 15** (Go back lit as the card opens;
   the arrows move the light to Seal anyway and back; Enter gives Go back, the sheet as it was), `v26` 73 of 73.
+- **The orders panel said the old odds words** ("lock", and "toss-up" beside 70%) where the order card says "near
+  certain" and "likely" (the first-hour lane's fix, carried here): `orders_panel.gd` takes the first lane's
+  `OddsSaid.of(o)` and its colour for a land's Attack chips, its tooltip (with the number now), the review
+  drawer's word for each attack, and "if they reinforce"; its own `ODDS_COLOR` (with "lock") is gone. On `v27` at
+  f96083e: `v27w`'s seal part **17 of 17**: Marsh's Attack chips "toss-up, toss-up, unlikely", none "lock"; the
+  drawer's word for Marsh ➜ Shoal the order card's, "unlikely" at 26% where the old bands said "long shot"; `v26`
+  73 of 73, `v25` 45 of 45.
 
 ## Evidence
 

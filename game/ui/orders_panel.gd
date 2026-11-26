@@ -7,14 +7,9 @@ const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
 const Cards := preload("res://engine/cards.gd")
 const Session := preload("res://game/core/session.gd")
-
-const ODDS_COLOR := {
-	"long shot": Color(0.9, 0.42, 0.35),
-	"toss-up": Color(0.95, 0.72, 0.35),
-	"likely": Color(0.72, 0.85, 0.45),
-	"lock": Color(0.45, 0.85, 0.5),
-	"certain": Color(0.45, 0.85, 0.5),
-}
+## v2.7 (the gate's pre-walk): the odds word from the number the player is shown, as the order card says it
+## ("lock", and "toss-up" beside 70%, were Combat.odds_word's bands, made for the AI)
+const OddsSaid := preload("res://game/ui/odds_said.gd")
 
 var session: Node
 var gs: Control ## game screen: selection + surge picking
@@ -321,9 +316,10 @@ func _attack_row(from_id: String, to_id: String, from_enemy_view: bool) -> Contr
 		b.disabled = mx < 1
 		if mx >= 1:
 			var o: Dictionary = session.odds(mx, int(d["now"]), to_id)
-			b.text = "Attack · %s" % o["word"]
-			b.add_theme_color_override("font_color", ODDS_COLOR.get(o["word"], Style.CREAM))
-			b.tooltip_text = "With all %d who can march: %s against %d now" % [mx, o["word"], d["now"]]
+			var said: String = OddsSaid.of(o)
+			b.text = "Attack · %s" % said
+			b.add_theme_color_override("font_color", OddsSaid.colour(said, Style.CREAM))
+			b.tooltip_text = "With all %d who can march: %s (%d%%) against %d now" % [mx, said, OddsSaid.pct(float(o["p"])), d["now"]]
 		else:
 			b.tooltip_text = session._cannot_send(from_id)
 		row.add_child(b)
@@ -389,15 +385,17 @@ func _orders() -> void:
 		var d: Dictionary = session.expected_defense(p.to_id)
 		var o_now: Dictionary = session.odds_into(p.to_id, int(d["now"])) ## v2.3: each land a front (rules 21)
 		var total_in: int = int(o_now["total"])
-		var ow := Style.label(o_now["word"], 18, ODDS_COLOR.get(o_now["word"], Style.CREAM), "bold")
-		ow.tooltip_text = "Your %d against their %d as the map stands" % [total_in, d["now"]]
+		var said_now: String = OddsSaid.of(o_now)
+		var ow := Style.label(said_now, 18, OddsSaid.colour(said_now, Style.CREAM), "bold")
+		ow.set_meta("odds_to", p.to_id) ## (the probe compares it with the order card's word for the same attack)
+		ow.tooltip_text = "Your %d against their %d as the map stands: %d%%" % [total_in, d["now"], OddsSaid.pct(float(o_now["p"]))]
 		if int(o_now["fronts"]) > 1 and session.map.rules >= 21:
-			ow.tooltip_text = "Your %d, from %d lands (each a front), against their %d as the map stands" % [total_in, int(o_now["fronts"]), d["now"]]
+			ow.tooltip_text = "Your %d, from %d lands (each a front), against their %d as the map stands: %d%%" % [total_in, int(o_now["fronts"]), d["now"], OddsSaid.pct(float(o_now["p"]))]
 		mid.add_child(ow)
 		v.add_child(mid)
 		if int(d["ceiling"]) > int(d["now"]):
 			var o_max: Dictionary = session.odds_into(p.to_id, int(d["ceiling"]))
-			v.add_child(Style.label("if they reinforce to %d: %s" % [d["ceiling"], o_max["word"]], 14, Style.MUTED, "italic"))
+			v.add_child(Style.label("if they reinforce to %d: %s" % [d["ceiling"], OddsSaid.of(o_max)], 14, Style.MUTED, "italic"))
 		var left: int = w.get_territory(p.from_id).held()
 		var home := Style.label("%s keeps %d at home" % [session.hex_name(p.from_id), left], 14, Style.CRIMSON.lightened(0.25) if left <= 1 else Style.MUTED)
 		v.add_child(home)
