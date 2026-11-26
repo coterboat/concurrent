@@ -12,6 +12,10 @@
 ## - a second tutorial, where he answers the stop with "Seal anyway": the words were plain, and he still
 ##   holds his capital through round 1;
 ## and every battle of his opens and closes, every sound exists, the ending gives back the title.
+## The pre-walk of 26 Nov added: his first battle opens no rules panel over Oren by itself; Fortune is offered only
+## while the battle hangs on it (under 90% after the exchange), "dear" only for a real loss; the card's odds word is
+## its number's (never "TOSS-UP 70%", never "LOCK"); no land's tip while a card is open (and one when none is);
+## rounds 1 and 2 say nothing of the shield or digging in, round 3's lesson.
 ##   SHOT_DIR=/dir ./scripts/shot.sh v23
 extends RefCounted
 
@@ -111,6 +115,9 @@ func _play_war() -> void:
 	var mark := ""
 	var line_checked := false
 	var fortune_seen := false
+	var plates: Array = [] ## [his odds after the exchange, the plate's words] for every Fortune plate he was shown
+	var quiet_plate := false ## a pause Fortune was held back from showed a plate all the same
+	var quiet_frames := 0
 	while s.phase != Session.Phase.GAME_OVER and guard < 40000:
 		guard += 1
 		var ph: int = s.phase
@@ -153,7 +160,14 @@ func _play_war() -> void:
 						_battle_line(th)
 					if th._state == "ready":
 						th.press() ## ROLL
+					elif th._state == "call" and bool(th.get("_quiet")):
+						## an exchange that left the battle still his: Fortune isn't offered, and nothing is asked: it
+						## goes on by itself (no press)
+						quiet_frames += 1
+						quiet_plate = quiet_plate or th._call_plate.visible
 					elif th._state == "call":
+						if th._btn_fortune.visible:
+							plates.append([float(th.get("fortune_after")), str(th._odds.text)])
 						if th._btn_fortune.visible and not fortune_seen:
 							fortune_seen = true
 							await p.frames(15)
@@ -178,8 +192,18 @@ func _play_war() -> void:
 					gs.primary_action()
 		if s.world != null and MapLib.capital_of(s.world, s.map, "red") != "harbor" and s.world.get_territory("harbor").owner != "red":
 			capital_lost = true
+		_note_words()
 		await p.frames(1)
 	p.ok(s.phase == Session.Phase.GAME_OVER, "the war reached its end (round %d, %d frames)" % [s.world.round, guard])
+	## Fortune only where it matters (the pre-walk of 26 Nov: "cost you dear: 99% → 96%" in round 2)
+	var high: Array = plates.filter(func(f): return float(f[0]) >= Theater.STILL_SAFE)
+	var dear_small: Array = plates.filter(func(f): return str(f[1]).contains("dear") and _drop(str(f[1])) < int(round(Theater.DEAR * 100.0)))
+	p.ok(high.is_empty() and dear_small.is_empty() and not quiet_plate,
+		"Fortune offered only while the battle hangs on it: %d plates, each under %d%% after the exchange, \"dear\" only for a real loss; %d exchanges that left it still his asked nothing (%d frames, no plate)" % [plates.size(), int(Theater.STILL_SAFE * 100.0), int(th.get("fortune_kept")), quiet_frames])
+	p.log("Fortune plates: %s" % str(plates))
+	## the words of rounds 1 and 2: nothing he's taught only in round 3 (the shield, digging in)
+	var early: Array = _early.filter(func(w): return str(w).to_lower().contains("dug in") or str(w).to_lower().contains("shield"))
+	p.ok(early.is_empty(), "rounds 1 and 2 say nothing of the shield or digging in, round 3's lesson (%d lines read; %s)" % [_early.size(), str(early)])
 	p.ok(battles_opened > 0 and battles_opened == battles_closed, "every battle of his opened and closed (%d opened, %d closed)" % [battles_opened, battles_closed])
 	p.log("lessons, in order: %s" % str(order.map(func(k): return "%s@r%d" % [k, int(lessons[k])])))
 	var rounds: int = s.rounds_log.size()
@@ -231,6 +255,8 @@ func _recruits(r: int) -> void:
 		_note_lessons()
 		p.ok(s.placeable_left() == 0 and s.no_room() == 0 and s.placed_total() == s.income_total(),
 			"round 1: every recruit placed by clicking, none sent home for want of room (%d of %d, %d no room)" % [s.placed_total(), s.income_total(), s.no_room()])
+		await p.frames(3)
+		_no_tip_over(gs.land_card, "round 1's recruits, %s's card" % s.hex_name(gs.land_card.land))
 		await snap("03_r1_placed")
 		return
 	if r == 2 and s.world.get_territory("ridge").owner == "red":
@@ -261,10 +287,20 @@ func _orders(r: int) -> void:
 		var card: Control = gs.order_card
 		var line: Label = card.get("_home_line")
 		p.ok(card.visible and line != null and line.text.contains("The Gate keeps 1"), "the order card leads with what stays home (\"%s\")" % (line.text if line else "none"))
+		var agree: Array = _odds_agree(card)
+		p.ok(bool(agree[0]), "round 1's card: the odds word is the number's (\"%s\"; a toss-up only 40 to 60, never \"lock\")" % agree[1])
+		await p.frames(3)
+		_no_tip_over(card, "round 1's order The Gate ➜ Ridge")
 		await snap("04_r1_orders")
 		await _ok_card()
 		_note_lessons()
 		p.ok(_shows("t-r1c") and _said("t-r1c").contains("keeps 1"), "the lesson says the minus once the men are sent (\"%s\")" % _said("t-r1c"))
+		## with every card shut, a land's tip still comes when he points at one
+		gs.select("")
+		await p.frames(2)
+		await _point("beacon")
+		await p.frames(3)
+		p.ok(not gs.land_card.visible and not gs.order_card.visible and gs._hover_tip.visible, "with no card open, pointing at Beacon shows its tip")
 		await _seal(r)
 		return
 	if r == 2 and s.world.get_territory("ridge").owner == "red" and s.world.get_territory("mill").owner == "blue":
@@ -275,6 +311,10 @@ func _orders(r: int) -> void:
 		var danger: Label = card2.get("_danger_line")
 		p.ok(line2 != null and line2.text.contains("Ridge keeps 1") and danger != null and danger.text.contains("Beacon"),
 			"the card opens on everyone, says Ridge keeps 1, and names who could walk in (\"%s\" / \"%s\")" % [line2.text if line2 else "", danger.text if danger else ""])
+		var agree2: Array = _odds_agree(card2)
+		p.ok(bool(agree2[0]), "round 2's card: the odds word is the number's (\"%s\")" % agree2[1])
+		await p.frames(3)
+		_no_tip_over(card2, "round 2's order Ridge ➜ Mill")
 		await snap("07_r2_everyone")
 		await _ok_card()
 		await _seal(r)
@@ -377,6 +417,24 @@ func _battle_line(th: Control) -> void:
 	var px: float = line.get_theme_font_size("font_size") * k
 	p.ok(line.text.begins_with("The higher throw wins the volley; the loser loses a man") and px >= 15.0 and line.tooltip_text.contains("pips × 5"),
 		"his first battle explains itself in one plain line at %.1f px (\"%s\"; the formula in its tooltip)" % [px, line.text])
+	## ...and "How a throw is scored" waits for ? Dice: it used to open by itself in the first two battles (a fresh
+	## install's dice_help_seen 0, as here) and cover Captain Oren's name, count and dice
+	var help: Control = th.get("_help")
+	p.ok(help != null and not help.visible and int(Settings.get_value("dice_help_seen", 0)) == 0,
+		"his first battle opens no rules panel by itself: both commanders' names, counts and dice are clear (? Dice has it)")
+
+
+func _odds_agree(card: Control) -> Array:
+	## the card's odds word sits in the band of the number beside it (a toss-up 40 to 60, near certain 95 and over,
+	## likely between, unlikely 15 to 39, a long shot under 15), and is never "lock"
+	var ow: Label = card.get("_odds_word")
+	var op: Label = card.get("_odds_pct")
+	if ow == null or op == null:
+		return [false, "no odds on the card"]
+	var w: String = ow.text.to_lower()
+	var n: int = int(op.text.trim_suffix("%"))
+	var band: String = "near certain" if n >= 95 else ("likely" if n > 60 else ("toss-up" if n >= 40 else ("unlikely" if n >= 15 else "long shot")))
+	return [w == band and not w.contains("lock"), "%s %s" % [ow.text, op.text]]
 
 
 # ------------------------------------------------------------------ the one who seals anyway
@@ -556,6 +614,51 @@ func _note_lessons() -> void:
 			if not lessons.has(k):
 				lessons[k] = s.world.round if s.world else 0
 				order.append(k)
+
+
+var _early: Array = [] ## every line he read in rounds 1 and 2: the lessons, the bar, the report's film
+var _early_seen := {}
+
+
+func _note_words() -> void:
+	if s == null or s.world == null:
+		return
+	var said: Array = []
+	if s.world.round <= 2:
+		for it in gs.bar._items:
+			said.append(str(it.get("text", "")))
+	if s.rounds_log.size() <= 2 and s.phase != Session.Phase.PLANNING:
+		said.append(str(gs.bar._said))
+		if gs.cinema.visible:
+			said.append(str(gs.cinema._sub.text))
+	for w in said:
+		if w != "" and not _early_seen.has(w):
+			_early_seen[w] = true
+			_early.append(w)
+
+
+func _drop(plate: String) -> int:
+	## "That exchange cost you dear: 99% → 96%. ..." -> 3
+	var m: RegExMatch = RegEx.create_from_string("(\\d+)% → (\\d+)%").search(plate)
+	return int(m.get_string(1)) - int(m.get_string(2)) if m != null else 100
+
+
+func _point(id: String) -> void:
+	## the pointer onto a land, as a hand would move it (two moves, so the board hears it arrive)
+	var b: Control = gs.board
+	var pos: Vector2 = vp.get_final_transform() * (b.get_global_transform_with_canvas() * b.anchor(id))
+	for at in [pos + Vector2(1, 0), pos]:
+		var mv := InputEventMouseMotion.new()
+		mv.position = at
+		mv.global_position = at
+		vp.push_input(mv)
+		await p.frames(2)
+
+
+func _no_tip_over(card: Control, what: String) -> void:
+	## a land's tip never shows while a card is open (the pre-walk of 26 Nov: the Docks tip clipped under its land
+	## card, the Mill tip over the order card)
+	p.ok(card.visible and not gs._hover_tip.visible, "%s: the card is open, the pointer on a land, and no land's tip shows (card %s, tip %s)" % [what, str(card.visible), str(gs._hover_tip.visible)])
 
 
 func _click_land(id: String) -> void:

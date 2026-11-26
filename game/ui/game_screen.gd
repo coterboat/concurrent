@@ -1016,12 +1016,16 @@ func _on_drag(from_id: String, to_id: String) -> void:
 
 
 func _on_hover(id: String) -> void:
-	if id == "" or session.world == null or land_card.visible and id == selected:
+	if id == "" or session.world == null:
 		_hover_tip.visible = false
 		return
 	## the words, the box and where it sits: game/ui/land_tip.gd
 	LandTip.show(_hover_tip, _hover_label, "\n".join(LandTip.lines(session, board, id)), board.anchor(id),
 		Rect2(4, TOP, size.x - 8, size.y - BAR - TOP - 4), board.token_radius() + 16.0)
+	## v2.7 (first): no land's tip on the screen while a card is open (the pre-walk of 26 Nov: the Docks tip clipped
+	## under its land card, the Mill tip over the order card). Its words are still made (probes read them)
+	if land_card.visible or order_card.visible:
+		_hover_tip.visible = false
 
 
 var _tip_was_covered := false
@@ -1038,7 +1042,8 @@ func _tip_watch() -> void:
 	var covered: bool = tip_covered()
 	var turned: bool = session.phase != _tip_phase ## sealing the sheet, the battles, the report: a new page
 	_tip_phase = session.phase
-	if _hover_tip.visible and LandTip.stale(board, get_viewport().gui_get_hovered_control(), turned or (covered and not _tip_was_covered)):
+	## (v2.7: and the moment a card opens, from the click on the land whose tip was up)
+	if _hover_tip.visible and (land_card.visible or order_card.visible or LandTip.stale(board, get_viewport().gui_get_hovered_control(), turned or (covered and not _tip_was_covered))):
 		_hover_tip.visible = false
 		if board.hovered != "":
 			board.hovered = "" ## so the same land, pointed at again, brings its tip back

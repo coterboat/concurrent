@@ -87,6 +87,13 @@ static func staged(s: Node) -> bool:
 	return typeof(sc) == TYPE_DICTIONARY and str((sc as Dictionary).get("id", "")) == ID
 
 
+static func says_dug_in(s: Node) -> bool:
+	## whether the round's report may say "dug in": the men who dig in are round 3's lesson (t-r3a), so the designed
+	## war's first two reports leave it out (the pre-walk of 26 Nov: round 1 ended on "4 held lands dug in deeper").
+	## Any other war says it
+	return not staged(s) or s.rounds_log.size() >= 3
+
+
 static func marks(s: Node) -> Dictionary:
 	## which of the board's marks the lessons have introduced so far ({} in any other war: all of them).
 	## The number, the shield, the crown and the recruits' +N come with round 1; the sword plate (what Oren
@@ -146,7 +153,7 @@ static func _round1(s: Node, placing: bool, left: int) -> Dictionary:
 	if _sent_into(s, "ridge") <= 0:
 		return _item("t-r1b", "Now the heart of the game: every order happens at once. Oren has his eye on Beacon, where the locals hold out. When his men march on it, Ridge is left with one. Strike Ridge: click The Gate, then Ridge.", "neutral", "attack_hint", ["ridge", "beacon"])
 	var keeps: int = s.projected_world().get_territory("gate").held()
-	return _item("t-r1c", "Every man you send leaves home: The Gate keeps %d (the shield). Only Quarry's locals stand beside it, and they never march. Press SEAL: every order happens at once." % keeps, "pleased", "", ["gate"])
+	return _item("t-r1c", "Every man you send leaves home: The Gate keeps %d. Only Quarry's locals stand beside it, and they never march. Press SEAL: every order happens at once." % keeps, "pleased", "", ["gate"])
 
 
 static func _round2(s: Node, placing: bool, left: int) -> Dictionary:

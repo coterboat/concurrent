@@ -7,11 +7,7 @@ const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Combat := preload("res://engine/combat.gd")
 const Session := preload("res://game/core/session.gd")
-
-const ODDS := {
-	"long shot": Color(0.9, 0.42, 0.35), "toss-up": Color(0.95, 0.72, 0.35),
-	"likely": Color(0.72, 0.85, 0.45), "lock": Color(0.45, 0.85, 0.5), "certain": Color(0.45, 0.85, 0.5),
-}
+const OddsSaid := preload("res://game/ui/odds_said.gd")
 
 var session: Node
 var gs: Control
@@ -247,9 +243,11 @@ func _strike_row(from_id: String, to_id: String, from_view: bool) -> Control:
 	var b := Style.chip("Attack", func(): gs.order_attack(from_id, to_id), Style.CREAM, 15)
 	if mx >= 1:
 		var o: Dictionary = s.odds(mx, int(d["now"]), to_id)
-		b.text = "Attack · %s" % o["word"]
-		b.add_theme_color_override("font_color", ODDS.get(o["word"], Style.CREAM))
-		b.tooltip_text = ("All %d who can march, against %d now" % [mx, d["now"]]) if mx >= s.max_send(from_id) else ("%d: a pass takes no more from one land. Against %d now" % [mx, d["now"]])
+		## v2.7: the word from the number (OddsSaid: "near certain", not "lock"), the number in its tooltip
+		var said: String = OddsSaid.of(o)
+		b.text = "Attack · %s" % said
+		b.add_theme_color_override("font_color", OddsSaid.colour(said, Style.CREAM))
+		b.tooltip_text = (("All %d who can march, against %d now" % [mx, d["now"]]) if mx >= s.max_send(from_id) else ("%d: a pass takes no more from one land. Against %d now" % [mx, d["now"]])) + (": %d%%" % OddsSaid.pct(float(o["p"])) if int(d["now"]) > 0 else "")
 	else:
 		b.disabled = true
 		b.tooltip_text = s._cannot_send(from_id)

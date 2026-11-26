@@ -36,6 +36,45 @@ the one change for the director to carry is The Gate's 6 in `game/core/tutorial.
   check.sh green** (test_v27f, test_v27m and the rest). Files to carry: `game/board/map_board.gd`,
   `game/ui/battle_theater.gd`, `tools/shots/v27f.gd`, this note.
 
+**M4 (26 Nov, afternoon), the pre-walk's five findings on Dad's first evening**, on `v27` at 0b80dd0:
+1. **His first battle's rules panel no longer opens by itself.** "How a throw is scored" opened beside the table
+   in the first two battles (Settings `dice_help_seen`, from before v2.7) and covered Captain Oren's name, count
+   and dice. The plain line under the odds says the rule now, so the panel waits for ? Dice
+   (`battle_theater.gd`; the Settings key stays, unread and unwritten).
+2. **Fortune isn't offered while the battle is still his.** At 90% or more after the exchange (`STILL_SAFE`) the
+   pause asks nothing: the exchange stands by itself, as LET IT STAND would, and the favour waits for a battle
+   that needs it. The engine's pause is untouched and his answer is recorded as before (it stands), so a war
+   replays as played. "Dear" only for a loss of 10 points or more (`DEAR`): *That exchange cost you: 88% → 81%.*
+   In every war, not only the tutorial (round 2's "cost you dear: 99% → 96%" was the finding).
+3. **The odds word is the number's.** New `game/ui/odds_said.gd` chooses the word a player reads from the number
+   he's shown: near certain at 95 and over (never "lock"; "certain" only where nobody stands to fight), likely 61
+   to 94, a toss-up 40 to 60, unlikely 15 to 39, a long shot under 15. On the order card (its folded odds say their
+   numbers now: *If they reinforce fully (6): unlikely, 30%*), the land card's *Attack · likely* (the number in its
+   tooltip) and the battle's call plate (*From here: likely — 70% to take it*). `Combat.odds_word`, its bands and
+   tests, and the AI are as they were. **Still reading "lock", in files not mine:** the Review panel
+   (`orders_panel.gd`, war lane: `"Attack · %s" % o["word"]` and its tooltip at 324-326, the word at 392 and 400)
+   and the advisor's plan (`counsel.gd` `draft`, voices: *Attack Ridge with 9 from The Gate — lock.*). Each is
+   `OddsSaid.of(o)` (or `OddsSaid.word(p)`) in place of the word, one line apiece: the director's call.
+4. **No land's tip while a card is open.** `game_screen.gd` `_on_hover` keeps the tip off the screen while a land
+   card or an order card is open (its words are still made: probe v24m reads them), and `_tip_watch` takes it
+   down the moment a card opens from the click on the land whose tip was up. `tools/shots/input.gd` (not mine,
+   one line) closes the surge's card before its "hovering a land shows its card" check.
+5. **Round 1 says only what he's been taught.** `t-r1c` drops "(the shield)"; the round's report says "N held
+   lands dug in deeper" in the tutorial only from round 3's report on, after the lesson (`Tutorial.says_dug_in`,
+   a one-condition hook in `cinema.gd`, the voices lane's file). Seen and left: "1 in the garrison" on the land
+   card and the tip in round 1 (the garrison is round 3's idea too); not among the five.
+- **M4's evidence**, on `v27` at 0b80dd0 with these changes: **v23 ok 66 facts** (the first battle opens no panel;
+  three Fortune plates, each under 90% after the exchange, the first at *cost you dear: 85% → 26%* storming Beacon,
+  and round 2's 99% → 96% on Ridge asked nothing; the cards read *NEAR CERTAIN 97%* and *LIKELY 86%*; no tip over
+  the Docks card or either order card, and Beacon's tip with every card shut; no "shield" or "dug in" in the 24
+  lines of rounds 1 and 2), **v27f ok 34** (*LIKELY 70%* at all three screens, *unlikely, 34%* under More; staged:
+  *cost you: 94% → 87%* offered without "dear", and at 99% after the exchange no button, no plate, it stands),
+  **input ok 11, v24m ok 59, v18 ok 19, v110 ok 8, v26 ok 73, v201 ok 24; check.sh green**.
+  Files to carry: `game/ui/battle_theater.gd`, `game/ui/order_card.gd`, `game/ui/land_card.gd`, new
+  `game/ui/odds_said.gd`, `game/core/tutorial.gd`, `game/ui/game_screen.gd` (the tip's two hook lines),
+  `game/ui/cinema.gd` (voices' file: the one condition and its preload), `tools/shots/v23.gd`,
+  `tools/shots/v27f.gd`, `tools/shots/input.gd` (one line), this note.
+
 ## What's built
 
 ### The tutorial is a designed war (`game/core/tutorial.gd`, `main.gd` `start_tutorial()`)
@@ -84,7 +123,8 @@ fixed seed (1831), so the dice in it are the same too:
 - **Fortune's plate is honest about a long shot.** Under 15%: *That exchange cost you: 9% → 0%. Thrown again,
   you're back to 9%: still a long shot.*, the button reads *Throw it again anyway* and doesn't shine; the dial
   (LET IT STAND) is the default. Otherwise *That exchange cost you dear: 92% → 50%. Thrown again, you're back to
-  92%.* Every time it's offered the plate's top line says what Fortune is: *✦ Fortune: once a battle, you may
+  92%.* ("dear" only for 10 points or more; M4), and at 90% or more after the exchange it isn't offered at all.
+  Every time it's offered the plate's top line says what Fortune is: *✦ Fortune: once a battle, you may
   have a bad exchange thrown again, as if it never happened. You hold 1.*
 - The odds head 17 → 18; the dice-tier and Fortune captions under each commander 15/14 → 16.
 
@@ -125,7 +165,7 @@ pages after it.
 **Round 1, the orders**
 - `t-r1b`: "Now the heart of the game: every order happens at once. Oren has his eye on Beacon, where the
   locals hold out. When his men march on it, Ridge is left with one. Strike Ridge: click The Gate, then Ridge."
-- `t-r1c`, once ordered: "Every man you send leaves home: The Gate keeps 1 (the shield). Only Quarry's locals
+- `t-r1c`, once ordered: "Every man you send leaves home: The Gate keeps 1. Only Quarry's locals
   stand beside it, and they never march. Press SEAL: every order happens at once."
 
 **The regroup, after round 1's battles**
@@ -180,7 +220,7 @@ pages after it.
   a long shot, "That exchange cost you: 9% → 0%. Thrown again, you're back to 9%: still a long shot." with the
   button "Throw it again anyway (T)".
 - The order card: "9 go · The Gate keeps 1 at home"; when a rival could walk in, in crimson, and under it
-  "Captain Oren could bring up to 5 from Beacon."; then "Odds LIKELY 90%".
+  "Captain Oren could bring up to 5 from Beacon."; then "Odds NEAR CERTAIN 97%" (the word from the number: M4).
 
 ## Evidence
 

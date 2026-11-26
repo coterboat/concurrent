@@ -21,6 +21,7 @@ const Moments := preload("res://game/ui/moments.gd")
 const LandField := preload("res://game/world3d/land_field.gd")
 const FrontMarks := preload("res://game/ui/front_marks.gd")
 const BattleControls := preload("res://game/ui/battle_controls.gd")
+const OddsSaid := preload("res://game/ui/odds_said.gd")
 
 signal finished(skip_rest: bool)
 
@@ -80,6 +81,11 @@ var _help_now: Label ## v2.7: this battle's edge ("4 men against 4: ..."), in th
 var _edge_now := ""
 const CALL_HINT := "Your call, Commander: PRESS ON (Space), throw in the RESERVES still at home, or FALL BACK to save the men."
 const LONG_SHOT := 0.15 ## v2.7: under this, Fortune's plate says the throw again is a long shot, and doesn't shine
+const STILL_SAFE := 0.90 ## v2.7: at or over this after a bad exchange, Fortune isn't offered (the battle is still his)
+const DEAR := 0.10 ## v2.7: an exchange that cost less than this is "cost you", not "cost you dear"
+var fortune_after := -1.0 ## v2.7: his odds after the last bad exchange Fortune could have answered (probes read it)
+var fortune_kept := 0 ## v2.7: how many such exchanges left the battle still his, so Fortune wasn't offered
+var _quiet := false ## v2.7: a pause with nothing left to ask him (Fortune held back): it answers itself
 var _result: Label
 var _shout: Label
 var _dial: Control
@@ -416,13 +422,10 @@ func play(p_session: Node, beats: Array, human_involved: bool) -> void:
 	_help.queue_free()
 	_help = _dice_help()
 	add_child(_help)
-	## the first two times you watch, the scoring rules open beside the table on their own
+	## v2.7: the scoring rules wait for ? Dice. They used to open beside the table by themselves the first two
+	## times (Settings `dice_help_seen`), and in his first battle they covered Captain Oren's name, count and dice;
+	## the plain line under the odds says the rule now (the pre-walk of 26 Nov)
 	_help.visible = false
-	var seen: int = int(Settings.get_value("dice_help_seen", 0))
-	if human_involved and seen < 2:
-		Settings.remember("dice_help_seen", seen + 1)
-		_help.visible = true
-		get_tree().create_timer(9.0).timeout.connect(func(): _help.visible = false)
 	_next_engagement()
 
 
@@ -598,7 +601,7 @@ func _process(delta: float) -> void:
 				return
 			_voice_hold = 0.0
 			_roll_exchange()
-	elif _state == "call" and not manual and not _fortune_ask:
+	elif _state == "call" and (not manual or _quiet) and not _fortune_ask:
 		_auto_t -= delta
 		if _auto_t <= 0.0:
 			_answer(_officer_call())
@@ -1814,23 +1817,35 @@ func _ask() -> void:
 	if _melee and _fronts_of(str(p.get("attacker", ""))) >= 2 and str(p.get("from", "")) != "":
 		whose = "%s call for the column from %s · " % [Style.owns(who, true), session.hex_name(str(p["from"]))] ## v2.1: which of his fronts
 	if together:
-		_odds.text = whose + "%s together: %s — %d%% to take it" % ["both columns" if mine.size() == 2 else "all %d columns" % mine.size(), Combat.word_for(pr), int(round(pr * 100.0))]
+		_odds.text = whose + "%s together: %s — %d%% to take it" % ["both columns" if mine.size() == 2 else "all %d columns" % mine.size(), OddsSaid.word(pr), OddsSaid.pct(pr)]
 	else:
-		_odds.text = whose + "From here: %s — %d%% to take it" % [Combat.odds_word(a, d, Combat.MODE_VOLLEYS, _fort_bonus()), int(round(pr * 100.0))]
+		## v2.7: the word from the number beside it (OddsSaid), as on the order card
+		_odds.text = whose + "From here: %s — %d%% to take it" % [OddsSaid.word(pr), OddsSaid.pct(pr)]
 	## v1.8: Fortune offered (the exchange went badly for the one choosing)
 	var fortune: bool = bool(p.get("fortune", false))
 	var side: String = str(p.get("side", ""))
 	var only_fortune: bool = fortune and (side == "d" or bool(p.get("ended", false)))
+	var mine0 := 0.0
+	var mine1 := 0.0
+	if fortune:
+		var a0: int = int(p.get("a0", a))
+		var d0: int = int(p.get("d0", d))
+		var p0: float = Combat.capture_rate(a0, d0, Combat.MODE_VOLLEYS, _fort_bonus())
+		mine0 = p0 if side == "a" else 1.0 - p0
+		mine1 = pr if side == "a" else 1.0 - pr
+		fortune_after = mine1
+		## v2.7 (first): a favour isn't offered on an exchange that left the battle still his (the pre-walk of 26 Nov:
+		## the tutorial's round 2, "That exchange cost you dear: 99% → 96%", taught him to spend it on nothing a round
+		## before the lesson says to keep it). He lets it stand, as he would; the favour waits for a battle that needs it
+		if mine1 >= STILL_SAFE and session.is_human(str(p.get("chooser", ""))):
+			fortune = false
+			fortune_kept += 1
+	_quiet = only_fortune and not fortune ## nothing left to ask: the exchange stands by itself
 	_fortune_ask = fortune and session.is_human(str(p.get("chooser", "")))
 	_btn_fortune.visible = fortune
 	_btn_reserves.visible = not only_fortune
 	_btn_fall.visible = not only_fortune
 	if fortune:
-		var a0: int = int(p.get("a0", a))
-		var d0: int = int(p.get("d0", d))
-		var p0: float = Combat.capture_rate(a0, d0, Combat.MODE_VOLLEYS, _fort_bonus())
-		var mine0: float = p0 if side == "a" else 1.0 - p0
-		var mine1: float = pr if side == "a" else 1.0 - pr
 		## v2.7 (first): honest about a long shot (the walk of Dad's first hour: his last man against three, "9% →
 		## 0%", and one bright button to throw it again), and saying what Fortune is the moment it's offered
 		var held: int = int(p.get("fortunes", 1))
@@ -1842,7 +1857,8 @@ func _ask() -> void:
 			_odds.text = "That exchange cost you: %d%% → %d%%. Thrown again, you're back to %d%%: still a long shot." % [int(round(mine0 * 100.0)), int(round(mine1 * 100.0)), int(round(mine0 * 100.0))]
 		else:
 			_btn_fortune.text = ("Fortune: throw it again   (T)" if _btn_fortune.icon != null else "✦ Fortune: throw it again   (T)")
-			_odds.text = "That exchange cost you dear: %d%% → %d%%. Thrown again, you're back to %d%%." % [int(round(mine0 * 100.0)), int(round(mine1 * 100.0)), int(round(mine0 * 100.0))]
+			## ("dear" only for a real loss: a few points aren't)
+			_odds.text = "That exchange cost you%s: %d%% → %d%%. Thrown again, you're back to %d%%." % [" dear" if mine0 - mine1 >= DEAR else "", int(round(mine0 * 100.0)), int(round(mine1 * 100.0)), int(round(mine0 * 100.0))]
 		_hint.text = "✦ Fortune: once a battle, you may have a bad exchange thrown again, as if it never happened. You hold %d." % held
 	else:
 		_btn_fortune.modulate = Color.WHITE
@@ -1860,7 +1876,7 @@ func _ask() -> void:
 	_btn_reserves.disabled = res <= 0
 	_btn_fall.text = "↩ Fall back to %s   (F)" % session.hex_name(refuge) if refuge != "" else "Cut off — no retreat!"
 	_btn_fall.disabled = refuge == ""
-	if manual or _fortune_ask:
+	if (manual and not _quiet) or _fortune_ask:
 		var seen: int = int(Settings.get_value("calls_seen", 0))
 		_hint.visible = seen < 4 or fortune ## v2.7: what Fortune is, every time it's offered
 		if seen < 4 and not fortune:
@@ -1880,6 +1896,7 @@ func _ask() -> void:
 			_shout_tw.tween_property(_shout, "modulate:a", 0.0, 0.15)
 	else:
 		_auto_t = 0.7
+		_call_plate.visible = false ## (v2.7: a pause that asks him nothing shows no plate)
 		_dial.set_label("…", "")
 	_counsel(a, d, res, refuge)
 
@@ -1907,6 +1924,7 @@ func _answer(call: String) -> void:
 	if _state != "call":
 		return
 	_fortune_ask = false
+	_quiet = false
 	_call_plate.visible = false
 	_state = "wait"
 	_dial.set_label("…", "")

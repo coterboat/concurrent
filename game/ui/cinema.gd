@@ -9,6 +9,7 @@ const Combat := preload("res://engine/combat.gd")
 const DiceStage := preload("res://game/ui/dice_stage.gd")
 const MapLib := preload("res://engine/map.gd")
 const Moments := preload("res://game/ui/moments.gd")
+const Tutorial := preload("res://game/core/tutorial.gd")
 
 signal finished
 signal shown ## the map now shows a new moment of the report (the roster follows it)
@@ -603,7 +604,7 @@ func _build_beats() -> Array:
 				pass
 			Types.EVENT_ROUND_ENDED:
 				var sub3 := ""
-				if dug > 0:
+				if dug > 0 and Tutorial.says_dug_in(session): ## (v2.7: the tutorial says it once it has taught it)
 					sub3 = "%d held land%s dug in deeper." % [dug, "" if dug == 1 else "s"]
 				if not drawn.is_empty():
 					sub3 += " Cards drawn by %s." % ", ".join(drawn)

@@ -79,7 +79,11 @@ func run(probe) -> void:
 	if surge != "":
 		await click(b, surge)
 		p.ok((s.sheet().packets[i]).surge_to == surge, "surge target picked on the map (%s)" % surge)
-	## hover card appears
+	## hover card appears (v2.7: once the surge's card is closed: no land's tip shows while a card is open)
+	if gs.order_card.visible:
+		gs.order_done()
+	gs.select("") ## (and the land's own card)
+	await p.frames(2)
 	var ev := InputEventMouseMotion.new()
 	ev.position = screen(b, to)
 	ev.global_position = ev.position

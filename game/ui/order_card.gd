@@ -10,11 +10,7 @@ const Types := preload("res://engine/types.gd")
 const Combat := preload("res://engine/combat.gd")
 const MapLib := preload("res://engine/map.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
-
-const ODDS := {
-	"long shot": Color(0.9, 0.42, 0.35), "toss-up": Color(0.95, 0.72, 0.35),
-	"likely": Color(0.72, 0.85, 0.45), "lock": Color(0.45, 0.85, 0.5), "certain": Color(0.45, 0.85, 0.5),
-}
+const OddsSaid := preload("res://game/ui/odds_said.gd")
 
 var session: Node
 var gs: Control
@@ -28,6 +24,8 @@ static var more_open := false ## v2.7: the folded part of the attack card, open 
 var _home_line: Label ## v2.7: "5 go · Wold keeps 1 at home" (the probe reads it)
 var _danger_line: Label ## ...and, when a rival could walk in, who and with how many
 var _more_box: VBoxContainer
+var _odds_word: Label ## v2.7: "LIKELY" (probes read it beside _odds_pct, "86%")
+var _odds_pct: Label
 
 
 func _ready() -> void:
@@ -278,9 +276,14 @@ func rebuild() -> void:
 	var odds_row := HBoxContainer.new()
 	odds_row.add_theme_constant_override("separation", 8)
 	odds_row.add_child(Style.label("Odds", 17, Style.PARCH))
-	odds_row.add_child(Style.label(str(o["word"]).to_upper(), 21, ODDS.get(o["word"], Style.CREAM), "display"))
+	## v2.7: the word from the number shown beside it (OddsSaid), so "toss-up" never stands beside 70%
+	var said: String = OddsSaid.of(o)
+	_odds_word = Style.label(said.to_upper(), 21, OddsSaid.colour(said, Style.CREAM), "display")
+	odds_row.add_child(_odds_word)
+	_odds_pct = null
 	if int(d["now"]) > 0:
-		odds_row.add_child(Style.label("%d%%" % int(round(float(o["p"]) * 100.0)), 17, ODDS.get(o["word"], Style.CREAM), "bold"))
+		_odds_pct = Style.label("%d%%" % OddsSaid.pct(float(o["p"])), 17, OddsSaid.colour(said, Style.CREAM), "bold")
+		odds_row.add_child(_odds_pct)
 	_box.add_child(odds_row)
 	if total != p.strength:
 		var fronts: String = ("%d in all, from %d lands: each a front" % [total, int(o["fronts"])]) if int(o["fronts"]) > 1 and s.map.rules >= 21 else "%d in all with your other attacks" % total
@@ -313,7 +316,7 @@ func rebuild() -> void:
 	_box = _more_box
 	if int(d["ceiling"]) > int(d["now"]):
 		var o2: Dictionary = s.odds_into(to_id, int(d["ceiling"]))
-		_box.add_child(Style.label("If they reinforce fully (%d): %s" % [d["ceiling"], o2["word"]], 15, Style.PARCH, "italic"))
+		_box.add_child(Style.label("If they reinforce fully (%d): %s, %d%%" % [d["ceiling"], OddsSaid.of(o2), OddsSaid.pct(float(o2["p"]))], 15, Style.PARCH, "italic"))
 	## v1.9: Fortune, both sides of this fight: who could have a bad exchange thrown again
 	if s.map.fortune and s.map.battle == Combat.MODE_VOLLEYS:
 		var owner: String = s.world.get_territory(to_id).owner
@@ -334,7 +337,7 @@ func rebuild() -> void:
 		var reserves: int = s.reserves_at(from_id)
 		if reserves > 0 and int(d["now"]) > 0:
 			var o3: Dictionary = s.odds(total + reserves, int(d["now"]), to_id)
-			_box.add_child(Style.label("With the %s thrown in: %s" % ["1 reserve" if reserves == 1 else "%d reserves" % reserves, o3["word"]], 15, Style.GOLD.darkened(0.1), "italic"))
+			_box.add_child(Style.label("With the %s thrown in: %s, %d%%" % ["1 reserve" if reserves == 1 else "%d reserves" % reserves, OddsSaid.of(o3), OddsSaid.pct(float(o3["p"]))], 15, Style.GOLD.darkened(0.1), "italic"))
 		var st_row := HBoxContainer.new()
 		st_row.add_theme_constant_override("separation", 6)
 		st_row.add_child(Style.label("If it turns:", 15, Style.PARCH))

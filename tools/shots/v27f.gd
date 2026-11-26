@@ -12,6 +12,9 @@
 ## - his battle: the rule in one plain line at 15 px or more on every screen, clear of the odds bar, the
 ##   formula in its tooltip and the edge in ? Dice; Fortune's plate, offered on a long shot, says so, doesn't
 ##   shine, and says what Fortune is.
+## The pre-walk of 26 Nov added: the card's odds word is its number's ("TOSS-UP 70%" read like a contradiction, and
+## "LOCK" isn't his word), the odds under More with their numbers; Fortune says "dear" only for a real loss, and isn't
+## offered at all while the battle is still his (90% or more after the exchange).
 ##   SHOT_DIR=/dir ./scripts/shot.sh v27f
 extends RefCounted
 
@@ -176,6 +179,8 @@ func _orders() -> void:
 			"%s: the card's third line is what goes and what stays, at %.1f px (\"%s\")" % [sc[2], px, line.text if line else ""])
 		p.ok(more != null and mb != null and not mb.visible and vis.encloses(card.get_global_rect()) and short.is_empty(),
 			"%s: the rest folded under More, the card whole on the screen %s, every button 30 px or more%s" % [sc[2], str(Rect2i(card.get_global_rect())), "" if short.is_empty() else " (" + ", ".join(short) + ")"])
+		var agree: Array = _odds_agree(card)
+		p.ok(bool(agree[0]), "%s: the card's odds word is its number's (\"%s\": a toss-up only 40 to 60, near certain 95 and over, never \"lock\")" % [sc[2], agree[1]])
 		await _snap("v27f_card_%s" % sc[2])
 		if sc[2] == "laptop":
 			await _click(more)
@@ -184,6 +189,10 @@ func _orders() -> void:
 			var words: Array = mb.find_children("*", "Label", true, false).map(func(l): return (l as Label).text) if mb != null else []
 			p.ok(mb != null and mb.visible and " / ".join(words).contains("If it turns") and vis.encloses(card.get_global_rect()),
 				"laptop: More opens the rest (%s), and the card stays on the screen %s" % [" / ".join(words), str(Rect2i(card.get_global_rect()))])
+			## the folded odds say their number too, and their word is the number's
+			var folded: Array = words.filter(func(w): return str(w).begins_with("If they reinforce") or str(w).begins_with("With the"))
+			var fold_ok: bool = folded.all(func(w): return _band_of_text(str(w)))
+			p.ok(fold_ok and not " / ".join(words).to_lower().contains("lock"), "laptop: the odds under More are word and number, agreeing (%s)" % " / ".join(folded))
 			await _snap("v27f_card_more_laptop")
 			await _click(card.find_child("More", true, false))
 			await p.frames(4)
@@ -246,6 +255,26 @@ func _battle() -> void:
 	th._ask()
 	await p.frames(6)
 	p.ok(not th._odds.text.contains("long shot") and btn.modulate.a > 0.99 and btn.text.contains("Fortune"), "Fortune offered on a battle worth it: it shines (\"%s\")" % th._odds.text)
+	## ...says "dear" only for a real loss (the pre-walk of 26 Nov: "cost you dear: 99% → 96%"): a defender's exchange
+	## that costs him a few points, still under 90%
+	var small: Array = _small_loss()
+	if small.is_empty():
+		p.fail("no defender's exchange costs under 10 points and leaves him under 90% (the search found none)")
+	else:
+		s.pending = {"fortune": true, "side": "d", "a0": small[0], "d0": small[1], "a": small[0], "d": small[1] - 1, "ended": false, "chooser": "red", "attacker": "blue", "fortunes": 1, "reserves": 0, "refuge": "", "key": "probe", "rolls": 0, "front": 0}
+		th._ask()
+		p.ok(btn.visible and th._odds.text.begins_with("That exchange cost you:") and not th._odds.text.contains("dear"),
+			"a defender's exchange that cost a few points (%d against %d, one man lost): offered, and not \"dear\" (\"%s\")" % [small[0], small[1], th._odds.text])
+	## ...and isn't offered at all while the battle is still his (90% or more after the exchange): nothing is asked,
+	## the exchange stands by itself, the favour kept. (Read at once: a frame later the battle would answer the
+	## staged pause, which isn't the session's)
+	var kept0: int = int(th.fortune_kept)
+	s.pending = {"fortune": true, "side": "d", "a0": 2, "d0": 9, "a": 2, "d": 8, "ended": false, "chooser": "red", "attacker": "blue", "fortunes": 1, "reserves": 0, "refuge": "", "key": "probe", "rolls": 0, "front": 0}
+	th._ask()
+	var after: float = float(th.fortune_after)
+	p.ok(after >= Theater.STILL_SAFE and not btn.visible and not th._call_plate.visible and bool(th._quiet) and int(th.fortune_kept) == kept0 + 1,
+		"an exchange that leaves the battle still his (%d%% after it): no Fortune offered (button %s), no plate (%s), it stands by itself (%s, kept %d)" % [int(round(after * 100.0)), str(btn.visible), str(th._call_plate.visible), str(th._quiet), int(th.fortune_kept) - kept0])
+	th._quiet = false
 	th._call_plate.visible = false
 	th._fortune_ask = false
 	th._state = state0
@@ -256,6 +285,41 @@ func _battle() -> void:
 
 func session_pending() -> Dictionary:
 	return (s.pending as Dictionary).duplicate(true)
+
+
+func _band(n: int) -> String:
+	## the word a number reads as: a toss-up 40 to 60, near certain 95 and over, likely between, unlikely 15 to 39, a
+	## long shot under 15 (written out here, apart from game/ui/odds_said.gd, so the probe checks it)
+	return "near certain" if n >= 95 else ("likely" if n > 60 else ("toss-up" if n >= 40 else ("unlikely" if n >= 15 else "long shot")))
+
+
+func _odds_agree(card: Control) -> Array:
+	var ow: Label = card.get("_odds_word")
+	var op: Label = card.get("_odds_pct")
+	if ow == null or op == null:
+		return [false, "no odds on the card"]
+	var w: String = ow.text.to_lower()
+	return [w == _band(int(op.text.trim_suffix("%"))) and not w.contains("lock"), "%s %s" % [ow.text, op.text]]
+
+
+func _band_of_text(line: String) -> bool:
+	## "If they reinforce fully (6): unlikely, 30%"
+	var m: RegExMatch = RegEx.create_from_string(": ([a-z -]+), (\\d+)%").search(line)
+	return m != null and m.get_string(1) == _band(int(m.get_string(2)))
+
+
+func _small_loss() -> Array:
+	## a defender's exchange (one man lost) that costs him under 9 points and leaves him under 90%, at this battle's
+	## ground: [attackers, defenders before]
+	var th: Control = gs.theater
+	var bonus: int = int(th._fort_bonus())
+	for d in range(2, 16):
+		for a in range(1, 16):
+			var before: float = 1.0 - Combat.capture_rate(a, d, Combat.MODE_VOLLEYS, bonus)
+			var after: float = 1.0 - Combat.capture_rate(a, d - 1, Combat.MODE_VOLLEYS, bonus)
+			if after < Theater.STILL_SAFE and before >= Theater.LONG_SHOT and before - after < 0.09:
+				return [a, d]
+	return []
 
 
 # ------------------------------------------------------------------ the screens and the hand
