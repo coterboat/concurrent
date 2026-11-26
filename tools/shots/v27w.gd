@@ -22,6 +22,7 @@ const Style := preload("res://game/core/style.gd")
 const SealWarning := preload("res://game/ui/seal_warning.gd")
 const Counsel := preload("res://game/core/counsel.gd")
 const Facts := preload("res://game/ui/objective_facts.gd")
+const ConfirmDialog := preload("res://game/ui/confirm.gd")
 
 ## [the window as the game gets it, its text size, a name]
 const SCREENS := [
@@ -799,6 +800,8 @@ func _seal() -> void:
 	p.ok(shown and s.phase == Session.Phase.PLANNING and str((card as Node).get_meta("walkin")) == land, "the seal: the dial (SEAL) waits, and the walk-in is shown first: %s" % SealWarning.title(s, first))
 	p.ok(_has_text(card, SealWarning.title(s, first)) and _has_text(card, said) and said.contains(s.hex_name(land)) and said.contains(s.name_of(str(first["by"]))),
 		"the seal: the card names the land and who could take it: \"%s\"" % said)
+	var lit0: Button = ConfirmDialog.lit_answer(card)
+	p.ok(lit0 != null and lit0 == _button(card, "Go back"), "the seal: its safe answer is lit, Go back, so Enter takes it (Dad's readme: \"Enter: answer a question with the lit choice\")")
 	var ring: bool = gs.board.battle.has(land) and gs.board.dimmed.size() >= s.map.territory_ids().size() - 2 and not gs.board.dimmed.has(land)
 	var arrow := false
 	for o in gs.board.orders:
@@ -821,11 +824,21 @@ func _seal() -> void:
 			"the seal, %s: the card on the screen, above the bar, beside the land and not over it, its buttons %.0f px tall" % [sc[2], least])
 		await _snap("v27w_seal_%s" % _tag(sc))
 	await _on(SCREENS[0])
-	## Go back: the sheet as it was; said once, so the next seal goes through
-	await _click(_button(card, "Go back"))
+	## the arrows move the light; Enter gives the lit answer: Go back, the sheet as it was; said once, so the next seal
+	## goes through
+	var back_b: Button = _button(card, "Go back")
+	var anyway_b: Button = _button(card, "Seal anyway")
+	if ConfirmDialog.lit_answer(card) != back_b:
+		await _key(KEY_LEFT) ## (the pointer crossed a button while the screens changed: the light followed it)
+	await _key(KEY_RIGHT)
+	var moved: Button = ConfirmDialog.lit_answer(card)
+	await _key(KEY_LEFT)
+	var again: Button = ConfirmDialog.lit_answer(card)
+	p.ok(moved == anyway_b and again == back_b, "the seal: the arrows move the light (Seal anyway, then Go back)")
+	await _key(KEY_ENTER)
 	await p.frames(6)
 	p.ok(gs._modal == null and s.phase == Session.Phase.PLANNING and s.packet_index(from, to) >= 0 and not gs.board.battle.has(land),
-		"the seal: Go back returns to the sheet as it was, the map as the sheet has it")
+		"the seal: Enter gives the lit answer, Go back: the sheet as it was, the map as the sheet has it")
 	await _key(KEY_ESCAPE) ## (nothing up: Esc lets go of a land, or opens the menu)
 	await p.frames(3)
 	if gs._modal != null:

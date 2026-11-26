@@ -4,7 +4,8 @@
 ## game_screen.gd's _seal asks stop() first. When the sheet marches out of a land and leaves it for a neighbour
 ## it isn't marching on (BoardFacts.walk_ins), the seal waits, once: the land is ringed on the map, the rest
 ## stands back, the neighbour's column is drawn coming in with its count, and a card beside the land names it
-## and says who could take it with how many. "Seal anyway" seals; "Go back" (or Esc) returns to the sheet.
+## and says who could take it with how many. "Seal anyway" seals; "Go back" (or Esc) returns to the sheet. "Go back"
+## is lit, so Enter takes it (confirm.gd answers).
 ## Said once: a sheet that leaves the same lands open seals the second time. A land not yet named is named.
 ## Never for the advisor's own columns: a land his plan strips too (as many sent, or more) is his call, and his
 ## dispatches already say it (Counsel.advice, "vacate"); stopping the seal over his own plan would argue with
@@ -17,6 +18,7 @@ const Session := preload("res://game/core/session.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
 const Counsel := preload("res://game/core/counsel.gd")
 const Types := preload("res://engine/types.gd")
+const ConfirmDialog := preload("res://game/ui/confirm.gd")
 
 const SAID := "walkin_said" ## on the game screen: the round, the commander and the lands already named
 const ANYWAY := "walkin_anyway" ## on the game screen: {commander: times they sealed anyway}
@@ -190,11 +192,16 @@ static func _show(gs: Control, fresh: Array, open: Array) -> void:
 		if gs._modal == root:
 			gs._modal = null
 		root.queue_free()
-	row.add_child(Style.button("Go back", func(): close.call(), 150, 19))
-	row.add_child(Style.button("Seal anyway", func():
+	var back_b: Button = Style.button("Go back", func(): close.call(), 150, 19)
+	row.add_child(back_b)
+	var anyway_b: Button = Style.button("Seal anyway", func():
 		close.call()
 		sealed_anyway(gs)
-		gs._seal(), 170, 19))
+		gs._seal(), 170, 19)
+	row.add_child(anyway_b)
+	## the safe answer lit, as every question is: Enter or Space gives it, the arrows and the mouse move the light
+	## (Dad's readme: "Enter: answer a question with the lit choice"); Esc stays game_screen's (it closes _modal)
+	ConfirmDialog.answers(root, [back_b, anyway_b])
 	root.tree_exiting.connect(func():
 		## either way (and Esc, and the clock): the map as the sheet has it
 		if is_instance_valid(gs) and not gs.is_queued_for_deletion():

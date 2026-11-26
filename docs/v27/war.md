@@ -114,7 +114,9 @@ a land and leaves it for a neighbour it isn't marching on: the seal waits, once;
 stands back, the neighbour's column is drawn coming in, "WALK-IN?" rises off it, and a card beside it says
 **"Marsh is the walk-in.** Your orders leave 1 man in Marsh. Grand Marshal Varek could bring up to 6 from Throne
 and stroll in." (with "It is our capital." and "It holds the road home for …" when so, and any other lands left
-open). **Go back** or **Seal anyway**. Said once: the same sheet seals the second time.
+open). **Go back** or **Seal anyway**, Go back lit so Enter (or Space) takes it, as Dad's readme says of every
+question; the arrows and the mouse move the light, Esc goes back (the shell lane's `Confirm.answers`, the gate's
+pre-walk). Said once: the same sheet seals the second time.
 - **Never for the advisor's own columns**: a land his plan strips too, with no more men sent, is his call, and his
   dispatches already say it. His plan leaves a walk-in most rounds (measured: 6 of 6 rounds on two maps).
 - **After "Seal anyway" twice in a war** the land is named in the dispatches as the seal goes, and the seal doesn't
@@ -149,6 +151,10 @@ open). **Go back** or **Seal anyway**. Said once: the same sheet seals the secon
   trimmed name now takes the strip's spare room, shared among the trimmed names, never past the round's plate
   (`roster.gd` `_fit_names`, refitted when the window or the plate changes size); four or more keep `NAME_MIN`, so
   `v26`'s and `v114`'s measures stand as they were.
+- **The walk-in card lit no answer** (the shell lane's fix, carried here): its own buttons never went through
+  `confirm.gd`. Now `Confirm.answers(root, [Go back, Seal anyway])`: Go back, the answer that doesn't lose him a land,
+  is lit, and Enter takes it. On `v27` at 43d2df9: `v27w`'s seal part **15 of 15** (Go back lit as the card opens;
+  the arrows move the light to Seal anyway and back; Enter gives Go back, the sheet as it was), `v26` 73 of 73.
 
 ## Evidence
 
