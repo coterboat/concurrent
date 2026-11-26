@@ -1,7 +1,8 @@
 ## v2.7 (map lane): Breckenridge and Vail, the seventh map, on the setup screen, on the chart and on the land.
 ## As facts:
-## - its card stands second in the list, under the teaching map, with its name, its facts and its blurb in two
-##   lines and its long name on one line, at 1440×900 and at Large text; choosing it seats two to four;
+## - its card stands second in the list, under the teaching map, its long name whole on one line as every map's is,
+##   its facts, and its blurb whole inside the card (two lines at 1440×900; at Large text no more than the other
+##   maps' take), at both sizes; choosing it seats two to four;
 ## - on the chart every land has its token, the lakes' two crossings are drawn, and no region's name runs into
 ##   another's at the fit;
 ## - on the land it is the Alps: snow from its snow line, glacier water, dark pines that stop at the tree line, a
@@ -80,27 +81,27 @@ func _setup(tag: String) -> void:
 	var lines: int = blurb.get_line_count() if blurb != null else 0
 	var inside: bool = blurb != null and card.get_global_rect().grow(1.0).encloses(blurb.get_global_rect())
 	p.ok(name_ok and facts_ok, "%s: its card says its name and its facts (23 lands, 5 regions, 2–4 players, 10 rounds, cards)" % tag)
-	## the longest map name yet ("Breckenridge and Vail", 21 letters): on one line, whole, in view. Where the list cuts
-	## every card at its right edge (v2.5's C13 at Large text, Alex: "leave it") it is cut as the others are; where the
-	## others' names read whole (the shell's v2.7 list), so must this one
+	## the longest map name yet ("Breckenridge and Vail", 21 letters): whole on one line, in its card and in the list,
+	## as every map's name is. The shell's v2.7 list writes each card's words whole at every size (at Large text the
+	## name goes across the top of the card, where the list is narrow); v2.5's list cut every card at its right edge
+	## there (C13), and that is gone
 	var view: Rect2 = scroll.get_global_rect()
 	var mine: float = _name_reads(card, m.display_name, view)
-	var others := 0
-	var others_whole := 0
+	var cut: Array = []
+	var longest := 0 ## the most lines another map's blurb takes at this size
 	for path in ss._map_cards.keys():
 		if path != MAP:
-			others += 1
-			if _name_reads(ss._map_cards[path], Types.MapDef.from_file(path).display_name, view) > 0.0:
-				others_whole += 1
-	if others_whole == others:
-		p.ok(mine > 0.0, "%s: its name, '%s', reads whole on one line in its card, as the other six do (%.0f px)" % [tag, m.display_name, absf(mine)])
-	else:
-		p.ok(true, "%s: its name is cut at the list's edge as %d of the other six are (C13; %.0f px)" % [tag, others - others_whole, absf(mine)])
-	if tag == "large":
-		## (at Large text every map's card runs past the list's right edge, its words cut there: v2.5's C13, Alex: "leave it")
-		p.ok(blurb != null and lines <= 3, "%s: its blurb wraps to %d lines, as the other maps' do (their cards cut at the right, C13)" % [tag, lines])
-	else:
-		p.ok(blurb != null and lines <= 2 and inside, "%s: its blurb reads whole in %d lines, inside its card" % [tag, lines])
+			var om: Types.MapDef = Types.MapDef.from_file(path)
+			if _name_reads(ss._map_cards[path], om.display_name, view) <= 0.0:
+				cut.append(om.display_name)
+			for l in (ss._map_cards[path] as Control).find_children("*", "Label", true, false):
+				if (l as Label).text == om.blurb:
+					longest = maxi(longest, (l as Label).get_line_count())
+	p.ok(mine > 0.0 and cut.is_empty(), "%s: its name, '%s', reads whole on one line in its card, as the other six do (%.0f px; cut: %s)" % [tag, m.display_name, absf(mine), ", ".join(cut) if cut else "none"])
+	## its blurb whole inside its card and the list: two lines at 1440×900; at Large text no more than the others take
+	inside = inside and blurb.get_global_rect().end.x <= view.end.x + 1.0
+	var most: int = 2 if tag != "large" else maxi(2, longest)
+	p.ok(blurb != null and inside and lines <= most, "%s: its blurb reads whole in %d lines, inside its card (the other maps' take up to %d)" % [tag, lines, longest])
 	var visible_on_screen: bool = p.get_viewport().get_visible_rect().encloses(card.get_global_rect())
 	p.ok(ss.map_path == MAP and ss.seats.size() >= 2 and ss.seats.size() <= 4 and visible_on_screen,
 		"%s: chosen, it seats %d (two to four) and its card is in view" % [tag, ss.seats.size()])
@@ -171,7 +172,7 @@ func _chart(tag: String = "") -> void:
 
 func _name_reads(card: Control, name: String, view: Rect2) -> float:
 	## a map card's name: its width in px, positive when it reads whole on one line, its letters inside its card and
-	## the list's width (C13's cut is at the right; a card scrolled out of view above or below isn't cut), negative
+	## the list's width (a name runs out at the right if anywhere; a card scrolled out of view above or below isn't cut), negative
 	## when it's cut (0 when the card has no such name)
 	for l in card.find_children("*", "Label", true, false):
 		var nl: Label = l

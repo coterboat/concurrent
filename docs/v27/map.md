@@ -125,8 +125,9 @@ the same or worse). Nothing to change on the map. If it's wanted, the draft AI c
   4 seats claimed in turn, 3 dealt) replayed round by round to the same hashes**, conserved, their reports true; a
   session boots on it; its land alpine and no other map's.
 - `./scripts/check.sh`: ok (tool tests, compile, test_v25, test_v27m).
-- **Probe `v27m`** (`./scripts/probes.sh v27m`): **31 facts, all ok**, 13 shots, all looked at: the card at 1440 and at Large (its name whole on one line at 1440,
-  as the other six are; at Large cut at the list's edge as five of the six are, v2.5's C13); the chart and the land
+- **Probe `v27m`** (`./scripts/probes.sh v27m`): **31 facts, all ok**, 13 shots, all looked at: the card at 1440 and at Large (on v27 with the shell's
+  list: its name whole on one line at both, as every map's is, across the top of the card at Large; its blurb inside
+  the card, 2 lines at 1440 and 3 at Large, where the others take up to 4); the chart and the land
   at the fit at 1440 and at Large (names clear of one another and of the bars, every bonus in view and on no other
   region's name, **no ship of the chart on a name**); the land's look (peaks to 215 over the snow line at 112,
   glacier water, 3,429 pines under the tree line, 4 star forts, 7 blockhouses, Camp Hale's tents, 37 of 37 buildings
