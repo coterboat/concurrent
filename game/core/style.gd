@@ -277,6 +277,28 @@ static func button(text: String, cb: Callable, min_w: int = 0, size: int = 20) -
 	return b
 
 
+static func light(b: Button, on: bool = true) -> void:
+	## v2.7: the one button a screen or a question wants pressed (the title's Continue, a dialog's answer
+	## under Enter): the plate as it is under the mouse, its words in gold. `light(b, false)` puts it out
+	if on:
+		b.add_theme_stylebox_override("normal", theme().get_stylebox("hover", "Button"))
+		b.add_theme_color_override("font_color", GOLD)
+		b.add_theme_color_override("font_hover_color", Color(1.0, 0.84, 0.5))
+	else:
+		b.remove_theme_stylebox_override("normal")
+		b.remove_theme_color_override("font_color")
+		b.remove_theme_color_override("font_hover_color")
+
+
+static func rule(width: float = 300.0, height: float = 5.0, color: Color = CRIMSON) -> ColorRect:
+	## the crimson rule under the title's name, and under a dialog's
+	var r := ColorRect.new()
+	r.color = color
+	r.custom_minimum_size = Vector2(width, height)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
 static func chip(text: String, cb: Callable, color: Color = CREAM, size: int = 16) -> Button:
 	var b := Button.new()
 	b.text = text

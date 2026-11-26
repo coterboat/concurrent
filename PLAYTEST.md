@@ -21,8 +21,8 @@ further down apply to every push.
 | What | Command | Passes when |
 |---|---|---|
 | All tests | `godot --headless --path . --script res://tests/runner.gd` | the last line is `CONCURRENT ok passed=N failed=0` |
-| Every probe (needs a display, e.g. Xvfb) | `GODOT=godot ./scripts/probes.sh` (or name some: `./scripts/probes.sh v112 v113`) | it ends without `probes: failed:`. Each probe's `ok`/`FAIL` lines are facts about the picture (three armies on three grounds, no arrow left for a dead column): a `FAIL` is a bug, even when the PNG looks fine |
-| One screenshot probe | `SHOT_DIR=/tmp/shots godot --path . res://tools/probe.tscn -- --script=res://tools/shots/<name>.gd` | it prints no `FAIL` lines and the PNGs look right |
+| Every probe (needs a display, e.g. Xvfb) | `GODOT=godot ./scripts/probes.sh` (or name some: `./scripts/probes.sh v112 v113`). Silent (`PROBE_ARGS=--sound` to hear one), and one at a time on a machine: a second run waits its turn (v2.7) | it ends without `probes: failed:`. Each probe's `ok`/`FAIL` lines are facts about the picture (three armies on three grounds, no arrow left for a dead column): a `FAIL` is a bug, even when the PNG looks fine |
+| One screenshot probe | `SHOT_DIR=/tmp/shots GODOT=godot ./scripts/shot.sh <name>` (it takes its turn like the rest; calling `tools/probe.tscn` directly still works, silent, but doesn't wait) | it prints no `FAIL` lines and the PNGs look right |
 | The short check before a commit | `GODOT=godot ./scripts/check.sh` | it ends without `check: FAIL` |
 | The text CLI | `godot --headless --path . --script res://tools/cli.gd -- play --seed 42 </dev/null` | a clean exit |
 | AI wars | `godot --headless --path . --script res://tools/arena.gd -- map=known24 n=6 seats=general,veteran,recruit,hask seed=500` | no `VIOLATION` or `SCRIPT ERROR`, and the fingerprint below |
@@ -53,10 +53,85 @@ shown: fine" is as useful as a bug.
   v1.8 Fortune.
 - **Probes run with films off** (`motion = "paintings"`). `v19` turns them on.
 - **Recruits with no room go home.** A land takes 1 + your neighbouring lands, so lone lands can't
-  take every recruit. Since v2.3 the game says so once in the log and the tally ("· 2 no room") rather
-  than asking about them.
+  take every recruit. Since v2.3 the game says so once in the log and the tally rather than asking
+  about them; since v2.7 the tally reads "3 placed · 2 can't fit", with the reason under it.
+- **A claim must be held a round** (v2.7). Reaching the crowns or completing a secret order as a round
+  ends is a claim, not a win: the table gets the next round to break it.
+- **A hotseat war earns no rank.** It's kept in the service record as the table's (who sat down, who
+  won), with no merit, decorations or score against a commander. An all-AI war writes nothing.
+- **The tutorial is the same position every time,** with the same seed and dice, and Oren's first two
+  rounds staged.
+- **A new line without a voice shows its words and holds the floor for a reading time** (1.8 to 6.5 s
+  by its length), in silence. 165 lines wait on their voices in a review batch.
+- **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
+  the clone.
 
-## v2.6.1: your report on f43f499 (this push)
+## v2.7: the war around the war (this push)
+
+**Rules 24** for new games. A Standard war resolves exactly as v2.6's did (three wars recorded before any change
+replay round for round to the same hashes under rules 23 and 24), and every save replays by its own rules. The
+one change in a Standard war's play is the AI's grudges: a commander leans toward the rival who hurt him most. What's
+new stands around the war: two more ways to win (Capital War and Secret Orders, each won by a claim held a round), a
+designed tutorial, rivals who hold grudges and say so, the war's own screen for all of it, a knocked-out player's
+ways on, an ending that tells the war, a service record, the Marshal's Road (ten postings with medals), a seventh map
+(The High Passes), and a shell that fades and asks every question one way. Eight lanes built it at once; each one's
+notes are in `docs/v27/`, and `docs/CHANGELOG.md` (v2.7) has the evidence. Your box is the first slow machine to see
+any of it.
+
+- **The tutorial is a designed war** (`game/core/tutorial.gd`): the same position, seed and dice every time, five
+  rounds. Round 1, Oren's staged sheet empties Ridge and you walk in; round 2, the advisor stops the seal once before
+  you empty Ridge beside his men. **Poke:** `./scripts/probes.sh v23` (it plays the tutorial twice at 1366×705 at
+  Large, clicked as the screen says: once following the lessons, once sealing anyway). Send its log's round-by-round
+  lines: which round each lesson came in, whether the stop came once, and the war's result. If The Gate doesn't take
+  the first click, its log says it clicked again: say so. Then `tools/first_war.gd` step 1 as before.
+- **The first battle, the order card, the board's marks** (every war). **Poke:** `./scripts/probes.sh v27f` (a
+  Standard war's first round at three screens: one sword plate at most, no big 0 on any land, the card's "N go · X keeps
+  1 at home", the battle's one line under the odds, Fortune's plate on a long shot). Say if a line is cut or sits on the
+  odds bar.
+- **Capital War and Secret Orders** (`engine/victory.gd`, two new presets on the Rules row). **Poke:**
+  `godot --headless --path . --script res://tools/arena.gd -- map=known24 n=6 seats=general,veteran,recruit,hask deal=draft levee=3 victory=capitals`
+  and the same with `victory=orders`: no `VIOLATION` or `SCRIPT ERROR`, and send each run's `fingerprint` and its
+  "how each war was decided" lines. Then `tests/test_v27.gd` under `tools/test_one.gd` (90 checks, about two minutes
+  here: on your box, longer).
+- **Rivals who remember** (`game/core/banter.gd`, `game/ui/table_talk.gd`, `recap.gd`): grudges spoken only on the
+  round a rival marches on the one who hurt him, quarrels, the comeback, the last stand, the claim's banner, the round's
+  report rewritten. 165 new lines, none voiced yet. **Poke:** `./scripts/probes.sh v27v`. Its scenes wait for the voice
+  queue, which drops a line kept waiting past 5 s, as it should: on your box that is the likeliest miss, so if a fact
+  fails send the lines around it.
+- **The war's screen** (`objective_*.gd`, `war_watch.gd`, `seal_warning.gd`, the clock in `command_bar.gd`): your
+  sealed order on its plate, the crowns, the claim, a knocked-out player's three ways on (Watch on, See how it ends, A
+  new war), the planning clock, the seal's walk-in warning. **Poke:** `./scripts/probes.sh v27w`
+  (`PROBE_ARGS=--only=first,orders,hotseat,crowns,seal,clock,fallen` runs parts of it). Send its "See how it ends" and
+  "Watch on" lines: how many rounds and moments in how many seconds. On your box time runs slow (v2.6.1), so a count of
+  rounds logged and hashes kept matters more than the seconds.
+- **The ending and the service record** (`game_over.gd`, `chronicle.gd`, `career.gd`, `service_record.gd`): the
+  ceremony, the chronicle, the map played back, ranks and 29 decorations. **Poke:** `./scripts/probes.sh v27r`. It
+  checks that the player's own career and Road are untouched: if `user://career.json` or `user://tour.json` appears on
+  your box after any test or probe, that is a bug.
+- **The Marshal's Road** (the title's new door; `game/tour/`, `game/ui/tour_*.gd`). Ten postings with briefings and
+  medals; progress in `user://tour.json`. **Poke:** `./scripts/probes.sh v27t` (a Road not yet begun, half walked,
+  after a war won and lost, walked to the baton, at four window sizes). Then
+  `godot --headless --path . --script res://game/tour/trial.gd -- posting=highford n=10 brains=veteran`, which plays one
+  fixed-start posting ten times with an AI in the player's seat and prints its medals.
+- **The High Passes** (`maps/alps23.json`, second in the map list; the alpine land in `game/world3d/`). **Poke:**
+  `./scripts/probes.sh v27m` (the card, the chart and the land at the fit, the look: peaks, snow line, pines, forts,
+  blockhouses, the Hospice's chapel, and its frame cost against the Marches'). Send its two frame-cost lines: on
+  software GL the ratio between the maps matters, not the milliseconds. Also `v204` and `board3d`: the six other maps'
+  land should look exactly as before.
+- **The shell** (`main.gd`, `title_screen.gd`, `confirm.gd`, `setup_screen.gd`, `howto_screen.gd`): the title's doors and
+  lit button, the fades, one dialog, **New War** (it was New Game), "To win" on the setup screen, the How to Play pages.
+  **Poke:** `./scripts/probes.sh v27s`. Its OpenGL child opens a question over the title and checks the painting goes
+  dark behind it: on your box that is the real renderer, so send its five patch values. And `./scripts/probes.sh v25`:
+  one of its OpenGL facts ("the land kept every effect through the war's opening") failed on the PC under load. Say
+  whether it passes on yours, and at which step the land settled.
+- **New tests:** `test_v27`, `test_v27r`, `test_v27v`, `test_v27t`, `test_v27w`, `test_v27f`, `test_v27m` (the full suite
+  here: `CONCURRENT ok passed=1246 failed=0`). **New probes:** `v27s`, `v27w`, `v27v`, `v27t`, `v27r`, `v27f`, `v27m`, and
+  `v23` rewritten.
+- **The harness:** every probe and the first-time walk are silent now, and probes take turns: one at a time on a
+  machine, across every checkout and worktree of the clone. On your box that changes nothing unless two runs overlap;
+  if one sits waiting for its turn with nothing else running, say so.
+
+## v2.6.1: your report on f43f499
 
 Tools only (`tools/first_war.gd`, `scripts/await_bots.sh`, `scripts/sync_main.sh`): nothing in the game changed.
 

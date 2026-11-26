@@ -25,6 +25,8 @@ const BY_NAME := [["mill", "windmill"], ["quarry", "quarry"], ["lantern", "light
 	["oasis", "oasis"], ["mirage", "oasis"], ["well", "oasis"], ["stone", "stones"], ["cairn", "stones"], ["tor", "stones"],
 	["crag", "stones"], ["field", "farm"], ["meadow", "farm"], ["fold", "farm"], ["camp", "camp"]]
 const PORT_WORDS := ["harbor", "harbour", "haven", "port", "quay", "dock", "bay", "strand"]
+## v2.7: a name that calls for a second piece beside the rules' landmark (the Hospice's chapel by its pass's blockhouse)
+const ALSO_BY_NAME := [["hospice", "church"]]
 const VILLAGES := ["grass", "forest", "moor", "coast", "desert", "snow", "mountain", "ash"]
 const LENGTHWISE := ["bridge", "harbour", "ship", "frigate"] ## laid along +X, whichever way they were modelled
 const TURN := {} ## a model's own half-turn where it came the wrong way round (radians)
@@ -90,6 +92,12 @@ static func plan(art: RefCounted, map: RefCounted, t: RefCounted) -> Array:
 			if l2 != null:
 				out.append({"kind": lm, "land": id, "at": l2[0], "yaw": rng.randf_range(-0.35, 0.35), "foot": l2[1], "role": "landmark"})
 				used.append([l2[0], float(l2[1]) * 0.55])
+		for pair in ALSO_BY_NAME:
+			if id.contains(pair[0]):
+				var l3: Variant = _fit(art, t, id, a, depth, _foot(pair[1]) * scale, avoid, used, rng)
+				if l3 != null:
+					out.append({"kind": pair[1], "land": id, "at": l3[0], "yaw": rng.randf_range(-0.35, 0.35), "foot": l3[1], "role": "landmark"})
+					used.append([l3[0], float(l3[1]) * 0.55])
 		## a port's quay on its shore (or a land named for its harbour)
 		var portish: bool = td != null and td.has_trait("port")
 		for w in PORT_WORDS:
@@ -177,6 +185,7 @@ static func _spot(art: RefCounted, t: RefCounted, id: String, a: Vector2, depth:
 	## the best place beside the land's stage for a piece this wide: on its own land, on dry
 	## level ground, off the roads, clear of what's already there, facing away from the ways in
 	var stage: float = depth * 0.55
+	var top: float = 125.0 if float(t.get("alpine")) <= 0.0 else 185.0 ## v2.7: on an alpine map the villages and forts stand high too
 	var best: Variant = null
 	var best_s := -1.0e9
 	var spin: float = rng.randf() * TAU
@@ -198,7 +207,7 @@ static func _spot(art: RefCounted, t: RefCounted, id: String, a: Vector2, depth:
 				var hq: float = t.height_at(q)
 				lo = minf(lo, hq)
 				hi = maxf(hi, hq)
-			if not ok or hi - lo > 22.0 + foot * 0.15 or hi > 125.0:
+			if not ok or hi - lo > 22.0 + foot * 0.15 or hi > top:
 				continue
 			if t.road_at(p) < foot * 0.42:
 				continue

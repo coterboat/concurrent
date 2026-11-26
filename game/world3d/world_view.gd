@@ -77,6 +77,9 @@ func setup(p_art: RefCounted, p_map: RefCounted, state_tex: Texture2D, p_terrain
 	gmat.set_shader_parameter("cell", terrain.cell)
 	gmat.set_shader_parameter("n_terr", float(art.order.size()))
 	_ground_detail()
+	var look: Dictionary = art.look if "look" in art else {}
+	if look.has("snowLine"):
+		gmat.set_shader_parameter("snow_line", float(look["snowLine"])) ## v2.7: the High Passes' snow comes lower
 	var pm := PlaneMesh.new()
 	pm.size = ms
 	pm.subdivide_width = terrain.w - 1
@@ -96,6 +99,10 @@ func setup(p_art: RefCounted, p_map: RefCounted, state_tex: Texture2D, p_terrain
 	wmat.set_shader_parameter("wave_a", _waves(11))
 	wmat.set_shader_parameter("wave_b", _waves(23))
 	wmat.set_shader_parameter("map_size", ms)
+	if bool(look.get("glacier", false)):
+		## v2.7: glacier lakes, milky green-blue where they're shallow
+		wmat.set_shader_parameter("shallow_col", Vector3(0.20, 0.50, 0.50))
+		wmat.set_shader_parameter("deep_col", Vector3(0.05, 0.20, 0.26))
 	var wm := PlaneMesh.new()
 	wm.size = Vector2(60000, 60000)
 	water = MeshInstance3D.new()

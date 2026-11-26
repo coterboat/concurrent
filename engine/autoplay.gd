@@ -15,6 +15,8 @@ const Telemetry := preload("res://engine/telemetry.gd")
 const Maneuver := preload("res://engine/maneuver.gd")
 const Income := preload("res://engine/income.gd")
 const Capitals := preload("res://engine/capitals.gd")
+const Victory := preload("res://engine/victory.gd")
+const Story := preload("res://engine/story.gd")
 
 ## Tuning instrument only: when on, play() returns every event of every round under
 ## "events". Off by default, because a long tournament would otherwise keep every roll of
@@ -32,6 +34,7 @@ static func play(map: Types.MapDef, seats: Array, match_seed: int, max_rounds: i
 	for seat in seats:
 		brains[str(seat["id"])] = str(seat.get("ai", "veteran"))
 	var world: Types.World = draft_deal(map, seats, match_seed, brains) if draft else Setup.deal(map, seats, match_seed)
+	Victory.deal(world, map, match_seed) ## v2.7 Secret orders: sealed once the lands are settled (nothing, in any other war)
 	var violations := PackedStringArray()
 	var opening := {}
 	for pid in MapLib.living_player_ids(world):
@@ -53,6 +56,7 @@ static func play(map: Types.MapDef, seats: Array, match_seed: int, max_rounds: i
 	var guard: int = Setup.rounds_for(map) + 2
 	var plan_usec := 0
 	var plans := 0
+	var stories: Array = [[]] ## v2.7: the war's story, round by round (engine/story.gd): the commanders' grudges
 	while guard > 0:
 		guard -= 1
 		var sheets: Array = []
@@ -63,7 +67,12 @@ static func play(map: Types.MapDef, seats: Array, match_seed: int, max_rounds: i
 			if brains[pid] == "monkey":
 				sheet = Bot.legal_sheet(world, map, pid, rng)
 			else:
-				sheet = Ai.plan(world, map, pid, rng, Ai.profile_for(brains[pid]))
+				var prof: Dictionary = Ai.profile_for(brains[pid])
+				if map.rules >= 24:
+					var heat: Dictionary = Story.heat_of(stories, pid)
+					if not heat.is_empty():
+						prof["grudge"] = heat ## as the session hands them in (session.gd brain_of)
+				sheet = Ai.plan(world, map, pid, rng, prof)
 			plan_usec += Time.get_ticks_usec() - t0
 			plans += 1
 			var errs: PackedStringArray = Validate.validate_sheet(world, map, sheet)
@@ -87,6 +96,8 @@ static func play(map: Types.MapDef, seats: Array, match_seed: int, max_rounds: i
 		var got: int = MapLib.sum_armies(result["world"])
 		if got != expected:
 			violations.append("r%s army leak: expected %s got %s" % [world.round, expected, got])
+		if map.rules >= 24:
+			stories.append(Story.of_round(world, result["world"], evs, map))
 		world = result["world"]
 		## v1.3 regroup phase: everyone marches, then the next round
 		if map.maneuvers and str(Telemetry.summarize_events(result["events"]).get("winner", "")) == "":
@@ -132,6 +143,7 @@ static func play(map: Types.MapDef, seats: Array, match_seed: int, max_rounds: i
 		"history": territory_history,
 		"brains": brains,
 		"events": all_events,
+		"stories": stories,
 		"planMs": float(plan_usec) / 1000.0 / float(maxi(1, plans)),
 	}
 

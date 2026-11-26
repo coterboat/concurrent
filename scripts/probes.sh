@@ -6,25 +6,66 @@
 # (each is time-boxed). PNGs land in $SHOT_DIR (default: a fresh folder under /tmp), for looking at.
 # Windowed: it needs a display (the bot uses Xvfb). Run it alone when the owner's Godot is open.
 # PROBE_ARGS go to every probe: `PROBE_ARGS=--box=40` plays each frame as 40/60 of a second, as the
-# bot's software-GL box does (tools/probe.gd).
+# bot's software-GL box does (tools/probe.gd). Every probe is silent (`PROBE_ARGS=--sound` to hear one).
+# One probe runs at a time on a machine, across every checkout and worktree of this clone (v2.7): a
+# second run waits its turn. PROBE_SCREEN=N opens the windows on screen N (Godot's --screen), out of
+# the way of whoever is working at the machine.
 ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
-GODOT="${GODOT:-$HOME/Downloads/Godot.app/Contents/MacOS/Godot}"
-[ -x "$GODOT" ] || GODOT="$(command -v godot)"
+GODOT="${GODOT:-}"
+for g in "$HOME/Downloads/Godot.app/Contents/MacOS/Godot" "/Applications/Godot.app/Contents/MacOS/Godot" "$HOME/Documents/godot/Godot_v4.7.1-stable_win64_console.exe" "$(command -v godot)"; do
+	[ -z "$GODOT" ] && [ -x "$g" ] && GODOT="$g"
+done
 [ -n "$GODOT" ] && [ -x "$GODOT" ] || { echo "probes: Godot not found (set GODOT=/path/to/godot)"; exit 127; }
 SHOT_DIR="${SHOT_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/concurrent_probes.XXXXXX")}"
 SECS="${PROBE_SECS:-900}"
 names="$*"
 [ -z "$names" ] && names="$(ls tools/shots/*.gd | sed -E 's#tools/shots/(.*)\.gd#\1#')"
 failed=""
+## v2.7: one probe at a time on this machine. Several sessions work side by side in worktrees, and two
+## game windows opening at once have hung a probe (v13) and put a walk's window on the wrong screen
+## (v2.6.1). The turn is a folder in the clone's own .git, which every worktree shares; a turn whose
+## holder has gone (killed, crashed) is taken over.
+LOCK="$(git rev-parse --git-common-dir 2>/dev/null)/concurrent_probe.lock"
+[ "$LOCK" = "/concurrent_probe.lock" ] && LOCK="${TMPDIR:-/tmp}/concurrent_probe.lock"
+take_turn() {
+	said=0
+	blank=0
+	while ! mkdir "$LOCK" 2>/dev/null; do
+		holder="$(cat "$LOCK/pid" 2>/dev/null)"
+		if [ -n "$holder" ]; then
+			kill -0 "$holder" 2>/dev/null || { rm -rf "$LOCK"; continue; }
+		else
+			## taken, and no name on it yet: its holder is between two lines, or died there
+			blank=$((blank + 1))
+			[ $blank -ge 10 ] && { rm -rf "$LOCK"; blank=0; continue; }
+		fi
+		[ $said = 0 ] && echo "probes: waiting for another session's probe to finish" && said=1
+		sleep 2
+	done
+	echo $$ >"$LOCK/pid"
+}
+give_turn() {
+	[ "$(cat "$LOCK/pid" 2>/dev/null)" = "$$" ] && rm -rf "$LOCK"
+	return 0
+}
+trap give_turn EXIT
+trap 'give_turn; exit 130' INT TERM
+SCREEN=""
+## A machine's own screen for the windows lives in the clone's .git, which every worktree shares and nothing
+## commits: `echo 0 > "$(git rev-parse --git-common-dir)/concurrent_probe_screen"` (Alex's PC: his left screen).
+[ -z "$PROBE_SCREEN" ] && PROBE_SCREEN="$(tr -d '[:space:]' < "$(git rev-parse --git-common-dir 2>/dev/null)/concurrent_probe_screen" 2>/dev/null)"
+[ -n "$PROBE_SCREEN" ] && SCREEN="--screen $PROBE_SCREEN"
 for n in $names; do
 	[ -f "tools/shots/$n.gd" ] || { echo "probes: no probe $n"; failed="$failed $n"; continue; }
 	mkdir -p "$SHOT_DIR/$n"
 	log="$SHOT_DIR/$n/probe.log"
+	take_turn
 	start=$(date +%s)
 	SHOT_DIR="$SHOT_DIR/$n" perl -e 'alarm shift; exec @ARGV' "$SECS" \
-		"$GODOT" --path . res://tools/probe.tscn -- "--script=res://tools/shots/$n.gd" $PROBE_ARGS >"$log" 2>&1
+		"$GODOT" --path . $SCREEN res://tools/probe.tscn -- "--script=res://tools/shots/$n.gd" $PROBE_ARGS >"$log" 2>&1
 	rc=$?
+	give_turn
 	facts=$(grep -c "^PROBE ok" "$log")
 	if [ $rc = 0 ] && ! grep -qE "^PROBE FAIL|SCRIPT ERROR" "$log"; then
 		echo "probes: ok    $n ($facts facts, $(ls "$SHOT_DIR/$n" | grep -c png) shots, $(($(date +%s) - start)) s)"

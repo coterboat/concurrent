@@ -269,7 +269,7 @@ func _together_and_fired_again() -> void:
 	var s: Node = r[1]
 	var gs: Control = r[2]
 	var th: Control = gs.theater
-	p.ok(s.map.rules == 23, "a new game plays rules 23 (%d)" % s.map.rules)
+	p.ok(s.map.rules >= 23, "a new game plays rules 23 or later (%d)" % s.map.rules) ## (v2.7: 24, the same battles)
 	await _ready_land(gs)
 	_stage(s, 8, 6, 9)
 	var imre: Types.Sheet = _storm("red", 7, 5, Combat.STANCE_JUDGMENT)

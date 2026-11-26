@@ -1,0 +1,506 @@
+## v2.7 the tutorial is a designed war (the first lane, docs/v27/first.md). The fresh-eyes walk of Dad's first
+## hour (25 Nov 2026) found the old one a live war he could lose badly: his capital fell in round 1, Oren won
+## holding 80%, and the game's one idea (everyone moves at once, and the men you send leave home empty)
+## arrived as a tail clause and as a "Walk-in:" in a report it hadn't taught.
+##
+## Now the same position every time, and its first two rounds staged so that idea lands twice:
+## - round 1, his triumph: Oren marches out of Ridge onto Beacon (scenario.script), the advisor points at
+##   what that leaves, and his column from The Gate walks into Ridge;
+## - round 2, his danger: Ridge borders Oren on two sides, the advisor invites the strike on Oren's capital,
+##   and if the sheet sends everyone from Ridge the seal stops him, once, and shows him the minus. Oren's
+##   staged attack from Beacon then breaks on a Ridge that kept its men, or walks into one that didn't.
+## After that Oren plays as the easy commander he is. Through the whole tutorial the advisor won't let a
+## sheet that hands over the capital be sealed without saying so. The lessons come one idea a round, in
+## the order he needs them, naming the lands on his own board, and the board's marks arrive with them.
+## Nothing here changes an outcome: the war is an ordinary war on a fixed start (contract 1, the rules lane).
+extends RefCounted
+
+const Types := preload("res://engine/types.gd")
+const MapLib := preload("res://engine/map.gd")
+const Income := preload("res://engine/income.gd")
+const Maneuver := preload("res://engine/maneuver.gd")
+const Session := preload("res://game/core/session.gd")
+const BoardFacts := preload("res://game/core/board_facts.gd")
+const Style := preload("res://game/core/style.gd")
+const Combat := preload("res://engine/combat.gd")
+
+const ID := "tutorial"
+const MAP := "res://maps/knife7.json"
+const SEED := 1831 ## the same war every time: the staged rounds, and the dice in them (tools/tutorial_study.gd mode=pick chose it)
+const ROUNDS := 5
+const ME := "red"
+const OREN := "blue"
+
+## The Isthmus: we hold the south shore's Harbor (the capital) and Docks, and The Gate, the choke; Oren holds
+## Ridge and Mill (his capital) on the north shore; locals hold Beacon and Quarry, and never march.
+const START := {
+	"lands": {
+		"harbor": {"owner": "red", "armies": 2, "garrison": 1},
+		"docks": {"owner": "red", "armies": 2, "garrison": 1},
+		"gate": {"owner": "red", "armies": 6, "garrison": 1}, ## (6: nine march on Ridge in round 1, and a lone man holds off nine about once in 400 wars, his Fortune and all)
+		"ridge": {"owner": "blue", "armies": 3, "garrison": 1},
+		"mill": {"owner": "blue", "armies": 2, "garrison": 1},
+		"beacon": {"owner": "neutral", "armies": 1},
+		"quarry": {"owner": "neutral", "armies": 3},
+	},
+	"capitals": {"red": "harbor", "blue": "mill"},
+}
+
+## Oren's staged sheets (contract 1's scenario.script; "n" 99 is everyone who can march). Round 1 he empties
+## Ridge on Beacon; round 2 he throws Beacon's men at Ridge. What can't be made legal is dropped.
+const SCRIPT := {
+	"1": {"blue": {"place": {"ridge": 2, "mill": 2}, "attacks": [{"from": "ridge", "to": "beacon", "n": 99}]}},
+	"2": {"blue": {"place": {"beacon": 1, "mill": 1}, "attacks": [{"from": "beacon", "to": "ridge", "n": 99}]}},
+}
+
+const SAFE := 0.25 ## a land is left open when a rival's best punch would take it more often than this
+const HELD := "tutorial_held" ## on the session: the round the stop's mend held a land (its lesson says so)
+const TAUGHT := "tutorial_stopped" ## on the game screen: the walk-in's one stop has been made
+const SAID := "tutorial_said" ## ...and the lands named this turn: {turn, lands}
+
+
+static func config(name: String) -> Dictionary:
+	return {
+		"map": MAP,
+		"seats": [
+			{"id": ME, "name": name, "kind": "human", "ai": "", "portrait": "player"},
+			{"id": OREN, "name": "Captain Oren", "kind": "ai", "ai": "oren", "portrait": "oren"},
+		],
+		"length": "standard",
+		"battle": "volleys",
+		"tutorial": true,
+		"timer": 0,
+		"seed": SEED,
+		"scenario": {"id": ID, "rounds": ROUNDS, "start": START.duplicate(true), "script": SCRIPT.duplicate(true)},
+	}
+
+
+static func on(s: Node) -> bool:
+	return s != null and s.world != null and bool(s.config.get("tutorial", false))
+
+
+static func staged(s: Node) -> bool:
+	## the designed war (a tutorial saved before v2.7 was dealt at random, and keeps its old lessons)
+	if not on(s):
+		return false
+	var sc: Variant = s.config.get("scenario")
+	return typeof(sc) == TYPE_DICTIONARY and str((sc as Dictionary).get("id", "")) == ID
+
+
+static func marks(s: Node) -> Dictionary:
+	## which of the board's marks the lessons have introduced so far ({} in any other war: all of them).
+	## The number, the shield, the crown and the recruits' +N come with round 1; the sword plate (what Oren
+	## could bring) with round 2's lesson; the ≤ (the most an enemy land could hold) with round 4's
+	if not staged(s):
+		return {}
+	var r: int = s.world.round
+	return {"threat": r >= 2, "ceiling": r >= 4}
+
+
+# ---------------------------------------------------------------- the lessons
+
+static func lesson(s: Node) -> Dictionary:
+	## the lesson for this moment of the designed war ({} when the war has gone off the page: the advisor's
+	## own advice speaks then)
+	if not staged(s):
+		return {}
+	var r: int = s.world.round
+	var placing: bool = s.plan_step == "reinforce"
+	var left: int = s.placeable_left()
+	if s.is_last_round():
+		if placing and left > 0:
+			return _item("t-last", "Final round. Score is lands plus region bonuses, counted when it resolves: men left standing count for nothing. Place them, then take what land you can, and keep enough at home to hold what you have.", "alarmed", "final", [])
+		if not placing:
+			return _item("t-last", "Final round. Take what land you can, and keep enough at home to hold what you have: only land counts when it resolves.", "alarmed", "final", [])
+	match r:
+		1:
+			return _round1(s, placing, left)
+		2:
+			return _round2(s, placing, left)
+		3:
+			if placing and left > 0:
+				return _item("t-r3a", "See the shield beside each number: the men dug in there. Each round we hold a land, one more digs in. They never march, so a land with a shield can send every other man and still stand.", "neutral", "dug_in", [])
+			if placing:
+				return _placed()
+			return _item("t-r3b", "The lit star beside your name, top right, is Fortune's favour. Once a battle, when an exchange goes badly for you, you may have it thrown again. Spend it while the battle can still be won.", "neutral", "", [])
+		4:
+			if placing and left > 0:
+				return _item("t-r4a", "The ≤ beside an enemy land is the most it could hold once Oren places his recruits: what your attack might meet.", "neutral", "", [])
+			if placing:
+				return _placed()
+			return _item("t-r4b", "Surge: after ordering an attack, drag on from the land you're attacking to the next one. If the attack wins, the men who took it push on, after every other battle.", "neutral", "surge", [])
+	return {}
+
+
+static func _round1(s: Node, placing: bool, left: int) -> Dictionary:
+	var w: Types.World = s.world
+	if w.get_territory("gate").owner != ME or w.get_territory("ridge").owner != OREN:
+		return {}
+	if placing:
+		if left <= 0:
+			return _placed()
+		var cap: int = s.place_cap("gate")
+		if s.placed_on("gate") < cap:
+			return _item("t-r1a", "Welcome, Commander. Red is ours, blue is Oren's. Each round starts with fresh recruits for our own lands. A land takes one, plus one for each land of ours beside it: The Gate can take %d. Click The Gate to put them there." % cap, "neutral", "reinforce", ["gate"])
+		return _item("t-r1a3", "The Gate is full. Put the last %s on Harbor or Docks." % Style.plural(left, "recruit"), "neutral", "", ["harbor", "docks"])
+	if _sent_into(s, "ridge") <= 0:
+		return _item("t-r1b", "Now the heart of the game: every order happens at once. Oren has his eye on Beacon, where the locals hold out. When his men march on it, Ridge is left with one. Strike Ridge: click The Gate, then Ridge.", "neutral", "attack_hint", ["ridge", "beacon"])
+	var keeps: int = s.projected_world().get_territory("gate").held()
+	return _item("t-r1c", "Every man you send leaves home: The Gate keeps %d (the shield). Only Quarry's locals stand beside it, and they never march. Press SEAL: every order happens at once." % keeps, "pleased", "", ["gate"])
+
+
+static func _round2(s: Node, placing: bool, left: int) -> Dictionary:
+	var w: Types.World = s.world
+	if w.get_territory("ridge").owner != ME:
+		return {} ## the walk-in didn't happen: the advisor's own advice
+	if placing:
+		if left <= 0:
+			return _placed()
+		var cap: int = s.place_cap("ridge")
+		if s.placed_on("ridge") < cap:
+			var th: Dictionary = BoardFacts.threat_on(w, s.map, ME, "ridge")
+			var could: String = (" He could bring up to %d against it." % int(th["max"])) if not th.is_empty() else ""
+			return _item("t-r2a", "Ridge faces Oren on two sides now, Beacon and Mill.%s Ridge can take %d recruits (one, plus one for The Gate beside it): put them there." % [could, cap], "neutral", "reinforce", ["ridge"])
+		return _item("t-r2a3", "Ridge is full. The other %s can go on any land of ours." % Style.plural(left, "recruit"), "neutral", "", [])
+	var cap_o: String = MapLib.capital_of(w, s.map, OREN)
+	if _sent_from(s, "ridge") <= 0:
+		if int(s.get_meta(HELD, -1)) == w.round:
+			return _item("t-r2e", "Ridge keeps all %d, and Mill can wait. Press SEAL." % s.projected_world().get_territory("ridge").held(), "pleased", "", ["ridge"])
+		if cap_o == "mill" and w.get_territory("mill").owner == OREN:
+			return _item("t-r2b", "Mill, under the crown, is Oren's capital, and it borders Ridge. Strike it if you like: click Ridge, then Mill.", "neutral", "", ["mill", "ridge"])
+		return {}
+	for o in open_lands(s):
+		if str(o["land"]) == "ridge":
+			return _item("t-r2d", "Press SEAL when you're ready.", "neutral", "", [])
+	return _item("t-r2c", "Ridge keeps %d, enough to make Oren's attack a long shot. Press SEAL." % s.projected_world().get_territory("ridge").held(), "pleased", "", ["ridge"])
+
+
+static func _placed() -> Dictionary:
+	return _item("t-placed", "All placed. Press ORDERS on the dial.", "pleased", "", [])
+
+
+static func _item(key: String, text: String, mood: String, voice: String, focus: Array) -> Dictionary:
+	return {"key": key, "text": text, "mood": mood, "voice": voice, "focus": focus, "rank": 150}
+
+
+static func _sent_into(s: Node, land: String) -> int:
+	var n := 0
+	for raw in s.sheet().packets:
+		if (raw as Types.Packet).to_id == land:
+			n += (raw as Types.Packet).strength
+	return n
+
+
+static func _sent_from(s: Node, land: String) -> int:
+	var n := 0
+	for raw in s.sheet().packets:
+		if (raw as Types.Packet).from_id == land:
+			n += (raw as Types.Packet).strength
+	return n
+
+
+# ---------------------------------------------------------------- the regroup's words
+
+static func march_item(s: Node) -> Dictionary:
+	## the regroup in the designed war: what just happened, if it was the walk-in, and the one march worth
+	## making, by name ({} in any other war: the bar's own words)
+	if not staged(s) or s.phase != Session.Phase.MANEUVER:
+		return {}
+	var lead := ""
+	if s.rounds_log.size() == 1 and s.world.get_territory("ridge").owner == ME:
+		lead = "That was a walk-in: Oren marched out of Ridge, and we marched into what he left. "
+	var pick: Array = march_pick(s)
+	var how := "Nobody needs to this time: press MARCH."
+	if not pick.is_empty():
+		how = "Drag from %s to %s, toward Oren, then press MARCH." % [s.hex_name(str(pick[0])), s.hex_name(str(pick[1]))]
+	return _item("t-march", lead + "After every round's battles comes the regroup: men may march one land, between our own lands. " + how, "pleased" if lead != "" else "neutral", "maneuver", pick)
+
+
+static func march_pick(s: Node) -> Array:
+	## [from, to]: the march that brings the most men nearest Oren (onto a land that borders him, else onto
+	## one beside such a land), or [] when none does
+	var pid: String = s.planner
+	var mine: Array = Array(MapLib.player_territory_ids(s.world, pid))
+	var front := {}
+	for t in mine:
+		for n in MapLib.neighbors(s.map, str(t)):
+			if s.world.get_territory(n).owner == OREN:
+				front[str(t)] = true
+	var best: Array = []
+	var best_score := 0
+	for f in mine:
+		var men: int = s.can_move_from(str(f))
+		if men < 1 or front.has(str(f)):
+			continue
+		for t in MapLib.neighbors(s.map, str(f)):
+			if s.world.get_territory(t).owner != pid:
+				continue
+			var near := 0
+			if front.has(t):
+				near = 2
+			else:
+				for n2 in MapLib.neighbors(s.map, t):
+					if front.has(n2):
+						near = 1
+			var score: int = near * 100 + men
+			if near > 0 and score > best_score:
+				best_score = score
+				best = [str(f), t]
+	return best
+
+
+# ---------------------------------------------------------------- the seal's guard
+
+static func open_lands(s: Node) -> Array:
+	## the lands the sheet marches out of and leaves for a rival to take: [{land, left, sent, by, from, max,
+	## keep, capital}], the capital first, then the widest gap. A rival counts from a neighbour the sheet
+	## isn't marching on (a column it meets on the border can't walk in), with everyone he could march from
+	## it plus the most he could place there (BoardFacts.threat_on's punch). Open: that punch would take it
+	## more than a quarter of the time (the study: one more man than he can bring still lost Ridge in a
+	## third of the wars). `keep`: the fewest who'd make his attack a long shot
+	var out: Array = []
+	if s == null or s.world == null or s.phase != Session.Phase.PLANNING:
+		return out
+	var pid: String = s.planner
+	var w: Types.World = s.projected_world()
+	var cap: String = MapLib.capital_of(s.world, s.map, pid)
+	var sent := {}
+	var struck := {}
+	for raw in s.sheet().packets:
+		var p: Types.Packet = raw
+		sent[p.from_id] = int(sent.get(p.from_id, 0)) + p.strength
+		if not struck.has(p.from_id):
+			struck[p.from_id] = {}
+		struck[p.from_id][p.to_id] = true
+	for land in sent.keys():
+		var left: int = w.get_territory(str(land)).held()
+		var best := {}
+		for n in MapLib.neighbors(s.map, str(land)):
+			var ns: Types.TerritoryState = s.world.get_territory(n)
+			var o: String = ns.owner
+			if o == pid or o == Types.UNOCCUPIED or o == Income.NEUTRAL_ID or (struck[land] as Dictionary).has(n):
+				continue
+			var punch: int = Income.max_send(ns) + mini(Income.cap_of(s.world, s.map, n), Income.income_of(s.world, s.map, o))
+			if best.is_empty() or punch > int(best["max"]):
+				best = {"by": o, "from": n, "max": punch}
+		if best.is_empty():
+			continue
+		var bonus: int = MapLib.defender_bonus(s.world, s.map, str(land))
+		var mx: int = int(best["max"])
+		if left > 0 and Combat.capture_rate(mx, left, s.map.battle, bonus) <= SAFE:
+			continue
+		var keep: int = maxi(1, left)
+		while keep < 99 and Combat.capture_rate(mx, keep, s.map.battle, bonus) > SAFE:
+			keep += 1
+		out.append({"land": str(land), "left": left, "sent": int(sent[land]), "by": str(best["by"]), "from": str(best["from"]), "max": mx, "keep": keep, "capital": str(land) == cap})
+	out.sort_custom(func(a, b):
+		if bool(a["capital"]) != bool(b["capital"]):
+			return bool(a["capital"])
+		return int(a["max"]) - int(a["left"]) > int(b["max"]) - int(b["left"]))
+	return out
+
+
+static func to_stop(gs: Control) -> Dictionary:
+	## the land the seal should stop for, if any: the walk-in, the first time a sheet leaves one (once a
+	## tutorial), and the capital, every time it's left for the taking; each named once a turn
+	var s: Node = gs.session
+	if not on(s) or s.phase != Session.Phase.PLANNING:
+		return {}
+	var open: Array = open_lands(s)
+	if open.is_empty():
+		return {}
+	var turn: String = "%d|%s" % [s.world.round, s.planner]
+	var said: Dictionary = gs.get_meta(SAID, {})
+	if str(said.get("turn", "")) != turn:
+		said = {"turn": turn, "lands": {}}
+	var first: bool = not bool(gs.get_meta(TAUGHT, false))
+	for o in open:
+		if (said["lands"] as Dictionary).has(o["land"]):
+			continue
+		if bool(o["capital"]) or first:
+			return o
+	return {}
+
+
+static func stop(gs: Control) -> bool:
+	## game_screen.gd's _seal asks this first. True: the seal waits while the advisor shows what the sheet
+	## hands Oren. "Keep N in Ridge" mends the sheet and goes back to it; "Seal anyway" seals; Esc goes back
+	var o: Dictionary = to_stop(gs)
+	if o.is_empty():
+		return false
+	var s: Node = gs.session
+	var turn: String = "%d|%s" % [s.world.round, s.planner]
+	var said: Dictionary = gs.get_meta(SAID, {})
+	if str(said.get("turn", "")) != turn:
+		said = {"turn": turn, "lands": {}}
+	for x in open_lands(s):
+		said["lands"][x["land"]] = true
+	gs.set_meta(SAID, said)
+	gs.set_meta(TAUGHT, true)
+	## the war lane's walk-in warning (seal_warning.gd) names these no more this turn: one stop, not two
+	var theirs: Dictionary = gs.get_meta("walkin_said", {})
+	if str(theirs.get("turn", "")) != turn:
+		theirs = {"turn": turn, "lands": {}}
+	for k in (said["lands"] as Dictionary).keys():
+		theirs["lands"][k] = true
+	gs.set_meta("walkin_said", theirs)
+	_show(gs, o)
+	return true
+
+
+static func words(s: Node, o: Dictionary) -> Array:
+	## [title, body, the button that mends it] for the stop
+	var land: String = s.hex_name(str(o["land"]))
+	var who: String = s.name_of(str(o["by"]))
+	var from: String = s.hex_name(str(o["from"]))
+	var left: int = int(o["left"])
+	var title: String
+	var body: String
+	if bool(o["capital"]):
+		title = "%s is our capital" % land
+		body = "This sheet leaves %s with %d, and %s could bring up to %d from %s, beside it. Lose it and its two recruits a round go with it." % [land, left, who, int(o["max"]), from]
+	else:
+		title = "%s would keep %d" % [land, left]
+		body = "Every man you send leaves %s. %s could bring up to %d from %s, beside it, and his orders happen at the same moment as yours: %s." % [land, who, int(o["max"]), from, "one man won't stop him" if left <= 1 else "%d may not stop him" % left]
+	var mend: String = ("Keep %d in %s" % [int(o["keep"]), land]) if mend_sends(s, o) else ("Hold %s" % land)
+	return [title, body, mend]
+
+
+static func mend_sends(s: Node, o: Dictionary) -> bool:
+	## once the land keeps enough, would what's left still be worth sending? (two men or more, and better
+	## than a long shot at the first land they march on); else the mend holds the land
+	var room: int = int(o["left"]) + int(o["sent"]) - int(o["keep"])
+	if room < 2:
+		return false
+	for raw in s.sheet().packets:
+		var p: Types.Packet = raw
+		if p.from_id == str(o["land"]):
+			var d: int = s.world.get_territory(p.to_id).held()
+			return d <= 0 or Combat.capture_rate(room, d, s.map.battle, MapLib.defender_bonus(s.world, s.map, p.to_id)) >= 0.2
+	return false
+
+
+static func mend(s: Node, o: Dictionary) -> void:
+	## the stop's first button: the land keeps enough, and sends the rest only if they're worth sending
+	if mend_sends(s, o):
+		hold(s, str(o["land"]), int(o["keep"]))
+	else:
+		hold(s, str(o["land"]), 999)
+		s.set_meta(HELD, s.world.round)
+
+
+static func hold(s: Node, land: String, keep: int) -> void:
+	## cut the sheet's columns from `land` (the last ordered first) until it keeps `keep`, or none go
+	var guard := 0
+	while guard < 50:
+		guard += 1
+		var left: int = s.projected_world().get_territory(land).held()
+		if left >= keep:
+			return
+		var idx := -1
+		for i in range(s.sheet().packets.size() - 1, -1, -1):
+			if (s.sheet().packets[i] as Types.Packet).from_id == land:
+				idx = i
+				break
+		if idx < 0:
+			return
+		var p: Types.Packet = s.sheet().packets[idx]
+		if p.strength - (keep - left) >= 1:
+			s.set_packet_strength(idx, p.strength - (keep - left))
+		else:
+			s.remove_packet(idx)
+
+
+static func _show(gs: Control, o: Dictionary) -> void:
+	var s: Node = gs.session
+	var land: String = str(o["land"])
+	var from: String = str(o["from"])
+	var board: Control = gs.board
+	var said: Array = words(s, o)
+	## on the map: the land ringed, the rest standing back, the minus over it, and his column coming in
+	board.dimmed = {}
+	for t in s.world.territories.keys():
+		if str(t) != land and str(t) != from:
+			board.dimmed[str(t)] = true
+	board.battle = {land: true}
+	board.selected = ""
+	board.orders = board.orders.duplicate()
+	board.orders.append({"from": from, "to": land, "strength": int(o["max"]), "owner": str(o["by"]), "kind": "attack", "born": board.now(), "preview": true})
+	board.focus_on([land, from])
+	board.refresh()
+	board.pulse_token(land, 1.6)
+	board.float_text(land, "−%d" % int(o["sent"]), Style.CRIMSON.lightened(0.3), 3.2, 34)
+	gs.land_card.show_for("")
+	gs.order_card.visible = false
+	gs._clear_banner()
+	gs._say_once("vacate_warn", "alarm", "vacate")
+	var root := Control.new()
+	root.name = "TutorialStop"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP ## the sheet waits: mend it, seal it, or go back
+	root.set_meta("planning", true)
+	root.set_meta("tutorial_stop", land)
+	gs.add_child(root)
+	if gs._modal != null and is_instance_valid(gs._modal):
+		gs._modal.queue_free()
+	gs._modal = root
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", Style.panel_box(20))
+	root.add_child(card)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	card.add_child(h)
+	var face := TextureRect.new()
+	face.texture = Style.portrait("advisor_alarmed")
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.custom_minimum_size = Vector2(84, 84)
+	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(face)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	h.add_child(v)
+	v.add_child(Style.label("WAIT, COMMANDER", 15, Style.GOLD, "display"))
+	v.add_child(Style.label(str(said[0]), 28, Style.CRIMSON.lightened(0.42), "display"))
+	var body := Style.label(str(said[1]), 19, Style.CREAM)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(420, 0)
+	v.add_child(body)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	v.add_child(row)
+	var close := func():
+		if gs._modal == root:
+			gs._modal = null
+		root.queue_free()
+	var mend_b: Button = Style.button(str(said[2]), func():
+		close.call()
+		mend(s, o)
+		gs.select(land)
+		var first := ""
+		for raw in s.sheet().packets:
+			if (raw as Types.Packet).from_id == land:
+				first = (raw as Types.Packet).to_id
+				break
+		if first != "":
+			gs.edit_order(land, first), 0, 19)
+	mend_b.name = "Mend"
+	row.add_child(mend_b)
+	var anyway: Button = Style.button("Seal anyway", func():
+		close.call()
+		gs._seal(), 0, 19)
+	anyway.name = "SealAnyway"
+	row.add_child(anyway)
+	var back: Button = Style.button("Go back", func(): close.call(), 0, 19)
+	back.name = "GoBack"
+	row.add_child(back)
+	root.tree_exiting.connect(func():
+		if is_instance_valid(gs) and not gs.is_queued_for_deletion():
+			board.dimmed = {}
+			board.battle = {}
+			gs._refresh.call_deferred())
+	card.reset_size()
+	gs.place_popover(card, land)
+	card.modulate.a = 0.0
+	card.create_tween().tween_property(card, "modulate:a", 1.0, 0.2)
+	mend_b.grab_focus.call_deferred()

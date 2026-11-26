@@ -75,7 +75,11 @@ var _odds_bar: Control ## who the battle favours from here, and why
 var _tier_a: Label
 var _tier_b: Label
 var _help: PanelContainer
-var _score: Label
+var _score: Label ## v2.7 (first): the battle's one plain rule, big enough to read on a laptop; its formula in the tooltip
+var _help_now: Label ## v2.7: this battle's edge ("4 men against 4: ..."), in the ? Dice panel, no longer under the bar
+var _edge_now := ""
+const CALL_HINT := "Your call, Commander: PRESS ON (Space), throw in the RESERVES still at home, or FALL BACK to save the men."
+const LONG_SHOT := 0.15 ## v2.7: under this, Fortune's plate says the throw again is a long shot, and doesn't shine
 var _result: Label
 var _shout: Label
 var _dial: Control
@@ -195,31 +199,34 @@ func _ready() -> void:
 	_odds_bar = _OddsBar.new()
 	_odds_bar.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
 	_odds_bar.offset_top = 104
-	_odds_bar.offset_bottom = 162
+	_odds_bar.offset_bottom = 144 ## v2.7: its words and its bar; the reason under it went to ? Dice
 	_odds_bar.offset_left = -300
 	_odds_bar.offset_right = 300
 	_odds_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(_odds_bar)
-	_score = Style.label("", 15, Style.PARCH, "italic")
+	## v2.7 (first): the rule in plain words, at 19 (17 px on a 1366×768 laptop at Large; the formula's 15
+	## italic came out about 9 px of x-height there, the smallest type on the screen). "pips × 5 + the men
+	## firing" is the tooltip, and ? Dice
+	_score = Style.label("", 19, Style.CREAM)
 	_score.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
-	_score.offset_top = 164
-	_score.offset_bottom = 186
+	_score.offset_top = 148
+	_score.offset_bottom = 176
 	_score.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_score.add_theme_constant_override("outline_size", 6)
-	_score.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	_score.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_score.add_theme_constant_override("outline_size", 7)
+	_score.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_score.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_score)
-	_tier_a = _side_label(15)
-	_tier_b = _side_label(15)
+	_tier_a = _side_label(16) ## v2.7: 15 italic read 13 px on the laptop
+	_tier_b = _side_label(16)
 	for tl in [_tier_a, _tier_b]:
 		tl.add_theme_font_override("font", Style.font("italic"))
 		tl.add_theme_color_override("font_color", Style.GOLD)
 	## v1.9: Fortune, where everyone can see it: lit stars can be called on right now
 	_fort_a = FortunePips.new()
 	_fort_b = FortunePips.new()
-	_fort_cap_a = _side_label(14)
-	_fort_cap_b = _side_label(14)
+	_fort_cap_a = _side_label(16) ## v2.7: 14 italic read 12 px on the laptop
+	_fort_cap_b = _side_label(16)
 	for fp in [_fort_a, _fort_b]:
 		fp.star_px = 22.0
 		fp.show_bar = false
@@ -243,7 +250,7 @@ func _ready() -> void:
 	cv.alignment = BoxContainer.ALIGNMENT_CENTER
 	cv.add_theme_constant_override("separation", 8)
 	_call_plate.add_child(cv)
-	_hint = Style.label("Your call, Commander: PRESS ON (Space), throw in the RESERVES still at home, or FALL BACK to save the men.", 16, Style.PARCH, "italic")
+	_hint = Style.label(CALL_HINT, 17, Style.PARCH, "italic")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cv.add_child(_hint)
@@ -789,20 +796,23 @@ func _next_engagement() -> void:
 	## v2.5: behind a fortress's or a capital's walls the defenders fire a longer line, and the
 	## line under the title says so (it said "at most 5 a side" at a capital too)
 	var walls: String = ("; %d behind these walls" % Combat.fire(99, _fort_bonus())) if _fort_bonus() > 0 and Combat.line > 0 else ""
+	var formula: String
 	if _melee and Combat.line > 0 and _evens_refired():
-		_score.text = "Every front throws at once: pips × 5 + its firing line, against the defenders' whole line (at most %d a side%s). Even volleys are fired again." % [Combat.line, walls]
+		formula = "Every front throws at once: pips × 5 + its firing line, against the defenders' whole line (at most %d a side%s). Even volleys are fired again." % [Combat.line, walls]
 	elif _melee and Combat.line > 0:
-		_score.text = "Every front throws at once: pips × 5 + its firing line, against pips × 5 + the defenders' whole firing line (at most %d a side%s)." % [Combat.line, walls]
+		formula = "Every front throws at once: pips × 5 + its firing line, against pips × 5 + the defenders' whole firing line (at most %d a side%s)." % [Combat.line, walls]
 	elif _melee:
-		_score.text = "Every front throws at once: pips × 5 + its men, against pips × 5 + the defenders' share of the wall there."
+		formula = "Every front throws at once: pips × 5 + its men, against pips × 5 + the defenders' share of the wall there."
 	elif _scramble:
-		_score.text = "Every army duels every other at once, its men split among its foes: pips × 5 + men. Last army standing takes it."
+		formula = "Every army duels every other at once, its men split among its foes: pips × 5 + men. Last army standing takes it."
 	elif _volley_mode and Combat.line > 0:
-		_score.text = "Each volley: pips × 5 + the men firing (at most %d a side%s). The higher total wins; the loser loses a man; an even volley is fired again." % [Combat.line, walls]
+		formula = "Each volley: pips × 5 + the men firing (at most %d a side%s). The higher total wins; the loser loses a man; an even volley is fired again." % [Combat.line, walls]
 	elif _volley_mode:
-		_score.text = "Each volley: pips × 5 + men standing, both sides. The higher total wins; the loser loses a man."
+		formula = "Each volley: pips × 5 + men standing, both sides. The higher total wins; the loser loses a man."
 	else:
-		_score.text = "One throw: men + pips. The higher total wins."
+		formula = "One throw: men + pips. The higher total wins."
+	_score.text = plain_rule(_melee, _scramble, _volley_mode, _fort_bonus() > 0 and Combat.line > 0)
+	_score.tooltip_text = formula
 	_clear_dice()
 	_update_odds()
 	_update_fortune()
@@ -1472,6 +1482,30 @@ func _float_at(i: int, text: String, col: Color) -> void:
 	tw.chain().tween_callback(l.queue_free)
 
 
+static func plain_rule(melee: bool, scramble: bool, volleys: bool, walls: bool) -> String:
+	## v2.7 (first): the battle in one plain line, under the odds (the formula is the line's tooltip and ? Dice)
+	if scramble:
+		return "Every army fires on the others at once; the last one standing takes it."
+	if melee:
+		return "Every front throws at the defenders at once; each higher throw kills a man."
+	if not volleys:
+		return "One throw each: the higher total wins."
+	return "The higher throw wins the volley; the loser loses a man." + (" Behind these walls one more defender fires." if walls else "")
+
+
+func _bar_odds(np: float, a: String, b: String, head: String, edge: String) -> void:
+	## v2.7: the bar shows who's favoured; the reason ("4 men against 4: ...") goes to ? Dice and the rule
+	## line's tooltip, and the line under the bar stays the plain rule until the battle is decided
+	if edge.begins_with("Decided"):
+		_score.text = edge
+	else:
+		_edge_now = edge
+		if _help_now != null and is_instance_valid(_help_now):
+			_help_now.text = edge
+			_help_now.visible = edge != ""
+	_odds_bar.show_odds(np, a, b, head, "")
+
+
 func _update_odds() -> void:
 	## who this fight favours from here, in plain numbers
 	var bar: _OddsBar = _odds_bar
@@ -1493,9 +1527,10 @@ func _update_odds() -> void:
 		var standing := parts.size()
 		if standing <= 1:
 			var wn2: String = session.name_of(str(parts[0]["pid"])) if standing == 1 else "Nobody"
-			bar.show_multi(parts, "%s %s" % [Style.says(wn2, "takes"), session.hex_name(str(_beats[_bi].get("resolves", "")))], "Decided.")
+			bar.show_multi(parts, "%s %s" % [Style.says(wn2, "takes"), session.hex_name(str(_beats[_bi].get("resolves", "")))], "")
+			_score.text = "Decided."
 			return
-		bar.show_multi(parts, "Last army standing takes it", "  ·  ".join(bits))
+		bar.show_multi(parts, "  ·  ".join(bits), "") ## v2.7: each army's chance above the bar; the rule under it
 		return
 	var a := 0
 	if _melee:
@@ -1514,7 +1549,7 @@ func _update_odds() -> void:
 		var what: String = ("%s %s" % [Style.says(wn, "takes"), land0]) if _event_kind() == Types.EVENT_INVASION or _melee else ("%s the field" % Style.says(wn, "wins"))
 		if not taken and (_event_kind() == Types.EVENT_INVASION or _melee):
 			what = "%s %s" % [Style.says(wn, "holds"), land0]
-		bar.show_odds(1.0 if taken else 0.0, _melee_lead_pid() if _melee else _a_pid, _b_pid, what, "Decided.")
+		_bar_odds(1.0 if taken else 0.0, _melee_lead_pid() if _melee else _a_pid, _b_pid, what, "Decided.")
 		return
 	var ties: bool = _event_kind() == Types.EVENT_INVASION or _melee
 	## v2.4: a melee priced as the fronts it is (Combat.fronts_capture_rate, as the order card and the
@@ -1549,7 +1584,7 @@ func _update_odds() -> void:
 			edge = "%s against %d: %d fire against %d, and %s every tied pip" % [men.call(a), d, maxi(fa0, fd0), mini(fa0, fd0), Style.says(strong, "wins")]
 			if fd0 > Combat.LINE:
 				edge += " (the fortress fires a line of %d)" % fd0
-		bar.show_odds(p, _a_pid, _b_pid, head, edge)
+		_bar_odds(p, _a_pid, _b_pid, head, edge)
 		return
 	if _melee:
 		if Combat.line > 0:
@@ -1563,7 +1598,7 @@ func _update_odds() -> void:
 		var side: String = who if diff > 0 else (session.name_of(_b_pid) if _b_pid != "neutral" else "The garrison")
 		var pips: float = absf(float(diff)) / 5.0
 		edge = "%s against %d: %s with a %d-man edge (%s pip%s on every throw)%s" % [men.call(a), d, Style.says(side, "throws"), absi(diff), _num(pips), "" if absf(pips - 1.0) < 0.05 else "s", tie_note]
-	bar.show_odds(p, _melee_lead_pid() if _melee else _a_pid, _b_pid, head, edge)
+	_bar_odds(p, _melee_lead_pid() if _melee else _a_pid, _b_pid, head, edge)
 
 
 func _fronts_up() -> int:
@@ -1603,6 +1638,12 @@ func _dice_help() -> PanelContainer:
 	v.add_theme_constant_override("separation", 6)
 	pc.add_child(v)
 	v.add_child(Style.label("HOW A THROW IS SCORED", 18, Style.GOLD, "display"))
+	## v2.7: this battle's edge, which sat under the odds bar at 14 px
+	_help_now = Style.label(_edge_now, 15, Style.GOLD.lightened(0.25), "italic")
+	_help_now.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_help_now.custom_minimum_size = Vector2(360, 0)
+	_help_now.visible = _edge_now != ""
+	v.add_child(_help_now)
 	var rule_txt: String = "Each side throws a die. Its pips count five men apiece; add the men in the firing line, at most five a side (six behind a fortress's or a capital's walls). The higher total wins the volley and the loser loses a man; an even volley is fired again.\n\nA big army can't win every volley: only its front rank fires. It wins by staying power, able to lose men long after the other side is gone. Numbers still tell: a lone holdout firing one man against five needs a miracle." if Combat.line > 0 else "Each side throws a die. Its pips count five men apiece; add the men still standing. The higher total wins the volley and the loser loses a man.\n\nSo every five men you bring is worth a whole pip on every throw — a big army wins most volleys even on a bad roll, and a lone holdout needs a miracle."
 	rule_txt += "\n\nEach duel's two totals sit on the brass plate on the rail beneath it, the winner's in their colour (hover a plate to see how each was made)."
 	if session != null and session.map != null and session.map.fortune:
@@ -1782,9 +1823,22 @@ func _ask() -> void:
 		var p0: float = Combat.capture_rate(a0, d0, Combat.MODE_VOLLEYS, _fort_bonus())
 		var mine0: float = p0 if side == "a" else 1.0 - p0
 		var mine1: float = pr if side == "a" else 1.0 - pr
-		_btn_fortune.text = ("Fortune: throw it again   (T)" if _btn_fortune.icon != null else "✦ Fortune: throw it again   (T)")
-		_btn_fortune.tooltip_text = "Spend a favour (%s): that exchange never happened, and the dice fly again. Once a battle." % ("your only one" if int(p.get("fortunes", 1)) == 1 else "you hold %d" % int(p.get("fortunes", 1)))
-		_odds.text = "That exchange cost you dear: %d%% → %d%%.   ✦ Fortune can throw it again (%d left)" % [int(round(mine0 * 100.0)), int(round(mine1 * 100.0)), int(p.get("fortunes", 1))]
+		## v2.7 (first): honest about a long shot (the walk of Dad's first hour: his last man against three, "9% →
+		## 0%", and one bright button to throw it again), and saying what Fortune is the moment it's offered
+		var held: int = int(p.get("fortunes", 1))
+		var long_shot: bool = mine0 < LONG_SHOT
+		_btn_fortune.tooltip_text = "Spend a favour (%s): that exchange never happened, and the dice fly again. Once a battle." % ("your only one" if held == 1 else "you hold %d" % held)
+		_btn_fortune.modulate = Color(1, 1, 1, 0.72) if long_shot else Color.WHITE
+		if long_shot:
+			_btn_fortune.text = ("Throw it again anyway   (T)" if _btn_fortune.icon != null else "✦ Throw it again anyway   (T)")
+			_odds.text = "That exchange cost you: %d%% → %d%%. Thrown again, you're back to %d%%: still a long shot." % [int(round(mine0 * 100.0)), int(round(mine1 * 100.0)), int(round(mine0 * 100.0))]
+		else:
+			_btn_fortune.text = ("Fortune: throw it again   (T)" if _btn_fortune.icon != null else "✦ Fortune: throw it again   (T)")
+			_odds.text = "That exchange cost you dear: %d%% → %d%%. Thrown again, you're back to %d%%." % [int(round(mine0 * 100.0)), int(round(mine1 * 100.0)), int(round(mine0 * 100.0))]
+		_hint.text = "✦ Fortune: once a battle, you may have a bad exchange thrown again, as if it never happened. You hold %d." % held
+	else:
+		_btn_fortune.modulate = Color.WHITE
+		_hint.text = CALL_HINT
 	if res > 0:
 		var pr2: float = Combat.capture_rate(a + res, d, Combat.MODE_VOLLEYS, _fort_bonus())
 		if together:
@@ -1800,8 +1854,8 @@ func _ask() -> void:
 	_btn_fall.disabled = refuge == ""
 	if manual or _fortune_ask:
 		var seen: int = int(Settings.get_value("calls_seen", 0))
-		_hint.visible = seen < 4
-		if seen < 4:
+		_hint.visible = seen < 4 or fortune ## v2.7: what Fortune is, every time it's offered
+		if seen < 4 and not fortune:
 			Settings.remember("calls_seen", seen + 1)
 		_call_plate.visible = true
 		_dial.set_label("LET IT STAND" if only_fortune else "PRESS ON", "Space")
@@ -2235,7 +2289,7 @@ func _finish_engagement() -> void:
 		elif int(b["left"]) == 1:
 			_shout_text("THE LAST MAN STANDING!", Style.GOLD.lightened(0.25))
 			Audio.sfx("drumroll", -8.0)
-	_odds_bar.show_odds(1.0 if a_won and not fell else 0.0, _a_pid, _b_pid, verdict, closing)
+	_bar_odds(1.0 if a_won and not fell else 0.0, _a_pid, _b_pid, verdict, closing)
 	_field.cheer(0 if a_won else 1)
 	## the colours go up on the winner's side of the table; the loser's piece goes over
 	if DiceStage.has_pieces() and not fell:
@@ -2490,9 +2544,9 @@ class _OddsBar extends Control:
 		var f := Style.font("bold")
 		var fi := Style.font("italic")
 		var w: float = size.x
-		var hw: float = f.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-		draw_string_outline(f, Vector2((w - hw) * 0.5, 16), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 6, Color(0, 0, 0, 0.85))
-		draw_string(f, Vector2((w - hw) * 0.5, 16), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Style.CREAM)
+		var hw: float = f.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		draw_string_outline(f, Vector2((w - hw) * 0.5, 16), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0, 0, 0, 0.85))
+		draw_string(f, Vector2((w - hw) * 0.5, 16), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Style.CREAM)
 		if not multi.is_empty():
 			var rm := Rect2(Vector2(40, 23), Vector2(w - 80, 12))
 			draw_rect(rm.grow(2.0), Color(0, 0, 0, 0.7))

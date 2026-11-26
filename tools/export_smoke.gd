@@ -19,7 +19,13 @@ func _run() -> void:
 	st.data["motion"] = "paintings"
 	var MapArt: Script = load("res://game/board/map_art.gd")
 	var bad := 0
-	for m in ["knife7", "marches18", "known24", "isles24", "ring26", "world30"]:
+	## v2.7: every map the setup screen offers (seven with the High Passes), read from its list, so a new map
+	## is never left out of the smoke again
+	var maps: Array = []
+	for path in load("res://game/ui/setup_screen.gd").MAPS:
+		maps.append(str(path).get_file().get_basename())
+	print("SMOKE %d maps: %s" % [maps.size(), ", ".join(maps)])
+	for m in maps:
 		var art: RefCounted = MapArt.load_for(m)
 		var ok: bool = art != null and art.data_image != null and art.data_image.get_width() > 0
 		print("SMOKE %s map %s: art %s, data %s" % ["ok  " if ok else "FAIL", m, str(art != null), "%dx%d" % [art.data_image.get_width(), art.data_image.get_height()] if ok else "missing"])
@@ -29,7 +35,7 @@ func _run() -> void:
 	root.add_child(main)
 	for i in 5:
 		await process_frame
-	for m in ["knife7", "marches18", "known24", "isles24", "ring26", "world30"]:
+	for m in maps:
 		main.start_game({"map": "res://maps/%s.json" % m, "seed": 7, "length": "short", "timer": 0, "deal": "random", "seats": [
 			{"id": "red", "name": "Dad", "kind": "human", "ai": "", "portrait": "player"},
 			{"id": "blue", "name": "Captain Oren", "kind": "ai", "ai": "oren", "portrait": "oren"},

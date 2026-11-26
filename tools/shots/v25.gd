@@ -299,7 +299,7 @@ func _new_war_asks() -> void:
 	await _click(setup.begin_button)
 	await p.frames(8)
 	var go: Button = _button(main, "Start the new war")
-	p.ok(go != null and main.current == setup, "and Begin the Campaign asks too")
+	p.ok(go != null and main.current == setup, "and Begin the War asks too")
 	var chosen: String = str(setup.map_path).get_file().get_basename()
 	await _click(go)
 	await p.frames(10)

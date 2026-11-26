@@ -232,7 +232,44 @@
     "Fortune owes us one, Commander. The dice have been cruel.",
     "The dice have robbed us once too often. Fortune is in our debt.",
     "A favour banked. Spend it when the dice turn on us."
-   ]
+   ],
+   "region_them": [
+    "One of them holds a whole region now, Commander. It pays every round... until somebody breaks it.",
+    "A whole region under one flag, and it is not ours. Take one land of it back, and the bonus stops."
+   ],
+   "region_lost": "They have broken our region, Commander. Its recruits stop... until we take that land back.",
+   "comeback_us": [
+    "Last at the halfway mark, and now we lead. I shall dine out on this for years.",
+    "From the bottom of the table to the top. I never doubted you, Commander... Well. Hardly ever."
+   ],
+   "comeback_them": "They were last at the halfway mark, Commander. Now they lead. Somebody stopped watching them.",
+   "last_lands": [
+    "We are down to our last lands, Commander. Hold them... Empires have come back from less.",
+    "Our last lands, Commander. No more clever marches... We hold, or we are finished."
+   ],
+   "final_reveal": [
+    "The last orders of the war. Whatever stands when the smoke clears... is the map.",
+    "There they go, for the last time. No more rounds to mend a mistake."
+   ],
+   "capital_back": [
+    "The capital is ours again, Commander. Let them try that twice.",
+    "Our flag is back over the capital. I never liked it anywhere else."
+   ],
+   "claim_crowns_us": "We hold the crowns, Commander. Keep them to the end of this round... and the war is ours.",
+   "claim_orders_us": "Our orders are done, and now the whole table knows them. Hold on through this round, Commander... and the war is ours.",
+   "claim_crowns_them": [
+    "Those crowns are a claim to the war, Commander. Take one back this round... or the war is lost.",
+    "One more round on those crowns and the war is theirs. Take one back, Commander. Any one will do."
+   ],
+   "claim_orders_them": [
+    "Their orders are out, and done. Break them before this round ends, Commander... or the war is lost.",
+    "Now we know what they were after, Commander. Take one land their orders need, and the claim falls."
+   ],
+   "claim_broken_them": [
+    "The claim is broken, Commander... and the war goes on.",
+    "That claim is finished. I believe I can breathe again, Commander."
+   ],
+   "claim_broken_us": "Our claim is broken, Commander. One round from it... We take it back."
   },
   "varek": {
    "greet": "Grand Marshal Varek. I have buried a hundred generals. You will be a hundred and one.",
@@ -299,7 +336,41 @@
    "fortune": [
     "Again. Properly, this time.",
     "Fortune owes me. I am collecting."
-   ]
+   ],
+   "greet_victor": "You fell last time, Commander. I was there... I will be there again.",
+   "greet_beaten": "You beat me last time, Commander. I have thought of little else.",
+   "greet_ahead": "We have met before, Commander. I keep the count... It favours me.",
+   "greet_behind": "You have had the better of me, Commander. Old soldiers are patient... and I am very old.",
+   "grudge_capital": "You are sitting in my capital, Commander. Stand up.",
+   "grudge_walkin": "You walked in while my back was turned. It is not turned now.",
+   "grudge_region": "That region was whole when I held it. I will make it whole again.",
+   "revenge": [
+    "A debt repaid. As I said it would be.",
+    "You took from me. I have taken from you. Remember it."
+   ],
+   "region": [
+    "A whole region under one flag. Mine. Dig in.",
+    "The region is mine, border to border. Next."
+   ],
+   "rival_out": [
+    "Another general for the ground. The count goes on.",
+    "They fought. They fell. That is the trade."
+   ],
+   "finisher": "A hundred and one. As promised.",
+   "comeback": "You counted me out at the halfway mark. Count again.",
+   "last_round": "The last round. No prisoners... no excuses.",
+   "quarrel": [
+    "You are on my ground. Get off it.",
+    "You took from me. I am coming to take it back."
+   ],
+   "retort": [
+    "Come, then. I have buried better.",
+    "Noted. Bring more men than last time."
+   ],
+   "claim_crowns": "The crowns are mine. One more round... and so is the war.",
+   "claim_orders": "My orders are done. Now you know them... One round too late.",
+   "claim_lost": "One round from the war. Noted... It will not happen twice.",
+   "claim_breaker": "Your claim is broken, Commander. You were never going to keep it."
   },
   "ysolde": {
    "greet": "Viceroy Ysolde. Every land at this table will fly my banner. Guard your doors.",
@@ -366,7 +437,41 @@
    "fortune": [
     "No. We do that again.",
     "Fortune serves me, like everyone else."
-   ]
+   ],
+   "greet_victor": "You knelt last time, Commander. You remember how.",
+   "greet_beaten": "You beat me once, Commander. Enjoy the memory... It is all you will keep.",
+   "greet_ahead": "The record between us is *mine*, Commander. I intend to keep it.",
+   "greet_behind": "You have won more than you have lost against me. I am here to correct that.",
+   "grudge_capital": "You sleep in *my* palace, Commander. Sleep lightly.",
+   "grudge_walkin": "You walked into *my* province as if it had no owner. It has.",
+   "grudge_region": "You broke what was *mine*. Now I break what is yours.",
+   "revenge": [
+    "I told you that you would pay. Dearly.",
+    "You took what was *mine*. Now I take what is yours."
+   ],
+   "region": [
+    "Every province of it flies *my* banner. As it should.",
+    "The whole region. *Mine*. Mark it on your maps."
+   ],
+   "rival_out": [
+    "One house fewer. I shall not miss it.",
+    "Gone. Their lands will learn *my* name."
+   ],
+   "finisher": "Your war is over, Commander. Kneel.",
+   "comeback": "You thought I was finished. I was only waiting.",
+   "last_round": "The last round. Take everything. Leave them nothing.",
+   "quarrel": [
+    "You have something of *mine*. Return it, or I come for it.",
+    "I did not give you leave to touch *my* lands."
+   ],
+   "retort": [
+    "Then come and take it. I do not hand things back.",
+    "Threaten me again when you have the army for it."
+   ],
+   "claim_crowns": "The crowns are *mine*. Take one back, if anyone here has the stomach for it.",
+   "claim_orders": "My orders, revealed. Read them closely... You have one round to stop me.",
+   "claim_lost": "My claim, broken. Remember whose it was.",
+   "claim_breaker": "You thought the war was yours, Commander? Nothing is yours until I allow it."
   },
   "quill": {
    "greet": "Governor Quill, of the Company. Everything has its price, and I intend to buy the world.",
@@ -433,7 +538,41 @@
    "fortune": [
     "I would like a refund, please!",
     "A clerical error! Again!"
-   ]
+   ],
+   "greet_victor": "Ah, a returning customer, Commander. Last time cost you *dearly*.",
+   "greet_beaten": "You cost me a great deal last time, Commander. I have kept the receipt.",
+   "greet_ahead": "Our account stands in my favour, Commander. I do keep the books.",
+   "greet_behind": "You are in credit with me, Commander. I intend to close the account.",
+   "grudge_capital": "You are trespassing in my counting house, Commander. The bailiffs are on their way.",
+   "grudge_walkin": "You helped yourself to my property, Commander. Here is the bill... It is an army.",
+   "grudge_region": "That region paid a dividend every round. You owe me the arrears.",
+   "revenge": [
+    "The account is settled, Commander. In my favour, naturally.",
+    "Debt collected. With interest."
+   ],
+   "region": [
+    "A whole region, bought and paid for. The dividends start at once.",
+    "Every parcel of it, mine. A monopoly... lovely word."
+   ],
+   "rival_out": [
+    "A competitor gone under. Buy up the assets, lads.",
+    "Liquidated. Such a pity. Who has their lands?"
+   ],
+   "finisher": "Your account is closed, Commander. A pleasure doing business.",
+   "comeback": "Written off at the halfway mark... and now look at the ledger.",
+   "last_round": "Last round, gentlemen. Close the books in profit.",
+   "quarrel": [
+    "You are holding Company property. I should like it back.",
+    "I have an invoice for you. My army will deliver it."
+   ],
+   "retort": [
+    "Put it in writing. My army will file it.",
+    "Send your bill. I shall not be paying."
+   ],
+   "claim_crowns": "The crowns are in the Company vault, gentlemen. Offers close at the end of the round.",
+   "claim_orders": "The contract is fulfilled. You may read the terms now... They become binding in one round.",
+   "claim_lost": "My claim, voided? On a technicality! I shall be appealing.",
+   "claim_breaker": "Your claim has been contested, Commander... and dismissed. No refunds."
   },
   "oren": {
    "greet": "Captain Oren of the Hussars! First war, but I have a very fast horse!",
@@ -500,7 +639,41 @@
    "fortune": [
     "Do-over! That one did not count!",
     "Fortune loves a dashing cavalryman!"
-   ]
+   ],
+   "greet_victor": "Oh, it is you! You lost last time! I remember, because I laughed!",
+   "greet_beaten": "You again! Last time did not count. My horse was tired!",
+   "greet_ahead": "The score is mine, Commander! Mother has it framed!",
+   "greet_behind": "Yes, yes, you have won more. I was letting you settle in!",
+   "grudge_capital": "That is my capital you are sitting in! Mother chose the curtains!",
+   "grudge_walkin": "You walked in when I was not looking! That is cheating! Probably!",
+   "grudge_region": "I had a whole region! A whole one! And you broke it!",
+   "revenge": [
+    "Ha! Got you back! I said I would!",
+    "Revenge! Somebody write that down!"
+   ],
+   "region": [
+    "A whole region! All mine! I shall name it after my horse!",
+    "Look at that! Every bit of it, mine!"
+   ],
+   "rival_out": [
+    "Oh! One of them is out! And it was not me!",
+    "Bad luck, old thing! More room for the cavalry!"
+   ],
+   "finisher": "I beat you! Me! I shall write to Mother at once!",
+   "comeback": "Last? Me? Look at the board now!",
+   "last_round": "Last round! Everybody charge! For the history books!",
+   "quarrel": [
+    "I say! That was mine! Give it back!",
+    "You there! Hands off my lands!"
+   ],
+   "retort": [
+    "Come and get it, then! My horse is faster than yours!",
+    "Shan't! I am not afraid of you! Much!"
+   ],
+   "claim_crowns": "I've got the crowns! Enough of them, anyway! Nobody touch anything for one round!",
+   "claim_orders": "Orders done! Every bit of them! Now nobody spoil it!",
+   "claim_lost": "No! I nearly had it! That's not fair... Right. Again!",
+   "claim_breaker": "Ha! Not today! I broke your claim! Did everybody see that?"
   },
   "hask": {
    "greet": "Commodore Hask, the Old Bear! Bring me your best, little general, and I will sink it!",
@@ -567,7 +740,41 @@
    "fortune": [
     "Throw the bones again, lads! Ha!",
     "The sea owes the Bear a better wind!"
-   ]
+   ],
+   "greet_victor": "Ha! The little general is back! You sank last time, and I watched you go down!",
+   "greet_beaten": "You! You beat the Bear last time! The Bear has not slept since!",
+   "greet_ahead": "The score is the Bear's, little general! Ha! Come and lose again!",
+   "greet_behind": "You have had the luck of me, little general! Luck runs out! Ask the sea!",
+   "grudge_capital": "You are in my hall! Drinking my beer! I am coming to break the door down!",
+   "grudge_walkin": "You crept into my harbour while I was out! Now I am back!",
+   "grudge_region": "That whole coast was mine! You broke it, and I will break you!",
+   "revenge": [
+    "Ha! The Bear pays his debts! With interest!",
+    "You took from the Bear! Now the Bear takes from you! Ha!"
+   ],
+   "region": [
+    "The whole region! Every harbour! The Bear owns the lot! Ha ha!",
+    "All of it, mine! Pour the beer, lads!"
+   ],
+   "rival_out": [
+    "Ha! One of them has gone under! A drink for the dead, lads... then we take the lands!",
+    "Sunk with all hands! I never liked that one!"
+   ],
+   "finisher": "Down you go, little general! Ha! You fought well... for a small one!",
+   "comeback": "They said the Bear was finished! Ha! Look who is on top now!",
+   "last_round": "Last round, lads! Sink everything that floats!",
+   "quarrel": [
+    "Oi! That was mine, you thieving dog! I am coming for it!",
+    "You have been in my waters! Get out, or I sink you!"
+   ],
+   "retort": [
+    "Ha! Come and try it! I eat threats for breakfast!",
+    "Bah! Bark all you like! The Bear bites!"
+   ],
+   "claim_crowns": "Ha! The Bear wears the crowns! Come and knock them off my head, if you can!",
+   "claim_orders": "Ha! The Bear's orders are done! Now you know them, little generals! Too late!",
+   "claim_lost": "Argh! One round! One round from the war! Bah!",
+   "claim_breaker": "Ha! There goes your claim, little general! Smashed like a barrel!"
   },
   "imre": {
    "greet": "Admiral Imre. I have already read your plan.",
@@ -634,7 +841,184 @@
    "fortune": [
     "Recalculating.",
     "That result was noise. Again."
-   ]
+   ],
+   "greet_victor": "Commander. Last time ended as I calculated... I have not changed the numbers.",
+   "greet_beaten": "You beat me last time. I have found my error... You may not find yours.",
+   "greet_ahead": "The record between us favours me, Commander. That is not luck. I checked.",
+   "greet_behind": "You lead our record, Commander. A small sample... I intend to enlarge it.",
+   "grudge_capital": "You hold my capital, Commander. I have calculated for how long... Not long.",
+   "grudge_walkin": "You walked into a land I left open. A fair move... Here is mine.",
+   "grudge_region": "You broke my region. It was worth a great deal to me... So I am coming for it.",
+   "revenge": [
+    "We are even, Commander... No. I checked. I am ahead.",
+    "Balanced. As planned."
+   ],
+   "region": [
+    "The region is complete. The arithmetic is on my side now.",
+    "Every land of it. Exactly on schedule."
+   ],
+   "rival_out": [
+    "One variable fewer. The problem grows simpler.",
+    "Eliminated. I had it a round later... Close enough."
+   ],
+   "finisher": "That is mate, Commander. You lasted longer than I predicted.",
+   "comeback": "Last at the halfway mark. First now... I did say the numbers even out.",
+   "last_round": "The last round. Every move counts double now... Proceed.",
+   "quarrel": [
+    "You have something of mine. I have already calculated when I take it back.",
+    "You took from me. That was a miscalculation."
+   ],
+   "retort": [
+    "I have seen your plan. It does not work.",
+    "Your threat has been noted... and discounted."
+   ],
+   "claim_crowns": "I hold the crowns I need. You have one round... I have already planned it.",
+   "claim_orders": "My orders are complete, and now you have read them. One round... Use it well.",
+   "claim_lost": "My claim is broken. An error in my figures... Corrected.",
+   "claim_breaker": "Your claim needed one more round, Commander. I did not give you one."
   }
+ },
+ "unvoiced": {
+  "advisor": [
+   "region_them",
+   "region_lost",
+   "comeback_us",
+   "comeback_them",
+   "last_lands",
+   "final_reveal",
+   "capital_back",
+   "claim_crowns_us",
+   "claim_orders_us",
+   "claim_crowns_them",
+   "claim_orders_them",
+   "claim_broken_them",
+   "claim_broken_us"
+  ],
+  "varek": [
+   "greet_victor",
+   "greet_beaten",
+   "greet_ahead",
+   "greet_behind",
+   "grudge_capital",
+   "grudge_walkin",
+   "grudge_region",
+   "revenge",
+   "region",
+   "rival_out",
+   "finisher",
+   "comeback",
+   "last_round",
+   "quarrel",
+   "retort",
+   "claim_crowns",
+   "claim_orders",
+   "claim_lost",
+   "claim_breaker"
+  ],
+  "ysolde": [
+   "greet_victor",
+   "greet_beaten",
+   "greet_ahead",
+   "greet_behind",
+   "grudge_capital",
+   "grudge_walkin",
+   "grudge_region",
+   "revenge",
+   "region",
+   "rival_out",
+   "finisher",
+   "comeback",
+   "last_round",
+   "quarrel",
+   "retort",
+   "claim_crowns",
+   "claim_orders",
+   "claim_lost",
+   "claim_breaker"
+  ],
+  "quill": [
+   "greet_victor",
+   "greet_beaten",
+   "greet_ahead",
+   "greet_behind",
+   "grudge_capital",
+   "grudge_walkin",
+   "grudge_region",
+   "revenge",
+   "region",
+   "rival_out",
+   "finisher",
+   "comeback",
+   "last_round",
+   "quarrel",
+   "retort",
+   "claim_crowns",
+   "claim_orders",
+   "claim_lost",
+   "claim_breaker"
+  ],
+  "oren": [
+   "greet_victor",
+   "greet_beaten",
+   "greet_ahead",
+   "greet_behind",
+   "grudge_capital",
+   "grudge_walkin",
+   "grudge_region",
+   "revenge",
+   "region",
+   "rival_out",
+   "finisher",
+   "comeback",
+   "last_round",
+   "quarrel",
+   "retort",
+   "claim_crowns",
+   "claim_orders",
+   "claim_lost",
+   "claim_breaker"
+  ],
+  "hask": [
+   "greet_victor",
+   "greet_beaten",
+   "greet_ahead",
+   "greet_behind",
+   "grudge_capital",
+   "grudge_walkin",
+   "grudge_region",
+   "revenge",
+   "region",
+   "rival_out",
+   "finisher",
+   "comeback",
+   "last_round",
+   "quarrel",
+   "retort",
+   "claim_crowns",
+   "claim_orders",
+   "claim_lost",
+   "claim_breaker"
+  ],
+  "imre": [
+   "greet_victor",
+   "greet_beaten",
+   "greet_ahead",
+   "greet_behind",
+   "grudge_capital",
+   "grudge_walkin",
+   "grudge_region",
+   "revenge",
+   "region",
+   "rival_out",
+   "finisher",
+   "comeback",
+   "last_round",
+   "quarrel",
+   "retort",
+   "claim_crowns",
+   "claim_orders",
+   "claim_lost",
+   "claim_breaker"
+  ]
  }
 }

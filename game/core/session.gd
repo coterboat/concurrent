@@ -18,6 +18,8 @@ const Ai := preload("res://engine/ai.gd")
 const Telemetry := preload("res://engine/telemetry.gd")
 const Maneuver := preload("res://engine/maneuver.gd")
 const Capitals := preload("res://engine/capitals.gd")
+const Story := preload("res://engine/story.gd")
+const Victory := preload("res://engine/victory.gd")
 const LastRound := preload("res://game/core/last_round.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
 const WarRecords := preload("res://game/core/war_records.gd")
@@ -71,6 +73,7 @@ var maneuvers_log: Array = [] ## per resolved round: {pid: [moves]} made after i
 var move_ghosts: Array = [] ## the last regroup phase's marches, for the board
 var draft := {} ## v1.4 lands claimed in turn: {throws, order, turns, i, quota, claims: [{pid, land}]}
 var plan_step := "reinforce" ## v1.5: each commander's planning in two steps: place the recruits, then write the orders
+var ended := {} ## v2.7: the event the war ended on (its RoundEnded), for outcome()
 
 
 # ================================================================ lifecycle
@@ -85,8 +88,16 @@ func new_game(p_config: Dictionary) -> void:
 	map = Types.MapDef.from_file(str(config["map"]))
 	_apply_length()
 	seats = config["seats"]
-	var drafting: bool = str(config.get("deal", "random")) == "draft"
-	world = Setup.draft_world(map, _seat_list(), match_seed) if drafting else Setup.deal(map, _seat_list(), match_seed)
+	_apply_scenario()
+	## v2.7: a posting's fixed start: the lands are held and the crowns stand, so no deal, no claiming, no deployment
+	var fixed: bool = typeof(scenario().get("start")) == TYPE_DICTIONARY
+	var drafting: bool = not fixed and str(config.get("deal", "random")) == "draft"
+	if fixed:
+		world = Setup.scenario_world(map, _seat_list(), scenario()["start"])
+	else:
+		world = Setup.draft_world(map, _seat_list(), match_seed) if drafting else Setup.deal(map, _seat_list(), match_seed)
+	if not drafting:
+		Victory.deal(world, map, match_seed, _fixed_orders()) ## v2.7 Secret orders: sealed once the lands are settled (after a draft: claim())
 	## Neutral name in two-seat games
 	if world.players.has(Income.NEUTRAL_ID):
 		world.players[Income.NEUTRAL_ID].display_name = "Neutral"
@@ -105,13 +116,16 @@ func new_game(p_config: Dictionary) -> void:
 	events = []
 	winner = ""
 	early = false
+	ended = {}
 	watching = false
 	drafts = {}
 	opening = {}
 	opening_capital = {}
 	locked = {}
 	draft = {}
-	if drafting:
+	if fixed:
+		_start_scenario()
+	elif drafting:
 		_start_draft()
 	else:
 		_start_window(Phase.OPENING)
@@ -150,14 +164,17 @@ func _apply_length() -> void:
 	## v1.5 rules: surges clash head-on and carry a count; v1.6: the firing line, fair ties,
 	## and campaign cards with a land on each; v1.7: an even volley is fired again in every
 	## battle actually fought, and a pass holds to its column of six, surges and reserves too
-	map.rules = int(config.get("rules", 23)) ## v2.4: rules 23 (a melee's even volley is fired again; a commander's fronts make their calls together)
+	map.rules = int(config.get("rules", 24)) ## v2.7: rules 24 (ways to win, a posting's handicap, commanders who hold grudges; a war for domination resolves as rules 23 did)
 	config["rules"] = map.rules
+	## v2.7: how the war is won (game/core/rules.gd "victory"); every war before v2.7 was for domination
+	map.victory = str(config.get("victory", "domination"))
+	config["victory"] = map.victory
 	map.first_digs_in = bool(config.get("first_digs_in", false))
 	config["first_digs_in"] = map.first_digs_in
 	map.fire_line = bool(config.get("firing_line", true))
 	config["firing_line"] = map.fire_line
 	## v1.8: every commander keeps a capital (setup: Capitals), and Fortune keeps a ledger
-	map.capitals = bool(config.get("capitals", true))
+	map.capitals = bool(config.get("capitals", true)) or map.victory == Victory.CAPITALS ## (v2.7: a Capital war has its crowns, whatever the row says)
 	config["capitals"] = map.capitals
 	map.fortune = bool(config.get("fortune", true))
 	config["fortune"] = map.fortune
@@ -170,6 +187,70 @@ func _apply_length() -> void:
 		map.rounds = 60
 	else:
 		map.rounds = maxi(3, int(round(float(base) * k)))
+
+
+func scenario() -> Dictionary:
+	## v2.7: the posting this war is (config["scenario"]); {} in an ordinary war
+	var sc: Variant = config.get("scenario")
+	return sc if typeof(sc) == TYPE_DICTIONARY else {}
+
+
+func _apply_scenario() -> void:
+	## v2.7: a posting's handicap, its length and its coalitions, read from the config (so a posting
+	## saved halfway picks up, and replays, as it was being played). An ordinary war has none of them.
+	var sc: Dictionary = scenario()
+	map.income_mod = {}
+	if typeof(sc.get("income")) == TYPE_DICTIONARY:
+		for pid in (sc["income"] as Dictionary).keys():
+			if int(sc["income"][pid]) != 0:
+				map.income_mod[str(pid)] = int(sc["income"][pid])
+	if int(sc.get("rounds", 0)) > 0:
+		map.rounds = int(sc["rounds"])
+	## a coalition is of AI seats: a human named in one keeps his own counsel, and nobody spares him
+	map.pacts = []
+	var humans := {}
+	for s in config.get("seats", []):
+		if str(s.get("kind", "ai")) == "human":
+			humans[str(s.get("id", ""))] = true
+	if typeof(sc.get("pact")) == TYPE_ARRAY:
+		for pact in sc["pact"]:
+			if typeof(pact) != TYPE_ARRAY:
+				continue
+			var members: Array = []
+			for m in pact:
+				if not humans.has(str(m)):
+					members.append(str(m))
+			if members.size() >= 2:
+				map.pacts.append(members)
+
+
+func _fixed_orders() -> Dictionary:
+	## v2.7: the sealed orders a posting fixes ({pid: order}); the rest are dealt from the seed
+	var o: Variant = scenario().get("orders")
+	return o if typeof(o) == TYPE_DICTIONARY else {}
+
+
+func staged_for(pid: String) -> Dictionary:
+	## v2.7: the orders a posting stages for this AI seat this round ({} if none, and never a human's):
+	## config["scenario"]["script"] = {round: {pid: {"place": {land: n}, "attacks": [{"from", "to", "n"}]}}}
+	var sc: Variant = scenario().get("script")
+	if typeof(sc) != TYPE_DICTIONARY or world == null or is_human(pid):
+		return {}
+	var rd: Variant = (sc as Dictionary).get(str(world.round), (sc as Dictionary).get(world.round))
+	if typeof(rd) != TYPE_DICTIONARY:
+		return {}
+	var mine: Variant = (rd as Dictionary).get(pid)
+	return mine if typeof(mine) == TYPE_DICTIONARY else {}
+
+
+func _start_scenario() -> void:
+	## v2.7: the war opens on round 1's reinforcements, with the board as the posting drew it
+	pre_world = world.clone()
+	setup_dict = world.to_dict()
+	events = []
+	_snapshot_history(0)
+	save()
+	_start_window(Phase.PLANNING)
 
 
 func _seat_list() -> Array:
@@ -393,14 +474,28 @@ func ai_of(pid: String) -> String:
 	return str(seat(pid).get("ai", "veteran"))
 
 
+func brain_of(pid: String) -> Dictionary:
+	## the commander's planning profile this round: his temperament, and v2.7 (rules 24) the grudges he
+	## holds from the war's story, the same heat feuds() reports, so what he says is what he does
+	var p: Dictionary = Ai.profile_for(ai_of(pid))
+	if map.rules >= 24:
+		var heat: Dictionary = Story.heat_of(stories(), pid)
+		if not heat.is_empty():
+			p["grudge"] = heat
+	return p
+
+
 func _resolve_round() -> void:
 	var sheets: Array = []
 	for pid in MapLib.living_player_ids(world):
 		if locked.has(pid):
 			sheets.append(locked[pid])
+		elif not staged_for(pid).is_empty():
+			## v2.7: a posting's staged round (config["scenario"]["script"]); saved like any sheet, so it replays
+			sheets.append(Ai.staged(world, map, pid, staged_for(pid), Ai.profile_for(ai_of(pid))))
 		else:
 			var rng: RefCounted = Rng.derive_stream(match_seed, world.round, "ai|" + pid)
-			sheets.append(Ai.plan(world, map, pid, rng, Ai.profile_for(ai_of(pid))))
+			sheets.append(Ai.plan(world, map, pid, rng, brain_of(pid)))
 	pre_world = world.clone()
 	round_sheets = sheets
 	live = _live_players()
@@ -486,6 +581,7 @@ func claim(id: String) -> String:
 	draft["i"] = int(draft["i"]) + 1
 	if int(draft["i"]) >= (draft["turns"] as Array).size():
 		Setup.finish_draft(world, map, seats.size())
+		Victory.deal(world, map, match_seed, _fixed_orders()) ## v2.7 Secret orders: sealed once the lands are claimed
 		_draft_planner()
 		changed.emit()
 		_start_window(Phase.OPENING)
@@ -702,11 +798,12 @@ func _absorb(sheets: Array, result: Dictionary) -> void:
 			cash_log.append({"round": prev_round, "pid": str(e.get("playerId", "")), "value": int(e.get("value", 0)), "lands": e.get("lands", [])})
 		elif str(e.get("kind", "")) == Types.EVENT_CAPITAL_TAKEN:
 			capital_log.append({"round": prev_round, "pid": str(e.get("playerId", "")), "by": str(e.get("by", "")), "land": str(e.get("terrId", ""))})
-	_snapshot_history(prev_round)
+	_snapshot_history(prev_round, Story.of_round(before, world, events, map))
 	for e in events:
 		if str(e.get("kind", "")) == Types.EVENT_ROUND_ENDED:
 			winner = str(e.get("winner", ""))
 			early = bool(e.get("early", false))
+			ended = e if winner != "" else {}
 
 
 func _luck(evs: Array, before: Types.World) -> void:
@@ -846,7 +943,7 @@ func _tally(evs: Array) -> void:
 					stats[str(e["playerId"])]["sets"] += 1
 
 
-func _snapshot_history(round_n: int) -> void:
+func _snapshot_history(round_n: int, story: Array = []) -> void:
 	var terr := {}
 	var score := {}
 	var armies := {}
@@ -859,7 +956,12 @@ func _snapshot_history(round_n: int) -> void:
 		for t in mine:
 			a += world.get_territory(t).held()
 		armies[pid] = a
-	history.append({"round": round_n, "terr": terr, "score": score, "armies": armies})
+	## v2.7: who holds every land as the round ends ("" nobody), and the round's story (engine/story.gd).
+	## Neither is saved: a loaded war rebuilds them as it replays, like the rest of history.
+	var own := {}
+	for t in map.territory_ids():
+		own[str(t)] = world.get_territory(str(t)).owner
+	history.append({"round": round_n, "terr": terr, "score": score, "armies": armies, "own": own, "story": story})
 
 
 func cinema_done() -> void:
@@ -1132,6 +1234,8 @@ func capital_shown(pid: String) -> String:
 		return str(opening_capital.get(pid, Capitals.auto_pick(world, map, pid)))
 	if phase == Phase.PLANNING and pid == planner and ps.capital_free and sheet().capital != "":
 		return sheet().capital
+	if MapLib.crown_war(map):
+		return ps.capital ## v2.7: in a Capital war the crown stays on its land, whoever holds it (crowns() says who)
 	return MapLib.capital_of(world, map, pid)
 
 
@@ -1596,6 +1700,8 @@ func load_save() -> bool:
 	map.fire_line = bool(config.get("firing_line", false)) ## saves from before v1.6: every man counts
 	map.capitals = bool(config.get("capitals", false)) ## saves from before v1.8 had no capitals
 	map.fortune = bool(config.get("fortune", false)) ## ...and no Fortune
+	map.victory = str(config.get("victory", "domination")) ## saves from before v2.7 were all for domination
+	_apply_scenario() ## v2.7: a posting's handicap and coalitions (its length was saved as "rounds")
 	_apply_rules(false)
 	Combat.use_rules(map)
 	seats = config["seats"]
@@ -1612,6 +1718,7 @@ func load_save() -> bool:
 	cash_log = []
 	capital_log = []
 	winner = ""
+	ended = {}
 	watching = false
 	_snapshot_history(0)
 	var saved_moves: Array = d.get("maneuvers", [])
@@ -1658,6 +1765,123 @@ func _process(delta: float) -> void:
 	if time_left <= 0.0:
 		time_left = 0.0
 		timeout_lock()
+
+
+# ================================================================ how it ended, and the story so far (v2.7)
+
+func outcome() -> Dictionary:
+	## How the war was won, for the ending and the record: {} while it is still being fought, else
+	## {"winner": pid, "how": "points" | "conquest" | "domination" | "capitals" | "orders", "detail": {...}}.
+	## detail always has "round" (the round it ended on) and "scores" ({pid: points}), and:
+	##   points      "margin": the winner's lead over the next best
+	##   conquest    nothing more: the last commander standing
+	##   domination  "lands", "need": the share of the map that wins at once
+	##   capitals    "crowns": {land: who holds it}, "held", "need", "since" (the round his claim was made), and
+	##               "count": true when it was the last round's count of crowns rather than a claim held
+	##   orders      "order": the winner's order, as orders_of() gives it; "also": others whose claims fell due
+	##               with his; "since"
+	if winner == "" or world == null:
+		return {}
+	var scores := {}
+	var next_best := 0
+	for s in seats:
+		scores[s["id"]] = Income.score_of(world, map, str(s["id"]))
+		if str(s["id"]) != winner:
+			next_best = maxi(next_best, int(scores[s["id"]]))
+	var detail := {"round": int(ended.get("round", world.round - 1)), "scores": scores}
+	var how: String = str(ended.get("how", ""))
+	if how != "":
+		detail.merge(ended.get("detail", {}) as Dictionary)
+		if how == Victory.ORDERS:
+			detail["order"] = orders_of(winner)
+	elif MapLib.living_player_ids(world).size() <= 1:
+		how = "conquest"
+	elif early:
+		how = "domination"
+		detail["lands"] = MapLib.player_territory_ids(world, winner).size()
+		detail["need"] = Setup.early_end_threshold(map)
+	else:
+		how = "points"
+		detail["margin"] = int(scores.get(winner, 0)) - next_best
+	return {"winner": winner, "how": how, "detail": detail}
+
+
+func orders_of(pid: String) -> Dictionary:
+	## The sealed order a commander holds in a war of Secret orders: {"kind", "title", "text", "lands":
+	## [land], "done": n, "of": n, "complete": bool}, and "rival" (the commander a Reckoning names) and
+	## "was" ("break": the order it replaced) when they apply; {} when the war has none. "lands" are the
+	## ones to mark on the map (a count of lands marks none). A human is shown only their own until the
+	## war ends.
+	if world == null or not Victory.orders_war(map) or not world.players.has(pid):
+		return {}
+	var o: Dictionary = Victory.order_of(world, pid)
+	if o.is_empty():
+		return {}
+	var names := {}
+	for s in seats:
+		names[str(s["id"])] = str(s["name"])
+	var p: Dictionary = Victory.progress(world, map, pid)
+	var out := {"kind": str(o.get("kind", "")), "title": Victory.title(o), "text": Victory.text(o, map, names), "lands": Victory.lands_of(world, map, pid),
+		"done": int(p["done"]), "of": int(p["of"]), "complete": int(p["of"]) > 0 and int(p["done"]) >= int(p["of"])}
+	for k in ["rival", "was"]:
+		if o.has(k):
+			out[k] = str(o[k])
+	return out
+
+
+func crowns() -> Dictionary:
+	## A Capital war's crowns: {"need": n, "crowns": [{"land", "home": pid (whose capital it was founded
+	## as), "holder": pid ("" while it stands empty)}], "claim": {"by": pid, "since": round} or {}}, in
+	## seat order; {} in any other war. Whoever holds `need` of them as a round ends has made a claim; he
+	## wins if he holds them still as the next round ends (or as the last round ends). The crowns don't
+	## move: a taken capital stays where it stood.
+	if world == null or not Victory.capital_war(map):
+		return {}
+	var out: Array = []
+	for s in seats:
+		var ps: Types.PlayerState = world.players.get(str(s["id"]), null)
+		if ps != null and ps.capital != "":
+			out.append({"land": ps.capital, "home": str(s["id"]), "holder": world.get_territory(ps.capital).owner})
+	var claim := {}
+	var by: String = Victory.claimant(world)
+	if by != "":
+		claim = {"by": by, "since": (world.players[by] as Types.PlayerState).claim}
+	return {"need": crowns_needed(), "crowns": out, "claim": claim}
+
+
+func crowns_needed() -> int:
+	## the crowns that make a claim in a Capital war: more than half, three at least, both in a duel (0 in any other war)
+	return Victory.crowns_needed(world) if world != null and Victory.capital_war(map) else 0
+
+
+func stories() -> Array:
+	## the war's story so far, one list of facts a round (history[i]["story"]; engine/story.gd)
+	var out: Array = []
+	for h in history:
+		out.append(h.get("story", []))
+	return out
+
+
+func grudge_of(pid: String) -> Dictionary:
+	## The grudge a commander is acting on this round: {"on": the rival, "heat": his grudge's heat, "lean":
+	## how far it turns his planning (0..1, by his temper)}; {} when he acts on none. It is feuds()'s
+	## hottest feud of his, within reason: he takes revenge only on a rival who stands level with him or
+	## higher, never on the weak. What a rival says of a grudge should be this one: it's what he does.
+	if world == null or map.rules < 24 or not world.players.has(pid) or is_human(pid):
+		return {}
+	var brain: Dictionary = brain_of(pid)
+	var p: Dictionary = Ai.aims(world, map, pid, brain)
+	var on: String = str(p.get("spite_on", ""))
+	if on == "":
+		return {}
+	return {"on": on, "heat": float((brain.get("grudge", {}) as Dictionary).get(on, 0.0)), "lean": float(p.get("spite_k", 0.0))}
+
+
+func feuds() -> Array:
+	## Who has hurt whom this war, the hottest first: [{"a": the one hurt, "b": the one who did it,
+	## "heat": float, "why": [the story's facts, the newest first, each with its "round"]}], between
+	## commanders still in the war. The rivals plan by the same numbers (engine/ai.gd, rules 24).
+	return Story.feuds(stories(), Array(MapLib.living_player_ids(world)) if world != null else [])
 
 
 # ================================================================ leaderboard

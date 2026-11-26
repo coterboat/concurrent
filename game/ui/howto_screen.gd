@@ -2,11 +2,17 @@
 extends Control
 
 const Style := preload("res://game/core/style.gd")
+const Rules := preload("res://game/core/rules.gd")
 
 var main: Control
 var overlay := false
 var start_page := 0
 var page := 0
+var pages: Array = [] ## v2.7: the pages this build has (pages_here)
+## (probe v27s: every page, whatever the build holds, to see that each one fits)
+static var every_page := false
+## the end of "Cards and winning": true only when the ways to win are in the build (pages_here)
+const OTHER_WAYS := "\n\nThat is a war for domination, the usual one. A table can choose another way to win on the setup screen, under Rules: the next two pages."
 var _art: TextureRect
 var _title: Label
 var _body: Label
@@ -17,6 +23,9 @@ var _head: Control
 var _nav: Control
 const BODY_SIZE := 23
 
+## title · painting · words · (v2.7) what the page is about, when the build may not have it: "victory"
+## (the ways to win: rules.gd's `victory` rule), "tour" or "record" (the title's doors: main.gd). A
+## page about something that isn't in the build is left out of the book
 const PAGES := [
 	["The big idea", "howto_sealed",
 	"Every commander writes their orders in secret, at the same time. Nobody moves first. When everyone has sealed their orders, they all happen at once.\n\nThat is the whole game: you are always guessing what everyone else is about to do."],
@@ -25,7 +34,7 @@ const PAGES := [
 	["Recruits", "howto_cards",
 	"Each round you get new armies: one for every three lands you hold (at least 3), a little extra for a big connected empire, and a bonus for every region you hold completely. With the levée (a Standard rule), a commander behind the leader in lands gets one more for every three lands behind, up to four.\n\nYou can place at most 1 + (the number of your own lands touching it) on any single land — so a lonely outpost can't become a fortress overnight. Anything you don't place is lost."],
 	["Attack — and leave home", "howto_march",
-	"To attack, pick one of your lands and send armies at a neighboring land. Those armies LEAVE HOME the moment orders are sealed. They do not defend the land they left.\n\nEvery land keeps its garrison at home (the shield beside its number, see Digging in); everyone else may march. Attack one land from two of yours and they go as two fronts, not one army: the defenders hold both (see Battles)."],
+	"To attack, pick one of your lands and send armies at a neighboring land. Those armies LEAVE HOME the moment orders are sealed. They do not defend the land they left.\n\nEvery land keeps its garrison at home (the shield beside its number, see Digging in); everyone else may march. Attack one land from two of yours and they go as two fronts, not one army: the defenders hold both (see Battles).\n\nThe attack's card says what it costs before you seal: \"5 go · Wold keeps 1 at home\", in crimson when a rival could walk in, with how many he could bring."],
 	["The walk-in", "howto_walkin",
 	"While your armies are away, somebody else may attack the land you just emptied. If you left one army behind, one attacker might be all it takes.\n\nThis is the groan the game is built on. The faded ghost arrows on the map show where everyone marched last round."],
 	["Battles", "howto_clash",
@@ -38,25 +47,33 @@ const PAGES := [
 	"An assault is fought in exchanges of three volleys. After each one, the attacker makes the call:\n\n•  PRESS ON — roll the next exchange.\n•  RESERVES — every soldier still at home who could march joins the fight (once per battle). Home keeps its last man, or just its dug-in defenders — but it is weaker if someone comes for it.\n•  FALL BACK — the survivors march home and the defender holds. If home has fallen, they fall back to your strongest land next to the battle; with nowhere to go, they're cut off and fight on.\n\nWatch your own battles and you make every call; storm a land from two sides and each column gets its own. Otherwise your officers follow the standing order on the attack: officer's judgment, to the last man, all in, or fall back if it turns. They judge your columns in a melee together, on the odds of all of them: they fall back together, or call up the reserves together. Border clashes and fights for the spoils have no calls — they're fought to the end."],
 	["Surge", "howto_surge",
 	"Order a surge like any march: drag from the land you're attacking to the next land beyond it (or press Surge onward on the attack's card). If you take the first land, the men who took it (from every direction) press on together into the second. Click the surge's arrow to choose how many: any number, up to all who survive but the one who stays.\n\nAll surges happen at once, after every other battle — THE SURGES stage of the battle report. Two surges running at each other's lands meet head-on in a border clash.\n\nA surge into a land you also attack directly is a second wave. It arrives after that assault: if the land has already fallen, its men march in to hold it; if it still stands, they storm what is left."],
-	["The regroup phase", "howto_march",
+	["The regroup phase", "howto_port",
 	"After the battles, everyone marches troops between their own lands at the same time: drag from one of your lands onto a neighbour of yours. Each soldier moves one land and no further. Those who just arrived stay put, and dug-in defenders never leave.\n\nFeed the front, shore up a land that faces a big stack, or pull back from one that's lost. Then the next round begins."],
 	["Digging in", "howto_dugin",
-	"Every land keeps a garrison: the men on the shield beside its number. They never march. On a land with nobody dug in yet, the one man who must stay behind stands in the garrison, so the shield always shows who stays home and the big number shows exactly who can march.\n\nEvery round you keep a land, a fresh man joins its garrison, free, up to three (fewer on a land with few neighbours of yours; a fortress or a capital takes a fourth). Fresh conquests start with just the man who stays. The shield shows how deep they are: plain wood for the one man held back, then brass, steel and gold, and gold on crimson for a fortress's or a capital's four.\n\nBoth defend; the field army falls first and the garrison last."],
+	"Every land keeps a garrison: the men on the shield beside its number. They never march. On a land with nobody dug in yet, the one man who must stay behind stands in the garrison, so the shield always shows who stays home and the big number shows exactly who can march. Where nobody can march, the shield stands on the token's face with the count in it.\n\nEvery round you keep a land, a fresh man joins its garrison, free, up to three (fewer on a land with few neighbours of yours; a fortress or a capital takes a fourth). Fresh conquests start with just the man who stays. The shield shows how deep they are: plain wood for the one man held back, then brass, steel and gold, and gold on crimson for a fortress's or a capital's four.\n\nBoth defend; the field army falls first and the garrison last."],
 	["Capitals", "howto_capital",
-	"Every commander keeps a capital, marked with a crown. After a random deal you name yours at deployment (the advisor pencils one in; choose 'Make this our capital' on any of your lands to move it). When lands are claimed in turn, your first claim is your capital.\n\n•  It pays the treasury: 2 recruits every round you hold it.\n•  It is a fortress: its defenders fire a line of six, and one more man may dig in there.\n•  On maps with supply, the road home runs to your capital.\n\nIf it falls, the captor plunders it: half your cards (drawn by lot) and 3 fresh troops raised in the city on the spot. The court flees at once to the land deepest among your own, with its guard: one fresh troop, and the garrison there dug in to the full. In your next reinforcement phase you may move it anywhere you hold."],
+	"Every commander keeps a capital, marked with a crown. After a random deal you choose yours at deployment: the advisor marks one with the crown, deep in your lands, and 'Make this our capital' on any other land of yours moves it. When lands are claimed in turn, your first claim is your capital.\n\n•  It pays the treasury: 2 recruits every round you hold it.\n•  It is a fortress: its defenders fire a line of six, and one more man may dig in there.\n•  On maps with supply, the road home runs to your capital.\n\nIf it falls, the captor plunders it: half your cards (drawn by lot) and 3 fresh troops raised in the city on the spot. The court flees at once to the land deepest among your own, with its guard: one fresh troop, and the garrison there dug in to the full. In your next reinforcement phase you may move it anywhere you hold."],
 	["Fortune", "howto_fortune",
-	"The dice keep no memory, but Fortune keeps a ledger. Every exchange of every fight you are in is weighed against the odds before it was thrown, and each time the dice have cost you about half a battle's worth, Fortune owes you a favour: ✦. A battle you fell back from counts too. Everyone starts the war with one and can hold three; the stars are beside every commander's name, and the next one fills with gold as the dice owe you.\n\nEvery fight counts toward the next favour: assaults, border clashes, melees, and the scramble for the spoils.\n\nSpend it in a battle you are watching. When an exchange goes badly for you (it ended the battle, or cost you two more men than it cost them), the call plate offers ✦ Fortune (T): that exchange never happened, your fallen stand again, and the dice fly once more. Once a battle for each commander, attacker or defender, and in a melee too, where the exchange is thrown again for everyone in it. Clashes and scrambles have no calls, so no rethrows there.\n\nWhen someone calls on Fortune against you, the exchange they threw away had gone your way: Fortune owes you for it, half what it was worth, toward your next favour.\n\nThe AI commanders earn and spend by the same rules. Your favours are only ever spent by you: skip the battle and they stay in your pocket."],
+	"The dice keep no memory, but Fortune keeps a ledger. Every exchange of every fight you are in is weighed against the odds before it was thrown, and each time the dice have cost you about half a battle's worth, Fortune owes you a favour: ✦. A battle you fell back from counts too. Everyone starts the war with one and can hold three; the stars are beside every commander's name, and the next one fills with gold as the dice owe you.\n\nEvery fight counts toward the next favour: assaults, border clashes, melees, and the scramble for the spoils.\n\nSpend it in a battle you are watching. When an exchange goes badly for you (it ended the battle, or cost you two more men than it cost them), the call plate offers ✦ Fortune: throw it again (T), and says what it would win back: that exchange never happened, your fallen stand again, and the dice fly once more. When it would only win back a long shot, the plate says so. Once a battle for each commander, attacker or defender, and in a melee too, where the exchange is thrown again for everyone in it. Clashes and scrambles have no calls, so no rethrows there.\n\nWhen someone calls on Fortune against you, the exchange they threw away had gone your way: Fortune owes you for it, half what it was worth, toward your next favour.\n\nThe AI commanders earn and spend by the same rules. Your favours are only ever spent by you: skip the battle and they stay in your pocket."],
 	["Cards and winning", "howto_cards",
-	"On the bigger maps, capturing at least one land in a round earns a card: infantry, cavalry or artillery, each naming a land. Open your hand with the Cards button (or C): three alike, or one of each, turn in for fresh troops: 4, then 6, 8, 10, then 5 more each time anyone turns a set in. Every card naming a land you hold also puts a free soldier there.\n\nTake a commander's last land and you seize their war chest: every card they held is yours. If their last lands fell to several of you in the same round, each victor throws a die and the cards are shared out in proportion to the throws.\n\nThe game ends after the last round: your score is your lands plus the bonus of each region you hold. Holding 80% of the map, or being the last one standing, wins at once."],
+	"On the bigger maps, capturing at least one land in a round earns a card: infantry, cavalry or artillery, each naming a land. Open your hand with the Cards button (or C): three alike, or one of each, turn in for fresh troops: 4, then 6, 8, 10, then 5 more each time anyone turns a set in. Every card naming a land you hold also puts a free soldier there.\n\nTake a commander's last land and you seize their war chest: every card they held is yours. If their last lands fell to several of you in the same round, each victor throws a die and the cards are shared out in proportion to the throws.\n\nThe game ends after the last round: your score is your lands plus the bonus of each region you hold. Holding 80% of the map, or being the last one standing, wins at once.\n\nThat is a war for domination, the usual one. A table can choose another way to win on the setup screen, under Rules: the next two pages."],
+	["Capital war", "howto_capital",
+	"A war for the crowns, chosen on the setup screen under Rules.\n\n•  THE CROWNS STAY PUT — a capital never flees. Take a rival's and it's yours: its walls, its two recruits a round, its crown. Its founder must come and take it back.\n•  THE CLAIM — hold more than half the crowns as a round ends (three at least, both in a duel) and you have made your claim. Everyone is told, and they have one round to take a crown back. Still holding them as the next round ends? The war is yours.\n•  THE LAST ROUND — if nobody's claim stands by then, the most crowns win it, and points break a tie. 80% of the map or the last one standing still ends it at once.\n\nSo every capital is a front. Strip yours bare to go after a rival's, and someone walks into it.", "victory"],
+	["Secret orders", "howto_sealed",
+	"A war of sealed instructions, chosen the same way. Before the first man is placed, every commander is dealt a sealed order, and sees only their own: hold so many lands; hold a named region and one more of your choosing; take a named rival's capital and hold it; or, on the maps that have them, hold the strongholds or the harbours.\n\nComplete yours as a round ends and you have made your claim: your order is shown to the table, and they have one round to break it. Still complete as the next round ends? The war is yours. If two claims stand at once, the higher score takes it. If nobody's does by the last round, points decide.\n\nUntil then nobody knows your order. Watch what the others reach for: a rival who pours men into a region he has no use for is showing you his.", "victory"],
+	["Claiming the lands", "howto_draft",
+	"A new war can deal the lands at random, or have the commanders claim them in turn (choose it on the setup screen, under Rules).\n\nClaimed in turn: every commander's die drops onto the map, and the highest throw chooses first (ties throw again). Then everyone claims one free land at a time, round the table, until each holds as many as the deal would give. Build a region, crowd a rival, or grab the choke points. Then everyone deploys as usual."],
 	["Fortresses, passes and ports", "howto_fort",
 	"Some maps give certain lands a standing character, marked with a small brass emblem on the land itself and spelled out on its card.\n\n•  FORTRESS — its defenders fire a line of six instead of five, and one more man than usual may dig in there. It only tells once the fort holds more than five: five men fire five wherever they stand. Garrison it properly and it is the hardest ground on the map.\n•  PASS — no more than six may storm it from any one land, however many you have there: a surge into it is six at most, and the reserves only top the column back up to six. A huge stack cannot simply roll through; come at it from two lands at once and you bring twelve.\n•  PORT — two of your own ports are joined by sea. Troops may march between them in the regroup phase, and supply runs along them. You cannot attack down a sea link: ships carry the baggage train, not the assault.\n\nOn the land in 3D (L) they stand as buildings: a star fort on a fortress, a blockhouse on a pass, a quay on a port's shore, and a palace flying its commander's colours where a capital stands."],
 	["Supply", "howto_supply",
 	"On some maps an army needs a road home.\n\nYour empire's main body — the lands joined to your capital (with no capital, the largest run of your own lands), by land borders or by your own ports — is IN SUPPLY. Any land of yours cut off from it is not: it pays no income and takes no recruits. The map says CUT OFF across it.\n\nIt still fights. It still holds its ground, and its garrison still digs in. It simply feeds nobody until you join it up again.\n\nSo a conquest that reaches too far is worth nothing until the road behind it is yours, and cutting a neighbour's chain in the middle can strand half their empire without fighting for a single one of those lands."],
-	["Reading the map", "howto_march",
-	"While you plan, the map says what it knows. Hover any land to read it in words.\n\n•  LAST ROUND'S COLUMNS stay on the map, faint. One that failed ends in a mark where it was stopped: a red cross, thrown back; a pale chevron, fell back (it points the way they went); a broken banner, beaten in a scramble. One beaten in a border clash stops halfway, where the columns met.\n•  A SWORD PLATE on a land of yours: the most one enemy could bring against it next round, shown when that could clearly outnumber you. Your capital rings crimson as soon as it could be outnumbered at all. Place recruits or keep men home, and it updates.\n•  ≤N on an enemy land that borders yours: the most it could hold once its commander places recruits. Hover any other enemy land to see its ceiling too.
+	["Reading the map", "howto_draft",
+	"While you plan, the map says what it knows. Hover any land to read it in words.\n\n•  LAST ROUND'S COLUMNS stay on the map, faint. One that failed ends in a mark where it was stopped: a red cross, thrown back; a pale chevron, fell back (it points the way they went); a broken banner, beaten in a scramble. One beaten in a border clash stops halfway, where the columns met.\n•  A SWORD PLATE on a land of yours: the most one enemy could bring against it next round, when that could clearly outnumber you, and only where it matters: on your capital before the first battles; while you place recruits, on the two lands in the worst danger and your capital; while you give orders, on the lands your orders march out of. Your capital rings crimson as soon as it could be outnumbered at all. Place recruits or keep men home, and it updates.\n•  ≤N on an enemy land that borders yours: the most it could hold once its commander places recruits. Hover any other enemy land to see its ceiling too.
 •  AN AMBER RING (maps with supply): this land holds the road home for others. Lose it and they're cut off.\n•  THE PIPS beside a region's bonus: one per land, in its holder's colour. A pulsing ring marks the last land someone needs.\n•  THE LAND IN 3D (L, or the 3D chip): the map can stand on its own ground: hills, woods and rivers, a village in every land, every land's garrison beside its token, and in the battle report the columns marching their arrows. Everything above still reads the same; L puts the chart back.\n\nThe roster shows what each commander raises next round (+N)."],
-	["Claiming the lands", "howto_draft",
-	"A new game can deal the lands at random, or have the commanders claim them in turn (choose it on the setup screen, under Rules).\n\nClaimed in turn: every commander's die drops onto the map, and the highest throw chooses first (ties throw again). Then everyone claims one free land at a time, round the table, until each holds as many as the deal would give. Build a region, crowd a rival, or grab the choke points. Then everyone deploys as usual."],
+	["The Marshal's Road", "howto_pass",
+	"Between wars there is the Road, on the title: ten postings, each a war with a task of its own, from a first command against Captain Oren to Varek, Ysolde and Imre at one table. Your advisor's dispatch says what each one asks.\n\n•  THREE MEDALS — bronze is for doing what a posting asks; silver and gold ask more on top. The best you have earned is kept, and you can go back for a better one.\n•  TWO STAND OPEN — win a posting and the next seal on the Road breaks. Two are always open, so a posting that beats you can wait.\n•  THE BATON — win all ten and the marshal's baton is yours.\n\nA posting is saved and picked up like any other war, from Continue on the title.", "tour"],
+	["The service record", "victory",
+	"Every war you see through to its end is kept in your service record, on the title, won or lost.\n\n•  RANK — a war seen through earns merit; a win earns more for every rival beaten, and more for a harder one, and decorations and the Road's medals add to it. Merit buys rank, from Ensign to General. The baton of a Marshal waits at the end of the Marshal's Road.\n•  DECORATIONS — for feats worth telling someone about: walk into three undefended lands in one war, win a battle at worse than one chance in four, take your capital back. The places still empty in the case say what they ask.\n•  THE COMMANDERS — your score against each of the six. Beat one and you take a trophy off them.\n\nA war two people play at one table is kept as the table's, and earns no one's honours.", "record"],
 ]
 
 
@@ -114,34 +131,82 @@ func _ready() -> void:
 	nav.alignment = BoxContainer.ALIGNMENT_CENTER
 	nav.add_theme_constant_override("separation", 20)
 	v.add_child(nav)
+	pages = PAGES if every_page else pages_here(main)
 	_prev = Style.button("◀  Previous", func(): _go(-1), 200)
 	nav.add_child(_prev)
 	_count = Style.label("", 20, Style.MUTED)
 	nav.add_child(_count)
 	_next = Style.button("Next  ▶", func(): _go(1), 200)
 	nav.add_child(_next)
-	page = clampi(start_page, 0, PAGES.size() - 1)
+	page = place_of(start_page)
 	_show()
 	resized.connect(_fit)
 
 
+static func pages_here(host: Node = null) -> Array:
+	## v2.7: the book as this build has it. The ways to win are in it when rules.gd offers them, and the
+	## Road and the record when the title has their doors (in a war, How to Play has no main: it looks
+	## for the screens' files where main.gd does)
+	var out: Array = []
+	var ways: bool = _here("victory", host)
+	for pg in PAGES:
+		if (pg as Array).size() >= 4 and not _here(str(pg[3]), host):
+			continue
+		if not ways and str(pg[2]).contains(OTHER_WAYS):
+			out.append([pg[0], pg[1], str(pg[2]).replace(OTHER_WAYS, "")])
+		else:
+			out.append(pg)
+	return out
+
+
+static func _here(what: String, host: Node) -> bool:
+	match what:
+		"victory":
+			return not Rules.rule("victory").is_empty()
+		"tour":
+			return host.has_tour() if host != null and host.has_method("has_tour") else ResourceLoader.exists("res://game/ui/tour_screen.gd")
+		"record":
+			return host.has_record() if host != null and host.has_method("has_record") else ResourceLoader.exists("res://game/ui/service_record.gd")
+	return true
+
+
+func place_of(i: int) -> int:
+	## `start_page` counts the whole book (PAGES), as it always has; a page this build leaves out opens on
+	## the next one it has
+	i = clampi(i, 0, PAGES.size() - 1)
+	for j in range(i, PAGES.size()):
+		for k in pages.size():
+			if str(pages[k][0]) == str(PAGES[j][0]):
+				return k
+	return pages.size() - 1
+
+
+static func page_of(title: String, host: Node = null) -> int:
+	## a page's place in the book as this build has it (-1 when it isn't there)
+	var book: Array = pages_here(host)
+	for i in book.size():
+		if str(book[i][0]) == title:
+			return i
+	return -1
+
+
 func _go(d: int) -> void:
-	if page + d >= PAGES.size():
+	if page + d >= pages.size():
 		_close()
 		return
-	page = clampi(page + d, 0, PAGES.size() - 1)
+	page = clampi(page + d, 0, pages.size() - 1)
 	Audio.sfx("pass", -6.0)
 	_show()
 
 
 func _show() -> void:
-	var p: Array = PAGES[page]
+	var p: Array = pages[page]
 	_title.text = p[0]
 	_art.texture = Style.tex("res://assets/art/%s.webp" % p[1])
 	_body.text = p[2]
-	_count.text = "%d / %d" % [page + 1, PAGES.size()]
+	_count.text = "%d / %d" % [page + 1, pages.size()]
 	_prev.disabled = page == 0
-	_next.text = "Done" if page == PAGES.size() - 1 else "Next  ▶"
+	_next.text = "Done" if page == pages.size() - 1 else "Next  ▶"
 	_fit()
 
 

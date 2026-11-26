@@ -27,20 +27,21 @@ static func threats(w: Types.World, map: Types.MapDef, pid: String) -> Dictionar
 		var held: int = ts.armies + ts.garrison
 		var mx: int = int(th["max"])
 		var is_cap: bool = str(t) == cap
-		var danger: bool = (mx > held) if is_cap else (mx >= held + 3 and float(mx) >= float(held) * 1.5)
+		var danger: bool = in_danger(mx, held, is_cap)
 		out[str(t)] = {"max": mx, "owner": str(th["owner"]), "from": str(th["from"]), "held": held, "danger": danger, "capital": is_cap}
 	return out
 
 
-static func threat_on(w: Types.World, map: Types.MapDef, pid: String, t: String) -> Dictionary:
+static func threat_on(w: Types.World, map: Types.MapDef, pid: String, t: String, but: Dictionary = {}) -> Dictionary:
 	## {owner, max, from}: the biggest single-owner punch that could land on t, everyone who can
-	## march from their bordering lands plus what they could place there ({} when nobody borders it)
+	## march from their bordering lands plus what they could place there ({} when nobody borders it).
+	## v2.7: `but` leaves neighbours out (the lands t itself is marching on: walk_ins)
 	var by_owner := {}
 	var from := {}
 	for n in MapLib.neighbors(map, t):
 		var ns: Types.TerritoryState = w.get_territory(n)
 		var o: String = ns.owner
-		if o == pid or o == Types.UNOCCUPIED or o == Income.NEUTRAL_ID:
+		if o == pid or o == Types.UNOCCUPIED or o == Income.NEUTRAL_ID or but.has(n):
 			continue
 		var punch: int = Income.max_send(ns) + mini(Income.cap_of(w, map, n), Income.income_of(w, map, o))
 		by_owner[o] = int(by_owner.get(o, 0)) + punch
@@ -51,6 +52,64 @@ static func threat_on(w: Types.World, map: Types.MapDef, pid: String, t: String)
 		if best.is_empty() or int(by_owner[o]) > int(best["max"]):
 			best = {"owner": o, "max": int(by_owner[o]), "from": from[o][0]}
 	return best
+
+
+static func in_danger(punch: int, held: int, capital: bool) -> bool:
+	## the map's threat line (threats, above): a punch that clearly outnumbers the land; a capital, any that could
+	return (punch > held) if capital else (punch >= held + 3 and float(punch) >= float(held) * 1.5)
+
+
+static func walk_ins(after: Types.World, map: Types.MapDef, pid: String, sheet: Types.Sheet) -> Array:
+	## v2.7 (the play critic, 0b2fe07: "when you seal orders that strip a land your own threat line marks as in
+	## danger, show one 'this is the walk-in' preview on that land"): the lands this sheet marches out of and
+	## leaves for the taking, worst first: [{land, left, marched, by, from, max, capital, cut}].
+	## `after` is the world as it will stand when the sheet is sealed (session.projected_world: recruits placed,
+	## columns gone). A land counts when a neighbour it isn't marching on (v2.4, the owner: only "another adjacent
+	## region that you could be attacked by outside of the one you're invading") could bring enough against what
+	## stays: two or more against a single man, or a punch over the threat line that the men sent would have kept
+	## it under. `by` is the commander with the biggest punch, `from` the land of theirs that brings most of it,
+	## `max` the punch (threat_on: everyone who can march, and the most they could place), `cut` the lands this
+	## one holds the road home for.
+	var out: Array = []
+	if sheet == null or after == null:
+		return out
+	var marched := {}
+	var struck := {}
+	for raw in sheet.packets:
+		var p: Types.Packet = raw
+		marched[p.from_id] = int(marched.get(p.from_id, 0)) + p.strength
+		if not struck.has(p.from_id):
+			struck[p.from_id] = {}
+		struck[p.from_id][p.to_id] = true
+	if marched.is_empty():
+		return out
+	var cap: String = MapLib.capital_of(after, map, pid)
+	var road: Dictionary = hinges(after, map, pid)
+	for land in marched.keys():
+		var ts: Types.TerritoryState = after.get_territory(str(land))
+		if ts == null or ts.owner != pid:
+			continue
+		var th: Dictionary = threat_on(after, map, pid, str(land), struck[land])
+		if th.is_empty():
+			continue
+		var left: int = ts.armies + ts.garrison
+		var mx: int = int(th["max"])
+		var is_cap: bool = str(land) == cap
+		var bare: bool = left <= 1 and mx >= 2
+		var opened: bool = in_danger(mx, left, is_cap) and not in_danger(mx, left + int(marched[land]), is_cap)
+		if not (bare or opened):
+			continue
+		out.append({"land": str(land), "left": left, "marched": int(marched[land]), "by": str(th["owner"]), "from": str(th["from"]),
+			"max": mx, "capital": is_cap, "cut": road.get(str(land), [])})
+	out.sort_custom(func(a, b):
+		if bool(a["capital"]) != bool(b["capital"]):
+			return bool(a["capital"])
+		if (a["cut"] as Array).size() != (b["cut"] as Array).size():
+			return (a["cut"] as Array).size() > (b["cut"] as Array).size()
+		if int(a["max"]) - int(a["left"]) != int(b["max"]) - int(b["left"]):
+			return int(a["max"]) - int(a["left"]) > int(b["max"]) - int(b["left"])
+		return str(a["land"]) < str(b["land"]))
+	return out
 
 
 static func hinges(w: Types.World, map: Types.MapDef, pid: String) -> Dictionary:

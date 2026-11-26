@@ -34,10 +34,10 @@ func run(probe) -> void:
 	await snap("00_rules_custom")
 	setup.rules["levee"] = 0
 	setup._refresh_rules()
-	p.ok(load("res://game/core/rules.gd").preset_of(setup.rules) == "custom" and setup._rules_pick.selected == 3, "changing a rule makes it Custom")
+	p.ok(load("res://game/core/rules.gd").preset_of(setup.rules) == "custom" and setup._rules_pick.selected == load("res://game/core/rules.gd").PRESET_ORDER.size(), "changing a rule makes it Custom") ## (v2.7: Custom follows the presets, however many there are)
 	setup.rules = load("res://game/core/rules.gd").values_of("classic")
 	setup._refresh_rules()
-	p.ok(setup._rules_pick.selected == 2, "and the presets are recognised (Classic)")
+	p.ok(setup._rules_pick.selected == load("res://game/core/rules.gd").PRESET_ORDER.find("classic"), "and the presets are recognised (Classic)")
 	setup.rules = load("res://game/core/rules.gd").values_of("standard")
 	setup._refresh_rules()
 

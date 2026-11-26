@@ -13,6 +13,7 @@ var regions := {} ## region id -> Vector2 (label spot)
 var data_image: Image
 var data_texture: ImageTexture
 var ornaments: Array = [] ## [{kind: rose|ship|cartouche, pos, r}] chart decorations in open water
+var look := {} ## v2.7: how the land should look, when the map asks ({alpine, snowLine, treeLine, glacier}); empty for the rest
 
 
 static func load_for(map_id: String) -> RefCounted:
@@ -43,6 +44,9 @@ func _load(map_id: String) -> bool:
 			"pa": Vector2(float(l["ax"]), float(l["ay"])),
 			"pb": Vector2(float(l["bx"]), float(l["by"])),
 		})
+	var lk: Variant = meta.get("look", {})
+	if typeof(lk) == TYPE_DICTIONARY:
+		look = lk
 	for r in meta.get("regions", {}).keys():
 		var p: Dictionary = meta["regions"][r]
 		regions[r] = Vector2(float(p["x"]), float(p["y"]))

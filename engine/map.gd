@@ -131,10 +131,41 @@ static func defender_line_bonus(map: Types.MapDef, terr_id: String) -> int:
 	return maxi(0, map.fort_bonus)
 
 
+static func crown_war(map: Types.MapDef) -> bool:
+	## v2.7 (rules 24): a Capital war (engine/victory.gd). The crowns stay where they were founded, and
+	## whoever holds a crown's land holds the crown: its walls, its treasury, its weight in the count.
+	return map != null and map.capitals and map.rules >= 24 and map.victory == "capitals"
+
+
+static func crown_of(world: Types.World, terr_id: String) -> String:
+	## v2.7: the commander who founded a capital on this land ("" if nobody did)
+	var pids: Array = world.players.keys()
+	pids.sort()
+	for pid in pids:
+		if (world.players[pid] as Types.PlayerState).capital == terr_id and str(pid) != "neutral":
+			return str(pid)
+	return ""
+
+
+static func crowns_held(world: Types.World, player_id: String) -> int:
+	## v2.7: the crowns whose lands this commander holds, his own and any he has taken
+	var n := 0
+	for pid in world.players.keys():
+		var c: String = (world.players[pid] as Types.PlayerState).capital
+		var ts: Types.TerritoryState = world.get_territory(c) if c != "" and str(pid) != "neutral" else null
+		if ts != null and ts.owner == player_id:
+			n += 1
+	return n
+
+
 static func is_capital(world: Types.World, map: Types.MapDef, terr_id: String) -> bool:
 	## v1.8: this land is its holder's capital
 	if world == null or map == null or not map.capitals:
 		return false
+	if crown_war(map):
+		## v2.7: a crown's land is a capital to whoever holds it
+		var cs: Types.TerritoryState = world.get_territory(terr_id)
+		return cs != null and cs.owner != Types.UNOCCUPIED and crown_of(world, terr_id) != ""
 	var ts: Types.TerritoryState = world.get_territory(terr_id)
 	if ts == null or not world.players.has(ts.owner):
 		return false

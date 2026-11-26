@@ -6,7 +6,8 @@ for the owner and their dad). Art, audio and voices come from Ludo.ai. This file
 rules of the road for working in the repo. `README.md` covers how to play,
 `docs/CHANGELOG.md` has every rule change and the evidence behind it, `docs/ASSETS.md`
 covers the asset pipeline, `docs/PROMPTING.md` covers how we prompt for assets (and what the
-reviews taught us), and `PLAYTEST.md` is the testers' brief.
+reviews taught us), and `PLAYTEST.md` is the testers' brief. `docs/V27_PLAN.md` is v2.7's plan (its
+lanes and the contracts between them), and `docs/v27/` each lane's notes, with every table behind it.
 
 ## The owner's standing instructions
 
@@ -24,6 +25,12 @@ reviews taught us), and `PLAYTEST.md` is the testers' brief.
 - **Don't make review verdicts for the owner.** Generate into a review batch; they accept
   or reject.
 - Probes and tests must never save the owner's settings.
+- **Every test run is silent.** The owner is usually listening to something. `tools/probe.gd` and
+  `tools/first_war.gd` mute the master bus (v2.7; `PROBE_ARGS=--sound`, or `sound` after the walk's step,
+  to hear one). A new entry point that opens the game with a window does the same before its first frame.
+- **Windowed runs take turns** (v2.7). `scripts/probes.sh` (and `shot.sh`, which goes through it) runs one
+  probe at a time on a machine, across every checkout and worktree of the clone; a second run waits. Open
+  the game for a probe only through them. `PROBE_SCREEN=N` puts the windows on screen N.
 
 ## Commands (Godot is `~/Downloads/Godot.app/Contents/MacOS/Godot`, `$G` below)
 
@@ -177,6 +184,18 @@ points as noise.
   has pointed `WarRecords.DIR` at a folder of its own).
 - Screens must fit **1440×900**: the setup screen (the Rules row replaced five rows for this)
   and the settings panel are near the limit. Screenshot-check after adding rows.
+- **A stand-in keyed on whether the session *has* a method breaks the day the real method arrives,** and then
+  answers nothing (v2.7: lanes coded against contracts that weren't built yet). Judge the answer, not its
+  presence: the title's Road card says only what the Road is when `tour.gd` "doesn't answer as the contract says".
+- **The career and the Road write `user://career.json` and `user://tour.json` only when the save slot is the
+  player's own** (`Session.SAVE_PATH` untouched, the `WarRecords` rule). A test points `Career.PATH` /
+  `Tour.PATH` at its own file; under a test or probe they still say what a war would have earned, and write nothing.
+- **A probe must wait out RESOLVING before it starts another war.** A sealed round resolves two frames later
+  (`session.gd` `_finish_window`), so a war started inside them gets the old round resolved in it (`v27w` found
+  its next war in round 2's report). `v27w`'s `_settle()` waits it out. A player can't start a war that fast.
+- **The top of `game_screen.gd` `_seal` is lane-owned stops** (v2.7): the tutorial's `Tutorial.stop(self)` first,
+  then the war's walk-in warning (`SealWarning.stop`), which stands aside in a tutorial war so the tutorial asks
+  once, in the advisor's words. A new stop at the seal goes among them, in that order.
 - **The war's bar is full** at 1440×900 with Large text (1252 design px wide). Its chips stand `Style.CHIP_H` (v2.6,
   Alex's C17), and `command_bar.gd` `_fit` shrinks the advisor's words to hold them; probe `v26` checks four screens.
   Don't flip an autowrap Label's `text_overrun_behavior` or `max_lines_visible` and then set its font size in one
@@ -205,6 +224,7 @@ points as noise.
   | 21 | v2.1 | one commander's columns from different lands are separate fronts (a melee, the defender holding every front; a border clash only for the column on that border; fronts that stand join up, never fight each other) |
   | 22 | v2.2 | an exchange Fortune throws away is owed to the side it had gone well for (`rebate` on the battle: half what it was worth, `Fortune.REBATE_22`, in hundredths of a battle, into that commander's ledger; the spender isn't charged) |
 | 23 | v2.4 | a melee's even volley is fired again within its salvo (`Combat.refire`, and the fronts' price with it); a commander's fronts under one standing order make their officers' call together, on all his fronts' odds (`Combat.fronts_doctrine`, `resolve.gd` `_officers`) |
+| 24 | v2.7 | the ways to win (`config["victory"]`, `engine/victory.gd`): a Capital war's crowns never flee and pay 2 recruits a round each, Secret orders dealt once the lands are settled, both won by a claim held a round (`Claimed`, `ClaimBroken`); the scenario seam (`config["scenario"]`: a fixed start, a handicap, a length, fixed orders, pacts, an AI seat's staged sheets); the AI's grudges (`engine/story.gd` feuds, leaned on in `engine/ai.gd`). A war for domination resolves as under 23 |
 
 - **A map change that affects play is an amendment, not an edit.** Add it to the map json's
   `amendments` list (`{"since": N, "lanes": [[a, b]], "regionBonus": {id: n}, "why": …}`): setting

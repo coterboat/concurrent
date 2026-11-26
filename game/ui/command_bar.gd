@@ -2,6 +2,8 @@
 ## and the big dial. Risk II's bottom strip, brought forward.
 ## v2.6 (Alex's call C17): its chips stand Style.CHIP_H tall, and it holds its words on every screen it's drawn
 ## on (_fit). The advisor's plan, his latest dispatches and the pages of his advice share one line under his words.
+## v2.7: the planning clock is on it whenever one is set (_Clock: a ring round the dial that runs down, its minutes
+## under it), and its last ten seconds tick. It stood only in the review drawer, which is closed until asked for.
 extends Control
 
 const Style := preload("res://game/core/style.gd")
@@ -17,6 +19,7 @@ const CHIP_FS := 16 ## v2.6: a chip's words (14 before)
 const COUNSEL_FS := 18 ## his advice; where the bar is narrow it gives way a point at a time (_fit)
 const SUB_FS := 15 ## the tally's hint, the same
 const LEAST_PX := 14.0 ## ...but neither goes below this, in the screen's own pixels
+const TICK_FROM := 10 ## v2.7: the planning clock's last seconds tick, one a second
 
 var session: Node
 var gs: Control
@@ -42,6 +45,11 @@ var _item_i := 0
 var _fit_due := false
 var _said := "" ## his advice in full (the label may hold it cut short to fit: _fit)
 var _hint := "" ## the tally's hint in full, the same
+var _clock: _Clock ## v2.7: the planning clock, round the dial
+var _clock_sec := -1 ## the second it last showed (a tick as each of the last ten goes)
+var _clock_was := 0.0 ## what it read a frame ago
+var _clock_turn := "" ## whose turn it was timing, and in which phase
+var _clock_half := "" ## the turn its half-minute was called in
 
 
 func _ready() -> void:
@@ -157,6 +165,12 @@ func _ready() -> void:
 	_dial.size = Vector2(150, 150)
 	_dial.pressed.connect(func(): gs.primary_action())
 	d.add_child(_dial)
+	_clock = _Clock.new()
+	_clock.dial_r = _dial.size.x * 0.5
+	_clock.position = _dial.position - Vector2(_Clock.RIM, _Clock.RIM)
+	_clock.size = _dial.size + Vector2(_Clock.RIM * 2.0, _Clock.RIM + _Clock.FOOT)
+	_clock.visible = false
+	d.add_child(_clock)
 	var specs := [
 		["View", "Switch the map between owner colours and region colours (V)", Vector2(8, -18), func(): gs.toggle_view()],
 		["Rules", "How to play", Vector2(0, 34), func(): gs.open_rules()],
@@ -171,6 +185,54 @@ func _ready() -> void:
 		cb.pressed.connect(sp[3])
 		d.add_child(cb)
 		_coins.append(cb)
+
+
+func clock_left() -> float:
+	## v2.7: seconds left on the planning clock, while one is running (0: no clock, or nobody's turn)
+	if session == null or session.world == null or float(session.config.get("timer", 0)) <= 0.0:
+		return 0.0
+	if session.phase != Session.Phase.PLANNING and session.phase != Session.Phase.OPENING and session.phase != Session.Phase.MANEUVER:
+		return 0.0
+	return maxf(float(session.time_left), 0.0)
+
+
+func _process(_d: float) -> void:
+	## v2.7: the planning clock where it can be seen, and heard as it runs out
+	if _clock == null or session == null:
+		return
+	var left: float = clock_left()
+	var turn: String = "%s|%d" % [str(session.planner), int(session.phase)]
+	if left <= 0.0:
+		## it ran out (the session seals the sheet as it stands): say so, once. Sealed by hand, it never reaches 0;
+		## in hotseat the next commander's clock is set by then, so a last reading under a quarter second tells
+		var ran_out: bool = _clock_was > 0.0 and float(session.config.get("timer", 0)) > 0.0 and (float(session.time_left) <= 0.0 or _clock_was <= 0.25)
+		if ran_out and gs != null:
+			gs.log_line("The clock ran out. The sheet went as it stood.", Style.WARN)
+		_clock_was = 0.0
+		_clock_sec = -1
+		_clock_turn = ""
+		if _clock.visible:
+			_clock.visible = false
+		return
+	if turn != _clock_turn:
+		_clock_turn = turn
+		_clock_sec = -1
+	_clock_was = left
+	_clock.left = left
+	_clock.total = float(session.config.get("timer", 0))
+	_clock.visible = true
+	var sec: int = ceili(left)
+	if sec != _clock_sec:
+		if _clock_sec >= 0 and sec < _clock_sec and sec <= TICK_FROM and sec >= 1:
+			Audio.sfx("tick", -3.0 if sec <= 3 else -7.0, 0.0)
+			_clock.beat = 1.0
+		if sec == 30 and _clock_sec > 30 and _clock_half != turn and gs != null:
+			_clock_half = turn
+			gs.log_line("Half a minute to seal, Commander.", Style.WARN)
+		_clock_sec = sec
+		_clock.queue_redraw()
+	elif left <= 30.0:
+		_clock.queue_redraw() ## (the ring's last stretch moves every frame)
 
 
 func _chip(t: String, cb: Callable, color: Color = Style.CREAM) -> Button:
@@ -309,6 +371,8 @@ func _show_item() -> void:
 
 
 func set_counsel(items: Array, keep: bool = true) -> void:
+	if gs != null and gs.get("objective") != null:
+		items = gs.objective.with_counsel(items) ## v2.7: the crowns, or a rival close to something (objective_plate.gd)
 	var key: String = str(_items[_item_i]["key"]) if keep and not _items.is_empty() else ""
 	_items = items
 	_item_i = 0
@@ -339,6 +403,7 @@ func refresh() -> void:
 	var s = session
 	var ph: int = s.phase
 	var planning: bool = ph == Session.Phase.PLANNING or ph == Session.Phase.OPENING
+	_tally.tooltip_text = ""
 	var focus_pid: String = s.planner if planning or ph == Session.Phase.MANEUVER else ""
 	if focus_pid != "":
 		var seat: Dictionary = s.seat(focus_pid)
@@ -379,11 +444,22 @@ func refresh() -> void:
 			## v1.5 the reinforcement phase: recruits (and cards) first
 			_tally_title.text = ("FINAL ROUND · " if s.is_last_round() and not s.conquest() else "") + "REINFORCEMENT PHASE · ROUND %d" % s.world.round
 			_tally.text = "%d of %d recruits placed" % [s.placed_total(), s.income_total()]
-			if s.no_room() > 0 and s.placeable_left() == 0:
-				_tally.text += " · %d no room" % s.no_room()
 			var sub_r := "Click your lands to place them · right-click takes one back"
 			if s.map.cards and s.hand().size() > 0:
 				sub_r = "%d card%s in hand · %s" % [s.hand().size(), "" if s.hand().size() == 1 else "s", sub_r]
+			var cant: int = s.no_room()
+			if cant > 0:
+				## v2.7 (the review of Dad's first hour): "3 of 5 recruits placed · 2 no room" while his advisor said
+				## "All placed", and nothing said why two of his first five went. The count of those that fit, and why
+				var fit: int = s.income_total() - cant
+				if s.placeable_left() == 0:
+					_tally.text = "%d placed · %d can't fit" % [fit, cant]
+					sub_r = "A land holds 1 recruit, plus 1 for each land of yours beside it."
+				else:
+					_tally.text = "%d of %d placed" % [s.placed_total(), fit]
+					sub_r = "%d can't fit: a land holds 1, plus 1 for each land of yours beside it." % cant
+				_tally.tooltip_text = "%s no room on your lands, and %s home when you seal. Take land beside your own to make room." % [
+					Style.plural(cant, "recruit") + (" has" if cant == 1 else " have"), "goes" if cant == 1 else "go"]
 			_hint = sub_r
 			var ap2 := _chip("Auto-place", func():
 				s.auto_deploy()
@@ -444,6 +520,10 @@ func refresh() -> void:
 				if s.world.get_territory(str(t)).owner == Types.UNOCCUPIED:
 					free += 1
 			_hint = "%d land%s each · %d still free" % [int(s.draft.get("quota", 0)), "" if int(s.draft.get("quota", 0)) == 1 else "s", free]
+			if picking and s.is_human(turn) and s.map.capitals and s.draft_left(turn) == int(s.draft.get("quota", 0)):
+				## v2.7 (the review of Dad's first hour): his first claim became his capital and nothing said so
+				_tally.text = "Pick %s capital" % Style.owns(s.name_of(turn))
+				_hint = "The land you claim first is your capital, and your crown in this war." if str(s.config.get("victory", "")) == "capitals" 					else "The land you claim first is your capital: +2 recruits a round."
 			if picking and s.is_human(turn):
 				_tally_row.add_child(_chip("Advisor's pick", func(): gs.draft_advise(), Style.CREAM))
 				_dial.set_label("PICK", "for me")
@@ -483,8 +563,33 @@ func refresh() -> void:
 			_hint = ""
 			_dial.set_label("NEXT", "")
 	_tally_sub.text = _hint
+	if ph == Session.Phase.DRAFT:
+		_capitals_claimed()
 	queue_redraw()
 	_fit_soon()
+
+
+var _capital_seen := {} ## v2.7: the commanders whose first claim, their capital, has been said
+
+
+func _capitals_claimed() -> void:
+	## a commander at this table has just claimed their first land, their capital: said, and marked on the map
+	for seat in session.seats:
+		var pid: String = str(seat["id"])
+		if _capital_seen.has(pid) or not session.is_human(pid) or not session.world.players.has(pid):
+			continue
+		var land: String = session.world.players[pid].capital
+		if land != "":
+			_capital_seen[pid] = land
+			_say_capital.call_deferred(pid, land)
+
+
+func _say_capital(pid: String, land: String) -> void:
+	if gs == null or not is_instance_valid(gs) or gs.is_queued_for_deletion():
+		return
+	var crown: bool = str(session.config.get("victory", "")) == "capitals"
+	gs.log_line("%s is %s capital: 2 recruits a round, and it fights like a fortress.%s" % [session.hex_name(land), Style.owns(session.name_of(pid)), " A crown, too." if crown else ""], Style.GOLD)
+	gs.board.float_text(land, "♛ CAPITAL", Style.GOLD, 2.6, 24)
 
 
 func bump_coin(big: bool = false) -> void:
@@ -527,6 +632,59 @@ class _Coin extends Control:
 		var w: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var col := Color(0.25, 0.14, 0.04) if value > 0 else Color(0.1, 0.35, 0.1)
 		draw_string(f, Vector2(size.x * 0.5 - w * 0.5, size.y * 0.5 + fs * 0.36), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+
+class _Clock extends Control:
+	## v2.7: the planning clock, where it can be seen. A brass ring round the dial that runs down clockwise from
+	## the top, and the minutes on a plate hung from the dial's foot. Amber for the last half minute; crimson for
+	## the last ten seconds, the plate beating with each tick. It takes no clicks: the dial under it is the seal
+	const Style := preload("res://game/core/style.gd")
+	const RIM := 7.0 ## the ring's room outside the dial
+	const FOOT := 24.0 ## the plate's, under it
+	var left := 0.0
+	var total := 0.0
+	var dial_r := 75.0
+	var beat := 0.0 ## 1 at a tick, falling to 0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func words() -> String:
+		var sec: int = ceili(left)
+		return "%d:%02d" % [sec / 60, sec % 60]
+
+	func ink() -> Color:
+		if left <= 10.0:
+			return Color(0.95, 0.3, 0.22)
+		return Style.WARN if left <= 30.0 else Color(0.95, 0.8, 0.45)
+
+	func plate() -> Rect2:
+		## where the minutes stand, in this control's own space (the probe reads it)
+		var f := Style.font("display")
+		var fs := 20
+		var w: float = maxf(f.get_string_size(words(), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 24.0, 76.0)
+		return Rect2(size.x * 0.5 - w * 0.5, RIM + dial_r * 2.0 - 10.0, w, 30.0)
+
+	func _process(delta: float) -> void:
+		if beat > 0.0:
+			beat = maxf(0.0, beat - delta * 3.2)
+			queue_redraw()
+
+	func _draw() -> void:
+		var c := Vector2(size.x * 0.5, RIM + dial_r)
+		var r: float = dial_r + 3.0
+		var col: Color = ink()
+		draw_arc(c, r, 0.0, TAU, 96, Color(0.07, 0.045, 0.03, 0.9), 6.0, true)
+		var share: float = clampf(left / total, 0.0, 1.0) if total > 0.0 else 0.0
+		if share > 0.0:
+			draw_arc(c, r, -PI * 0.5 + TAU * (1.0 - share), PI * 1.5, 96, col, 3.6 + 1.6 * beat, true)
+		var pr: Rect2 = plate().grow(2.5 * beat)
+		draw_style_box(Style.flat(Color(0.07, 0.045, 0.035, 0.97), col, 2, 7, 0), pr)
+		var f := Style.font("display")
+		var fs := 20
+		var txt: String = words()
+		var w: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(f, Vector2(pr.get_center().x - w * 0.5, pr.get_center().y + fs * 0.36), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col.lightened(0.25))
 
 
 class _Dial extends Control:

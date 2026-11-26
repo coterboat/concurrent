@@ -30,6 +30,9 @@ const EVENT_CAPITAL_TAKEN := "CapitalTaken" ## v1.8: a commander's capital fell 
 const EVENT_CAPITAL_FOUNDED := "CapitalFounded"
 const EVENT_FORTUNE := "FortuneGained" ## v1.8: Fortune pays a favour she owes (engine/fortune.gd) ## v1.8: a capital named (at deployment, or anew after a fall)
 const EVENT_SCRAMBLE := "Scramble" ## v1.4: three or more (or two) armies of different commanders fight for one prize at once
+const EVENT_ORDER_CHANGED := "OrderChanged" ## v2.7 Secret orders: a commander's sealed order is done, or gives way to new orders
+const EVENT_CLAIMED := "Claimed" ## v2.7: a commander's claim to the war (a Capital war's crowns, a completed order): hold it a round to win
+const EVENT_CLAIM_BROKEN := "ClaimBroken" ## v2.7 ...and his claim is broken: it no longer stands as the next round ends
 
 const UNOCCUPIED := ""
 
@@ -93,6 +96,11 @@ class MapDef extends RefCounted:
 	var surges: bool = true ## v1.8: false = no surge orders (setup: Rules → Surges)
 	var capitals: bool = false ## v1.8 new games: every commander keeps a capital (setup: Capitals)
 	var fortune: bool = false ## v1.8 new games: bad luck banks favours that throw a bad exchange again (setup: Fortune)
+	## v2.7 (rules 24): how the war is won. "domination" is every war before v2.7 (points, four-fifths of
+	## the map, the last one standing); "capitals" a Capital war; "orders" Secret orders (engine/victory.gd)
+	var victory: String = "domination"
+	var income_mod: Dictionary = {} ## v2.7 a posting's handicap: pid -> recruits a round more (or fewer); empty in an ordinary war
+	var pacts: Array = [] ## v2.7 a posting's coalitions: [[pid, pid, ...]] AI seats that leave one another be (engine/ai.gd)
 
 	func territory_ids() -> PackedStringArray:
 		var ids: Array = territories.keys()
@@ -274,6 +282,8 @@ class PlayerState extends RefCounted:
 	var capital_free: bool = false ## v1.8: it fell last round; a new one may be chosen this round
 	var fortune: int = 0 ## v1.8: favours in hand (✦)
 	var fortune_meter: int = 0 ## v1.8: Fortune's ledger, in hundredths of a battle (100 owes a favour)
+	var order: Dictionary = {} ## v2.7: the sealed order a commander was dealt (Secret orders; engine/victory.gd). Empty in every other war
+	var claim: int = 0 ## v2.7: the round his claim to the war was made (a Capital war's crowns, a completed order; 0: none stands)
 
 	func to_dict() -> Dictionary:
 		var d := {
@@ -291,6 +301,10 @@ class PlayerState extends RefCounted:
 			d["fortune"] = fortune
 		if fortune_meter != 0:
 			d["fortuneMeter"] = fortune_meter
+		if not order.is_empty():
+			d["order"] = order.duplicate(true)
+		if claim != 0:
+			d["claim"] = claim
 		return d
 
 	func clone() -> PlayerState:
@@ -304,6 +318,8 @@ class PlayerState extends RefCounted:
 		p.capital_free = capital_free
 		p.fortune = fortune
 		p.fortune_meter = fortune_meter
+		p.order = order.duplicate(true)
+		p.claim = claim
 		return p
 
 
@@ -402,6 +418,10 @@ class World extends RefCounted:
 					ps.capital_free = bool(raw.get("capitalFree", false))
 					ps.fortune = int(raw.get("fortune", 0))
 					ps.fortune_meter = int(raw.get("fortuneMeter", 0))
+					var ord: Variant = raw.get("order", {})
+					if typeof(ord) == TYPE_DICTIONARY:
+						ps.order = (ord as Dictionary).duplicate(true)
+					ps.claim = int(raw.get("claim", 0))
 				w.players[str(pid)] = ps
 		return w
 

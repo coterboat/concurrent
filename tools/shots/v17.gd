@@ -28,7 +28,7 @@ func run(probe) -> void:
 	## the page must fit the window: six maps once pushed the start button off the screen
 	var vis: Rect2 = p.get_viewport().get_visible_rect()
 	var br: Rect2 = setup.begin_button.get_global_rect()
-	p.ok(vis.encloses(br) and br.size.y > 20.0, "Begin the Campaign is on screen (%s inside %s)" % [br, vis.size])
+	p.ok(vis.encloses(br) and br.size.y > 20.0, "Begin the War is on screen (%s inside %s)" % [br, vis.size])
 	var page: Control = null
 	for c in setup.get_children():
 		if c is MarginContainer:

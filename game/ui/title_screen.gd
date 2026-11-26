@@ -5,8 +5,21 @@ const SessionScript := preload("res://game/core/session.gd")
 
 const LivingPainting := preload("res://game/ui/living_painting.gd")
 
+## v2.7: the game was made for Alex's dad. A quiet line under the buttons, where the credit stood (the
+## credit and the version are in the other corner). Alex's own words go here when he gives them
+const DEDICATION := "For Dad."
+const COL_W := 420 ## the buttons' column
+const GAP := 10
+
 var main: Control
 var notice := "" ## v2.5: a line under the buttons (a saved war that couldn't be opened)
+var fade_in := true ## up out of the dark at a launch; false when the title arrives over another screen (main.gd)
+## v2.7: the title is laid for the eye. One button is lit, the one this player most likely wants: the saved
+## war, or a first-timer's tutorial. The Road is a card of its own, the largest thing in the column. The
+## rest stand two to a row beneath
+var primary: Button ## the lit one (null when there is no saved war and the tutorial has been seen)
+var road_button: Button ## the doors, when their screens are in the build (main.has_tour, main.has_record)
+var record_button: Button
 var _art: Control
 var _t := 0.0
 var _living := false
@@ -32,49 +45,195 @@ func _ready() -> void:
 	col.offset_top = 0
 	col.offset_bottom = 0
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", GAP)
 	add_child(col)
 
 	var title := Style.label("CONCURRENT", 84, Style.CREAM, "display")
 	title.add_theme_constant_override("outline_size", 10)
 	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
 	col.add_child(title)
-	var rule := ColorRect.new()
-	rule.color = Style.CRIMSON
-	rule.custom_minimum_size = Vector2(300, 5)
+	var rule := Style.rule(300, 5)
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(rule)
 	var tag := Style.label("Every empire marches at once. The world is there for the taking.\nStrip a border bare, and someone walks right in.", 22, Style.PARCH, "italic")
 	col.add_child(tag)
 	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 22)
+	gap.custom_minimum_size = Vector2(0, 14)
 	col.add_child(gap)
 
 	var info: Dictionary = SessionScript.save_summary() ## (v2.5: {} for a save that can't be read: no Continue to nowhere)
+	var first_time: bool = not bool(Settings.get_value("seen_tutorial", false))
 	if not info.is_empty():
-		var cont := Style.button("Continue  ·  %s, round %s" % [info.get("map", ""), info.get("round", "?")], func(): main.continue_game(), 420, 22)
-		col.add_child(cont)
-	col.add_child(Style.button("New Game", func(): main.show_setup(), 420, 22))
-	if not bool(Settings.get_value("seen_tutorial", false)):
-		col.add_child(Style.button("First time? Play the Tutorial", func(): _tutorial(), 420, 22))
-	else:
-		col.add_child(Style.button("Tutorial", func(): _tutorial(), 420, 22))
-	col.add_child(Style.button("How to Play", func(): main.show_howto(), 420, 22))
-	col.add_child(Style.button("Settings", func(): main.open_settings(), 420, 22))
-	col.add_child(Style.button("Quit", func(): get_tree().quit(), 420, 22))
+		primary = _wide("Continue  ·  %s, round %s" % [info.get("map", ""), info.get("round", "?")], func(): main.continue_game(), 68, 23)
+		col.add_child(primary)
+	if first_time:
+		var tut := _wide("First time? Play the Tutorial", func(): _tutorial(), 68 if primary == null else 56, 23 if primary == null else 21)
+		if primary == null:
+			primary = tut
+		col.add_child(tut)
+	if primary != null:
+		Style.light(primary)
+	col.add_child(_wide("New War", func(): main.show_setup(), 56, 21)) ## (v2.7: one game is a war, everywhere)
+	if main != null and main.has_tour():
+		road_button = _road_card()
+		col.add_child(road_button)
+
+	## the rest, two to a row
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", GAP)
+	grid.add_theme_constant_override("v_separation", GAP)
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	col.add_child(grid)
+	if not first_time:
+		grid.add_child(_small("Tutorial", func(): _tutorial()))
+	grid.add_child(_small("How to Play", func(): main.show_howto()))
+	if main != null and main.has_record():
+		record_button = _small("Service Record", func(): main.show_record())
+		grid.add_child(record_button)
+	grid.add_child(_small("Settings", func(): main.open_settings()))
+	grid.add_child(_small("Quit", func(): get_tree().quit()))
 	if notice != "":
 		var nl := Style.label(notice, 18, Style.PARCH, "italic")
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nl.custom_minimum_size = Vector2(420, 0)
+		nl.custom_minimum_size = Vector2(COL_W, 0)
 		col.add_child(nl)
 
-	var foot := Style.label("A SameTime conquest game  ·  art & sound made with Ludo.ai", 15, Color(Style.MUTED, 0.8), "italic")
+	var foot := Style.label(DEDICATION, 18, Color(Style.PARCH, 0.9), "italic")
+	foot.name = "Dedication"
 	foot.set_anchors_preset(PRESET_BOTTOM_LEFT)
 	foot.offset_left = 90
-	foot.offset_top = -44
+	foot.offset_top = -46
 	add_child(foot)
-	modulate.a = 0.0
-	create_tween().tween_property(self, "modulate:a", 1.0, 0.6)
+	var credit := Style.label("%s  ·  A SameTime conquest game  ·  art & sound made with Ludo.ai" % (str(main.VERSION) if main != null else ""), 15, Color(Style.MUTED, 0.8), "italic")
+	credit.name = "Credit"
+	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	credit.set_anchors_preset(PRESET_BOTTOM_RIGHT)
+	credit.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	credit.offset_right = -28
+	credit.offset_left = -28
+	credit.offset_top = -44
+	credit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(credit)
+	if fade_in:
+		modulate.a = 0.0
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.6)
+
+
+func _wide(text: String, cb: Callable, height: int, font: int) -> Button:
+	var b := Style.button(text, cb, COL_W, font)
+	b.custom_minimum_size = Vector2(COL_W, height)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	return b
+
+
+func _small(text: String, cb: Callable) -> Button:
+	## (50 high: 45 real pixels on a 1366×768 laptop at Large text, the smallest the title is drawn)
+	var b := Style.button(text, cb, 0, 19)
+	b.custom_minimum_size = Vector2((COL_W - GAP) / 2.0, 50)
+	return b
+
+
+func _road_card() -> Button:
+	## The Marshal's Road: the game's centrepiece, so a card rather than a button: its name in the display
+	## face, where the player stands on it, and its postings as a row of medals. The button keeps its text
+	## (unseen: the card draws its own words) for whoever looks for it by name
+	var b := _wide("The Marshal's Road", func(): main.show_tour(), 100, 22)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(c, Color(0, 0, 0, 0))
+	var state: Dictionary = road_state(str(main.tour_data))
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	row.offset_left = 22
+	row.offset_right = -22
+	row.offset_top = 10
+	row.offset_bottom = -12
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 14)
+	b.add_child(row)
+	var flag := TextureRect.new()
+	flag.texture = Style.icon("flag")
+	flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	flag.custom_minimum_size = Vector2(58, 58)
+	flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(flag)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(v)
+	var name_l := Style.label("The Marshal's Road", 25, Style.GOLD, "display")
+	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(name_l)
+	var sub := Style.label(road_line(state), 16, Style.PARCH, "italic")
+	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sub.clip_text = true
+	v.add_child(sub)
+	var posts: Array = state.get("postings", [])
+	if not posts.is_empty():
+		var pips := _Pips.new()
+		pips.posts = posts
+		pips.custom_minimum_size = Vector2(0, 16)
+		pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(pips)
+	return b
+
+
+static func road_state(tour_data: String) -> Dictionary:
+	## where the player stands on the Road, from the tour's own file (docs/V27_PLAN.md, contract 3b):
+	## {"postings": [{"name", "medal"}], "won": n, "next": name}. Empty when that file isn't in the build
+	## or doesn't answer as the contract says: the card then says what the Road is, and no more
+	if not ResourceLoader.exists(tour_data):
+		return {}
+	var tour: Script = load(tour_data)
+	if tour == null:
+		return {}
+	var list: Variant = tour.get_script_constant_map().get("POSTINGS", [])
+	if typeof(list) != TYPE_ARRAY or (list as Array).is_empty():
+		return {}
+	var progress: Dictionary = {}
+	for m in tour.get_script_method_list():
+		if str(m.get("name", "")) == "progress":
+			var got: Variant = tour.call("progress")
+			if typeof(got) == TYPE_DICTIONARY:
+				progress = got
+	var posts: Array = []
+	var won := 0
+	var next := ""
+	for po in list:
+		if typeof(po) != TYPE_DICTIONARY:
+			continue
+		var done: Variant = progress.get(str((po as Dictionary).get("id", "")), {})
+		var medal: String = str((done as Dictionary).get("medal", "")) if typeof(done) == TYPE_DICTIONARY else ""
+		var nm: String = str((po as Dictionary).get("name", ""))
+		posts.append({"name": nm, "medal": medal})
+		if medal != "":
+			won += 1
+		elif next == "":
+			next = nm
+	return {"postings": posts, "won": won, "next": next}
+
+
+static func road_line(state: Dictionary) -> String:
+	var posts: Array = state.get("postings", [])
+	var n: int = posts.size()
+	var won: int = int(state.get("won", 0))
+	if n == 0:
+		return "A ladder of postings, each a war with its own orders."
+	if won == 0:
+		var count: String = _count_word(n, "posting")
+		return "%s%s, from a first command to a marshal's baton." % [count.left(1).to_upper(), count.substr(1)]
+	if won >= n:
+		return "Every posting won. The medals can still be bettered."
+	var next: String = str(state.get("next", ""))
+	return "%d of %d won.%s" % [won, n, (" Next: %s." % next) if next != "" else ""]
+
+
+static func _count_word(n: int, what: String) -> String:
+	var words := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+	return "%s %s%s" % [words[n] if n < words.size() else str(n), what, "" if n == 1 else "s"]
 
 
 func _tutorial() -> void:
@@ -104,3 +263,28 @@ func _gradient() -> GradientTexture2D:
 	t.width = 256
 	t.height = 16
 	return t
+
+
+class _Pips extends Control:
+	## the Road's postings in order, a medal apiece: gold, silver or bronze where one is won, a ring where
+	## none is yet, and the next one to fight ringed in cream
+	const Style := preload("res://game/core/style.gd")
+	const MEDALS := {"gold": Color(0.93, 0.74, 0.3), "silver": Color(0.79, 0.81, 0.85), "bronze": Color(0.74, 0.47, 0.25)}
+	var posts: Array = []
+
+	func _draw() -> void:
+		var r := 5.5
+		var step := 19.0
+		var y: float = size.y * 0.5
+		var next_marked := false
+		for i in posts.size():
+			var c := Vector2(r + 1.0 + i * step, y)
+			var medal: String = str((posts[i] as Dictionary).get("medal", ""))
+			if MEDALS.has(medal):
+				draw_circle(c, r, MEDALS[medal])
+				draw_arc(c, r, 0.0, TAU, 20, Color(0, 0, 0, 0.45), 1.0, true)
+			elif not next_marked:
+				next_marked = true
+				draw_arc(c, r, 0.0, TAU, 20, Style.CREAM, 2.0, true)
+			else:
+				draw_arc(c, r - 0.5, 0.0, TAU, 20, Color(Style.PARCH, 0.4), 1.5, true)

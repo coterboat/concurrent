@@ -20,10 +20,22 @@ const FACE_NAMES := {
 	"you_grenadier": "The Grenadier",
 }
 
-const MAPS := ["res://maps/knife7.json", "res://maps/marches18.json", "res://maps/known24.json",
+const MAPS := ["res://maps/knife7.json", "res://maps/alps23.json", "res://maps/marches18.json", "res://maps/known24.json",
 	"res://maps/ring26.json", "res://maps/world30.json", "res://maps/isles24.json"]
 const AI_ORDER := ["oren", "hask", "quill", "varek", "imre", "ysolde"]
 const LEVEL_WORD := {"recruit": "Easy", "veteran": "Medium", "general": "Hard"}
+## v2.7: how this war is won, said in a line under the Rules row (the `victory` rule: game/core/rules.gd).
+## A way to win this screen has no line for yet is named by its own label there
+## (both new ways are won by a claim: reach the goal as a round ends, the table is told, and it wins if it
+## still stands as the next round ends; engine/victory.gd. %s is how many crowns: win_words)
+const WIN_WORDS := {
+	"domination": "Lead on points when the last round ends. Hold 80% of the map, or stand alone, and it ends at once.",
+	"capitals": "Take %s and hold them a round: the table is told, and gets one round to stop you.",
+	"orders": "Carry out your secret order and keep it a round: the table is told what it was, and gets one round to stop you.",
+}
+## what decides a Capital war or Secret orders that nobody's claim has won by the last round
+const LAST_ROUND := {"capitals": "Otherwise the most crowns at the last round.", "orders": "Otherwise points at the last round."}
+const NUMBER := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"]
 
 var main: Control
 var tutorial := false
@@ -34,7 +46,19 @@ var timer := 0
 var rules: Dictionary = Rules.values_of("standard") ## v1.8: the table's rules (game/core/rules.gd)
 var _rules_pick: OptionButton
 var _rules_line: Label
+var _win_line: Label ## v2.7: "To win: ..."
+## v2.7: each preset in a sentence, under the Rules row (Custom lists its rules instead: rules_words)
+const PRESET_WORDS := {
+	"standard": "The full war, every rule on, as the game is meant to be played. How to Play explains each one.",
+	"capital_war": "The full war, every rule on, fought for the capitals rather than for points.",
+	"secret_orders": "The full war, every rule on, and a sealed mission for every commander.",
+	"recruit": "A gentler first war: the lands dealt at random, no capitals, no surges, plain ground.",
+	"classic": "Risk II's way: every man in a battle counts, no capitals and no Fortune.",
+}
 var _custom: Control
+var _root: Control ## v2.7: the screen's margins, measured against its height (_fit_column)
+var _column: VBoxContainer ## the commanders' and options' column
+var _options_head: Label
 
 var _map_cards := {}
 var _seat_box: VBoxContainer
@@ -66,7 +90,7 @@ func _ready() -> void:
 
 	var head := HBoxContainer.new()
 	v.add_child(head)
-	head.add_child(Style.label("New Campaign", 44, Style.CREAM, "display"))
+	head.add_child(Style.label("New War", 44, Style.CREAM, "display")) ## (v2.7: one game is a war everywhere; a campaign is the Road)
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
@@ -88,7 +112,7 @@ func _ready() -> void:
 	left.add_child(lv)
 	lv.add_child(Style.label("Choose the map", 26, Style.GOLD, "display"))
 	## v1.7: six maps are taller than the screen. Unscrolled, the list stretched the whole
-	## page past the window and pushed "Begin the Campaign" off the bottom, out of reach.
+	## page past the window and pushed "Begin the War" off the bottom, out of reach.
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -122,9 +146,13 @@ func _ready() -> void:
 	rv.add_child(_add_btn)
 	var sep := HSeparator.new()
 	rv.add_child(sep)
-	rv.add_child(Style.label("Options", 26, Style.GOLD, "display"))
+	_root = root
+	_column = rv
+	_options_head = Style.label("Options", 26, Style.GOLD, "display")
+	rv.add_child(_options_head)
 	rv.add_child(_option_row("Game length", ["Short", "Standard", "Long", "Conquest (no round limit)"], ["short", "standard", "long", "conquest"], length, func(val):
 		length = val
+		_refresh_rules()
 		_refresh()))
 	## v1.8: one row for the rules — a preset, or your own mix
 	var rrow := HBoxContainer.new()
@@ -147,7 +175,10 @@ func _ready() -> void:
 	rrow.add_child(_rules_pick)
 	rrow.add_child(Style.chip("Customize…", func(): _open_custom(), Style.PARCH, 15))
 	rv.add_child(rrow)
-	_rules_line = Style.label("", 14, Style.MUTED, "italic")
+	_win_line = Style.label("", 16, Style.PARCH)
+	_win_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rv.add_child(_win_line)
+	_rules_line = Style.label("", 15, Style.MUTED, "italic")
 	_rules_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rv.add_child(_rules_line)
 	_refresh_rules()
@@ -158,14 +189,36 @@ func _ready() -> void:
 	var grow := Control.new()
 	grow.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rv.add_child(grow)
-	var start := Style.button("Begin the Campaign", func(): _start(), 0, 26)
+	var start := Style.button("Begin the War", func(): _start(), 0, 26)
 	begin_button = start
 	start.custom_minimum_size = Vector2(0, 70)
 	start.icon = Style.icon("seal")
 	start.expand_icon = true
 	start.add_theme_constant_override("icon_max_width", 46)
 	rv.add_child(start)
-	_refresh()
+	_refresh() ## (which fits the column once laid out: the wrapped lines' height is known then)
+	resized.connect(_fit_column)
+
+
+func _fit_column() -> void:
+	## v2.7: five commanders, a two-line "To win" (a Capital war's, Secret orders') and a note under it run
+	## past a 783-high screen (Large text, Dad's laptop) by about 40 px. Only then the column gives way, a
+	## step at a time: the Options heading (the rule above still parts the options from the seats), then a
+	## little air, then the seal's height
+	if _column == null or begin_button == null or not is_inside_tree():
+		return
+	_options_head.visible = true
+	_column.add_theme_constant_override("separation", 8)
+	begin_button.custom_minimum_size.y = 70
+	var steps: Array = [
+		func(): _options_head.visible = false,
+		func(): _column.add_theme_constant_override("separation", 5),
+		func(): begin_button.custom_minimum_size.y = 56,
+	]
+	for step in steps:
+		if _root.get_combined_minimum_size().y <= size.y:
+			return
+		(step as Callable).call()
 
 
 func _load_last() -> void:
@@ -190,12 +243,40 @@ func _load_last() -> void:
 		if str(seat.get("kind", "")) == "ai" and retitled.has(str(seat.get("name", ""))):
 			seat["name"] = str(Ai.COMMANDERS.get(str(seat.get("ai", "")), {}).get("name", seat["name"]))
 		seats.append(seat)
+	_one_of_each()
 	if seats.is_empty():
 		seats = [
 			{"kind": "human", "name": str(last.get("name", "You")), "ai": ""},
 			{"kind": "ai", "name": "Captain Oren", "ai": "oren"},
 			{"kind": "ai", "name": "Governor Quill", "ai": "quill"},
 		]
+
+
+func _one_of_each() -> void:
+	## v2.7: an AI commander sits at a table once. Two seats could both be Captain Oren (one name, one
+	## face and one voice for two armies, and one line in the record for both); a setup saved that way
+	## gives the later seat the first commander nobody has taken
+	var taken := {}
+	for s in seats:
+		if str(s.get("kind", "")) != "ai":
+			continue
+		var a: String = str(s.get("ai", ""))
+		if taken.has(a) or not Ai.COMMANDERS.has(a):
+			for free in AI_ORDER:
+				if not taken.has(free) and not _seated(free, s):
+					a = free
+					break
+			s["ai"] = a
+			s["name"] = Ai.COMMANDERS[a]["name"]
+		taken[a] = true
+
+
+func _seated(ai: String, but: Dictionary = {}) -> bool:
+	## is this AI commander at the table already (in a seat other than `but`)?
+	for s in seats:
+		if not is_same(s, but) and str(s.get("kind", "")) == "ai" and str(s.get("ai", "")) == ai:
+			return true
+	return false
 
 
 func _map_card(path: String) -> Control:
@@ -295,9 +376,13 @@ func _refresh() -> void:
 		notes.append("Hotseat: %d people share this computer. Each plans behind a cover screen, then passes it on." % humans)
 	if seats.size() == 2:
 		notes.append("Two commanders: a Neutral army holds some lands as a doorstop. It never attacks.")
-	if length == "conquest":
-		notes.append("Conquest: no round limit — play until someone holds 80% of the map or stands alone.")
+	## (v2.7: a war with no round limit is said in the "To win" line now, not in a note of its own)
 	_note.text = "\n".join(notes)
+	if _win_line != null:
+		_win_line.text = "To win:  " + win_words(rules, length, seats.size()) ## (a Capital war counts its crowns by the seats)
+	## (measured next frame: the old seat rows are only freed at the end of this one, and would count twice)
+	if is_inside_tree() and not get_tree().process_frame.is_connected(_fit_column):
+		get_tree().process_frame.connect(_fit_column, CONNECT_ONE_SHOT)
 
 
 func _seat_row(i: int) -> Control:
@@ -342,6 +427,11 @@ func _seat_row(i: int) -> Control:
 		var c: Dictionary = Ai.COMMANDERS[a]
 		who.add_item("%s  (%s)" % [c["name"], LEVEL_WORD[c["level"]]])
 	who.selected = 0 if s["kind"] == "human" else AI_ORDER.find(str(s["ai"])) + 1
+	## v2.7: a commander already at the table can't be picked for a second seat
+	for j in AI_ORDER.size():
+		if _seated(AI_ORDER[j], s):
+			who.set_item_disabled(j + 1, true)
+			who.set_item_tooltip(j + 1, "%s already has a seat at this table." % Ai.COMMANDERS[AI_ORDER[j]]["name"])
 	who.tooltip_text = "" if s["kind"] == "human" else str(Ai.COMMANDERS.get(s["ai"], {}).get("blurb", ""))
 	who.item_selected.connect(func(idx):
 		Audio.sfx("click")
@@ -412,16 +502,67 @@ func _refresh_rules() -> void:
 	var pk: String = Rules.preset_of(rules)
 	var order: Array = Rules.PRESET_ORDER + ["custom"]
 	_rules_pick.select(order.find(pk))
-	_rules_line.text = Rules.summary(rules)
+	_rules_line.text = rules_words(rules)
+	_win_line.text = "To win:  " + win_words(rules, length, seats.size())
+	_fit_column()
+
+
+static func rules_words(values: Dictionary) -> String:
+	## v2.7: the line under the Rules row in words a first-time player can read. A preset is said in a
+	## sentence; only Custom lists its rules ("lands claimed in turn · capitals · Fortune…": the setup
+	## screen was the first place Dad would have met those words, before the tutorial had taught one)
+	var pk: String = Rules.preset_of(values)
+	if PRESET_WORDS.has(pk):
+		return str(PRESET_WORDS[pk])
+	if pk != "custom":
+		## a preset this screen has no sentence for (the rules lane's, say): the words after its name's dash
+		var nm: String = str(Rules.PRESET_NAMES.get(pk, ""))
+		if nm.contains("—"):
+			var said: String = nm.get_slice("—", 1).strip_edges()
+			return said.left(1).to_upper() + said.substr(1) + "."
+	return "Your own mix: " + Rules.summary(values) + "."
+
+
+static func win_words(values: Dictionary, game_length: String = "standard", seat_count: int = 0) -> String:
+	## the way to win, in a line, for this table (a Capital war's crowns counted for its seats). A war with
+	## no round limit has no last round to lead at
+	var how: String = str(values.get("victory", "domination"))
+	if how == "domination" and game_length == "conquest":
+		return "Hold 80% of the map, or be the last one standing. No round limit."
+	if not WIN_WORDS.has(how):
+		return Rules.label("victory", values.get("victory"))
+	var said: String = str(WIN_WORDS[how])
+	if how == "capitals":
+		said = said % crowns_words(seat_count)
+	var after: String = "No round limit." if game_length == "conquest" else str(LAST_ROUND.get(how, ""))
+	return said if after == "" else said + " " + after
+
+
+static func crowns_needed(seat_count: int) -> int:
+	## a Capital war's claim, as engine/victory.gd crowns_needed counts it: more than half the crowns and
+	## never fewer than three, so both in a duel and all three at a table of three (probe v27s holds the two
+	## to the same number on a real war)
+	return mini(seat_count, maxi(3, seat_count / 2 + 1))
+
+
+static func crowns_words(seat_count: int) -> String:
+	## "three of the four crowns", "both crowns", "all three crowns"; unseated, the rule itself
+	if seat_count < 2:
+		return "more than half the crowns (three at least, both in a duel)"
+	var need: int = crowns_needed(seat_count)
+	if seat_count == 2:
+		return "both crowns"
+	var n: String = NUMBER[need] if need < NUMBER.size() else str(need)
+	if need == seat_count:
+		return "all %s crowns" % n
+	return "%s of the %s crowns" % [n, NUMBER[seat_count] if seat_count < NUMBER.size() else str(seat_count)]
 
 
 func _open_custom() -> void:
 	## every rule on one card; change any and the preset becomes Custom (unless it matches one)
 	if _custom != null and is_instance_valid(_custom):
 		_custom.queue_free()
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.55)
-	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var shade: ColorRect = preload("res://game/ui/confirm.gd").backdrop() ## (v2.7: soft and dark behind, as under a question)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(shade)
 	_custom = shade
@@ -448,6 +589,15 @@ func _open_custom() -> void:
 			labels.append(str(c[1]))
 		var row: Control = _option_row(str(r["name"]), labels, values, rules.get(id, values[0]), func(val):
 			rules[id] = val
+			if str(rules.get("victory", "")) == "capitals" and not bool(rules.get("capitals", true)):
+				## v2.7: a war for the capitals has capitals: whichever of the two was just set, the other follows
+				if id == "capitals":
+					rules["victory"] = "domination"
+				else:
+					rules["capitals"] = true
+				_refresh_rules()
+				_open_custom()
+				return
 			_refresh_rules())
 		row.tooltip_text = str(r["help"])
 		for c in row.get_children():

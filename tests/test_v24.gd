@@ -416,5 +416,6 @@ func _session(report: Callable, tree: SceneTree) -> void:
 	s.new_game({"map": "res://maps/knife7.json", "seed": 5, "length": "short", "deal": "random", "seats": [
 		{"id": "red", "name": "You", "kind": "human", "ai": ""},
 		{"id": "blue", "name": "Varek", "kind": "ai", "ai": "varek"}]})
-	report.call(s.map.rules == 23 and Combat.refire, "a new game plays rules 23 (%d)" % s.map.rules)
+	## (v2.7: new games play rules 24, under which a war for domination resolves as rules 23 did: tests/test_v27.gd)
+	report.call(s.map.rules >= 23 and Combat.refire, "a new game plays rules 23 or later (%d)" % s.map.rules)
 	s.queue_free()

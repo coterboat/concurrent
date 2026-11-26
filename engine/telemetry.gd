@@ -26,6 +26,9 @@ static func summarize_events(events: Array) -> Dictionary:
 	var scores := {}
 	var winner := ""
 	var early := false
+	var how := "" ## v2.7: "capitals" or "orders" when the war was won the table's own way
+	var claims := 0 ## v2.7 a Capital war: claims to the crowns made, and broken
+	var broken := 0
 	var round_n := 0
 	var reserves := 0
 	var fallbacks := 0
@@ -44,6 +47,10 @@ static func summarize_events(events: Array) -> Dictionary:
 				vacated[str(event.get("from", ""))] = str(event.get("playerId", ""))
 			Types.EVENT_CAPITAL_TAKEN:
 				capitals += 1
+			Types.EVENT_CLAIMED:
+				claims += 1
+			Types.EVENT_CLAIM_BROKEN:
+				broken += 1
 			Types.EVENT_FORTUNE:
 				fortune_gained += int(event.get("gained", 1))
 			Types.EVENT_BECAME_UNOCCUPIED:
@@ -116,6 +123,7 @@ static func summarize_events(events: Array) -> Dictionary:
 			Types.EVENT_ROUND_ENDED:
 				winner = str(event.get("winner", ""))
 				early = bool(event.get("early", false))
+				how = str(event.get("how", ""))
 				round_n = int(event.get("round", 0))
 	return {
 		"round": round_n,
@@ -142,6 +150,9 @@ static func summarize_events(events: Array) -> Dictionary:
 		"scores": scores,
 		"winner": winner,
 		"early": early,
+		"how": how,
+		"claims": claims,
+		"broken": broken,
 	}
 
 

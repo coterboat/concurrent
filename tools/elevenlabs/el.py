@@ -25,12 +25,27 @@ PRICE_PER_1K = 0.08 ## USD per 1,000 characters, v4 on the API (Sep 2026; $0.022
 NAMES = ("ELEVENLABS_API_KEY", "ELEVEN_LABS_API_KEY")
 
 
+def _env_files():
+    """this checkout's .env.local, then (v2.7: a worktree has none of its own) the main checkout's"""
+    out = [os.path.join(ROOT, ".env.local")]
+    try:
+        import subprocess
+        common = subprocess.run(["git", "-C", ROOT, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
+        if common:
+            main = os.path.dirname(os.path.abspath(os.path.join(ROOT, common)))
+            out.append(os.path.join(main, ".env.local"))
+    except OSError:
+        pass
+    return out
+
+
 def key():
     for n in NAMES:
         if os.environ.get(n):
             return os.environ[n]
-    env = os.path.join(ROOT, ".env.local")
-    if os.path.exists(env):
+    for env in _env_files():
+        if not os.path.exists(env):
+            continue
         for line in open(env):
             line = line.strip()
             if line.startswith("export "):

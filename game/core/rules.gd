@@ -8,10 +8,12 @@ extends RefCounted
 
 ## id: config key · name · [[value, label], ...] · help
 const RULES := [
+	{"id": "victory", "name": "Way to win", "choices": [["domination", "Points"], ["capitals", "Capital war"], ["orders", "Secret orders"]],
+		"help": "Points: the most points when the last round ends, or four-fifths of the map at once. Capital war: the capitals stand where they were founded; hold more than half of them as two rounds end, or the most when the last one does. Secret orders: a sealed mission each; complete yours and hold it through the next round."},
 	{"id": "deal", "name": "Lands", "choices": [["draft", "Claimed in turn"], ["random", "Dealt at random"]],
 		"help": "Claimed in turn: every commander's die drops for the order, then everyone claims one land at a time (your first claim is your capital). Dealt at random is quicker."},
 	{"id": "capitals", "name": "Capitals", "choices": [[true, "Every commander keeps a capital"], [false, "No capitals"]],
-		"help": "A capital pays 2 recruits a round and fights like a fortress. Take a rival's and plunder half their cards and raise 3 troops there."},
+		"help": "A capital pays 2 recruits a round and fights like a fortress. Take a rival's and plunder half their cards and raise 3 troops there. (A Capital war always has them.)"},
 	{"id": "fortune", "name": "Fortune", "choices": [[true, "Bad luck banks a throw-again ✦"], [false, "The dice are the dice"]],
 		"help": "Fortune keeps a ledger of your luck. When the dice have robbed you of about half a battle (any fight counts), she owes you a favour: throw a disastrous exchange again, in an assault or a melee (and a good exchange taken from you that way counts toward your next). Start with one, hold up to three."},
 	{"id": "levee", "name": "Levée en masse", "choices": [[3, "The commander behind rallies"], [0, "Off"]],
@@ -30,17 +32,25 @@ const RULES := [
 		"help": "Capture a land in a round to draw a card; three alike or one of each turn in for fresh troops (on the maps that use cards)."},
 ]
 
+## v2.7: the two new ways to win are Standard's war with another way to win it (arena tables:
+## docs/v27/rules.md); every preset before them is a war for points
 const PRESETS := {
-	"standard": {"deal": "draft", "capitals": true, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
+	"standard": {"victory": "domination", "deal": "draft", "capitals": true, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
 		"surges": true, "terrain": true, "maneuvers": true, "cards": true},
-	"recruit": {"deal": "random", "capitals": false, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
+	"capital_war": {"victory": "capitals", "deal": "draft", "capitals": true, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
+		"surges": true, "terrain": true, "maneuvers": true, "cards": true},
+	"secret_orders": {"victory": "orders", "deal": "draft", "capitals": true, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
+		"surges": true, "terrain": true, "maneuvers": true, "cards": true},
+	"recruit": {"victory": "domination", "deal": "random", "capitals": false, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
 		"surges": false, "terrain": false, "maneuvers": true, "cards": true},
-	"classic": {"deal": "random", "capitals": false, "fortune": false, "levee": 0, "firing_line": false, "battle": "volleys",
+	"classic": {"victory": "domination", "deal": "random", "capitals": false, "fortune": false, "levee": 0, "firing_line": false, "battle": "volleys",
 		"surges": true, "terrain": false, "maneuvers": true, "cards": true},
 }
-const PRESET_ORDER := ["standard", "recruit", "classic"]
+const PRESET_ORDER := ["standard", "capital_war", "secret_orders", "recruit", "classic"]
 const PRESET_NAMES := {
 	"standard": "Standard — the full war",
+	"capital_war": "Capital War — hold the crowns",
+	"secret_orders": "Secret Orders — a mission each",
 	"recruit": "Recruit — a first war, fewer rules",
 	"classic": "Classic — Risk II, every man counts",
 	"custom": "Custom",
@@ -64,7 +74,8 @@ static func preset_of(values: Dictionary) -> String:
 		var pv: Dictionary = PRESETS[p]
 		var same := true
 		for k in pv.keys():
-			if values.get(k) != pv[k]:
+			## (rules kept from before v2.7 have no way to win: they were all for points)
+			if values.get(k, "domination" if k == "victory" else null) != pv[k]:
 				same = false
 				break
 		if same:
@@ -82,6 +93,10 @@ static func label(id: String, value) -> String:
 static func summary(values: Dictionary) -> String:
 	## a line for the setup screen: what is on, in a few words
 	var bits: Array = []
+	if values.get("victory", "domination") == "capitals":
+		bits.append("Capital war")
+	elif values.get("victory", "domination") == "orders":
+		bits.append("Secret orders")
 	bits.append("lands claimed in turn" if values.get("deal") == "draft" else "lands dealt")
 	if values.get("capitals", false):
 		bits.append("capitals")

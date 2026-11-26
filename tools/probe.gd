@@ -21,6 +21,7 @@ var _frame := 1.0 / 60.0 ## the slowest recent frame, in real seconds (as the bo
 var _lap_frames := 0
 var _lap_us := 0
 var _slow_ms := 0 ## (v2.4.2) --slow=MS: every frame takes MS longer to draw, as a slow box's do (--box only moves the game)
+var _sound := false ## (v2.7) --sound: let a probe be heard. Without it every probe is silent, whatever the player's volumes
 
 
 func _ready() -> void:
@@ -35,6 +36,12 @@ func _ready() -> void:
 	Settings.data["map_land"] = false ## v2.0: ...and the chart (v20 and board3d turn the land on)
 	Settings.data["motion"] = "paintings" ## v1.9: no cutscenes over the older probes' screenshots (v19 turns them on)
 	_parse_args()
+	## v2.7: a probe is silent. The comment above said so and nothing did it: only eight probes zeroed
+	## their own volumes, and the rest played at whatever the player's settings.cfg held (0.35 on the PC,
+	## over whatever Alex was listening to). The master bus is muted, not the volumes: every player still
+	## plays and finishes on time, so a probe that waits on a line or checks a level sees what it saw
+	if not _sound:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 	Engine.time_scale = _box
 	if _script_path == "":
 		push_error("probe: --script=res://... is required")
@@ -142,3 +149,5 @@ func _parse_args() -> void:
 			_box = maxf(float(arg.trim_prefix("--box=")), 0.01)
 		elif arg.begins_with("--slow="):
 			_slow_ms = maxi(int(arg.trim_prefix("--slow=")), 0)
+		elif arg == "--sound":
+			_sound = true

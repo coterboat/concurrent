@@ -368,3 +368,35 @@ static func finish_draft(w: Types.World, map: Types.MapDef, seat_count: int) -> 
 		var ts: Types.TerritoryState = w.get_territory(str(t))
 		if ts.owner == Types.UNOCCUPIED:
 			w.set_hex(str(t), Income.NEUTRAL_ID, map.neutral_leftover_armies)
+
+
+# ---------------------------------------------------------------- a posting's fixed start (v2.7)
+## A scenario war opens on round 1's reinforcements: no deal, no claiming, no deployment. Its start
+## names who holds what ({"lands": {land: {"owner", "armies", "garrison"}}, "capitals": {pid: land}});
+## a land it leaves out is nobody's, and "neutral" may hold lands at any seat count.
+
+static func scenario_world(map: Types.MapDef, seats: Array, start: Dictionary) -> Types.World:
+	var w: Types.World = Types.World.empty_from_map(map)
+	w.round = 1
+	for seat in seats:
+		var sid: String = str(seat.get("id", ""))
+		w.players[sid] = make_player(sid, str(seat.get("name", sid.capitalize())), seat_color(sid))
+	var lands: Dictionary = start.get("lands", {}) if typeof(start.get("lands")) == TYPE_DICTIONARY else {}
+	var ids: Array = lands.keys()
+	ids.sort()
+	for t in ids:
+		var raw: Variant = lands[t]
+		if map.get_territory(str(t)) == null or typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var owner: String = str(raw.get("owner", ""))
+		if owner == Income.NEUTRAL_ID and not w.players.has(owner):
+			w.players[Income.NEUTRAL_ID] = make_player(Income.NEUTRAL_ID, "Neutral", "#6b6560")
+		if not w.players.has(owner):
+			continue ## a land held by nobody at the table stays empty
+		w.set_hex(str(t), owner, int(raw.get("armies", 1)), int(raw.get("garrison", 0)))
+	## the crowns stand where the posting puts them (a seat it doesn't name one for picks its own),
+	## and every commander starts with Fortune's one favour, as after any deployment
+	var crowns: Dictionary = start.get("capitals", {}) if typeof(start.get("capitals")) == TYPE_DICTIONARY else {}
+	Capitals.found(w, map, crowns)
+	Fortune.found(w, map)
+	return w

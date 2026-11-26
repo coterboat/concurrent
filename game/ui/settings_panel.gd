@@ -2,6 +2,7 @@
 extends Control
 
 const Style := preload("res://game/core/style.gd")
+const Confirm := preload("res://game/ui/confirm.gd")
 
 signal closed
 
@@ -13,10 +14,7 @@ var _done: Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
-	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	add_child(dim)
+	add_child(Confirm.backdrop()) ## v2.7: the screen behind goes soft and dark, as under every question
 	var c := CenterContainer.new()
 	c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(c)
@@ -59,6 +57,10 @@ func _ready() -> void:
 	outer.add_child(done)
 	resized.connect(_fit)
 	_fit.call_deferred()
+	## v2.7: it arrives as the game's questions do, in an eighth of a second (at once with Films set to stills)
+	if str(Settings.get_value("motion", "all")) != "off":
+		p.modulate.a = 0.0
+		p.create_tween().tween_property(p, "modulate:a", 1.0, 0.12)
 
 
 func _fit() -> void:

@@ -18,6 +18,7 @@ const Validate := preload("res://engine/validate.gd")
 const Combat := preload("res://engine/combat.gd")
 const Cards := preload("res://engine/cards.gd")
 const Setup := preload("res://engine/setup.gd")
+const Victory := preload("res://engine/victory.gd")
 
 ## Personality knobs.
 ##   p_win      capture chance it wants before committing
@@ -28,23 +29,37 @@ const Setup := preload("res://engine/setup.gd")
 ##   region     weight on completing / breaking regions
 ##   hunt       extra appetite for the score leader
 ##   read       how well it predicts enemy reinforcements (0..1)
+##   spite      v2.7: how far a grudge turns it (0 = never; the heat is engine/story.gd's)
 const PROFILES := {
-	"recruit": {"p_win": 0.55, "attacks": 2, "caution": 0.12, "noise": 0.45, "surge": false, "region": 0.6, "hunt": 0.0, "read": 0.0, "stance": "hold"},
-	"veteran": {"p_win": 0.68, "attacks": 4, "caution": 0.3, "noise": 0.2, "surge": true, "region": 1.0, "hunt": 0.15, "read": 0.6, "stance": "judgment"},
-	"general": {"p_win": 0.68, "attacks": 8, "caution": 0.3, "noise": 0.06, "surge": true, "region": 1.25, "hunt": 0.3, "read": 1.0, "search": true, "stance": "judgment"},
+	"recruit": {"p_win": 0.55, "attacks": 2, "caution": 0.12, "noise": 0.45, "surge": false, "region": 0.6, "hunt": 0.0, "read": 0.0, "stance": "hold", "spite": 0.6},
+	"veteran": {"p_win": 0.68, "attacks": 4, "caution": 0.3, "noise": 0.2, "surge": true, "region": 1.0, "hunt": 0.15, "read": 0.6, "stance": "judgment", "spite": 0.5},
+	"general": {"p_win": 0.68, "attacks": 8, "caution": 0.3, "noise": 0.06, "surge": true, "region": 1.25, "hunt": 0.3, "read": 1.0, "search": true, "stance": "judgment", "spite": 0.4},
 }
 
 ## Named commanders: a base level plus a lean.
 const COMMANDERS := {
-	"varek": {"name": "Grand Marshal Varek", "level": "general", "lean": {}, "blurb": "Old, patient, never wastes a man. Falls back when it's hopeless."},
-	"ysolde": {"name": "Viceroy Ysolde", "level": "general", "lean": {"caution": 0.6, "p_win": 0.78, "stance": "bold"}, "blurb": "Holds what she takes. Throws in every reserve."},
+	"varek": {"name": "Grand Marshal Varek", "level": "general", "lean": {"spite": 0.25}, "blurb": "Old, patient, never wastes a man. Falls back when it's hopeless."},
+	"ysolde": {"name": "Viceroy Ysolde", "level": "general", "lean": {"caution": 0.6, "p_win": 0.78, "stance": "bold", "spite": 0.8}, "blurb": "Holds what she takes. Throws in every reserve."},
 	"imre": {"name": "Admiral Imre", "level": "general", "lean": {"region": 1.6, "hunt": 0.5}, "blurb": "Goes for bonuses and the leader's throat."},
-	"hask": {"name": "Commodore Hask", "level": "veteran", "lean": {"p_win": 0.6, "attacks": 6, "caution": 0.15, "stance": "bold"}, "blurb": "Attacks everything. Never retreats. Leaves the door open."},
-	"quill": {"name": "Governor Quill", "level": "veteran", "lean": {"region": 1.5, "attacks": 3, "stance": "careful"}, "blurb": "Counts coin. Cuts his losses the moment a battle turns."},
-	"oren": {"name": "Captain Oren", "level": "recruit", "lean": {"p_win": 0.5, "attacks": 3}, "blurb": "Young, brave, and never knows when to quit."},
+	"hask": {"name": "Commodore Hask", "level": "veteran", "lean": {"p_win": 0.6, "attacks": 6, "caution": 0.15, "stance": "bold", "spite": 1.0}, "blurb": "Attacks everything. Never retreats. Leaves the door open."},
+	"quill": {"name": "Governor Quill", "level": "veteran", "lean": {"region": 1.5, "attacks": 3, "stance": "careful", "spite": 0.3}, "blurb": "Counts coin. Cuts his losses the moment a battle turns."},
+	"oren": {"name": "Captain Oren", "level": "recruit", "lean": {"p_win": 0.5, "attacks": 3, "spite": 0.8}, "blurb": "Young, brave, and never knows when to quit."},
 }
 
 const ARMY_COST := 0.11
+
+## v2.7 (rules 24): what the commanders aim at besides points
+const GRUDGE_CAP := 3.0 ## heat past this turns him no further (a capital taken, these two rounds)
+
+const GRUDGE_LOOK := 0.15 ## the look-ahead's weight on the harm done to him, per point of his, at a full grudge
+const ORDER_LAND := 1.2 ## a land his sealed order wants, and more the nearer it is to done
+const ORDER_NEAR := 2.5
+const ORDER_DONE := 9.0 ## the land that completes it: the war
+const ORDER_BLOCK := 6.0 ## a land that breaks a rival's claim, revealed
+const CROWN_LAND := 2.5 ## a crown in a Capital war, and more for every crown he holds already
+const CROWN_MORE := 1.5
+const CROWN_WIN := 12.0 ## the crown that makes his count: the war
+const CROWN_BLOCK := 5.0 ## a crown held by a rival one short of his count
 
 
 static func profile_for(spec: String) -> Dictionary:
@@ -129,12 +144,111 @@ static func plan(world: Types.World, map: Types.MapDef, pid: String, rng: RefCou
 	if not map.surges and bool(prof.get("surge", false)):
 		prof = prof.duplicate()
 		prof["surge"] = false ## v1.8: a war played without surges
+	prof = aims(world, map, pid, prof)
 	var s: Types.Sheet
 	if bool(prof.get("search", false)):
 		s = _search(world, map, pid, rng, prof)
 	else:
 		s = _heuristic(world, map, pid, rng, prof)
 	return stamp(s, prof)
+
+
+static func aims(world: Types.World, map: Types.MapDef, pid: String, prof: Dictionary) -> Dictionary:
+	## v2.7: what a commander is after this round besides points, read once and carried in his profile:
+	##   "spite_on", "spite_k"  the rival he holds his hottest grudge against, and how far it turns him (from
+	##                          the "grudge" heat the session hands in: engine/story.gd)
+	##   "want", "want_go"      {land: value} the lands his sealed order wants ("want_any": any land will do),
+	##                          and how many he still needs
+	##   "block", "block_any"   the lands that would break a rival's claim, revealed
+	##   "allies"               the commanders his pact leaves be, while the pact's enemy stands
+	## Under rules 23 or older, nothing: those wars plan exactly as before.
+	if map.rules < 24:
+		return prof
+	var p: Dictionary = prof
+	## the grudge he holds hottest, within reason: fully against a rival who stands as high as he does,
+	## fading to nothing against one beneath him (Victory MEASURES g_floor, g_span: revenge is not piling on the weak)
+	var heat: Dictionary = prof.get("grudge", {})
+	if not heat.is_empty():
+		var foe := ""
+		var hot := 0.0
+		var keys: Array = heat.keys()
+		keys.sort()
+		for o in keys:
+			if float(heat[o]) > hot and world.players.has(o) and (world.players[o] as Types.PlayerState).alive:
+				hot = float(heat[o])
+				foe = str(o)
+		if foe != "":
+			var mine_s: float = maxf(1.0, float(Income.score_of(world, map, pid)))
+			var standing: float = clampf((float(Income.score_of(world, map, foe)) / mine_s - Victory.k("g_floor")) / Victory.k("g_span"), 0.0, 1.0)
+			var lean: float = float(prof.get("spite", 0.3)) * Victory.k("g_k") * minf(hot, GRUDGE_CAP) / GRUDGE_CAP * standing
+			if lean > 0.0:
+				p = p.duplicate()
+				p["spite_on"] = foe
+				p["spite_k"] = lean
+	if Victory.orders_war(map) and not Victory.order_of(world, pid).is_empty() and not Victory.complete(world, map, pid):
+		p = p.duplicate()
+		var pr: Dictionary = Victory.progress(world, map, pid)
+		var frac: float = float(pr["done"]) / float(maxi(1, int(pr["of"])))
+		var go: int = int(pr["of"]) - int(pr["done"])
+		var kind: String = str(Victory.order_of(world, pid).get("kind", ""))
+		var each: float = (ORDER_LAND + ORDER_NEAR * frac) * Victory.k("w_" + kind)
+		if kind == "lands":
+			p["want_any"] = each
+			p["want_go"] = go
+		else:
+			var want := {}
+			var lands: Dictionary = Victory.wanted(world, map, pid)
+			for t in lands.keys():
+				want[t] = each * float(lands[t])
+			p["want"] = want
+			p["want_go"] = go
+	if Victory.orders_war(map):
+		## a rival's claim, revealed: the lands that would break it
+		var block := {}
+		var block_any: Array = []
+		for o in Victory.claimants(world):
+			if o == pid:
+				continue
+			if str(Victory.order_of(world, o).get("kind", "")) == "lands":
+				block_any.append(o)
+			for t in Victory.lands_of(world, map, o):
+				if world.get_territory(str(t)).owner == o:
+					block[str(t)] = ORDER_BLOCK
+		if not block.is_empty() or not block_any.is_empty():
+			if p == prof:
+				p = p.duplicate()
+			p["block"] = block
+			p["block_any"] = block_any
+	var allies: Array = allies_of(world, map, pid)
+	if not allies.is_empty():
+		if p == prof:
+			p = p.duplicate()
+		p["allies"] = allies
+	return p
+
+
+static func allies_of(world: Types.World, map: Types.MapDef, pid: String) -> Array:
+	## v2.7 a posting's coalition: the AI seats that share a pact with pid, while anyone outside it stands
+	var out: Array = []
+	if map.pacts.is_empty():
+		return out
+	var living: Array = Array(MapLib.living_player_ids(world))
+	for pact in map.pacts:
+		var members: Array = []
+		for m in pact:
+			members.append(str(m))
+		if not members.has(pid):
+			continue
+		var enemy := false
+		for o in living:
+			if not members.has(o):
+				enemy = true
+		if not enemy:
+			continue
+		for m in members:
+			if m != pid and living.has(m) and not out.has(m):
+				out.append(m)
+	return out
 
 
 static func stamp(sheet: Types.Sheet, prof: Dictionary) -> Types.Sheet:
@@ -191,7 +305,10 @@ static func _search(world: Types.World, map: Types.MapDef, pid: String, rng: Ref
 		var guess: Array = []
 		for o in foes:
 			var style: String = ["veteran", "hask", "ysolde"][k % 3]
-			guess.append(stamp(_heuristic(world, map, o, rng, profile_for(style)), profile_for(style)))
+			var gp: Dictionary = profile_for(style)
+			if not map.pacts.is_empty():
+				gp["allies"] = allies_of(world, map, o) ## (a partner is expected to keep the pact)
+			guess.append(stamp(_heuristic(world, map, o, rng, gp), gp))
 		scenarios.append(guess)
 	var best: Types.Sheet = drafts[0]
 	var best_v := -1.0e9
@@ -206,17 +323,40 @@ static func _search(world: Types.World, map: Types.MapDef, pid: String, rng: Ref
 				if not res["errors"].is_empty():
 					total -= 1000.0
 					continue
-				total += _position_value(res["world"], map, pid)
+				total += _position_value(res["world"], map, pid, prof)
 		if total > best_v:
 			best_v = total
 			best = sheet
 	return best
 
 
-static func _position_value(w: Types.World, map: Types.MapDef, pid: String) -> float:
+static func _position_value(w: Types.World, map: Types.MapDef, pid: String, prof: Dictionary = {}) -> float:
 	var ps: Types.PlayerState = w.players.get(pid, null)
 	if ps == null or not ps.alive:
 		return -200.0
+	## v2.7: a war won the table's own way is won; and the way there counts as the points do
+	var aim := 0.0
+	if Victory.capital_war(map):
+		var mine_c: int = Victory.crowns_held(w, pid)
+		var need: int = Victory.crowns_needed(w)
+		if mine_c >= need:
+			## a claim held a round is the war; a fresh one is nearly
+			return 500.0 if ps.claim > 0 and ps.claim < w.round - 1 else 300.0
+		var most_c := 0
+		for o in MapLib.living_player_ids(w):
+			if o != pid:
+				most_c = maxi(most_c, Victory.crowns_held(w, o))
+		aim = 3.0 * float(mine_c) - 2.0 * float(most_c) - (6.0 if most_c >= need - 1 else 0.0) - (120.0 if most_c >= need else 0.0)
+	if str(prof.get("spite_on", "")) != "":
+		## his grudge: the harm done to the one he holds it against counts too
+		aim -= GRUDGE_LOOK * float(prof.get("spite_k", 0.0)) * float(Income.score_of(w, map, str(prof["spite_on"])))
+	if Victory.orders_war(map) and not ps.order.is_empty():
+		if Victory.complete(w, map, pid):
+			return 500.0 if ps.claim > 0 and ps.claim < w.round - 1 else 300.0
+		aim = 1.6 * float(Victory.progress(w, map, pid)["done"])
+		for o in Victory.claimants(w):
+			if o != pid and Victory.complete(w, map, o):
+				aim -= 120.0 ## a rival's claim still stands
 	var left: int = Setup.rounds_for(map) - w.round + 1 ## rounds still to play
 	var my: float = float(Income.score_of(w, map, pid))
 	var best_other := 0.0
@@ -237,7 +377,7 @@ static func _position_value(w: Types.World, map: Types.MapDef, pid: String) -> f
 	var horizon: float = float(mini(left, 3))
 	var v: float = my + horizon * 0.35 * float(Income.income_of(w, map, pid)) + 0.1 * armies
 	v -= 0.55 * best_other + horizon * 0.15 * other_income
-	return v
+	return v + aim
 
 
 static func _heuristic(world: Types.World, map: Types.MapDef, pid: String, rng: RefCounted, prof: Dictionary) -> Types.Sheet:
@@ -278,6 +418,11 @@ static func _endgame(world: Types.World, map: Types.MapDef, prof: Dictionary) ->
 		return prof
 	var left: int = Setup.rounds_for(map) - world.round
 	var p: Dictionary = prof.duplicate()
+	var go: int = int(prof.get("want_go", 0))
+	if go > 0 and go <= 2:
+		## v2.7: an order nearly done is worth more than the men it costs
+		p["caution"] = float(p.get("caution", 0.3)) * 0.6
+		p["p_win"] = float(p.get("p_win", 0.7)) - 0.05
 	if left <= 0:
 		p["caution"] = 0.0
 		p["p_win"] = minf(float(p.get("p_win", 0.7)), 0.45)
@@ -379,7 +524,7 @@ class Planner extends RefCounted:
 		return w.get_territory(t).owner
 
 	func is_foe(o: String) -> bool:
-		return o != pid and o != Types.UNOCCUPIED and o != Income.NEUTRAL_ID
+		return o != pid and o != Types.UNOCCUPIED and o != Income.NEUTRAL_ID and not (prof.get("allies", []) as Array).has(o)
 
 	# ---- strength bookkeeping
 
@@ -449,6 +594,13 @@ class Planner extends RefCounted:
 		if MapLib.capital_of(w, map, pid) == t:
 			## v1.8: the treasury, and the half of our hand a captor would carry off
 			v += 2.5 + 0.35 * float(w.players[pid].cards.size())
+		if map.rules >= 24:
+			if MapLib.crown_war(map) and MapLib.crown_of(w, t) != "":
+				## v2.7: every crown we hold counts toward the war, ours or taken
+				v += 2.5 + CROWN_MORE * float(MapLib.crowns_held(w, pid))
+			var want_go: int = int(prof.get("want_go", 0))
+			if want_go > 0 and Victory.lands_of(w, map, pid).has(t):
+				v += 1.0 + (2.0 if want_go <= 2 else 0.0) ## a land our order needs us to keep
 		return v
 
 	func loss_risk(t: String, defense: int) -> float:
@@ -553,6 +705,11 @@ class Planner extends RefCounted:
 				v += 2.5 + 0.5 * float(w.players[o].cards.size())
 			if o == leader:
 				v *= 1.0 + float(prof.get("hunt", 0.0))
+			## v2.7: his hottest grudge, within reason (aims() weighs it): he leans toward whoever hurt him most
+			if o == str(prof.get("spite_on", "")):
+				v *= 1.0 + float(prof.get("spite_k", 0.0))
+		if map.rules >= 24:
+			v += _aim_value(e, o, with_targets)
 		if map.cards and attacks.is_empty():
 			v += 0.7 ## the first capture of the round draws a card
 		if map.supply:
@@ -561,6 +718,40 @@ class Planner extends RefCounted:
 			v += _supply_swing(e, o) * float(prof.get("read", 0.5))
 		var jitter: float = float(prof.get("noise", 0.1)) * (float(rng.roll_int(0, 1000)) / 1000.0 - 0.5) * 2.0
 		return v * (1.0 + jitter)
+
+	func _aim_value(e: String, o: String, with_targets: Dictionary) -> float:
+		## v2.7: what taking e does for the war's own way to win: the crowns, his sealed order
+		var v := 0.0
+		if MapLib.crown_war(map) and MapLib.crown_of(w, e) != "":
+			var mine_c: int = MapLib.crowns_held(w, pid)
+			var need: int = Victory.crowns_needed(w)
+			for t in with_targets.keys():
+				if MapLib.crown_of(w, str(t)) != "":
+					mine_c += 1 ## crowns he is already going for this round
+			v += CROWN_LAND + CROWN_MORE * float(mine_c)
+			if mine_c + 1 >= need:
+				v += CROWN_WIN
+			if o != Types.UNOCCUPIED and o != pid and MapLib.crowns_held(w, o) >= need - 1:
+				v += CROWN_BLOCK
+				if w.players.has(o) and (w.players[o] as Types.PlayerState).claim > 0:
+					v += CROWN_BLOCK * 2.0 ## his claim stands: this round is the last to break it
+		if (prof.get("block", {}) as Dictionary).has(e):
+			v += float(prof["block"][e])
+		elif (prof.get("block_any", []) as Array).has(o):
+			v += ORDER_BLOCK * 0.4 ## a claim to so many lands: any land of his breaks it
+		var go: int = int(prof.get("want_go", 0))
+		if go > 0:
+			var want: Dictionary = prof.get("want", {})
+			var each: float = float(want.get(e, prof.get("want_any", 0.0)))
+			if each > 0.0:
+				var already := 0
+				for t in with_targets.keys():
+					if want.has(t) or prof.has("want_any"):
+						already += 1
+				v += each
+				if go - already <= 1:
+					v += ORDER_DONE
+		return v
 
 	func _supply_swing(e: String, o: String) -> float:
 		## v1.7 supply maps: what taking e does to the roads home. A conquest that joins
@@ -603,9 +794,10 @@ class Planner extends RefCounted:
 
 	func _targets() -> Array:
 		var out := {}
+		var allies: Array = prof.get("allies", [])
 		for t in mine():
 			for n in MapLib.neighbors(map, t):
-				if owner_of(n) != pid and not targeted.has(n):
+				if owner_of(n) != pid and not targeted.has(n) and not allies.has(owner_of(n)):
 					out[n] = true
 		var keys: Array = out.keys()
 		keys.sort()
@@ -989,3 +1181,76 @@ static func _draft_rank(world: Types.World, map: Types.MapDef, pid: String, rng:
 		out.append([v, t])
 	out.sort_custom(func(a, b): return float(a[0]) > float(b[0]) or (float(a[0]) == float(b[0]) and str(a[1]) < str(b[1])))
 	return out
+
+
+# ---------------------------------------------------------------- a posting's staged orders (v2.7)
+
+static func staged(world: Types.World, map: Types.MapDef, pid: String, spec: Dictionary, prof: Dictionary) -> Types.Sheet:
+	## A lesson's round, staged (config["scenario"]["script"]): the sheet an AI seat seals that round in
+	## place of its own plan. spec: {"place": {land: n}, "attacks": [{"from", "to", "n", "surge"?, "stance"?}]}.
+	## "n" missing or 0: everyone who can march. Made legal as its own plans are: recruits past what it has
+	## or a land can take are not placed, an attack is cut to the men who can go, and one that can't go at
+	## all (a land no longer his, a target that is now his, no men to send) is dropped. Recruits the stage
+	## doesn't place are left unplaced, so a land meant to stand empty does.
+	var sheet := Types.Sheet.new()
+	sheet.player_id = pid
+	var ps: Types.PlayerState = world.players.get(pid, null)
+	if ps == null or not ps.alive or pid == Income.NEUTRAL_ID:
+		return sheet
+	var w: Types.World = world.clone()
+	var left: int = Income.income_of(w, map, pid)
+	var place: Dictionary = spec.get("place", {}) if typeof(spec.get("place")) == TYPE_DICTIONARY else {}
+	var keys: Array = place.keys()
+	keys.sort()
+	for t in keys:
+		var ts: Types.TerritoryState = w.get_territory(str(t))
+		if ts == null or ts.owner != pid or left <= 0:
+			continue
+		var n: int = mini(mini(int(place[t]), left), Income.cap_of(world, map, str(t)))
+		if n > 0:
+			sheet.placements[str(t)] = n
+			left -= n
+	Validate._apply_placements_to(w, map, sheet)
+	var sent := {}
+	var attacks: Array = spec.get("attacks", []) if typeof(spec.get("attacks")) == TYPE_ARRAY else []
+	for raw in attacks:
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var a: Dictionary = raw
+		var from: String = str(a.get("from", ""))
+		var to: String = str(a.get("to", ""))
+		var fs: Types.TerritoryState = w.get_territory(from)
+		var tt: Types.TerritoryState = w.get_territory(to)
+		if fs == null or tt == null or fs.owner != pid or tt.owner == pid or from == to or not map.is_adjacent(from, to):
+			continue
+		var can: int = Income.max_send(fs) - int(sent.get(from, 0))
+		var col: int = MapLib.column_cap(map, to)
+		if col > 0:
+			can = mini(can, col)
+		var n2: int = int(a.get("n", 0))
+		n2 = can if n2 <= 0 else mini(n2, can)
+		if n2 < 1:
+			continue
+		var p := Types.Packet.new()
+		p.from_id = from
+		p.to_id = to
+		p.strength = n2
+		p.stance = str(a.get("stance", prof.get("stance", "judgment")))
+		var on: String = str(a.get("surge", ""))
+		if on != "" and map.surges and on != from and map.is_adjacent(to, on):
+			p.surge_to = on
+			sheet.surges[to] = on
+		sent[from] = int(sent.get(from, 0)) + n2
+		sheet.packets.append(p)
+	sheet.fortune_auto = true ## its officers call on Fortune by doctrine, as any AI's
+	## (whatever still doesn't pass goes, from the last order back, then the placements)
+	while not sheet.packets.is_empty() and not Validate.validate_sheet(world, map, sheet).is_empty():
+		var gone: Types.Packet = sheet.packets.pop_back()
+		var still := false
+		for q in sheet.packets:
+			still = still or (q as Types.Packet).to_id == gone.to_id
+		if not still:
+			sheet.surges.erase(gone.to_id)
+	if not Validate.validate_sheet(world, map, sheet).is_empty():
+		sheet.placements = {}
+	return sheet

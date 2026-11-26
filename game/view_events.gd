@@ -137,7 +137,8 @@ static func apply(world: Types.World, event: Dictionary) -> void:
 			var ps: Types.PlayerState = world.players.get(str(event.get("playerId", "")), null)
 			if ps != null:
 				ps.alive = false
-				ps.capital = "" ## v1.12: no lands, no seat of government (the engine clears it silently)
+				if not event.has("crown"): ## v2.7: in a Capital war the crown stays where it was founded
+					ps.capital = "" ## v1.12: no lands, no seat of government (the engine clears it silently)
 		## v1.6: hands follow the report too, so the card counts along the top are always true
 		Types.EVENT_SET_CASHED:
 			var pc: Types.PlayerState = world.players.get(str(event.get("playerId", "")), null)
@@ -168,6 +169,16 @@ static func apply(world: Types.World, event: Dictionary) -> void:
 						pf.cards.remove_at(at)
 				if pt != null:
 					pt.cards.append(str(c))
+		Types.EVENT_CLAIMED, Types.EVENT_CLAIM_BROKEN:
+			## v2.7 a Capital war: a claim to the crowns made, or broken
+			var pk: Types.PlayerState = world.players.get(str(event.get("playerId", "")), null)
+			if pk != null:
+				pk.claim = int(event.get("round", 1)) if str(event.get("kind", "")) == Types.EVENT_CLAIMED else 0
+		Types.EVENT_ORDER_CHANGED:
+			## v2.7 Secret orders: a rival broken, or the order beneath it unsealed
+			var po: Types.PlayerState = world.players.get(str(event.get("playerId", "")), null)
+			if po != null:
+				po.order = (event.get("order", {}) as Dictionary).duplicate(true)
 		Types.EVENT_ENTRENCHED:
 			var ts: Types.TerritoryState = world.get_territory(str(event.get("terrId", "")))
 			if ts != null:

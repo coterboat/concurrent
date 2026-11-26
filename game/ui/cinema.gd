@@ -379,9 +379,13 @@ func _build_beats() -> Array:
 			break
 	if last_vac >= 0:
 		var sub2 := "Every commander marches at once. Attackers leave home."
+		## v2.7: the war's last round says so as its orders open
+		var final_round: bool = _pre != null and Moments.last_round(_pre.round, session.rounds_total(), session.conquest())
+		if final_round:
+			sub2 = "The last round. Only land counts when the smoke clears."
 		if not emptied.is_empty():
 			sub2 = "%s left completely empty!" % ", ".join(emptied)
-		out.append({"upto": last_vac, "caption": "Orders revealed — %d attack%s" % [count, "" if count == 1 else "s"], "sub": sub2, "sound": "reveal", "sound2": "march", "delay": 1.6, "reveal": true})
+		out.append({"upto": last_vac, "caption": ("The war's last orders — %d attack%s" if final_round else "Orders revealed — %d attack%s") % [count, "" if count == 1 else "s"], "sub": sub2, "sound": "reveal", "sound2": "march", "delay": 1.6, "reveal": true})
 		i = last_vac + 1
 	else:
 		out.append({"upto": i - 1, "caption": "Nobody attacks", "sub": "Every commander held this round.", "sound": "", "delay": 1.2})
@@ -604,7 +608,23 @@ func _build_beats() -> Array:
 				if not drawn.is_empty():
 					sub3 += " Cards drawn by %s." % ", ".join(drawn)
 				out.append({"upto": i, "caption": "The dust settles", "sub": sub3.strip_edges(), "sound": "round", "delay": 1.3, "dig": true})
+				out.append_array(_region_beats(i))
 		i += 1
+	return out
+
+
+func _region_beats(upto: int) -> Array:
+	## v2.7: a region whole under one flag as the round ends is a moment of its own (it used to pass
+	## without a word unless it was yours): its lands lit, what it pays, and the flag's snap
+	var out: Array = []
+	if _pre == null or session.world == null or session.winner != "":
+		return out
+	for rw in Moments.regions_won(_pre, session.world, session.map):
+		var r: String = str(rw["region"])
+		var members: Array = Array(MapLib.region_members(session.map, r))
+		out.append({"upto": upto, "caption": "%s all of %s" % [Style.says(_name(str(rw["pid"])), "holds"), str(session.map.region_names.get(r, r))],
+			"sub": "+%d recruits every round, until somebody breaks it." % int(session.map.region_bonus.get(r, 0)),
+			"sound": "banner", "delay": 2.2, "focus": members, "region_won": str(rw["pid"]), "region": r})
 	return out
 
 
@@ -730,6 +750,9 @@ func _show(b: Dictionary) -> void:
 		for e in _events:
 			if str(e["kind"]) == Types.EVENT_ENTRENCHED:
 				board.pulse_token(str(e["terrId"]), 0.7)
+	if b.has("region_won"):
+		for f in focus:
+			board.pulse_token(str(f), 1.0) ## v2.7: every land of the region answers
 	shown.emit()
 
 

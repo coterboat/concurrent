@@ -54,6 +54,11 @@ func _run() -> void:
 	## called every run from the export "the project")
 	print("WALK step %d in %s (%s, %s)" % [_step, udir, RenderingServer.get_current_rendering_method(), "the exported pack" if ProjectSettings.globalize_path("res://").is_empty() else "the project"])
 	st = root.get_node("Settings")
+	## v2.7: the walk is silent (add `sound` after the step to hear it). It turns only the music down, as a
+	## player might, and its effects, voices and tent played at a fresh install's volumes over whatever
+	## Alex had on. The master bus is muted, not the volumes: the settings it checks are the player's
+	if not OS.get_cmdline_user_args().has("sound"):
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 	change_scene_to_file("res://game/main.tscn")
 	await _frames(40)
 	main = current_scene
@@ -104,13 +109,13 @@ func _first_launch() -> void:
 	await _quit_to_title()
 	ok(_button(main.current, "Continue") != null and _button(main.current, "Continue").text.contains("Isthmus"),
 		"the tutorial is saved and offered on the title (%s)" % (_button(main.current, "Continue").text if _button(main.current, "Continue") else "no Continue"))
-	## the war the readme suggests: New Game, the setup's defaults, Begin
-	await _click(_button(main.current, "New Game"))
+	## the war the readme suggests: New War (v2.7: New Game before), the setup's defaults, Begin
+	await _click(_button(main.current, "New War"))
 	await _frames(10)
 	var setup: Control = main.current
 	var seats: Array = setup.seats.map(func(x): return str(x["name"]))
 	ok(str(setup.map_path).ends_with("known24.json") and seats.size() == 3 and seats.has("Captain Oren") and seats.has("Governor Quill") and str(setup.length) == "standard",
-		"New Game opens on the readme's first war: the Known World, Standard, against %s" % ", ".join(seats.slice(1)))
+		"New War opens on the readme's first war: the Known World, Standard, against %s" % ", ".join(seats.slice(1)))
 	await _click(setup.begin_button)
 	await _frames(10)
 	var go: Button = _button(main, "Start the new war")
@@ -118,7 +123,7 @@ func _first_launch() -> void:
 	await _click(go)
 	await _frames(10)
 	gs = main.current
-	ok(s.map != null and s.map.id == "known24" and str(s.config.get("preset", "")) == "standard" and s.map.rules == 23,
+	ok(s.map != null and s.map.id == "known24" and str(s.config.get("preset", "")) == "standard" and s.map.rules >= 23,
 		"the war begins on the Known World, Standard, rules %d" % (s.map.rules if s.map else -1))
 	var built: bool = await _land_built()
 	ok(built and gs.land_board.active(), "the board stands on the land (a fresh install's default)")

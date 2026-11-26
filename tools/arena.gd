@@ -5,10 +5,11 @@ extends SceneTree
 const Types := preload("res://engine/types.gd")
 const Autoplay := preload("res://engine/autoplay.gd")
 const Setup := preload("res://engine/setup.gd")
+const MapLib := preload("res://engine/map.gd")
 
 
 func _initialize() -> void:
-	var args := {"map": "known24", "n": "30", "seats": "general,veteran,recruit", "rounds": "0", "seed": "1000", "battle": "volleys", "moves": "1", "wild": "0", "scramble": "1", "deal": "random", "dig": "3", "rules": "23", "first": "0", "line": "5", "supply": "map", "traits": "map", "capitals": "1", "fortune": "1", "levee": "map", "fbar": "0", "ffloor": "0", "frebate": "0"}
+	var args := {"map": "known24", "n": "30", "seats": "general,veteran,recruit", "rounds": "0", "seed": "1000", "battle": "volleys", "moves": "1", "wild": "0", "scramble": "1", "deal": "random", "dig": "3", "rules": "24", "victory": "domination", "first": "0", "line": "5", "supply": "map", "traits": "map", "capitals": "1", "fortune": "1", "levee": "map", "fbar": "0", "ffloor": "0", "frebate": "0"}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		if kv.size() == 2:
@@ -19,6 +20,12 @@ func _initialize() -> void:
 	load("res://engine/fortune.gd").tune_bar = int(args["fbar"])
 	load("res://engine/fortune.gd").tune_floor = int(args["ffloor"])
 	load("res://engine/fortune.gd").tune_rebate = int(args["frebate"])
+	## v2.7: try other measures for the ways to win on the same seeds: vt=lands:0.3,road:0.12,hold:0
+	if args.has("vt"):
+		for pair in str(args["vt"]).split(","):
+			var kv2: PackedStringArray = pair.split(":")
+			if kv2.size() == 2:
+				load("res://engine/victory.gd").tune[kv2[0]] = float(kv2[1])
 	var n: int = int(args["n"])
 	var wins := {}
 	var rounds_total := 0
@@ -48,6 +55,15 @@ func _initialize() -> void:
 	var ms := 0.0
 	var lengths: Array = []
 	var fp: Array = [] ## v1.11: the determinism fingerprint
+	## v2.7: how each war was decided and when, who sat where, and (Secret orders) which orders were dealt and done
+	var hows := {} ## how -> [the round each such war ended on]
+	var late := 0 ## decided other than on points, in the last third of the war
+	var first_third := 0 ## ...and in the first third
+	var seat_wins := {}
+	var dealt := {} ## order kind -> times dealt
+	var done_kind := {} ## order kind -> wars won by completing it
+	var claims := 0 ## v2.7 a Capital war: claims to the crowns made...
+	var broken := 0 ## ...and broken before they could be held
 	for i in n:
 		var map: Types.MapDef = Types.MapDef.from_file("res://maps/%s.json" % args["map"])
 		map.battle = str(args["battle"])
@@ -62,6 +78,7 @@ func _initialize() -> void:
 		## so a rule can be measured against the very same seeds without a second map file.
 		map.capitals = str(args["capitals"]) == "1" ## v1.8 (new games default on)
 		map.fortune = str(args["fortune"]) == "1"
+		map.victory = str(args["victory"]) ## v2.7: domination | capitals | orders
 		if str(args["levee"]) != "map":
 			map.levee = int(args["levee"])
 		if str(args["supply"]) != "map":
@@ -123,6 +140,26 @@ func _initialize() -> void:
 				close += 1
 		ms += float(r["planMs"])
 		fp.append("%s|%s|%s" % [str(r["winner"]), int(r["roundsPlayed"]), str(fin)])
+		var how: String = str((r["rounds"][-1] as Dictionary).get("how", "")) if not (r["rounds"] as Array).is_empty() else ""
+		if how == "":
+			how = "points" if not r["early"] else ("conquest" if MapLib.living_player_ids(r["world"]).size() <= 1 else "domination")
+		hows[how] = (hows.get(how, []) as Array) + [int(r["roundsPlayed"])]
+		var third: int = int(ceil(Setup.rounds_for(map) / 3.0))
+		if how != "points" and int(r["roundsPlayed"]) > Setup.rounds_for(map) - third:
+			late += 1
+		if how != "points" and int(r["roundsPlayed"]) <= third:
+			first_third += 1
+		seat_wins[str(r["winner"])] = int(seat_wins.get(str(r["winner"]), 0)) + 1
+		for rd in r["rounds"]:
+			claims += int(rd.get("claims", 0))
+			broken += int(rd.get("broken", 0))
+		var start_players: Dictionary = (r["setup"] as Dictionary).get("players", {})
+		for pid in start_players.keys():
+			var kind: String = str(((start_players[pid] as Dictionary).get("order", {}) as Dictionary).get("kind", ""))
+			if kind != "":
+				dealt[kind] = int(dealt.get(kind, 0)) + 1
+				if how == "orders" and str(pid) == str(r["winner"]):
+					done_kind[kind] = int(done_kind.get(kind, 0)) + 1
 	lengths.sort()
 	print("map=%s seats=%s n=%s" % [args["map"], args["seats"], n])
 	## v1.11: every war's winner, length and final scores, hashed: the same on any machine, or the
@@ -130,6 +167,28 @@ func _initialize() -> void:
 	print("  fingerprint %s" % "\n".join(fp).md5_text().left(12))
 	print("  wins        %s" % wins)
 	print("  rounds      mean %.1f  median %s  domination %s/%s (before the last round %s)" % [float(rounds_total) / n, lengths[n / 2], early, n, before_last])
+	## v2.7: how the wars were decided (each with the median round it ended on), and when
+	var how_bits: Array = []
+	var how_keys: Array = hows.keys()
+	how_keys.sort()
+	for h in how_keys:
+		var at: Array = hows[h]
+		at.sort()
+		how_bits.append("%s %d (median round %d)" % [h, at.size(), int(at[at.size() / 2])])
+	print("  decided     victory=%s: %s; other than on points: %d in the last third of the war, %d in the first" % [args["victory"], ", ".join(how_bits), late, first_third])
+	var seat_bits: Array = []
+	for k in brains.size():
+		seat_bits.append("%s %d" % [Setup.SEAT_IDS[k], int(seat_wins.get(Setup.SEAT_IDS[k], 0))])
+	print("  seats       %s" % ", ".join(seat_bits))
+	if not dealt.is_empty():
+		var kind_bits: Array = []
+		var kinds: Array = dealt.keys()
+		kinds.sort()
+		for k in kinds:
+			kind_bits.append("%s %d of %d (%d%%)" % [k, int(done_kind.get(k, 0)), int(dealt[k]), int(100.0 * int(done_kind.get(k, 0)) / maxf(1.0, float(dealt[k])))])
+		print("  orders      completed, of those dealt: %s" % ", ".join(kind_bits))
+	if str(args["victory"]) != "domination":
+		print("  claims      %.2f a game, %.2f of them broken before they could be held" % [float(claims) / n, float(broken) / n])
 	print("  walk-ins    %.2f per game" % (float(walks) / n))
 	## Not a reading on the combat rule. These are the even fights the commanders happened to
 	## end up in, and which fights those are is chosen by the AI, not by the dice: the band

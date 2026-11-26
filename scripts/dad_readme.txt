@@ -14,16 +14,29 @@ STARTING IT
 3. The first time, Windows may say "Windows protected your PC" (the game isn't signed by
    a big company). Click "More info", then "Run anyway". It only asks once.
 
-4. On the title screen, click "First time? Play the Tutorial". The advisor walks you
-   through a short war against Captain Oren, one idea a round.
+4. On the title screen, click "First time? Play the Tutorial". It's a short war of five
+   rounds against Captain Oren, the same every time. The advisor teaches one idea a round,
+   and stops you before you leave a land open to him.
 
-5. Then "New Game". The Known World against Captain Oren and Governor Quill is a good
-   first war.
+5. Then "New War". The Known World against Captain Oren and Governor Quill is a good
+   first war (8 rounds). It opens with everyone claiming lands in turn: the first land you
+   claim is your capital. Stuck on a round? "Advisor's plan" drafts the whole round for you.
+
+
+AFTER YOUR FIRST WAR
+
+  The Marshal's Road (on the title) ... ten wars, each with its own task and three medals.
+  Capital War and Secret Orders ....... other ways to win: Rules, on the New War screen.
+  The High Passes ..................... a mountain map, best for two.
+  Service Record (on the title) ....... your rank, medals, and score against each rival.
+
+  Knocked out early? The game asks: watch the rest, see how it ends, or start a new war.
 
 
 HANDY KEYS
 
   Space ........ roll your dice in a battle, and move on
+  Enter ........ answer a question with the lit choice
   Esc .......... close a menu, or skip the rest of the battles
   F11 .......... full screen
   L ............ the map as 3D land, or as a flat chart

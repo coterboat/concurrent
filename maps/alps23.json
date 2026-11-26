@@ -1,0 +1,304 @@
+{
+ "id": "alps23",
+ "name": "The High Passes",
+ "cards": true,
+ "pools": {
+  "2": 26,
+  "3": 22,
+  "4": 18
+ },
+ "minPlayers": 2,
+ "maxPlayers": 4,
+ "blurb": "Four valleys under a roof of snow, and every way up takes six men at a time.",
+ "rounds": 10,
+ "startingPool": 26,
+ "dealEach": 5,
+ "pinNeutral": "hospice",
+ "neutralArmies": 5,
+ "neutralLeftover": true,
+ "neutralLeftoverArmies": 2,
+ "supply": true,
+ "fortBonus": 1,
+ "passCap": 6,
+ "regionNames": {
+  "roof": "The Roof",
+  "larchwald": "Larchwald",
+  "hornvale": "Hornvale",
+  "vinelands": "Vinelands",
+  "edelmoor": "Edelmoor"
+ },
+ "regionBonus": {
+  "roof": 2,
+  "larchwald": 3,
+  "hornvale": 3,
+  "vinelands": 3,
+  "edelmoor": 3
+ },
+ "regionTerrain": {
+  "roof": "snow",
+  "larchwald": "forest",
+  "hornvale": "mountain",
+  "vinelands": "grass",
+  "edelmoor": "moor"
+ },
+ "regionColors": {
+  "roof": "#b9c9d8",
+  "larchwald": "#5f8a55",
+  "hornvale": "#8b8fa0",
+  "vinelands": "#c9a85a",
+  "edelmoor": "#9a7aa8"
+ },
+ "territories": {
+  "amberfield": {
+   "name": "Amberfield",
+   "region": "vinelands",
+   "adjacent": [
+    "swanmere",
+    "vinestair",
+    "willowford"
+   ]
+  },
+  "bellmere": {
+   "name": "Bellmere",
+   "region": "larchwald",
+   "adjacent": [
+    "greywater",
+    "hawkstair",
+    "larchholm",
+    "stonegarde"
+   ]
+  },
+  "coldspring": {
+   "name": "Coldspring",
+   "region": "hornvale",
+   "adjacent": [
+    "gentianford",
+    "hornstead",
+    "mirrormere"
+   ]
+  },
+  "eyrie": {
+   "name": "The Eyrie",
+   "region": "hornvale",
+   "adjacent": [
+    "marmotstair",
+    "mirrormere",
+    "ravenscol"
+   ],
+   "traits": [
+    "fort"
+   ]
+  },
+  "gentianford": {
+   "name": "Gentian Ford",
+   "region": "edelmoor",
+   "adjacent": [
+    "coldspring",
+    "milkwater",
+    "stillwater"
+   ]
+  },
+  "greywater": {
+   "name": "Greywater",
+   "region": "larchwald",
+   "adjacent": [
+    "bellmere",
+    "larchholm",
+    "willowford"
+   ]
+  },
+  "hawkstair": {
+   "name": "Hawk Stair",
+   "region": "larchwald",
+   "adjacent": [
+    "bellmere",
+    "larchholm",
+    "ravenscol",
+    "stonegarde"
+   ],
+   "traits": [
+    "pass"
+   ]
+  },
+  "hornstead": {
+   "name": "Hornstead",
+   "region": "hornvale",
+   "adjacent": [
+    "coldspring",
+    "marmotstair",
+    "mirrormere"
+   ]
+  },
+  "hospice": {
+   "name": "The Hospice",
+   "region": "roof",
+   "adjacent": [
+    "ravenscol",
+    "windscarcol"
+   ],
+   "traits": [
+    "pass"
+   ]
+  },
+  "larchholm": {
+   "name": "Larchholm",
+   "region": "larchwald",
+   "adjacent": [
+    "bellmere",
+    "greywater",
+    "hawkstair"
+   ]
+  },
+  "marmotstair": {
+   "name": "Marmot Stair",
+   "region": "hornvale",
+   "adjacent": [
+    "eyrie",
+    "hornstead",
+    "mirrormere",
+    "ravenscol"
+   ],
+   "traits": [
+    "pass"
+   ]
+  },
+  "milkwater": {
+   "name": "Milkwater",
+   "region": "edelmoor",
+   "adjacent": [
+    "gentianford",
+    "shepherdsstair",
+    "stillwater"
+   ]
+  },
+  "mirrormere": {
+   "name": "Mirrormere",
+   "region": "hornvale",
+   "adjacent": [
+    "coldspring",
+    "eyrie",
+    "hornstead",
+    "marmotstair"
+   ]
+  },
+  "ravenscol": {
+   "name": "Raven's Col",
+   "region": "roof",
+   "adjacent": [
+    "eyrie",
+    "hawkstair",
+    "hospice",
+    "marmotstair",
+    "stonegarde"
+   ],
+   "traits": [
+    "pass"
+   ]
+  },
+  "shepherdsstair": {
+   "name": "Shepherd's Stair",
+   "region": "edelmoor",
+   "adjacent": [
+    "milkwater",
+    "stillwater",
+    "windscarcol",
+    "wolfhold"
+   ],
+   "traits": [
+    "pass"
+   ]
+  },
+  "stillwater": {
+   "name": "Stillwater",
+   "region": "edelmoor",
+   "adjacent": [
+    "gentianford",
+    "milkwater",
+    "shepherdsstair",
+    "wolfhold"
+   ]
+  },
+  "stonegarde": {
+   "name": "Stonegarde",
+   "region": "larchwald",
+   "adjacent": [
+    "bellmere",
+    "hawkstair",
+    "ravenscol"
+   ],
+   "traits": [
+    "fort"
+   ]
+  },
+  "sunkeep": {
+   "name": "Sunkeep",
+   "region": "vinelands",
+   "adjacent": [
+    "swanmere",
+    "vinestair",
+    "windscarcol"
+   ],
+   "traits": [
+    "fort"
+   ]
+  },
+  "swanmere": {
+   "name": "Swanmere",
+   "region": "vinelands",
+   "adjacent": [
+    "amberfield",
+    "sunkeep",
+    "vinestair",
+    "willowford"
+   ]
+  },
+  "vinestair": {
+   "name": "Vine Stair",
+   "region": "vinelands",
+   "adjacent": [
+    "amberfield",
+    "sunkeep",
+    "swanmere",
+    "windscarcol"
+   ],
+   "traits": [
+    "pass"
+   ]
+  },
+  "willowford": {
+   "name": "Willowford",
+   "region": "vinelands",
+   "adjacent": [
+    "amberfield",
+    "greywater",
+    "swanmere"
+   ]
+  },
+  "windscarcol": {
+   "name": "Windscar Col",
+   "region": "roof",
+   "adjacent": [
+    "hospice",
+    "shepherdsstair",
+    "sunkeep",
+    "vinestair",
+    "wolfhold"
+   ],
+   "traits": [
+    "pass"
+   ]
+  },
+  "wolfhold": {
+   "name": "Wolfhold",
+   "region": "edelmoor",
+   "adjacent": [
+    "shepherdsstair",
+    "stillwater",
+    "windscarcol"
+   ],
+   "traits": [
+    "fort"
+   ]
+  }
+ }
+}

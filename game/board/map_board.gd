@@ -77,6 +77,11 @@ var bonus_seen := {} ## v1.9: id -> when its star first showed; the star pops in
 const BONUS_SHOW := 4.5
 var capital_override := {} ## v1.8: pid -> the capital a commander is choosing (drawn before it is sealed)
 var show_ceiling := false
+## v2.7 (first): which marks show while planning (board_marks.gd): {threat: {land: true} or null for all,
+## ceiling: "border" (an enemy land beside yours, and the one pointed at) | "hover" (only that one) | "none"}
+var marks := {}
+var drawn_threats: Dictionary = {} ## v2.7: land -> the sword plate's number this frame (the probe reads it)
+var drawn_home_face: Dictionary = {} ## v2.7: lands whose men all stay home, the shield on the token's face (the probe reads it)
 var ceiling_mult := 1 ## deployment folds two capped passes into one
 var drag_from := ""
 var fx: Array = [] ## floating texts {map, text, color, t, dur, size}
@@ -858,6 +863,8 @@ func _draw_overlay() -> void:
 	drawn_crowns.clear()
 	drawn_arriving.clear()
 	drawn_shields.clear()
+	drawn_threats.clear()
+	drawn_home_face.clear()
 	names_over.clear()
 	_names_now = []
 	_draw_ornaments(ci)
@@ -1324,6 +1331,8 @@ func _bonus_spot(r: String, p: Vector2, home: Vector2, box: Vector2, name_w: flo
 			near.append(b)
 	for other in drawn_bonus.values():
 		near.append(other)
+	## its own region's name is covered too: else, the ground under it full of tokens, the bonus was set on its letters
+	near.append(Rect2(p + Vector2(-name_w * 0.5, -float(sz) * 0.74), Vector2(name_w, float(sz) * 0.74)))
 	var names: Array = []
 	for b in token_boxes(true, false):
 		if reach.intersects(b as Rect2):
@@ -1523,7 +1532,10 @@ func _draw_threat(ci: CanvasItem, id: String, p: Vector2, r: float, f: Font) -> 
 	## wears a slow crimson ring.
 	if not threats.has(id) or not bool(threats[id].get("danger", false)):
 		return
+	if marks.get("threat") is Dictionary and not (marks["threat"] as Dictionary).has(id):
+		return ## v2.7: not a land the board is pointing at now (board_marks.gd)
 	var th: Dictionary = threats[id]
+	drawn_threats[id] = int(th["max"])
 	if bool(th.get("capital", false)):
 		var pulse: float = 0.55 + 0.35 * sin(_time * 3.0)
 		ci.draw_arc(p, r + 7.0, 0, TAU, 40, Color(0.92, 0.25, 0.2, pulse), 3.0, true)
@@ -1991,7 +2003,11 @@ func _draw_token(ci: CanvasItem, id: String) -> void:
 	var split: Array = shown_split(ts, inbound)
 	var marching: int = int(split[0])
 	var home: int = int(split[1])
-	var txt := str(marching)
+	## v2.7 (first): a land whose men all stay home wears its shield on its face, the count in it, instead of a
+	## big "0" with the shield on its shoulder (the walk of Dad's first hour: "his capital reads a big 0 with
+	## four men in it")
+	var all_home: bool = marching == 0 and home > 0
+	var txt := "" if all_home else str(marching)
 	var fs := 22 if marching < 100 else 18
 	var num_col := Color(1, 0.98, 0.92) if marching > 0 else Color(1, 0.98, 0.92, 0.5)
 	if _count_fx.has(id):
@@ -2002,9 +2018,13 @@ func _draw_token(ci: CanvasItem, id: String) -> void:
 	var tw: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	ci.draw_string_outline(f, p + Vector2(-tw * 0.5, fs * 0.36), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.05, 0.03, 0.02, 0.9))
 	ci.draw_string(f, p + Vector2(-tw * 0.5, fs * 0.36), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, num_col)
-	## the garrison's shield, on the token's left shoulder
+	## the garrison's shield, on the token's left shoulder (v2.7: on its face when nobody there can march)
 	var gp: Vector2 = p + Vector2(-r * 1.05, -r * 0.55)
 	var gr: float = clampf(r * 0.52, 9.0, 14.0)
+	if all_home:
+		gp = p + Vector2(0, -r * 0.04)
+		gr = clampf(r * 0.74, 12.0, 19.0)
+		drawn_home_face[id] = home
 	if home > 0:
 		_draw_shield(ci, id, gp, gr, home, ts.garrison, f)
 	elif owner != "neutral":
@@ -2108,7 +2128,8 @@ func _draw_token(ci: CanvasItem, id: String) -> void:
 	## enemy ceiling: the most this hex could hold after their hidden reinforcement. v1.13.2: only
 	## where you could march on it (it borders a land of yours) and on the land you hover; on every
 	## enemy land at once it was clutter (the play critic counted about 20 numbers on the ring)
-	if show_ceiling and owner != viewer and owner != Types.UNOCCUPIED and (id == hovered or _borders(id, viewer)):
+	var cm: String = str(marks.get("ceiling", "border")) ## v2.7: only where an attack is chosen (board_marks.gd)
+	if show_ceiling and cm != "none" and owner != viewer and owner != Types.UNOCCUPIED and (id == hovered or (cm == "border" and _borders(id, viewer))):
 		var ceiling: int = n + (Income.cap_of(world, map, id) * ceiling_mult if owner != "neutral" else 0)
 		if ceiling > n:
 			drawn_ceilings.append(id)

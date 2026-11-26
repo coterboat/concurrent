@@ -19,6 +19,7 @@ const Setup := preload("res://engine/setup.gd")
 const Cards := preload("res://engine/cards.gd")
 const Capitals := preload("res://engine/capitals.gd")
 const Fortune := preload("res://engine/fortune.gd")
+const Victory := preload("res://engine/victory.gd")
 
 
 class Transit extends RefCounted:
@@ -73,7 +74,10 @@ static func resolve_round(world: Types.World, map: Types.MapDef, sheets: Array, 
 	if not (ctx["pending"] as Dictionary).is_empty():
 		return {"world": w, "events": events, "errors": PackedStringArray(), "pending": ctx["pending"]}
 	_entrench(w, map, held, events)
-	Capitals.upkeep(w, map, events, match_seed) ## v1.8: fallen capitals are plundered and named anew
+	if Victory.capital_war(map):
+		Victory.crowns_upkeep(world, w, map, events, match_seed) ## v2.7: in a Capital war the crowns stay where they were founded
+	else:
+		Capitals.upkeep(w, map, events, match_seed) ## v1.8: fallen capitals are plundered and named anew
 	Fortune.upkeep(world, w, map, events) ## v1.8: Fortune pays the favours she owes
 	_upkeep(w, map, events, held, match_seed)
 	return {"world": w, "events": events, "errors": PackedStringArray()}
@@ -1323,12 +1327,16 @@ static func _upkeep(w: Types.World, map: Types.MapDef, events: Array, held: Dict
 		if n == 0:
 			ps.alive = false
 			events.append(Events.player_eliminated(pid))
+			if Victory.capital_war(map) and ps.capital != "":
+				(events[-1] as Dictionary)["crown"] = ps.capital ## v2.7: a Capital war's crown outlasts its founder
 			if map.rules >= 18:
 				_divide_spoils(w, events, held, str(pid), match_seed)
 			else:
 				_hand_over_cards(w, events, held, str(pid))
 		else:
 			living.append(pid)
+	if map.victory != Victory.DOMINATION:
+		Victory.after_round(w, map, events, held) ## v2.7 Secret orders: a rival's capital taken, by the commander ordered to or by another
 	if map.cards:
 		var taken := {} ## v1.6: land cards in anyone's hand
 		if map.rules >= 16:
@@ -1371,20 +1379,32 @@ static func _upkeep(w: Types.World, map: Types.MapDef, events: Array, held: Dict
 
 	var winner := ""
 	var early := false
+	var won := {} ## v2.7: the war won the table's own way (a Capital war's crowns, a sealed order)
 	var max_rounds: int = Setup.rounds_for(map)
 	var threshold: int = Setup.early_end_threshold(map)
 	if living.size() <= 1:
 		winner = living[0] if living.size() == 1 else leader
 		early = true
 	else:
+		if map.victory != Victory.DOMINATION:
+			won = Victory.settle(w, map, living, events)
+			if not won.is_empty():
+				winner = str(won["winner"])
+				early = true
 		for pid in living:
+			if winner != "":
+				break
 			if MapLib.player_territory_ids(w, pid).size() >= threshold:
 				winner = pid
 				early = true
 				break
 		if winner == "" and w.round >= max_rounds:
 			winner = leader
-	events.append(Events.round_ended(w.round, winner, early))
+	var rev: Dictionary = Events.round_ended(w.round, winner, early)
+	if not won.is_empty():
+		rev["how"] = str(won["how"])
+		rev["detail"] = won["detail"]
+	events.append(rev)
 	w.round += 1
 
 

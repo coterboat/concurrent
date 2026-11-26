@@ -11,6 +11,7 @@ extends Control
 
 const Style := preload("res://game/core/style.gd")
 const Lines := preload("res://game/core/lines.gd")
+const Banter := preload("res://game/core/banter.gd")
 
 const MOODS := {
 	"win": ["triumphant", "pleased"],
@@ -23,7 +24,9 @@ const MOODS := {
 ## v2.4: the reaction clip of each mood (the advisor's too: his win is his good news), and the lines
 ## that have their own
 const CLIPS := {"win": "win", "happy": "win", "lose": "lose", "alarm": "lose", "dead": "dead"}
-const LINE_CLIPS := {"taunt": "taunt"}
+## (v2.7: a grudge, a quarrel and the last round's word are threats too)
+const LINE_CLIPS := {"taunt": "taunt", "grudge_capital": "taunt", "grudge_walkin": "taunt", "grudge_region": "taunt",
+	"quarrel": "taunt", "retort": "taunt", "last_round": "taunt", "claim_crowns": "taunt", "claim_orders": "taunt", "claim_breaker": "taunt"}
 
 var who := "player" ## portrait/voice id: commander id, "advisor", or "player"
 var pid := "" ## seat colour for the ring glow
@@ -47,6 +50,7 @@ var _clip_on := false ## v2.4: a reaction is playing (the talk waits for its end
 var _hold := false ## v2.4: the face stays on a fall's last frame
 static var _mask: Shader
 static var _loops := {} ## "who_kind" -> {tex, meta} or {}
+static var _up: Array = [] ## v2.7: the faces whose bubbles are up
 
 
 func _ready() -> void:
@@ -236,8 +240,11 @@ func _play_clip(mood: String, clip: Dictionary) -> void:
 	_view.play(clip, still_for(who), true)
 
 
-func react(mood: String, line_key: String = "", hold: float = 2.8, speak: bool = true) -> float:
+func react(mood: String, line_key: String = "", hold: float = 2.8, speak: bool = true, to: String = "") -> float:
 	## Show the reaction, the line, speak it. Returns seconds of speech.
+	## v2.7: `to` names who the line is for when it isn't the table ("To Hask: ..." in the bubble: a
+	## quarrel overheard). A line with words and no voice yet shows them for a reading time, and takes
+	## its turn in the voice queue like a spoken one (Audio.voice's `read`).
 	if _dead and mood != "dead":
 		mood = "dead"
 	## v2.4: an accepted reaction plays (not on a face already down: that one stays down)
@@ -268,19 +275,25 @@ func react(mood: String, line_key: String = "", hold: float = 2.8, speak: bool =
 				tw.tween_property(self, "scale", Vector2.ONE, 0.15)
 	var text: String = Lines.text(who, line_key) if line_key != "" else ""
 	var secs := 0.0
+	var words_only := false ## v2.7: the line has no voice yet, and holds the floor in silence
 	if text != "":
 		if speak:
 			## v1.10: if someone is still speaking, this line waits its turn (bubble and all)
 			var m0: String = mood
-			secs = Audio.voice(Lines.voice_path(who, line_key), false, func(s2: float):
+			var path: String = Lines.voice_path(who, line_key)
+			var read: float = Audio.read_secs(text) if path == "" else 0.0
+			if read > 0.0:
+				hold = maxf(hold, read + 0.3) ## nobody speaks it: the words stay up long enough to read
+			secs = Audio.voice(path, false, func(s2: float):
 				if is_instance_valid(self):
-					say_text(text, hold)
+					_heard(line_key, text, to)
+					say_text(text, hold, to, read > 0.0)
 					if _hold:
 						return ## a fallen face says its last words without moving
 					## v2.4: a reaction still playing finishes first, then the mouth moves
 					_talk_in = -1.0 if _clip_on else 0.0
 					_talk_left = s2
-					_revert_in = -1.0 if m0 == "neutral" else s2 + 0.4)
+					_revert_in = -1.0 if m0 == "neutral" else s2 + 0.4, read)
 			if secs < 0.0:
 				if _clip_on:
 					return 0.0 ## the reaction plays now; the line, when its turn comes
@@ -288,7 +301,9 @@ func react(mood: String, line_key: String = "", hold: float = 2.8, speak: bool =
 				_talk_in = -1.0
 				_revert_in = hold if mood != "neutral" else -1.0
 				return 0.0
-		say_text(text, hold)
+			words_only = read > 0.0 ## (with voices off too: the words are all there is of it)
+		_heard(line_key, text, to)
+		say_text(text, hold, to, words_only)
 	if _clip_on:
 		## the line runs while the reaction plays; whatever is left of it, the talk loop says
 		_talk_left = 0.0 if _hold else secs
@@ -308,16 +323,36 @@ func react(mood: String, line_key: String = "", hold: float = 2.8, speak: bool =
 	return secs
 
 
-func say_text(text: String, hold: float = 2.8) -> void:
-	if bubble_side == "none" or text == "":
+var bubbles := true ## v2.7: false once the war is over: the ending's headline is under the roster
+var said := "" ## v2.7: the words last shown or spoken here (a face with no bubble has them too: the probes ask)
+var heard: Array = [] ## v2.7: the keys of the lines this face has said, in order (a line the queue dropped isn't here)
+var said_to := "" ## ...and who they were for, when it wasn't the table
+
+
+func _heard(line_key: String, text: String, to: String) -> void:
+	## v2.7: the line got its turn: kept here, and a commander's in the table's log (the report quotes the best)
+	heard.append(line_key)
+	if who != "advisor" and who != "player" and not who.begins_with("you_"):
+		Banter.quip_said({"who": who, "pid": pid, "key": line_key, "text": text, "to": to, "t": Time.get_ticks_msec()})
+
+
+func say_text(text: String, hold: float = 2.8, to: String = "", words_only: bool = false) -> void:
+	said = text
+	said_to = to
+	if not bubbles:
 		return
-	_bubble_text.text = "“%s”" % text
+	## v2.7: the advisor's face in the bar has no bubble (his lines are heard, not read). A line of his
+	## with no voice yet (words_only) would then be nothing at all: its words go up over his head.
+	var side: String = "top" if bubble_side == "none" and words_only and who == "advisor" else bubble_side
+	if side == "none" or text == "":
+		return
+	_bubble_text.text = ("To %s: “%s”" % [to, text]) if to != "" else "“%s”" % text
 	_bubble.visible = true
 	_bubble.reset_size()
 	var gp: Vector2 = get_global_rect().position
 	var gs: Vector2 = get_global_rect().size
 	var bs: Vector2 = _bubble.size
-	match bubble_side:
+	match side:
 		"left":
 			_bubble.global_position = gp + Vector2(-bs.x - 10, gs.y * 0.5 - bs.y * 0.5)
 		"top":
@@ -328,6 +363,16 @@ func say_text(text: String, hold: float = 2.8) -> void:
 			_bubble.global_position = gp + Vector2(gs.x + 10, gs.y * 0.5 - bs.y * 0.5)
 	var vp: Vector2 = get_viewport_rect().size
 	_bubble.global_position = _bubble.global_position.clamp(Vector2(6, 6), vp - bs - Vector2(6, 6))
+	## v2.7: two commanders' words never sit on each other (a quarrel's answer, side by side in the
+	## roster): the one that spoke first gives way
+	var mine := Rect2(_bubble.global_position, bs)
+	for f in _up.duplicate():
+		if not is_instance_valid(f) or f == self or not (f as Control).is_inside_tree() or not f._bubble.visible:
+			_up.erase(f)
+		elif Rect2(f._bubble.global_position, f._bubble.size).intersects(mine) and f._bubble_timer > 0.0:
+			f._bubble_timer = 0.001
+	if not _up.has(self):
+		_up.append(self)
 	_bubble.modulate.a = 0.0
 	create_tween().tween_property(_bubble, "modulate:a", 1.0, 0.15)
 	_bubble_timer = hold

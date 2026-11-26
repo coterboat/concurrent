@@ -9,6 +9,10 @@
 extends RefCounted
 
 static var _data: Dictionary = {}
+## v2.7: lines that are in the game as words while their voices wait on the owner's review
+## (lines.json "unvoiced": {who: [keys]}; the install of a kept take takes its key off the list).
+## Such a line shows its words and holds the floor for a reading time (Audio.voice, LeaderFace.react).
+static var _unvoiced: Dictionary = {}
 static var _pick := {} ## "who|key" -> {i: take, t: msec}
 static var _bag := {} ## "who|key" -> takes not yet heard this cycle
 const SAME_MOMENT_MS := 1500
@@ -20,6 +24,23 @@ static func _load() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/lines.json"))
 	if typeof(parsed) == TYPE_DICTIONARY:
 		_data = parsed.get("lines", {})
+		_unvoiced = parsed.get("unvoiced", {})
+
+
+static func unvoiced(who: String, key: String) -> bool:
+	## v2.7: the line is known to be waiting for its voice (so a probe's ear doesn't call it missing)
+	_load()
+	return (_unvoiced.get(who, []) as Array).has(key)
+
+
+static func speakers() -> Array:
+	_load()
+	return _data.keys()
+
+
+static func keys_of(who: String) -> Array:
+	_load()
+	return (_data.get(who, {}) as Dictionary).keys()
 
 
 static func takes(who: String, key: String) -> Array:
@@ -54,7 +75,7 @@ static func voice_path(who: String, key: String) -> String:
 	## v2.3: a line with words but no voice, written down for a probe's ear (Audio.trace)
 	var au: Node = Engine.get_main_loop().root.get_node_or_null("Audio") if Engine.get_main_loop() is SceneTree else null
 	if au != null and au.tracing:
-		au.note("line", who + "/" + key, path != "")
+		au.note("line", who + "/" + key, path != "" or unvoiced(who, key)) ## (v2.7: words only, and known to be)
 	return path
 
 

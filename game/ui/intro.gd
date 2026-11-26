@@ -11,14 +11,17 @@ const Style := preload("res://game/core/style.gd")
 const Lines := preload("res://game/core/lines.gd")
 const Ai := preload("res://engine/ai.gd")
 const LeaderFace := preload("res://game/ui/leader_face.gd")
+const Banter := preload("res://game/core/banter.gd")
 
 signal pressed ## a click on the card: on to the next commander
 signal skipped ## no more introductions (_done: the old screen's way out)
 
 var seat_id := "" ## whose card this is now ("" when it's away)
+var greeting := "" ## v2.7: the line this rival greeted the table with ("greet" at a first meeting)
 var _face: Control
 var _name: Label
 var _blurb: Label
+var _record: Label ## v2.7: the score between you, under a rival you have met before
 var _line: Label
 var _hint: Label
 var _tw: Tween
@@ -45,6 +48,9 @@ func _ready() -> void:
 	v.add_child(_name)
 	_blurb = Style.label("", 16, Style.PARCH, "italic")
 	v.add_child(_blurb)
+	_record = Style.label("", 15, Style.GOLD)
+	_record.visible = false
+	v.add_child(_record)
 	_line = Style.label("", 19, Style.CREAM, "italic")
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.custom_minimum_size = Vector2(340, 0)
@@ -65,10 +71,17 @@ func show_seat(session: Node, pid: String) -> float:
 	_face.setup(who, pid, str(seat.get("name", pid)))
 	_name.text = str(seat.get("name", pid))
 	_name.add_theme_color_override("font_color", Style.seat_color(pid).lightened(0.45))
+	greeting = "greet"
+	_record.text = ""
 	if human:
 		_blurb.text = "Your throw"
 		_line.text = ""
 	else:
+		## v2.7: a rival you have met before greets you by your record against him (the service record's
+		## score, game/core/career.gd, when the game has one); a first meeting keeps his greeting
+		var versus: Dictionary = Banter.versus(who)
+		greeting = Banter.greeting_key(who, versus)
+		_record.text = Banter.versus_said(versus)
 		var c: Dictionary = Ai.COMMANDERS.get(who, {})
 		var level: String = {"recruit": "Easy", "veteran": "Medium", "general": "Hard"}.get(str(c.get("level", "")), "")
 		var bits := PackedStringArray()
@@ -76,8 +89,9 @@ func show_seat(session: Node, pid: String) -> float:
 			if b != "":
 				bits.append(b)
 		_blurb.text = "  ·  ".join(bits)
-		_line.text = ("“%s”" % Lines.text(who, "greet")) if Lines.has(who, "greet") else ""
+		_line.text = ("“%s”" % Lines.text(who, greeting)) if Lines.has(who, greeting) else ""
 	_line.visible = _line.text != ""
+	_record.visible = _record.text != ""
 	visible = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	reset_size()
@@ -89,10 +103,11 @@ func show_seat(session: Node, pid: String) -> float:
 	_tw = create_tween().set_parallel(true)
 	_tw.tween_property(self, "modulate:a", 1.0, 0.22)
 	_tw.tween_property(self, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if human or not Lines.has(who, "greet"):
+	if human or not Lines.has(who, greeting):
 		_face.react("happy")
 		return 0.0
-	return _face.react("happy", "greet", 3.0)
+	## (a rival you beat last time, or who trails you, is not pleased to see you)
+	return _face.react("alarm" if greeting in ["greet_beaten", "greet_behind"] else "happy", greeting, 3.0)
 
 
 func leave() -> void:

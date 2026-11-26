@@ -18,6 +18,10 @@ func grow(p_wv: Node3D) -> void:
 	var pine: Array = []
 	var rock: Array = []
 	var step := 9.0
+	## v2.7: an alpine map's slopes are dark with pines up to its tree line, and no higher (art.look)
+	var look: Dictionary = art.look if "look" in art else {}
+	var alpine: bool = float(look.get("alpine", 0.0)) > 0.0
+	var tree_line: float = float(look.get("treeLine", 140.0))
 	var stages: Array = []
 	for id in art.order:
 		stages.append([art.anchors[id], float(art.depth.get(id, 60.0)) * 0.55])
@@ -54,9 +58,13 @@ func grow(p_wv: Node3D) -> void:
 				if h > 60.0 and r < 0.04:
 					rock.append(_xf(p, h, rng, rng.randf_range(2.5, 5.0)))
 				continue
-			if h > 140.0:
+			if h > 140.0 or (alpine and h > tree_line + rng.randf_range(-12.0, 12.0)):
+				if alpine and h > 60.0 and r < 0.025:
+					rock.append(_xf(p, h, rng, rng.randf_range(2.5, 5.0)))
 				continue
-			if wd > 0.35 and r < wd * 0.85:
+			if alpine and h > 28.0 and steep < 0.3 and r < 0.075 + 0.1 * smoothstep(28.0, 70.0, h):
+				pine.append(_xf(p, h, rng, rng.randf_range(0.75, 1.2)))
+			elif wd > 0.35 and r < wd * 0.85:
 				(pine if h > 70.0 or rng.randf() < 0.35 else broad).append(_xf(p, h, rng, rng.randf_range(0.8, 1.25)))
 			elif h > 75.0 and r < 0.07:
 				pine.append(_xf(p, h, rng, rng.randf_range(0.7, 1.1)))
@@ -73,7 +81,7 @@ func grow(p_wv: Node3D) -> void:
 				rock.append(_xf(p, h, rng, rng.randf_range(2.0, 4.0)))
 		y += step
 	_multi(_broadleaf(), broad)
-	_multi(_pine(), pine)
+	_multi(_pine(Color(0.10, 0.22, 0.14) if alpine else Color(0.15, 0.29, 0.17)), pine)
 	_multi(_rock(), rock)
 	count = broad.size() + pine.size() + rock.size()
 
@@ -132,7 +140,7 @@ func _broadleaf() -> Mesh:
 	return am
 
 
-func _pine() -> Mesh:
+func _pine(col: Color = Color(0.15, 0.29, 0.17)) -> Mesh:
 	var am := ArrayMesh.new()
 	var trunk := CylinderMesh.new()
 	trunk.top_radius = 0.5
@@ -141,7 +149,7 @@ func _pine() -> Mesh:
 	trunk.radial_segments = 6
 	trunk.rings = 1
 	_append(am, trunk, Transform3D(Basis(), Vector3(0, 1.5, 0)), _mat(Color(0.3, 0.22, 0.15)), 0.0, 3.0, 0.6, 1.0)
-	var needles := _mat(Color(0.15, 0.29, 0.17))
+	var needles := _mat(col)
 	for k in 4:
 		var cone := CylinderMesh.new()
 		cone.top_radius = 0.0

@@ -11,6 +11,7 @@ const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
 const Fortune := preload("res://engine/fortune.gd")
 const FortunePips := preload("res://game/ui/fortune_pips.gd")
+const ObjectiveFacts := preload("res://game/ui/objective_facts.gd")
 
 signal hovered(pid: String)
 
@@ -100,6 +101,13 @@ func refresh() -> void:
 		if not r["alive"]:
 			bits = "fallen"
 		(ui["sub"] as Label).text = bits
+		## v2.7: in a war of Secret orders every commander holds one, sealed: a wax seal on each face, and nobody's shown
+		var sealed: bool = ObjectiveFacts.orders_war(s) and r["alive"]
+		(ui["seal"] as Control).visible = sealed
+		if sealed:
+			tip += ("
+
+" if tip != "" else "") + "Holds a sealed order. What it says, only %s %s." % [Style.who(s.name_of(r["id"])), Style.verb_for(s.name_of(r["id"]), "knows")]
 		(ui["panel"] as Control).tooltip_text = tip
 		var crown: Control = ui["crown"]
 		var crowned: bool = r["alive"] and int(r["score"]) == lead and leaders == 1
@@ -135,6 +143,15 @@ func _make_row(seat: Dictionary) -> Dictionary:
 	face.setup(str(seat.get("portrait", "player")), pid, str(seat["name"]))
 	h.add_child(face)
 	faces[pid] = face
+	var seal := TextureRect.new() ## v2.7: a sealed order, in a war of Secret orders (refresh)
+	seal.texture = Style.icon("seal")
+	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	seal.position = Vector2(27, 27)
+	seal.size = Vector2(20, 20)
+	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	seal.visible = false
+	face.add_child(seal)
 	var mark := _Mark.new()
 	mark.pid = pid
 	mark.custom_minimum_size = Vector2(14, 44)
@@ -184,7 +201,7 @@ func _make_row(seat: Dictionary) -> Dictionary:
 	for c in [name_l, sub, score]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.tooltip_text = "%s — score is lands + region bonuses" % seat["name"]
-	return {"panel": p, "face": face, "score": score, "sub": sub, "crown": crown, "pips": pips, "name": name_l}
+	return {"panel": p, "face": face, "score": score, "sub": sub, "crown": crown, "pips": pips, "name": name_l, "seal": seal}
 
 
 class _Mark extends Control:

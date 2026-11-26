@@ -47,6 +47,7 @@ var scenery_scenes: Dictionary = {} ## ...and their models, loaded with the land
 var lo := 0.0
 var hi := 0.0
 var millis := 0
+var alpine := 0.0 ## v2.7: the map asks to be the Alps (art.look): every land a valley under its own peaks
 
 
 static func build(art: RefCounted, map: RefCounted, p_step: int = 3) -> RefCounted:
@@ -192,6 +193,17 @@ func _build(art: RefCounted, map: RefCounted, p_step: int) -> void:
 	var crag := _noise(sd + 2, FastNoiseLite.FRACTAL_RIDGED, 1.0 / 110.0, 2)
 	var detail := _noise(sd + 3, FastNoiseLite.FRACTAL_FBM, 1.0 / 46.0, 3)
 	var warp := _noise(sd + 4, FastNoiseLite.FRACTAL_FBM, 1.0 / 320.0, 2)
+	## v2.7: an alpine map (the High Passes). Each land's heart stays its valley floor, where its garrison
+	## stands and its battles are fought; the ground climbs from there to peaks between the valleys, cut
+	## by the passes the roads carve below. Only a map whose art asks for it: the six before it are drawn
+	## exactly as they were
+	var look: Dictionary = art.look if "look" in art else {}
+	alpine = clampf(float(look.get("alpine", 0.0)), 0.0, 2.0)
+	var anc := PackedVector2Array()
+	var dpt := PackedFloat32Array()
+	for i in art.order.size():
+		anc.append(art.anchors.get(art.order[i], Vector2.ZERO))
+		dpt.append(float(art.depth.get(art.order[i], 60.0)))
 	heights.resize(n)
 	woods.resize(n)
 	var gimg := PackedByteArray()
@@ -256,11 +268,23 @@ func _build(art: RefCounted, map: RefCounted, p_step: int) -> void:
 					var su: float = (px * 0.3 - py * 0.9) / 46.0 + wx * 5.0
 					var drift: float = pow(1.0 - absf(sin(su)), 2.2)
 					hv += wt[T_SNOW] * shore * (7.0 * drift + 16.0 * (hills.get_noise_2d(px * 0.5, py * 0.5) * 0.5 + 0.5))
+				## v2.7: the Alps: the ground climbs from a land's heart to the peaks round it, and the Roof (the
+				## snow lands) stands high as a whole
+				if alpine > 0.0 and idx[k] < anc.size():
+					var dh: float = Vector2(px, py).distance_to(anc[idx[k]])
+					var dp: float = dpt[idx[k]]
+					var climb: float = smoothstep(dp * 0.55, dp * 2.1, dh)
+					var pk: float = ridge.get_noise_2d(px + wx * 140.0, py + wy * 140.0) * 0.5 + 0.5
+					var cg: float = crag.get_noise_2d(px + wx * 60.0, py + wy * 60.0) * 0.5 + 0.5
+					## (less where the region's own terrain already raised mountains: they'd stack to twice the height)
+					var own: float = 1.0 - 0.55 * maxf(mount, high)
+					hv += alpine * climb * own * (25.0 + 90.0 * pow(pk, 1.6) + 10.0 * cg * pk) * shore * (0.45 + 0.55 * inland)
+					hv += alpine * 38.0 * high * shore
 				## a border between two lands: a river valley in the lowlands, a crest in the hills
 				var bd: float = bord[k]
 				if c > bd + 1.5:
 					var bv: float = 1.0 - smoothstep(0.0, 31.0, bd)
-					var rocky: float = clampf(mount * 1.3 + high * 0.6, 0.0, 1.0)
+					var rocky: float = clampf(mount * 1.3 + high * 0.6 + alpine, 0.0, 1.0)
 					hv -= bv * bv * 11.0 * (1.0 - rocky)
 					hv += bv * bv * bv * 6.0 * rocky
 			heights[k] = hv

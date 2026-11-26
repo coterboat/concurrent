@@ -406,7 +406,13 @@ func _crossfade(take: String, fade: float) -> void:
 	tw2.tween_property(nxt, "volume_db", gain(MUSIC_DIR + take), fade)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	## v2.7: a line read in silence has had its time: the next one waiting takes the floor
+	if _reading > 0.0:
+		_reading -= delta
+		if _reading <= 0.0:
+			_reading = 0.0
+			_next_line()
 	## hand over to the next take before this one's ending
 	if not _looping or _player_now == null or not _player_now.playing or _player_now.stream == null or _current == "":
 		return
@@ -420,46 +426,71 @@ func _process(_delta: float) -> void:
 ## own click or key within INTERRUPT_MS may cut in, and Space/Enter skips the line outright.
 const INTERRUPT_MS := 600
 const STALE_MS := 5000
-var _queue: Array = [] ## [{path, at, cb}]
+var _queue: Array = [] ## [{path, at, cb, read}]
 var _last_input := -100000
+## v2.7: a line that has its words and no voice yet. New lines reach the game as words first (their
+## voices wait on the owner's review), and such a line takes its turn like a spoken one: it waits for
+## the line being spoken, is dropped if it waited too long, and holds the floor for a reading time, so
+## the report and the next speaker wait for it as they would for a voice. Nothing is played.
+var _reading := 0.0 ## seconds of the silent line's reading time left
+
+
+static func read_secs(text: String) -> float:
+	## how long a line's words stay up when nobody speaks them: about the time its voice would take
+	return clampf(1.1 + 0.06 * float(text.length()), 1.8, 6.5)
 
 
 func _input(e: InputEvent) -> void:
 	if (e is InputEventMouseButton and e.pressed) or (e is InputEventKey and e.pressed and not e.echo):
 		_last_input = Time.get_ticks_msec()
-		if e is InputEventKey and (e.keycode == KEY_SPACE or e.keycode == KEY_ENTER) and _voice.playing:
+		if e is InputEventKey and (e.keycode == KEY_SPACE or e.keycode == KEY_ENTER) and voice_playing():
 			skip_voice()
 
 
-func voice(path: String, urgent: bool = false, on_start: Callable = Callable()) -> float:
+func voice(path: String, urgent: bool = false, on_start: Callable = Callable(), read: float = 0.0) -> float:
 	## Plays one spoken line and ducks the music. Returns its length in seconds (0 if silent).
 	## If another line is still being spoken and this one isn't urgent (nor the player's doing),
 	## it is queued: returns -1, and on_start(seconds) is called if and when it plays.
+	## v2.7: `read` is the reading time of a line whose voice isn't in the game yet: with no file to
+	## play, the line holds the floor that long in silence (and queues, and goes stale, like any other).
+	var there: bool = path != "" and ResourceLoader.exists(path)
 	if tracing and path != "":
-		note("voice", path, ResourceLoader.exists(path))
-	if path == "" or not ResourceLoader.exists(path):
+		note("voice", path, there)
+	if not there and read <= 0.0:
 		return 0.0
 	var s := get_node_or_null("/root/Settings")
 	if s and float(s.get_value("voices", 0.9)) <= 0.001:
 		return 0.0
 	var now := Time.get_ticks_msec()
-	if _voice.playing and not urgent and now - _last_input > INTERRUPT_MS:
-		_queue.append({"path": path, "at": now, "cb": on_start})
+	if voice_playing() and not urgent and now - _last_input > INTERRUPT_MS:
+		## (v2.7: the callback's owner is kept by its id: a line queued by a screen since freed is dropped
+		## without touching the freed object, which printed "slot >= slot_max" on leaving a war mid-line)
+		_queue.append({"path": path if there else "", "at": now, "cb": on_start, "read": read, "oid": on_start.get_object_id() if on_start.is_valid() else 0})
 		while _queue.size() > 2:
 			_queue.pop_front() ## the oldest waiting line has had its moment
 		return -1.0
 	if urgent or now - _last_input <= INTERRUPT_MS:
 		_queue.clear()
-	return _play_line(path)
+	return _play_line(path) if there else _read_line(read)
 
 
 func _play_line(path: String) -> float:
 	var st: AudioStream = load(path)
+	_reading = 0.0
 	_voice.stream = st
 	_voice.volume_db = gain(path)
 	_voice.play()
 	_duck(true)
 	return st.get_length()
+
+
+func _read_line(secs: float) -> float:
+	## v2.7: the floor is taken for a line nobody speaks (a spoken one it cuts in on stops)
+	if _voice.playing:
+		_voice.stop()
+	_duck(false)
+	_reading = secs
+	return secs
 
 
 func _next_line() -> void:
@@ -469,9 +500,12 @@ func _next_line() -> void:
 		var q: Dictionary = _queue.pop_front()
 		if now - int(q["at"]) > STALE_MS:
 			continue
-		var secs: float = _play_line(str(q["path"]))
+		var oid: int = int(q.get("oid", 0))
+		if oid != 0 and not is_instance_id_valid(oid):
+			continue ## its face is gone (the war was left): the line goes with it
+		var secs: float = _play_line(str(q["path"])) if str(q["path"]) != "" else _read_line(float(q.get("read", 0.0)))
 		var cb: Callable = q["cb"]
-		if cb.is_valid():
+		if oid != 0 and cb.is_valid():
 			cb.call(secs)
 		return
 	_duck(false)
@@ -480,13 +514,14 @@ func _next_line() -> void:
 func skip_voice() -> void:
 	## the player moved on: stop the line and forget the ones waiting
 	_queue.clear()
+	_reading = 0.0
 	if _voice.playing:
 		_voice.stop()
 	_duck(false)
 
 
 func voice_playing() -> bool:
-	return _voice.playing
+	return _voice.playing or _reading > 0.0 ## (v2.7: a line being read in silence has the floor too)
 
 
 func voice_waiting() -> bool:

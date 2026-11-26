@@ -1,0 +1,515 @@
+{
+ "id": "alps23",
+ "width": 2800,
+ "height": 2090,
+ "order": [
+  "amberfield",
+  "bellmere",
+  "coldspring",
+  "eyrie",
+  "gentianford",
+  "greywater",
+  "hawkstair",
+  "hornstead",
+  "hospice",
+  "larchholm",
+  "marmotstair",
+  "milkwater",
+  "mirrormere",
+  "ravenscol",
+  "shepherdsstair",
+  "stillwater",
+  "stonegarde",
+  "sunkeep",
+  "swanmere",
+  "vinestair",
+  "willowford",
+  "windscarcol",
+  "wolfhold"
+ ],
+ "anchors": {
+  "amberfield": {
+   "x": 370,
+   "y": 1702,
+   "depth": 173.3,
+   "area": 217346,
+   "bbox": [
+    72,
+    1488,
+    663,
+    1924
+   ]
+  },
+  "bellmere": {
+   "x": 618,
+   "y": 752,
+   "depth": 186.3,
+   "area": 164436,
+   "bbox": [
+    400,
+    510,
+    846,
+    998
+   ]
+  },
+  "coldspring": {
+   "x": 2528,
+   "y": 754,
+   "depth": 136,
+   "area": 96174,
+   "bbox": [
+    2382,
+    577,
+    2702,
+    954
+   ]
+  },
+  "eyrie": {
+   "x": 1750,
+   "y": 738,
+   "depth": 154.2,
+   "area": 161068,
+   "bbox": [
+    1506,
+    494,
+    1975,
+    973
+   ]
+  },
+  "gentianford": {
+   "x": 2520,
+   "y": 1320,
+   "depth": 132.5,
+   "area": 88073,
+   "bbox": [
+    2384,
+    1134,
+    2700,
+    1501
+   ]
+  },
+  "greywater": {
+   "x": 262,
+   "y": 752,
+   "depth": 142.4,
+   "area": 92686,
+   "bbox": [
+    66,
+    583,
+    420,
+    937
+   ]
+  },
+  "hawkstair": {
+   "x": 924,
+   "y": 356,
+   "depth": 186.8,
+   "area": 210190,
+   "bbox": [
+    649,
+    125,
+    1222,
+    579
+   ]
+  },
+  "hornstead": {
+   "x": 2416,
+   "y": 392,
+   "depth": 173.5,
+   "area": 212758,
+   "bbox": [
+    2115,
+    158,
+    2752,
+    589
+   ]
+  },
+  "hospice": {
+   "x": 1402,
+   "y": 1048,
+   "depth": 201,
+   "area": 154637,
+   "bbox": [
+    1162,
+    842,
+    1655,
+    1262
+   ]
+  },
+  "larchholm": {
+   "x": 372,
+   "y": 394,
+   "depth": 169.8,
+   "area": 208734,
+   "bbox": [
+    57,
+    174,
+    679,
+    597
+   ]
+  },
+  "marmotstair": {
+   "x": 1876,
+   "y": 358,
+   "depth": 192.4,
+   "area": 203692,
+   "bbox": [
+    1580,
+    133,
+    2158,
+    585
+   ]
+  },
+  "milkwater": {
+   "x": 2422,
+   "y": 1692,
+   "depth": 177.9,
+   "area": 208867,
+   "bbox": [
+    2119,
+    1489,
+    2754,
+    1932
+   ]
+  },
+  "mirrormere": {
+   "x": 2184,
+   "y": 752,
+   "depth": 178.4,
+   "area": 165020,
+   "bbox": [
+    1959,
+    507,
+    2393,
+    1011
+   ]
+  },
+  "ravenscol": {
+   "x": 1396,
+   "y": 478,
+   "depth": 149.4,
+   "area": 202722,
+   "bbox": [
+    1200,
+    123,
+    1583,
+    847
+   ]
+  },
+  "shepherdsstair": {
+   "x": 1876,
+   "y": 1728,
+   "depth": 161.6,
+   "area": 201021,
+   "bbox": [
+    1571,
+    1503,
+    2149,
+    1976
+   ]
+  },
+  "stillwater": {
+   "x": 2186,
+   "y": 1342,
+   "depth": 158.1,
+   "area": 160087,
+   "bbox": [
+    1957,
+    1101,
+    2394,
+    1576
+   ]
+  },
+  "stonegarde": {
+   "x": 1056,
+   "y": 734,
+   "depth": 168.5,
+   "area": 164718,
+   "bbox": [
+    817,
+    487,
+    1292,
+    959
+   ]
+  },
+  "sunkeep": {
+   "x": 1048,
+   "y": 1358,
+   "depth": 147.5,
+   "area": 156659,
+   "bbox": [
+    815,
+    1122,
+    1284,
+    1588
+   ]
+  },
+  "swanmere": {
+   "x": 624,
+   "y": 1344,
+   "depth": 182,
+   "area": 164938,
+   "bbox": [
+    406,
+    1125,
+    847,
+    1588
+   ]
+  },
+  "vinestair": {
+   "x": 928,
+   "y": 1720,
+   "depth": 179.4,
+   "area": 191861,
+   "bbox": [
+    655,
+    1503,
+    1215,
+    1949
+   ]
+  },
+  "willowford": {
+   "x": 268,
+   "y": 1322,
+   "depth": 139.4,
+   "area": 93472,
+   "bbox": [
+    86,
+    1129,
+    416,
+    1494
+   ]
+  },
+  "windscarcol": {
+   "x": 1396,
+   "y": 1612,
+   "depth": 145.5,
+   "area": 198363,
+   "bbox": [
+    1210,
+    1250,
+    1599,
+    1949
+   ]
+  },
+  "wolfhold": {
+   "x": 1744,
+   "y": 1356,
+   "depth": 170.1,
+   "area": 165010,
+   "bbox": [
+    1508,
+    1122,
+    1969,
+    1597
+   ]
+  }
+ },
+ "lanes": [
+  {
+   "a": "coldspring",
+   "b": "gentianford",
+   "ax": 2492,
+   "ay": 954,
+   "bx": 2484,
+   "by": 1134,
+   "length": 180
+  },
+  {
+   "a": "greywater",
+   "b": "willowford",
+   "ax": 344,
+   "ay": 936,
+   "bx": 326,
+   "by": 1130,
+   "length": 195
+  }
+ ],
+ "regions": {
+  "edelmoor": {
+   "x": 2200,
+   "y": 1100,
+   "room": 200
+  },
+  "hornvale": {
+   "x": 2560,
+   "y": 160,
+   "room": 200
+  },
+  "larchwald": {
+   "x": 240,
+   "y": 160,
+   "room": 200
+  },
+  "roof": {
+   "x": 1400,
+   "y": 160,
+   "room": 200
+  },
+  "vinelands": {
+   "x": 600,
+   "y": 1100,
+   "room": 200
+  }
+ },
+ "landAdjacency": [
+  [
+   "amberfield",
+   "willowford"
+  ],
+  [
+   "amberfield",
+   "swanmere"
+  ],
+  [
+   "amberfield",
+   "vinestair"
+  ],
+  [
+   "bellmere",
+   "hawkstair"
+  ],
+  [
+   "bellmere",
+   "larchholm"
+  ],
+  [
+   "bellmere",
+   "stonegarde"
+  ],
+  [
+   "bellmere",
+   "greywater"
+  ],
+  [
+   "coldspring",
+   "hornstead"
+  ],
+  [
+   "coldspring",
+   "mirrormere"
+  ],
+  [
+   "eyrie",
+   "marmotstair"
+  ],
+  [
+   "eyrie",
+   "ravenscol"
+  ],
+  [
+   "eyrie",
+   "mirrormere"
+  ],
+  [
+   "gentianford",
+   "stillwater"
+  ],
+  [
+   "gentianford",
+   "milkwater"
+  ],
+  [
+   "greywater",
+   "larchholm"
+  ],
+  [
+   "hawkstair",
+   "larchholm"
+  ],
+  [
+   "hawkstair",
+   "ravenscol"
+  ],
+  [
+   "hawkstair",
+   "stonegarde"
+  ],
+  [
+   "hornstead",
+   "marmotstair"
+  ],
+  [
+   "hornstead",
+   "mirrormere"
+  ],
+  [
+   "hospice",
+   "ravenscol"
+  ],
+  [
+   "hospice",
+   "windscarcol"
+  ],
+  [
+   "marmotstair",
+   "ravenscol"
+  ],
+  [
+   "marmotstair",
+   "mirrormere"
+  ],
+  [
+   "milkwater",
+   "stillwater"
+  ],
+  [
+   "milkwater",
+   "shepherdsstair"
+  ],
+  [
+   "ravenscol",
+   "stonegarde"
+  ],
+  [
+   "shepherdsstair",
+   "wolfhold"
+  ],
+  [
+   "shepherdsstair",
+   "stillwater"
+  ],
+  [
+   "shepherdsstair",
+   "windscarcol"
+  ],
+  [
+   "stillwater",
+   "wolfhold"
+  ],
+  [
+   "sunkeep",
+   "swanmere"
+  ],
+  [
+   "sunkeep",
+   "windscarcol"
+  ],
+  [
+   "sunkeep",
+   "vinestair"
+  ],
+  [
+   "swanmere",
+   "willowford"
+  ],
+  [
+   "swanmere",
+   "vinestair"
+  ],
+  [
+   "vinestair",
+   "windscarcol"
+  ],
+  [
+   "windscarcol",
+   "wolfhold"
+  ]
+ ],
+ "look": {
+  "alpine": 1,
+  "snowLine": 112,
+  "treeLine": 96,
+  "glacier": true
+ }
+}

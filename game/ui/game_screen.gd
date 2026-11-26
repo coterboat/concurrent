@@ -28,9 +28,15 @@ const LeaderFace := preload("res://game/ui/leader_face.gd")
 const DiceStage := preload("res://game/ui/dice_stage.gd")
 const LandTip := preload("res://game/ui/land_tip.gd")
 const Moments := preload("res://game/ui/moments.gd")
+const TableTalk := preload("res://game/ui/table_talk.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
 const Land := preload("res://game/world3d/land.gd")
 const LandBoard := preload("res://game/world3d/land_board.gd")
+const WarWatch := preload("res://game/ui/war_watch.gd") ## v2.7 (the war lane): a beaten commander's way on
+const SealWarning := preload("res://game/ui/seal_warning.gd") ## v2.7: the walk-in, said once before the seal
+const ObjectivePlate := preload("res://game/ui/objective_plate.gd") ## v2.7: your sealed order, or the crowns
+const Tutorial := preload("res://game/core/tutorial.gd") ## v2.7 (first): the designed war's guard at the seal and its regroup words
+const BoardMarks := preload("res://game/board/board_marks.gd") ## v2.7 (first): which marks a land wears
 
 const BAR := 156.0
 const TOP := 84.0
@@ -55,11 +61,14 @@ var theater: Control
 var recap: Control
 var game_over: Control
 var cutscene: Control ## v1.9: the war's big moments on film
+var watch: Node ## v2.7: watch on at speed, see how it ends, or a new war (war_watch.gd)
+var objective: Node ## v2.7: the war's own way to win on the table (objective_plate.gd)
 var _films_seen := {} ## each film plays once a war
 var land_card: PanelContainer
 var order_card: PanelContainer
 var drawer: PanelContainer
 var intro: Control
+var talk: Node ## v2.7: the rivals' grudges, their quarrels, and the turns that used to pass in silence (table_talk.gd)
 var _plate_map: Label
 var _plate_round: Label
 var _plate_phase: Label
@@ -193,7 +202,10 @@ func _ready() -> void:
 	game_over.visible = false
 	game_over.again_pressed.connect(func():
 		var cfg: Dictionary = session.config.duplicate(true)
-		cfg["seed"] = 0
+		## (v2.7, the director at the merge: the tutorial is the same war every time, its dice too, so "Play the
+		## tutorial again" keeps its seed; every other war is dealt and thrown afresh)
+		if not bool(cfg.get("tutorial", false)):
+			cfg["seed"] = 0
 		main.start_game(cfg))
 	game_over.menu_pressed.connect(func(): main.show_title())
 	add_child(game_over)
@@ -210,6 +222,16 @@ func _ready() -> void:
 	add_child(intro)
 	cutscene = Cutscene.new()
 	add_child(cutscene)
+	talk = TableTalk.new()
+	talk.gs = self
+	talk.session = session
+	add_child(talk)
+	watch = WarWatch.new()
+	watch.gs = self
+	add_child(watch)
+	objective = ObjectivePlate.new()
+	add_child(objective)
+	objective.attach(self)
 	session.changed.connect(_refresh)
 	session.phase_changed.connect(_on_phase)
 	Audio.ambience(true)
@@ -420,17 +442,19 @@ func _on_phase(ph: int) -> void:
 				Audio.music(_plan_mood() if ph == Session.Phase.PLANNING else "plan")
 				_intro_done = true
 				if ph == Session.Phase.OPENING:
-					phase_banner("DEPLOYMENT", "Name your capital, then place your starting armies" if session.capital_choosable() else "Place your starting armies")
+					phase_banner("DEPLOYMENT", "Choose your capital (the crown), then place your starting armies" if session.capital_choosable() else "Place your starting armies")
 			if ph == Session.Phase.PLANNING:
 				_war_alive()
 				phase_banner("REINFORCEMENT PHASE", "Round %d · place %d fresh recruits on your lands" % [session.world.round, session.income_total()])
 				_pre_regions = _regions_of_humans()
 				_note_rival_marches()
-				if session.is_last_round() and not session.conquest():
+				if talk.claim_at_hand():
+					pass ## v2.7: a claim to the war stands: hold it or break it this round, the last one too
+				elif session.is_last_round() and not session.conquest():
 					_say_once("final", "alarm")
 				elif session.world.round == 1 and not bool(session.config.get("tutorial", false)):
 					_say_once("reinforce")
-				else:
+				elif not talk.planning(): ## v2.7: down to our last lands, the advisor says that first
 					_standing_remark()
 		Session.Phase.PASS:
 			_show_pass()
@@ -452,6 +476,7 @@ func _on_phase(ph: int) -> void:
 			_log_round()
 			recap.show_round()
 			_recap_at = Time.get_ticks_msec()
+			talk.round_over() ## v2.7: a capital won back, the comeback, a region of ours broken
 			_react_to_round()
 			_lead_moment()
 			_maybe_defeat_notice()
@@ -462,6 +487,7 @@ func _on_phase(ph: int) -> void:
 				if s["kind"] == "human":
 					any_human = true
 			Audio.ambience(false)
+			talk.war_over() ## v2.7: no more bubbles over the ending's headline
 			## v1.9: the film of the ending first, then the tally. v1.13: the ending's music starts
 			## with the tally, full, not ducked under the film's own score (the war's music fades
 			## out under the film)
@@ -539,7 +565,7 @@ func _refresh() -> void:
 		land_card.show_for(selected if not order_card.visible else "")
 		if order_card.visible:
 			order_card.rebuild()
-		bar.set_counsel([{"key": "maneuver", "text": "Regroup phase. The battles are done: march troops one land at a time toward the front. Drag from one of our lands onto a neighbour of ours (or press Advisor's marches), then press MARCH. Soldiers who arrive stay put, and dug-in defenders never leave.", "mood": "neutral", "voice": "", "focus": [], "rank": 50}])
+		bar.set_counsel([Tutorial.march_item(session)] if not Tutorial.march_item(session).is_empty() else [{"key": "maneuver", "text": "Regroup phase. The battles are done: march troops one land at a time toward the front. Drag from one of our lands onto a neighbour of ours (or press Advisor's marches), then press MARCH. Soldiers who arrive stay put, and dug-in defenders never leave.", "mood": "neutral", "voice": "", "focus": [], "rank": 50}])
 	elif planning:
 		board.interactive = true
 		board.viewer = session.planner
@@ -564,6 +590,7 @@ func _refresh() -> void:
 		board.orders = _my_arrows()
 		board.targets = _targets()
 		board.battle = {}
+		BoardMarks.apply(self) ## v2.7 (first): a land wears the marks that matter now (board_marks.gd)
 		board.refresh()
 		land_card.show_for(selected if not order_card.visible else "")
 		if order_card.visible:
@@ -1228,6 +1255,11 @@ func try_seal() -> void:
 
 
 func _seal() -> void:
+	if Tutorial.stop(self):
+		return ## v2.7 (first): in the tutorial the advisor stops a sheet that hands Oren a land (tutorial.gd)
+	## (the director, at the merge: the tutorial has its own stop above, so the war's doesn't ask a second time there)
+	if not bool(session.config.get("tutorial", false)) and SealWarning.stop(self):
+		return ## v2.7: the walk-in this sheet leaves, shown once before it's sealed (seal_warning.gd)
 	var err: String = session.lock()
 	if err != "":
 		_toast(err)
@@ -1324,6 +1356,8 @@ func log_line(text: String, color: Color = Style.CREAM) -> void:
 # ================================================================ cinema hooks
 
 func _theater_wants(b: Dictionary) -> bool:
+	if watch.fast():
+		return false ## v2.7: a war watched at speed is told on the map
 	match str(Settings.get_value("battles", "mine")):
 		"off":
 			return false
@@ -1390,9 +1424,14 @@ func _on_beat(b: Dictionary) -> void:
 		_clear_banner() ## v2.0.2: a stage's banner gives way to the stage's first moment
 	bar.set_message("%s — %s" % [b.get("caption", ""), b.get("sub", "")] if str(b.get("sub", "")) != "" else str(b.get("caption", "")))
 	bar.refresh()
-	if bool(b.get("reveal", false)) and not session.living_humans().is_empty():
-		_say_once("reveal")
-		_taunt()
+	talk.on_beat(b)
+	if bool(b.get("reveal", false)):
+		## v2.7: a rival with a grudge (or a quarrel, or the last round's word) speaks in place of a taunt
+		var spoke: bool = talk.reveal()
+		if not session.living_humans().is_empty():
+			_say_once(talk.reveal_key())
+			if not spoke:
+				_taunt()
 	if b.has("walkin"):
 		var who: String = str(b["walkin"])
 		var victim: String = str(b["victim"])
@@ -1418,6 +1457,8 @@ func _on_beat(b: Dictionary) -> void:
 		var vby: String = str(session.seat(by2).get("portrait", ""))
 		var vvi: String = str(session.seat(victim2).get("portrait", ""))
 		var commander_says := func():
+			if talk.revenge(by2, victim2):
+				return ## v2.7: a capital for a capital: he says that instead
 			if not session.is_human(by2) and roster.faces.has(by2) and Lines.has(vby, "capital_took"):
 				roster.faces[by2].react("win", "capital_took", 3.2)
 			elif not session.is_human(victim2) and roster.faces.has(victim2) and Lines.has(vvi, "capital_lost"):
@@ -1904,7 +1945,7 @@ func _seats_done() -> void:
 	## a dealt war: on to the deployment
 	_intro_done = true
 	if session.phase == Session.Phase.OPENING:
-		phase_banner("DEPLOYMENT", "Name your capital, then place your starting armies" if session.capital_choosable() else "Place your starting armies")
+		phase_banner("DEPLOYMENT", "Choose your capital (the crown), then place your starting armies" if session.capital_choosable() else "Place your starting armies")
 	_refresh()
 
 
@@ -2245,6 +2286,7 @@ func _show_fallen(pid: String) -> void:
 	_fallen_at = card.position + card.size * 0.5
 	_chest_taken = false
 	face.react("dead", "eliminated", 3.5)
+	talk.fallen(pid) ## v2.7: one of the others has a view
 	card.modulate.a = 0.0
 	var tw := card.create_tween()
 	tw.tween_property(card, "modulate:a", 1.0, 0.3)
@@ -2337,9 +2379,7 @@ func _maybe_defeat_notice() -> void:
 		return
 	_defeat_shown = true
 	bar.advisor.react("dead", "defeat", 3.0)
-	_confirm(Recap.defeat_title(fell),
-		"The commanders will fight on without you. Watch them finish the war, or leave the field.",
-		[["Watch the rest", func(): pass], ["New game", func(): main.show_setup()], ["Main menu", func(): main.show_title()]])
+	watch.offer(fell) ## v2.7: watch on at speed, see how it ends, or a new war (war_watch.gd)
 
 
 # ================================================================ overlays
@@ -2463,42 +2503,19 @@ func _toast(text: String) -> void:
 
 
 func _confirm(title: String, body: String, choices: Array) -> void:
+	## v2.7: the war's questions are the game's one dialog (game/ui/confirm.gd: a column of answers, the
+	## first lit, Enter gives it, Esc closes with none). _modal is that dialog while it is up
 	if _modal != null:
 		_modal.queue_free()
-	_modal = Control.new()
-	_modal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	add_child(_modal)
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.55)
-	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_modal.add_child(dim)
-	var c := CenterContainer.new()
-	c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_modal.add_child(c)
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Style.panel_box(26))
-	c.add_child(p)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	p.add_child(v)
-	v.add_child(Style.label(title, 30, Style.CREAM, "display"))
-	if body != "":
-		var b := Style.label(body, 19, Style.PARCH)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(460, 0)
-		v.add_child(b)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(row)
-	var modal := _modal
-	for ch in choices:
-		var cb: Callable = ch[1]
-		row.add_child(Style.button(str(ch[0]), func():
-			modal.queue_free()
-			if _modal == modal:
-				_modal = null
-			cb.call(), 0, 19))
+	var modal: Control = preload("res://game/ui/confirm.gd").new()
+	modal.title = title
+	modal.body = body
+	modal.choices = choices
+	modal.closed.connect(func():
+		if _modal == modal:
+			_modal = null)
+	_modal = modal
+	add_child(modal)
 
 
 func _overlay_open() -> bool:

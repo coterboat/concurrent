@@ -13,6 +13,7 @@ const Rng := preload("res://engine/rng.gd")
 const Validate := preload("res://engine/validate.gd")
 const Session := preload("res://game/core/session.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
+const Tutorial := preload("res://game/core/tutorial.gd")
 
 ## item: {key, text, mood: neutral|alarmed|pleased, voice: line key or "", focus: [ids], rank}
 
@@ -29,7 +30,8 @@ static func advice(s: Node) -> Array:
 		if s.opening_capital.has(pid):
 			out.append(_item("capital", "%s will be our capital: two recruits a round, and it fights like a fortress. Choose 'Make this our capital' on another of our lands to change your mind before you seal." % s.hex_name(cap), "neutral", "", [cap], 45))
 		else:
-			out.append(_item("capital", "Name our capital, Commander. I have pencilled in %s, deep in our lands. Select any of our lands and choose 'Make this our capital' to move it. It pays two recruits a round and fights like a fortress." % s.hex_name(cap), "neutral", "capital_choose", [cap], 60))
+			## v2.7 (the review of Dad's first hour: "name" read as typing one): choose, and the crown is already on it
+			out.append(_item("capital", "Choose our capital, Commander. I have marked %s with the crown, deep in our lands. To move it, click another of our lands and choose 'Make this our capital'. It pays two recruits a round and fights like a fortress." % s.hex_name(cap), "neutral", "capital_choose", [cap], 60))
 	if s.phase == Session.Phase.PLANNING and s.capital_choosable():
 		var cap2: String = s.capital_shown(pid)
 		out.append(_item("capital_fell", "Our capital has fallen. The court has fled to %s. Keep it there, or select another of our lands and make it the capital: this round only." % s.hex_name(cap2), "alarmed", "capital_move", [cap2], 92))
@@ -217,7 +219,11 @@ static func lesson(s: Node, surge_pick: int) -> Dictionary:
 	var volley_rule := "Battles are fought volley by volley: each side rolls a die, times five, plus the men in its firing line (at most five). The loser of each volley loses a man, until one side is gone. An even volley is fired again." if s.map.fire_line \
 		else "Battles are fought volley by volley: each side rolls a die, times five, plus its armies. The loser of each volley loses a man, until one side is gone. Ties go to the attacker."
 	var battle_rule := volley_rule if volleys else "Battles are one roll: armies plus one die. Higher total wins, ties go to the attacker, and the winner loses half the loser's size."
+	if Tutorial.staged(s):
+		## v2.7: the designed war's lessons (game/core/tutorial.gd); off its page, the advisor's own advice
+		return Tutorial.lesson(s)
 	if bool(s.config.get("tutorial", false)):
+		## (a tutorial saved before v2.7, dealt at random: its own lessons, as they were)
 		var r: int = s.world.round
 		if ph == Session.Phase.OPENING:
 			## v2.3: the banner says to name the capital; the lesson says what the crown is, and how deployment ends

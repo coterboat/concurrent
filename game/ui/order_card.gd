@@ -1,10 +1,15 @@
 ## Floating editor for one attack, pinned to its arrow: how many, the odds, surge, cancel.
+## v2.7 (the first lane): it leads with what matters, how many go, how many stay home and the odds, and the
+## rest (the odds if they reinforce, the reserves, Fortune, the standing order, the surge) folds under one
+## More. The walk of Dad's first hour found it saying eight things and opening on "send everyone", with the
+## line that is the game, "Wold keeps 1 at home", at 15 px among standing orders and Fortune counts.
 extends PanelContainer
 
 const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
 const Combat := preload("res://engine/combat.gd")
 const MapLib := preload("res://engine/map.gd")
+const Tutorial := preload("res://game/core/tutorial.gd")
 
 const ODDS := {
 	"long shot": Color(0.9, 0.42, 0.35), "toss-up": Color(0.95, 0.72, 0.35),
@@ -19,6 +24,10 @@ var _box: VBoxContainer
 var _slider: HSlider
 var _building := false
 var kind := "attack" ## attack | move (a march in the regroup phase) | surge (on from a land being taken)
+static var more_open := false ## v2.7: the folded part of the attack card, open or shut, for the rest of the session
+var _home_line: Label ## v2.7: "5 go · Wold keeps 1 at home" (the probe reads it)
+var _danger_line: Label ## ...and, when a rival could walk in, who and with how many
+var _more_box: VBoxContainer
 
 
 func _ready() -> void:
@@ -210,16 +219,18 @@ func rebuild() -> void:
 		_box.remove_child(c)
 		c.queue_free()
 	var p: Types.Packet = s.sheet().packets[idx]
+	if gs != null and gs.has_method("_clear_banner"):
+		gs._clear_banner() ## v2.7: the phase's banner gives way to the card (a quick click put it over the card's title)
 	var h := HBoxContainer.new()
 	var t := Style.label("%s ➜ %s" % [s.hex_name(from_id), s.hex_name(to_id)], 20, Style.CREAM, "display")
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(t)
-	h.add_child(Style.chip("✕", func(): gs.edit_order("", ""), Style.MUTED, 13))
+	h.add_child(_tall(Style.chip("✕", func(): gs.edit_order("", ""), Style.MUTED, 15)))
 	_box.add_child(h)
 	var mx: int = maxi(1, s.max_attack(from_id, to_id, idx))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	row.add_child(Style.chip(" − ", func(): _set_strength(p.strength - 1), Style.CREAM, 17))
+	row.add_child(_tall(Style.chip(" − ", func(): _set_strength(p.strength - 1), Style.CREAM, 18)))
 	_slider = HSlider.new()
 	_slider.min_value = 1
 	_slider.max_value = mx
@@ -231,14 +242,33 @@ func rebuild() -> void:
 		if not _building:
 			_set_strength(int(v)))
 	row.add_child(_slider)
-	row.add_child(Style.chip(" + ", func(): _set_strength(p.strength + 1), Style.CREAM, 17))
+	row.add_child(_tall(Style.chip(" + ", func(): _set_strength(p.strength + 1), Style.CREAM, 18)))
 	var n := Style.label("%d" % p.strength, 26, Style.GOLD, "display")
 	n.custom_minimum_size = Vector2(40, 0)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(n)
 	_box.add_child(row)
+	## v2.7: how many go and how many stay home, first and big: the game in one line
+	var home: int = s.projected_world().get_territory(from_id).held()
+	var open: Dictionary = {}
+	for o in Tutorial.open_lands(s):
+		if str(o["land"]) == from_id:
+			open = o
+	var sent_all: int = 0
+	for raw in s.sheet().packets:
+		if (raw as Types.Packet).from_id == from_id:
+			sent_all += (raw as Types.Packet).strength
+	var go_txt: String = ("%d go" % p.strength) if sent_all == p.strength else ("%d go here, %d in all" % [p.strength, sent_all])
+	_home_line = Style.label("%s · %s keeps %d at home" % [go_txt, s.hex_name(from_id), home], 19, Style.CRIMSON.lightened(0.42) if not open.is_empty() else Style.CREAM, "bold")
+	_box.add_child(_home_line)
+	_danger_line = null
+	if not open.is_empty():
+		_danger_line = Style.label("%s could bring up to %d from %s." % [s.name_of(str(open["by"])), int(open["max"]), s.hex_name(str(open["from"]))], 16, Style.CRIMSON.lightened(0.5), "italic")
+		_danger_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_danger_line.custom_minimum_size = Vector2(300, 0)
+		_box.add_child(_danger_line)
 	if s.max_attack(from_id, to_id, idx) < s.max_send(from_id, idx):
-		var pl := Style.label("A pass: no more than %d may storm it from %s. Attack from another land too to bring more." % [s.max_attack(from_id, to_id, idx), s.hex_name(from_id)], 13, Style.GOLD.darkened(0.1), "italic")
+		var pl := Style.label("A pass: no more than %d may storm it from %s. Attack from another land too to bring more." % [s.max_attack(from_id, to_id, idx), s.hex_name(from_id)], 15, Style.GOLD.darkened(0.1), "italic")
 		pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		pl.custom_minimum_size = Vector2(300, 0)
 		_box.add_child(pl)
@@ -247,18 +277,43 @@ func rebuild() -> void:
 	var total: int = int(o["total"])
 	var odds_row := HBoxContainer.new()
 	odds_row.add_theme_constant_override("separation", 8)
-	odds_row.add_child(Style.label("Odds", 15, Style.PARCH))
-	odds_row.add_child(Style.label(str(o["word"]).to_upper(), 20, ODDS.get(o["word"], Style.CREAM), "display"))
-	if total != p.strength:
-		var fronts: String = ("%d in all, from %d lands: each a front" % [total, int(o["fronts"])]) if int(o["fronts"]) > 1 and s.map.rules >= 21 else "%d total with your other attacks" % total
-		odds_row.add_child(Style.label("(%s)" % fronts, 13, Style.MUTED, "italic"))
+	odds_row.add_child(Style.label("Odds", 17, Style.PARCH))
+	odds_row.add_child(Style.label(str(o["word"]).to_upper(), 21, ODDS.get(o["word"], Style.CREAM), "display"))
+	if int(d["now"]) > 0:
+		odds_row.add_child(Style.label("%d%%" % int(round(float(o["p"]) * 100.0)), 17, ODDS.get(o["word"], Style.CREAM), "bold"))
 	_box.add_child(odds_row)
+	if total != p.strength:
+		var fronts: String = ("%d in all, from %d lands: each a front" % [total, int(o["fronts"])]) if int(o["fronts"]) > 1 and s.map.rules >= 21 else "%d in all with your other attacks" % total
+		_box.add_child(Style.label(fronts, 15, Style.PARCH, "italic"))
+	if p.surge_to != "":
+		var sn: int = s.surge_count(to_id)
+		var sc := _tall(Style.chip("then surge → %s (%s)" % [s.hex_name(p.surge_to), "all" if sn <= 0 else str(sn)], func(): gs.edit_order(to_id, p.surge_to), Style.GOLD, 15))
+		sc.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_box.add_child(sc)
+	## v2.7: the rest, folded under More
+	var mid := HBoxContainer.new()
+	mid.add_theme_constant_override("separation", 6)
+	var more := _tall(Style.chip(("Less ▴" if more_open else "More ▾"), func():
+		more_open = not more_open
+		rebuild(), Style.PARCH, 15))
+	more.name = "More"
+	more.tooltip_text = "If they reinforce, the reserves at home, Fortune, what your officers do if it turns, and a surge onward"
+	mid.add_child(more)
+	var rm := _tall(Style.chip("Cancel attack", func():
+		gs.edit_order("", "")
+		s.remove_packet(idx)
+		Audio.sfx("unplace"), Style.CRIMSON.lightened(0.3), 15))
+	mid.add_child(rm)
+	_box.add_child(mid)
+	_more_box = VBoxContainer.new()
+	_more_box.add_theme_constant_override("separation", 5)
+	_more_box.visible = more_open
+	_box.add_child(_more_box)
+	var keep_box: VBoxContainer = _box
+	_box = _more_box
 	if int(d["ceiling"]) > int(d["now"]):
 		var o2: Dictionary = s.odds_into(to_id, int(d["ceiling"]))
-		_box.add_child(Style.label("If they reinforce fully (%d): %s" % [d["ceiling"], o2["word"]], 14, Style.MUTED, "italic"))
-	var home: int = s.projected_world().get_territory(from_id).held()
-	var hl := Style.label("%s keeps %d at home" % [s.hex_name(from_id), home], 15, Style.CRIMSON.lightened(0.35) if home <= 1 else Style.PARCH)
-	_box.add_child(hl)
+		_box.add_child(Style.label("If they reinforce fully (%d): %s" % [d["ceiling"], o2["word"]], 15, Style.PARCH, "italic"))
 	## v1.9: Fortune, both sides of this fight: who could have a bad exchange thrown again
 	if s.map.fortune and s.map.battle == Combat.MODE_VOLLEYS:
 		var owner: String = s.world.get_territory(to_id).owner
@@ -270,7 +325,7 @@ func rebuild() -> void:
 		if theirs > 0:
 			bits.append("%s ✦%d" % [s.name_of(owner).get_slice(" ", s.name_of(owner).get_slice_count(" ") - 1), theirs])
 		if not bits.is_empty():
-			var fl := Style.label("Fortune: " + "  ·  ".join(bits), 13, Style.GOLD.lightened(0.2), "italic")
+			var fl := Style.label("Fortune: " + "  ·  ".join(bits), 15, Style.GOLD.lightened(0.2), "italic")
 			fl.tooltip_text = "Favours from Fortune: after an exchange that goes badly for them, a commander may have it thrown again, once a battle."
 			fl.mouse_filter = Control.MOUSE_FILTER_PASS
 			_box.add_child(fl)
@@ -279,12 +334,13 @@ func rebuild() -> void:
 		var reserves: int = s.reserves_at(from_id)
 		if reserves > 0 and int(d["now"]) > 0:
 			var o3: Dictionary = s.odds(total + reserves, int(d["now"]), to_id)
-			_box.add_child(Style.label("With the %s thrown in: %s" % ["1 reserve" if reserves == 1 else "%d reserves" % reserves, o3["word"]], 14, Style.GOLD.darkened(0.1), "italic"))
+			_box.add_child(Style.label("With the %s thrown in: %s" % ["1 reserve" if reserves == 1 else "%d reserves" % reserves, o3["word"]], 15, Style.GOLD.darkened(0.1), "italic"))
 		var st_row := HBoxContainer.new()
 		st_row.add_theme_constant_override("separation", 6)
-		st_row.add_child(Style.label("If it turns:", 14, Style.PARCH))
+		st_row.add_child(Style.label("If it turns:", 15, Style.PARCH))
 		var pick := OptionButton.new()
-		pick.add_theme_font_size_override("font_size", 14)
+		pick.add_theme_font_size_override("font_size", 15)
+		pick.custom_minimum_size = Vector2(0, Style.CHIP_H)
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cur: String = p.stance if p.stance != "" else Combat.STANCE_HOLD
 		for i in Combat.STANCES.size():
@@ -299,21 +355,12 @@ func rebuild() -> void:
 			Audio.sfx("click", -6.0))
 		st_row.add_child(pick)
 		_box.add_child(st_row)
-	var act := HBoxContainer.new()
-	act.add_theme_constant_override("separation", 6)
-	if p.surge_to != "":
-		var sn: int = s.surge_count(to_id)
-		act.add_child(Style.chip("then surge → %s (%s)" % [s.hex_name(p.surge_to), "all" if sn <= 0 else str(sn)], func(): gs.edit_order(to_id, p.surge_to), Style.GOLD, 13))
-	elif s.map.surges:
-		var sb := Style.chip("Surge onward…", func(): gs.begin_surge_pick(idx), Style.PARCH, 14)
+	if p.surge_to == "" and s.map.surges:
+		var sb := _tall(Style.chip("Surge onward…", func(): gs.begin_surge_pick(idx), Style.PARCH, 15))
 		sb.tooltip_text = "If this wins, the men who took %s push on into a land next to it — after every other battle. Or drag from %s to the next land." % [s.hex_name(to_id), s.hex_name(to_id)]
-		act.add_child(sb)
-	var rm := Style.chip("Cancel attack", func():
-		gs.edit_order("", "")
-		s.remove_packet(idx)
-		Audio.sfx("unplace"), Style.CRIMSON.lightened(0.3), 14)
-	act.add_child(rm)
-	_box.add_child(act)
+		sb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_box.add_child(sb)
+	_box = keep_box
 	_box.add_child(_ok_button())
 	_building = false
 	reset_size()
@@ -331,6 +378,12 @@ func _ok_button() -> Button:
 	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ok.tooltip_text = "Keep this order, close the card and let go of %s (Enter)" % session.hex_name(gs.selected if gs.selected != "" else from_id)
 	return ok
+
+
+static func _tall(b: Button) -> Button:
+	## v2.7: the card's buttons stand as tall as the bar's chips (Style.CHIP_H)
+	b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, Style.CHIP_H)
+	return b
 
 
 func _set_strength(v: int) -> void:

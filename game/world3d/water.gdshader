@@ -13,6 +13,8 @@ uniform float relief = 1.0;
 uniform float fade = 1.0;
 uniform vec3 daylight = vec3(1.0);
 uniform float paint = 0.0; // the chart's own sea laid over the water (the board on the land)
+uniform vec3 shallow_col = vec3(0.14, 0.36, 0.38); // v2.7: a map may ask for its own water (the High Passes' glacier lakes)
+uniform vec3 deep_col = vec3(0.03, 0.10, 0.16);
 
 varying vec2 mp;
 
@@ -30,9 +32,7 @@ void fragment() {
 	float ground = inside ? texture(height_tex, uv).r * relief : -48.0 * relief;
 	float depth = max(0.0, -ground);
 	float coast = inside ? (texture(data_l, uv).g * 255.0 - 128.0) / 3.0 : -80.0;
-	vec3 deep = vec3(0.03, 0.10, 0.16);
-	vec3 shallow = vec3(0.14, 0.36, 0.38);
-	vec3 col = mix(shallow, deep, smoothstep(0.0, 24.0, depth));
+	vec3 col = mix(shallow_col, deep_col, smoothstep(0.0, 24.0, depth));
 	vec3 st = texture(sea_tex, mp / 700.0).rgb;
 	col *= 0.75 + 0.5 * st;
 	float ring = sin(-coast * 0.3 - TIME * 1.3);

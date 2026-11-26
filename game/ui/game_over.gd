@@ -1,121 +1,441 @@
-## The end of the war: winner, standings, the lands-over-time chart, and stats.
+## The end of the war, as a ceremony (v2.7): who won and how, in the war's own words; what was said over
+## it; the standings in plain words and the lands-over-time chart; the war told in a few lines, and played
+## back on the map round by round (game/ui/chronicle.gd); and what it leaves behind: the decorations it
+## earned, pinned on, a promotion when the rank changes (game/core/career.gd), and a posting's medal on
+## the Marshal's Road. Then the way on: play again, a rematch on the same lands, the service record.
 extends Control
 
 const Style := preload("res://game/core/style.gd")
+const Career := preload("res://game/core/career.gd")
+const Chronicle := preload("res://game/ui/chronicle.gd")
+const Medal := preload("res://game/ui/medal.gd")
+const ServiceRecord := preload("res://game/ui/service_record.gd")
+const Lines := preload("res://game/core/lines.gd")
+
+const TOUR := "res://game/tour/tour.gd"
+const TOUR_SCREEN := "res://game/ui/tour_screen.gd"
+const SHOWN := 6 ## decorations pinned on the ending; the rest wait in the service record
 
 signal again_pressed
 signal menu_pressed
 
 var session: Node
+var career: Dictionary = {} ## what Career.war_ended said for this war ({} for an all-AI war, or one not over)
+var road: Dictionary = {} ## what Tour.war_ended said ({} unless the war was a posting)
+var road_given: Dictionary = {} ## a probe's own Road result, used in place of asking the Road (tools/shots/v27r.gd)
+var told: Array = [] ## the chronicle's lines
+var film: Control ## the map played back, while it is open
+var said: Array = [] ## [[who, text]] the closing words printed under the headline
+var _an: Dictionary = {}
+var _tweens: Array = []
+var _faces: Array = []
 
 
 func show_result() -> void:
 	for c in get_children():
+		remove_child(c) ## (out of the tree at once: the new ending's parts take their names, not "@Control@…")
 		c.queue_free()
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_tweens.clear()
+	film = null
 	var s = session
 	var humans_won: bool = s.is_human(s.winner)
 	var any_human := false
 	for seat in s.seats:
 		if seat["kind"] == "human":
 			any_human = true
+	var over: bool = str(s.winner) != ""
+	## v2.7: what the war leaves behind is counted the once, when it is over (an older probe shows this mid-war)
+	career = Career.war_ended(s) if over else {}
+	road = (road_given if not road_given.is_empty() else _road_result()) if over else {}
+	_an = Career.annals(s)
+	told = Chronicle.lines(s, _an)
+	_hush_faces()
 	## v1.9: the victory (or defeat) painting breathes behind the tally
-	var good: bool = humans_won or not any_human
+	var good: bool = humans_won or not any_human or medal_led()
 	var art: Control = load("res://game/ui/living_painting.gd").new()
+	art.name = "Backdrop"
 	art.setup("res://assets/art/victory.webp" if good else "res://assets/art/defeat.webp",
 		"res://assets/video/victory_loop.ogv" if good else "res://assets/video/defeat_loop.ogv", Color(0.55, 0.55, 0.6))
 	add_child(art)
 	var shade := ColorRect.new()
-	shade.color = Color(0.01, 0.02, 0.04, 0.45)
+	shade.name = "Shade"
+	shade.color = Color(0.01, 0.02, 0.04, 0.55)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, 50)
+	for side in ["left", "right"]:
+		m.add_theme_constant_override("margin_" + side, 30)
+	for side in ["top", "bottom"]:
+		m.add_theme_constant_override("margin_" + side, 14)
 	add_child(m)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
+	v.add_theme_constant_override("separation", 6)
 	m.add_child(v)
 	var head: String
+	## v2.7 (the tour lane): a posting can give its medal for a task done in a war lost (the pass held, the
+	## Crown kept). Then the ending leads with the medal, not the defeat
+	var medal_first: bool = medal_led()
 	if s.winner == "":
 		head = "The war ends"
+	elif medal_first:
+		head = "%s for %s" % [str(road["medal"]).capitalize(), str(road.get("name", "the posting"))]
 	elif humans_won:
 		head = "Victory for %s!" % Style.who(s.name_of(s.winner))
 	else:
 		head = "%s the war" % Style.says(s.name_of(s.winner), "wins")
-	var t := Style.label(head, 58, Style.CREAM, "display")
+	var t := Style.label(head, 48, Style.GOLD if medal_first else Style.CREAM, "display")
+	t.name = "Headline"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.add_theme_constant_override("outline_size", 10)
 	t.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 	v.add_child(t)
-	var how := "by holding %d%% of the world" % 80 if s.early and s.standings().filter(func(r): return r["alive"]).size() > 1 else ("as the last commander standing" if s.early else "on points after %d rounds" % (s.world.round - 1))
-	var sub := Style.label(how, 24, Style.PARCH, "italic")
+	var how_line: String = how_words()
+	if medal_first:
+		how_line += " Your task was done all the same."
+	var sub := Style.label(how_line, 22, Style.PARCH, "italic")
+	sub.name = "How"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(sub)
+	## v2.7 (the director's review of Dad's first hour): the closing words were heard and never seen
+	said = closing_words(any_human)
+	if not said.is_empty():
+		v.add_child(_said_row())
 
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", 24)
+	row.add_theme_constant_override("separation", 16)
 	v.add_child(row)
-	var left := PanelContainer.new()
-	left.add_theme_stylebox_override("panel", Style.panel_box(18))
+	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	left.size_flags_stretch_ratio = 1.3
+	left.add_theme_constant_override("separation", 10)
 	row.add_child(left)
+	left.add_child(_standings())
+	left.add_child(_chart_panel())
+	## (v2.7: the honours under the chart and the chronicle the full height beside them: at Large text a strip
+	## of its own across the bottom pushed the buttons off the screen and cut the chronicle short)
+	if over and not career.is_empty():
+		left.add_child(_honours())
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 10)
+	row.add_child(right)
+	if not road.is_empty():
+		right.add_child(_posting_panel())
+	## v2.7: a Capital war's crowns and who holds them; a Secret orders war's orders, every one opened
+	var claim: Control = _crowns_panel() if over else null
+	if claim == null and over:
+		claim = _orders_panel()
+	if claim != null:
+		right.add_child(claim)
+	right.add_child(_chronicle_panel())
+	var btns := HBoxContainer.new()
+	btns.alignment = BoxContainer.ALIGNMENT_CENTER
+	btns.add_theme_constant_override("separation", 14)
+	for spec in way_on():
+		var b := Style.button(str(spec[0]), spec[1], 230, 21)
+		b.custom_minimum_size.y = 54
+		if spec.size() > 2:
+			b.tooltip_text = str(spec[2])
+		btns.add_child(b)
+	v.add_child(btns)
+	visible = true
+	modulate.a = 0.0
+	## (the fade in is the ceremony's too: finish() brings it to its end with the rest, so a click while it fades
+	## settles the whole ending at once, opaque over the war)
+	var fade := create_tween()
+	fade.tween_property(self, "modulate:a", 1.0, 0.6)
+	_tweens.append(fade)
+	set_process(true)
+
+
+# ================================================================ the words
+
+func how_words() -> String:
+	## how the war was won, in a sentence under the headline: from the session's own account (outcome().how) for all
+	## five ways a war ends, a claim held through a round said as one (game/ui/chronicle.gd `how_said`)
+	return Chronicle.how_said(session)
+
+
+func closing_words(any_human: bool) -> Array:
+	## what is said over the ending (game_screen.gd `_game_over_voice` speaks the same lines a moment
+	## later; Lines keeps the take it picks for both): the winner's boast when a rival won, then the
+	## advisor to the table
+	var s = session
+	var out: Array = []
+	if str(s.winner) == "":
+		return out
+	var w: String = str(s.winner)
+	var who: String = str(s.seat(w).get("portrait", ""))
+	if not s.is_human(w) and Lines.has(who, "victory"):
+		out.append([w, Lines.text(who, "victory")])
+		if any_human and Lines.has("advisor", "defeat"):
+			out.append(["advisor", Lines.text("advisor", "defeat")])
+	elif s.is_human(w) and Lines.has("advisor", "victory"):
+		out.append(["advisor", Lines.text("advisor", "victory")])
+	elif any_human and Lines.has("advisor", "defeat"):
+		out.append(["advisor", Lines.text("advisor", "defeat")])
+	return out
+
+
+func _said_row() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Said"
+	box.add_theme_constant_override("separation", 0)
+	for pair in said:
+		var who: String = str(pair[0])
+		var by: String = "your advisor" if who == "advisor" else str(session.name_of(who))
+		var l := Style.label("“%s”  —  %s" % [str(pair[1]), by], 18, Style.CREAM if who == "advisor" else Style.seat_color(who).lightened(0.55), "italic")
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_constant_override("outline_size", 6)
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+		box.add_child(l)
+	return box
+
+
+func way_on() -> Array:
+	## [[words, what it does, (tooltip)]], the first the one a player most likely wants
+	var s = session
+	var cfg: Dictionary = s.config
+	var out: Array = []
+	var main_node: Node = _main()
+	if bool(cfg.get("tutorial", false)):
+		## v2.7 (the review of Dad's first hour): after the tutorial, the real thing comes first
+		out.append(["Now a real war", func(): _go_setup(), "Choose a map and your rivals"])
+		out.append(["Play the tutorial again", func(): again_pressed.emit()])
+	elif not road.is_empty() or typeof(cfg.get("tour")) == TYPE_DICTIONARY:
+		if main_node != null and (main_node.has_method("show_tour") or ResourceLoader.exists(TOUR_SCREEN)):
+			out.append(["Back to the Road", func(): _go_road(), "The Marshal's Road: your postings"])
+		out.append(["Fight it again", func(): again_pressed.emit(), "The same posting, from the start"])
+	else:
+		out.append(["Play again", func(): again_pressed.emit(), "The same table and rules, a new deal"])
+		out.append(["Rematch", func(): _rematch(), "The same table on the same lands: the deal (and the dice's first throws) as they were"])
+	if not career.is_empty() and not bool(career.get("table", false)):
+		out.append(["Service record", func(): _go_record()])
+	out.append(["Main menu", func(): menu_pressed.emit()])
+	return out
+
+
+func _sentence(t: String) -> String:
+	return t if t.ends_with(".") else t + "."
+
+
+# ================================================================ the table and the chart
+
+func _standings() -> Control:
+	var s = session
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Style.panel_box(14))
+	panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var lv := VBoxContainer.new()
-	lv.add_theme_constant_override("separation", 8)
-	left.add_child(lv)
-	lv.add_child(Style.label("Final standings", 24, Style.GOLD, "display"))
+	lv.add_theme_constant_override("separation", 6)
+	panel.add_child(lv)
+	lv.add_child(Style.label("Final standings", 22, Style.GOLD, "display"))
+	## v2.7 (the review): plain words, and in the tutorial's two-seat war only what a first war needs
+	var short: bool = bool(s.config.get("tutorial", false)) or s.seats.size() <= 2
+	var cols: Array = ["", "Commander", "Points", "Lands taken", "Walked into", "Battles won", "The dice"]
+	if short:
+		cols = ["", "Commander", "Points", "Lands taken", "Battles won"]
 	var g := GridContainer.new()
-	g.columns = 8
-	g.add_theme_constant_override("h_separation", 18)
-	g.add_theme_constant_override("v_separation", 6)
-	for h in ["", "Commander", "Score", "Captures", "Walk-ins", "Battles won", "Sets", "Luck"]:
-		var hl := Style.label(h, 16, Style.GOLD, "bold")
-		if h == "Luck":
-			hl.tooltip_text = "Battles won beyond (or short of) what the odds said when each one began.\n+2 means the dice handed you two battles you should have lost."
+	g.name = "Standings"
+	g.columns = cols.size()
+	g.add_theme_constant_override("h_separation", 16)
+	g.add_theme_constant_override("v_separation", 3)
+	var tips := {
+		"Points": "A point for every land held, and each region's bonus once it is all yours.",
+		"Lands taken": "Lands taken from another commander, or from nobody, over the whole war.",
+		"Walked into": "Lands taken because their own commander had marched every man out.",
+		"Battles won": "Battles won, of all the battles fought.",
+		"The dice": "Did the dice give a commander more battles than the odds said, or fewer?",
+	}
+	for h in cols:
+		var hl := Style.label(h, 15, Style.GOLD, "bold")
+		if tips.has(h):
+			hl.tooltip_text = tips[h]
 			hl.mouse_filter = Control.MOUSE_FILTER_PASS
 		g.add_child(hl)
 	var place := 1
 	for r in s.standings():
 		var st: Dictionary = s.stats.get(r["id"], {})
 		var col: Color = Style.seat_color(r["id"]).lightened(0.35)
-		g.add_child(Style.label("%d." % place, 20, Style.PARCH, "display"))
-		g.add_child(Style.label(str(r["name"]) + ("" if r["alive"] else " (out)"), 20, col, "bold"))
-		g.add_child(Style.label("%d" % r["score"], 20, Style.CREAM, "display"))
-		g.add_child(Style.label("%d" % int(st.get("captures", 0)), 19, Style.CREAM))
-		g.add_child(Style.label("%d" % int(st.get("walkins", 0)), 19, Style.CREAM))
-		g.add_child(Style.label("%d / %d" % [int(st.get("won", 0)), int(st.get("battles", 0))], 19, Style.CREAM))
-		g.add_child(Style.label("%d" % int(st.get("sets", 0)), 19, Style.CREAM))
-		## v1.8: the luck ledger — did the dice owe you, or you them?
-		var lk: Dictionary = s.luck_of(str(r["id"]))
-		var sw: float = snappedf(float(lk["swing"]), 0.1)
-		if is_zero_approx(sw):
-			sw = 0.0 ## v2.3: a swing that rounds to nothing read "-0.0"
-		var lcol: Color = Style.GOOD if sw >= 0.75 else (Style.CRIMSON.lightened(0.35) if sw <= -0.75 else Style.CREAM)
-		var lword: String = " blessed" if sw >= 2.5 else (" cursed" if sw <= -2.5 else "")
-		var ll := Style.label(("%+.1f" % sw) + lword if int(lk["n"]) > 0 else "—", 19, lcol, "bold")
-		if int(lk.get("measured", 0)) > 0:
-			ll.tooltip_text = "The dice's swing over %d battles, weighed exchange by exchange against the odds: %+.1f battles' worth.\n(A battle you fell back from counts for the volleys fought.)" % [int(lk["n"]), sw]
-		else:
-			ll.tooltip_text = "Won %d of %d one-on-one battles; the odds said %.1f." % [int(lk["won"]), int(lk["n"]), float(lk["expected"])]
-		ll.mouse_filter = Control.MOUSE_FILTER_PASS
-		g.add_child(ll)
+		g.add_child(Style.label("%d." % place, 18, Style.PARCH, "display"))
+		var nm := Style.label(str(r["name"]) + ("" if r["alive"] else " (out)"), 18, col, "bold")
+		nm.clip_text = true
+		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		nm.custom_minimum_size = Vector2(120, 0)
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var sets: int = int(st.get("sets", 0))
+		nm.tooltip_text = "%s\n%s turned in." % [str(r["name"]), Style.plural(sets, "set of cards", "sets of cards")] if sets > 0 else str(r["name"])
+		nm.mouse_filter = Control.MOUSE_FILTER_PASS
+		g.add_child(nm)
+		g.add_child(Style.label("%d" % r["score"], 18, Style.CREAM, "display"))
+		g.add_child(Style.label("%d" % int(st.get("captures", 0)), 17, Style.CREAM))
+		if not short:
+			g.add_child(Style.label("%d" % int(st.get("walkins", 0)), 17, Style.CREAM))
+		g.add_child(Style.label("%d of %d" % [int(st.get("won", 0)), int(st.get("battles", 0))], 17, Style.CREAM))
+		if not short:
+			g.add_child(_dice(str(r["id"])))
 		place += 1
 	lv.add_child(g)
+	var key := Style.label("Points: a land each, and a region's bonus once all of it is yours." + ("" if short else " The dice: kinder or crueller than the odds."), 14, Style.MUTED, "italic")
+	key.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	key.custom_minimum_size = Vector2(200, 0)
+	lv.add_child(key)
+	return panel
+
+
+func _crowns_panel() -> Control:
+	## a Capital war's crowns as the war ended: where each stands, whose it was, who holds it now ({} -> null)
+	var s = session
+	var cr: Dictionary = s.crowns() if s.has_method("crowns") else {}
+	if (cr.get("crowns", []) as Array).is_empty():
+		return null
+	var panel := PanelContainer.new()
+	panel.name = "Crowns"
+	panel.add_theme_stylebox_override("panel", Style.panel_box(14))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	panel.add_child(v)
+	var top := HBoxContainer.new()
+	var title := Style.label("The crowns", 22, Style.GOLD, "display")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	top.add_child(Style.label("%d of them make a claim" % int(cr.get("need", 0)), 15, Style.MUTED, "italic"))
+	v.add_child(top)
+	var g := GridContainer.new()
+	g.name = "CrownList"
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 18)
+	g.add_theme_constant_override("v_separation", 0)
+	v.add_child(g)
+	for c in cr["crowns"]:
+		var home: String = str(c.get("home", ""))
+		var holder: String = str(c.get("holder", ""))
+		var whose: String
+		if holder == "" or not s.world.players.has(holder):
+			whose = "nobody's now"
+		elif holder == home:
+			var nm: String = Chronicle.short_name(s, home)
+			whose = "still yours" if Style.who(nm) == "you" else "still %s's" % nm
+		else:
+			whose = "held by %s" % Style.who(Chronicle.short_name(s, holder))
+		var l := Style.label("♛ %s, %s crown: %s" % [s.hex_name(str(c["land"])), Style.owns(Chronicle.short_name(s, home)), whose], 15,
+			Style.seat_color(holder).lightened(0.45) if holder != "" and s.world.players.has(holder) else Style.MUTED, "bold" if holder == str(s.winner) else "body")
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(180, 0)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		g.add_child(l)
+	return panel
+
+
+func _orders_panel() -> Control:
+	## a Secret orders war: every commander's sealed order, opened at the end, ticked off as far as it got (null in
+	## any other war; contract 2: orders_of)
+	var s = session
+	var opened: Array = []
+	if s.has_method("orders_of"):
+		for seat in s.seats:
+			var o: Dictionary = s.orders_of(str(seat["id"]))
+			if not o.is_empty() and str(o.get("text", "")) != "":
+				opened.append([str(seat["id"]), o])
+	if opened.is_empty():
+		return null
+	var panel := PanelContainer.new()
+	panel.name = "Orders"
+	panel.add_theme_stylebox_override("panel", Style.panel_box(14))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	panel.add_child(v)
+	v.add_child(Style.label("The sealed orders, opened", 22, Style.GOLD, "display"))
+	var g := GridContainer.new()
+	g.name = "OrderList"
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 2)
+	v.add_child(g)
+	for pair in opened:
+		var pid: String = str(pair[0])
+		var o2: Dictionary = pair[1]
+		var done: bool = bool(o2.get("complete", false)) or (int(o2.get("of", 0)) > 0 and int(o2.get("done", 0)) >= int(o2.get("of", 0)))
+		var won: bool = pid == str(s.winner) and done
+		var mark := Style.label("✔" if done else "✘", 15, Style.GOOD if done else Style.MUTED, "bold")
+		mark.name = "Mark"
+		g.add_child(mark)
+		var how_far: String = "carried out" if won else ("done" if done else "%d of %d" % [int(o2.get("done", 0)), int(o2.get("of", 0))])
+		var line := Style.label("%s, %s: “%s”  (%s)" % [Style.who(Chronicle.short_name(s, pid), true), str(o2.get("title", "")), order_words(str(o2["text"])), how_far], 15,
+			Style.GOOD if done else Style.seat_color(pid).lightened(0.5), "bold" if won else "body")
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size = Vector2(200, 0)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.tooltip_text = str(o2["text"])
+		line.mouse_filter = Control.MOUSE_FILTER_PASS
+		g.add_child(line)
+	return panel
+
+
+static func order_words(text: String) -> String:
+	## an order in the packet's own words, as the ending opens it: the order itself (a replaced one's new orders),
+	## its first sentence, and without the "as a round ends" every order shares
+	var t: String = text
+	var k: int = t.find("New orders: ")
+	if k >= 0:
+		t = t.substr(k + 12)
+		t = t.substr(0, 1).to_upper() + t.substr(1)
+	var dot: int = t.find(". ")
+	if dot >= 0:
+		t = t.substr(0, dot + 1)
+	return t.replace(", as a round ends.", ".").replace(" as a round ends.", ".")
+
+
+func _dice(pid: String) -> Label:
+	## v1.8: the luck ledger, in words (v2.7: "+2.1" read as a spreadsheet); the numbers stay in the tooltip
+	var lk: Dictionary = session.luck_of(pid)
+	var sw: float = snappedf(float(lk["swing"]), 0.1)
+	if is_zero_approx(sw):
+		sw = 0.0
+	var word := "fair"
+	var lcol: Color = Style.CREAM
+	if int(lk["n"]) == 0:
+		word = "—"
+	elif sw >= 2.5:
+		word = "blessed"
+		lcol = Style.GOOD
+	elif sw >= 0.75:
+		word = "kind"
+		lcol = Style.GOOD
+	elif sw <= -2.5:
+		word = "cursed"
+		lcol = Style.CRIMSON.lightened(0.35)
+	elif sw <= -0.75:
+		word = "cruel"
+		lcol = Style.CRIMSON.lightened(0.35)
+	var ll := Style.label(word, 17, lcol, "bold")
+	if int(lk.get("measured", 0)) > 0:
+		ll.tooltip_text = "The dice's swing over %d battles, weighed exchange by exchange against the odds: %+.1f battles' worth.\n(A battle you fell back from counts for the volleys fought.)" % [int(lk["n"]), sw]
+	elif int(lk["n"]) > 0:
+		ll.tooltip_text = "Won %d of %d one-on-one battles; the odds said %.1f." % [int(lk["won"]), int(lk["n"]), float(lk["expected"])]
+	ll.mouse_filter = Control.MOUSE_FILTER_PASS
+	return ll
+
+
+func _chart_panel() -> Control:
+	var s = session
 	var right := PanelContainer.new()
-	right.add_theme_stylebox_override("panel", Style.panel_box(18))
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_stylebox_override("panel", Style.panel_box(14))
+	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.clip_contents = true
-	row.add_child(right)
 	var rv := VBoxContainer.new()
 	right.add_child(rv)
 	var ch_head := HBoxContainer.new()
 	ch_head.add_theme_constant_override("separation", 8)
-	var ch_title := Style.label("Lands, round by round", 24, Style.GOLD, "display")
+	var ch_title := Style.label("Lands, round by round", 22, Style.GOLD, "display")
 	ch_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	## v1.10: the title never widens the panel, so every mode draws the chart at the same size
 	ch_title.clip_text = true
@@ -126,7 +446,7 @@ func show_result() -> void:
 	var chart := _Chart.new()
 	chart.session = s
 	chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	chart.custom_minimum_size = Vector2(0, 260)
+	chart.custom_minimum_size = Vector2(0, 110)
 	## v1.6: the chart by lands, armies or score; card sets turned in are marked on it
 	var modes := [["terr", "Lands", "Lands, round by round"], ["armies", "Armies", "Armies, round by round"], ["score", "Score", "Score, round by round"]]
 	var chips: Array = []
@@ -140,29 +460,646 @@ func show_result() -> void:
 			chips[modes.find(md)].modulate = Color.WHITE
 			chart.queue_redraw()
 			Audio.sfx("click", -6.0), Style.CREAM, 14)
+		chip.custom_minimum_size = Vector2(0, 34)
 		chip.modulate = Color.WHITE if mkey == "terr" else Color(1, 1, 1, 0.55)
 		chips.append(chip)
 		ch_head.add_child(chip)
 	rv.add_child(chart)
 	var keys: Array = []
 	if not s.cash_log.is_empty():
-		keys.append("▣ +N: a set of cards turned in, in the commander's colour")
+		keys.append("▣ +N: a set of cards turned in")
 	if not s.capital_log.is_empty():
-		keys.append("♛ a capital taken: on the line of the commander who lost it, ringed in the captor's colour")
+		keys.append("♛ a capital taken, ringed in the captor's colour")
 	if not keys.is_empty():
 		var key := Style.label("    ".join(keys), 13, Style.MUTED, "italic")
 		key.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rv.add_child(key)
+	return right
 
-	var btns := HBoxContainer.new()
-	btns.alignment = BoxContainer.ALIGNMENT_CENTER
-	btns.add_theme_constant_override("separation", 16)
-	btns.add_child(Style.button("Play again", func(): again_pressed.emit(), 260, 24))
-	btns.add_child(Style.button("Main menu", func(): menu_pressed.emit(), 260, 24))
-	v.add_child(btns)
-	visible = true
-	modulate.a = 0.0
-	create_tween().tween_property(self, "modulate:a", 1.0, 0.6)
+
+# ================================================================ the chronicle
+
+func _chronicle_panel() -> Control:
+	var panel := PanelContainer.new()
+	panel.name = "Chronicle"
+	panel.add_theme_stylebox_override("panel", Style.panel_box(16))
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.custom_minimum_size = Vector2(380, 0)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	panel.add_child(v)
+	v.add_child(Style.label("The war, as it will be told", 22, Style.GOLD, "display"))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.name = "Lines"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 5)
+	scroll.add_child(list)
+	var can_film: bool = Chronicle.can_show(_an)
+	_chron_scroll = scroll
+	_chron_last = null
+	## (and again whenever the panel or its lines change size: the window, the text size)
+	scroll.resized.connect(_refollow)
+	list.resized.connect(_refollow)
+	var k := 0
+	for l in told:
+		var rn: int = int(l["round"])
+		var line := _Line.new()
+		line.round_n = rn
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_theme_constant_override("separation", 8)
+		var tag := Style.label("" if str(l["kind"]) == "open" else ("—" if str(l["kind"]) == "end" else "R%d" % rn), 14, Style.GOLD, "bold")
+		tag.custom_minimum_size = Vector2(30, 0)
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(tag)
+		var words := Style.label(str(l["text"]), 17, Style.CREAM if str(l["kind"]) not in ["open", "end"] else Style.PARCH, "italic" if str(l["kind"]) in ["open", "end"] else "body")
+		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.custom_minimum_size = Vector2(200, 0)
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(words)
+		if can_film and str(l["kind"]) != "end":
+			line.tooltip_text = "See it on the map" if rn > 0 else "See the war played back from the start"
+			line.clicked.connect(func(): open_film(_index_of_round(rn)))
+		else:
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		list.add_child(line)
+		## the lines are written in, one after another
+		line.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_interval(0.5 + 0.16 * k)
+		tw.tween_callback(_follow.bind(line))
+		tw.tween_property(line, "modulate:a", 1.0, 0.4)
+		_tweens.append(tw)
+		k += 1
+	if can_film:
+		var b := Style.button("▶  Watch it played back", func(): open_film(0), 0, 20)
+		b.name = "Watch"
+		b.tooltip_text = "The map, round by round: the lands as they changed hands"
+		v.add_child(b)
+	return panel
+
+
+var _chron_scroll: ScrollContainer
+var _chron_last: Control ## the newest line written
+
+
+func _follow(line: Control) -> void:
+	## v2.7: the chronicle follows the pen. Where its lines run past the panel (at Large text, beside a war's crowns
+	## or its sealed orders), the newest one written is scrolled into sight, so the ceremony comes to rest on the
+	## claim and the ending, and the opening scrolls off the top
+	_chron_last = line
+	_refollow()
+
+
+func _refollow() -> void:
+	if not is_inside_tree() or _chron_last == null:
+		return
+	get_tree().process_frame.connect(func():
+		if is_instance_valid(_chron_scroll) and is_instance_valid(_chron_last):
+			_chron_scroll.ensure_control_visible(_chron_last), CONNECT_ONE_SHOT)
+
+
+func _index_of_round(rn: int) -> int:
+	var rounds: Array = _an.get("rounds", [])
+	for i in rounds.size():
+		if int(rounds[i]["round"]) == rn:
+			return i
+	return 0
+
+
+func open_film(at: int = 0) -> Control:
+	## the map played back (game/ui/chronicle.gd), over the ending; Esc or its button brings it back
+	if film != null and is_instance_valid(film):
+		return film
+	finish()
+	film = Chronicle.new()
+	film.session = session
+	film.an = _an
+	film.told = told
+	add_child(film)
+	if at > 0:
+		film.pause()
+		film.show_round(at, true)
+	film.closed.connect(func(): film = null)
+	return film
+
+
+# ================================================================ what the war leaves behind
+
+func _road_result() -> Dictionary:
+	## contract 3b: a posting's medal, when the war was one and the Road's file is there
+	if typeof(session.config.get("tour")) != TYPE_DICTIONARY or not ResourceLoader.exists(TOUR):
+		return {}
+	var t: Variant = load(TOUR)
+	if not (t is Script):
+		return {}
+	for m in (t as Script).get_script_method_list():
+		if str(m.get("name", "")) == "war_ended":
+			var r: Variant = t.call("war_ended", session)
+			return r if typeof(r) == TYPE_DICTIONARY else {}
+	return {}
+
+
+func _honours() -> Control:
+	var panel := PanelContainer.new()
+	panel.name = "Honours"
+	panel.add_theme_stylebox_override("panel", Style.flat(Color(0.04, 0.05, 0.08, 0.9), Color(Style.GOLD, 0.45), 1, 8, 12))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	panel.add_child(h)
+	if bool(career.get("table", false)):
+		var l := Style.label("A war of the table's: it goes in the service record as fought, and nobody's honours.", 17, Style.PARCH, "italic")
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		h.add_child(l)
+		return panel
+	h.add_child(_rank_plate())
+	var sep := ColorRect.new()
+	sep.color = Color(Style.GOLD, 0.3)
+	sep.custom_minimum_size = Vector2(1, 0)
+	h.add_child(sep)
+	var medals: Array = career.get("medals", [])
+	var fresh: Array = career.get("new", [])
+	var shelf := _Shelf.new()
+	shelf.name = "Medals"
+	shelf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(shelf)
+	if medals.is_empty() and road.is_empty():
+		var none := Style.label("No decoration this war. Your service record holds what each one asks.", 16, Style.MUTED, "italic")
+		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		none.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		none.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		shelf.add_child(none)
+	## the new ones first: they are the ones pinned on
+	var order: Array = []
+	for id in medals:
+		if fresh.has(id):
+			order.append(id)
+	for id in medals:
+		if not fresh.has(id):
+			order.append(id)
+	var delay := 1.4
+	if not road.is_empty():
+		shelf.add_child(_road_medal(delay))
+		delay += 0.6
+	for id in order.slice(0, SHOWN):
+		shelf.add_child(_pinned(str(id), fresh.has(id), delay))
+		delay += 0.55 if fresh.has(id) else 0.25
+	## as many as the shelf holds at the size the ending is drawn; the rest are counted (the shelf lays them out
+	## again when the window or the text size changes)
+	shelf.total = order.size() + (1 if not road.is_empty() else 0)
+	shelf.more = Style.label("", 14, Style.PARCH, "italic")
+	shelf.more.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	shelf.more.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	shelf.add_child(shelf.more)
+	_promotion_at(delay)
+	return panel
+
+
+func medal_led() -> bool:
+	## a posting's medal earned in a war the player lost: the ending leads with it
+	return not road.is_empty() and str(road.get("medal", "")) != "" and str(session.winner) != "" and not session.is_human(str(session.winner))
+
+
+func _posting_panel() -> Control:
+	## the posting on the Road: its medal, and what each medal asked, ticked off (the tour lane's terms)
+	var panel := PanelContainer.new()
+	panel.name = "Posting"
+	panel.add_theme_stylebox_override("panel", Style.panel_box(14))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	panel.add_child(v)
+	var medal: String = str(road.get("medal", ""))
+	var was: String = str(road.get("was", ""))
+	var best: String = str(road.get("best", medal))
+	var top := HBoxContainer.new()
+	var title := Style.label(str(road.get("name", "The posting")), 22, Style.GOLD, "display")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	top.add_child(title)
+	var verdict: String = "no medal this time" if medal == "" else medal.capitalize()
+	if medal != "" and was != "" and was != medal and best == medal:
+		verdict += ", up from %s" % was.capitalize()
+	elif medal != "" and best != "" and best != medal:
+		verdict += " (you hold %s)" % best.capitalize()
+	elif medal == "" and best != "":
+		verdict += " (you hold %s)" % best.capitalize()
+	top.add_child(Style.label(verdict, 17, Style.CREAM if medal != "" else Style.MUTED, "bold"))
+	v.add_child(top)
+	for tm in road.get("terms", []):
+		var met: bool = bool(tm.get("met", false))
+		var line := Style.label("%s  %s: %s" % ["✔" if met else "✘", str(tm.get("medal", "")).capitalize(), str(tm.get("text", ""))], 15, Style.GOOD if met else Style.MUTED, "bold" if met else "body")
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size = Vector2(200, 0)
+		v.add_child(line)
+	var news: Array = []
+	if bool(road.get("baton", false)):
+		news.append("The Marshal's Road is walked to its end. The baton is yours.")
+	var names: Array = []
+	for id in road.get("opened", []):
+		names.append(_posting_name(str(id)))
+	if not names.is_empty():
+		news.append(("A new posting opens on the Road: %s." if names.size() == 1 else "New postings open on the Road: %s.") % ", ".join(PackedStringArray(names)))
+	if not news.is_empty():
+		var nl := Style.label(" ".join(PackedStringArray(news)), 15, Style.GOLD, "italic")
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nl.custom_minimum_size = Vector2(200, 0)
+		v.add_child(nl)
+	return panel
+
+
+func _posting_name(id: String) -> String:
+	if not ResourceLoader.exists(TOUR):
+		return id
+	var p: Variant = load(TOUR).call("posting", id)
+	return str((p as Dictionary).get("name", id)) if typeof(p) == TYPE_DICTIONARY else id
+
+
+var _rank_name: Label
+var _rank_note: Label
+var _rank_bar: Control
+var _promoted: Label
+
+
+func _rank_plate() -> Control:
+	var before: Dictionary = career.get("rank_before", {})
+	var after: Dictionary = career.get("rank_after", {})
+	var v := VBoxContainer.new()
+	v.name = "Rank"
+	v.custom_minimum_size = Vector2(205, 0)
+	v.add_theme_constant_override("separation", 2)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	_promoted = Style.label("", 14, Style.GOLD, "bold")
+	v.add_child(_promoted)
+	_rank_name = Style.label(str(before.get("name", "")).to_upper(), 28, Style.CREAM, "display")
+	v.add_child(_rank_name)
+	_rank_bar = _Progress.new()
+	_rank_bar.custom_minimum_size = Vector2(200, 8)
+	_rank_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	## the plate counts up as the ceremony unfolds: it stands at the rank the war began at, its bar and its line
+	## said from there, until the promotion beat steps it through each rank passed (_promotion_at)
+	var promoted: bool = int(after.get("index", 0)) > int(before.get("index", 0))
+	(_rank_bar as _Progress).value = float(before.get("progress", 0.0))
+	(_rank_bar as _Progress).aim = float(before.get("progress", 0.0)) if promoted else float(after.get("progress", 0.0))
+	v.add_child(_rank_bar)
+	_rank_note = Style.label(_merit_words() if promoted else _rank_words(after), 14, Style.PARCH, "italic")
+	_rank_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rank_note.custom_minimum_size = Vector2(200, 0)
+	v.add_child(_rank_note)
+	var lines: Array = []
+	var gained := 0
+	for m in career.get("merit", []):
+		lines.append("+%d  %s" % [int(m["n"]), str(m["what"])])
+		gained += int(m["n"])
+	v.tooltip_text = "Merit this war: %d\n%s" % [gained, "\n".join(PackedStringArray(lines))] if not lines.is_empty() else ""
+	v.mouse_filter = Control.MOUSE_FILTER_PASS
+	if bool(career.get("first", false)):
+		_promoted.text = "YOUR SERVICE RECORD BEGINS"
+	return v
+
+
+func _rank_words(r: Dictionary) -> String:
+	return "%s %s" % [_merit_words(), next_words(r)]
+
+
+func _merit_words() -> String:
+	var gained := 0
+	for m in career.get("merit", []):
+		gained += int(m["n"])
+	return "+%d merit this war." % gained
+
+
+static func next_words(r: Dictionary) -> String:
+	## what stands between a rank and the next, in a sentence: "7 more merit to Major."
+	if str(r.get("next", "")) == "":
+		return "The highest rank there is."
+	var left: int = int(r.get("need", 0)) - int(r.get("merit", 0))
+	var road: bool = str(r.get("asks", "")).contains("Marshal's Road")
+	if left > 0 and road:
+		return "%d more merit, and the Marshal's Road walked, to %s." % [left, str(r["next"])]
+	if left > 0:
+		return "%d more merit to %s." % [left, str(r["next"])]
+	if road:
+		return "The baton waits at the end of the Marshal's Road."
+	return "%s next." % str(r["next"])
+
+
+func _promotion_at(delay: float) -> void:
+	var before: Dictionary = career.get("rank_before", {})
+	var after: Dictionary = career.get("rank_after", {})
+	if int(after.get("index", 0)) <= int(before.get("index", 0)):
+		return
+	## each rank passed in turn (Ensign, Lieutenant, Captain): a tap of the drum for the ones on the way, the
+	## fanfare for the one it stops at, and only then the bar and the line for the way on from there
+	var first: bool = bool(career.get("first", false))
+	var tw := create_tween()
+	tw.tween_interval(delay + 0.2)
+	var last: int = int(after["index"])
+	for i in range(int(before.get("index", 0)) + 1, last + 1):
+		var name: String = str(Career.RANKS[i]["name"]).to_upper()
+		var final: bool = i == last
+		tw.tween_callback(func():
+			_rank_name.text = name
+			_rank_name.pivot_offset = _rank_name.size * Vector2(0.0, 0.5)
+			_rank_name.scale = Vector2(1.35, 1.35) if final else Vector2(1.15, 1.15)
+			_rank_name.add_theme_color_override("font_color", Style.GOLD)
+			var t2 := create_tween()
+			t2.tween_property(_rank_name, "scale", Vector2.ONE, 0.45 if final else 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			if final:
+				t2.tween_callback(func(): _rank_name.add_theme_color_override("font_color", Style.CREAM))
+				_promoted.text = "FIRST WAR · PROMOTED" if first else "PROMOTED"
+				(_rank_bar as _Progress).value = 0.0
+				(_rank_bar as _Progress).aim = float(after.get("progress", 0.0))
+				_rank_note.text = _rank_words(after)
+				_sfx("fanfare_order", -5.0)
+			else:
+				_sfx("drum_tap", -9.0))
+		if not final:
+			tw.tween_interval(0.42)
+	_tweens.append(tw)
+
+
+func _pinned(id: String, fresh: bool, delay: float) -> Control:
+	## a decoration on the shelf: pinned on with a little weight and a sound when it is new to the
+	## record, set down quietly when it was won before
+	var spec: Dictionary = Career.medal(id)
+	var holder := _Holder.new()
+	holder.custom_minimum_size = Vector2(112, 108)
+	holder.tooltip_text = "%s\n%s%s" % [str(spec.get("name", id)), str(spec.get("for", "")), "" if fresh else "\n(Held before: once more.)"]
+	holder.mouse_filter = Control.MOUSE_FILTER_PASS
+	var md: Control = Medal.new()
+	md.name = "Medal_" + id
+	md.setup(id, true, Career.holds(id) if bool(career.get("counted", false)) else 1)
+	md.custom_minimum_size = Vector2(52, 74)
+	md.size = Vector2(52, 74)
+	md.position = Vector2(30, 0)
+	md.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(md)
+	var nm := Style.label(str(spec.get("name", id)).trim_prefix("The "), 13, Style.GOLD if fresh else Style.PARCH, "bold")
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nm.position = Vector2(0, 74)
+	nm.size = Vector2(112, 34)
+	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(nm)
+	md.pivot_offset = Vector2(26, 20)
+	md.modulate.a = 0.0
+	nm.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_interval(delay)
+	if fresh:
+		md.scale = Vector2(1.9, 1.9)
+		md.rotation = -0.3
+		tw.tween_callback(func(): _sfx("drum_boom", -7.0))
+		tw.tween_property(md, "modulate:a", 1.0, 0.12)
+		tw.parallel().tween_property(md, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(md, "rotation", 0.0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(nm, "modulate:a", 1.0, 0.25)
+		tw.parallel().tween_property(md, "glint", 1.0, 0.7).from(0.0)
+	else:
+		tw.tween_property(md, "modulate:a", 1.0, 0.3)
+		tw.parallel().tween_property(nm, "modulate:a", 1.0, 0.3)
+	_tweens.append(tw)
+	return holder
+
+
+func _road_medal(delay: float) -> Control:
+	## the posting's medal (the tour lane's call): bronze, silver or gold, or the empty place for one
+	var medal: String = str(road.get("medal", ""))
+	var holder := _Holder.new()
+	holder.name = "RoadMedal"
+	holder.custom_minimum_size = Vector2(140, 108)
+	var terms: Array = []
+	for tm in road.get("terms", []):
+		terms.append("%s %s: %s" % ["✔" if bool(tm.get("met", false)) else "✘", str(tm.get("medal", "")).capitalize(), str(tm.get("text", ""))])
+	holder.tooltip_text = "%s\n%s" % [str(road.get("name", "The posting")), "\n".join(PackedStringArray(terms))]
+	holder.mouse_filter = Control.MOUSE_FILTER_PASS
+	var md: Control = Medal.new()
+	md.name = "Medal_road"
+	md.setup("", medal != "", 1, {"ribbon": ["1f3558", "d9b45a", "9c2b22", "d9b45a", "1f3558"], "metal": medal if medal != "" else "bronze", "shape": "star", "device": "flag"})
+	md.custom_minimum_size = Vector2(52, 74)
+	md.size = Vector2(52, 74)
+	md.position = Vector2(44, 0)
+	md.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(md)
+	var was: String = str(road.get("was", ""))
+	var words: String = (str(road.get("name", "")) + ": " + medal.capitalize()) if medal != "" else str(road.get("name", "")) + ": no medal"
+	if medal != "" and was != "" and was != medal:
+		words += " (was %s)" % was.capitalize()
+	var nm := Style.label(words, 13, Style.GOLD if medal != "" else Style.MUTED, "bold")
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nm.position = Vector2(0, 74)
+	nm.size = Vector2(140, 34)
+	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(nm)
+	md.pivot_offset = Vector2(26, 20)
+	md.modulate.a = 0.0
+	nm.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_interval(delay)
+	if medal != "":
+		md.scale = Vector2(2.1, 2.1)
+		tw.tween_callback(func(): _sfx("drum_boom", -5.0))
+		tw.tween_property(md, "modulate:a", 1.0, 0.12)
+		tw.parallel().tween_property(md, "scale", Vector2.ONE, 0.36).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(nm, "modulate:a", 1.0, 0.25)
+		tw.parallel().tween_property(md, "glint", 1.0, 0.7).from(0.0)
+	else:
+		tw.tween_property(md, "modulate:a", 1.0, 0.3)
+		tw.parallel().tween_property(nm, "modulate:a", 1.0, 0.3)
+	_tweens.append(tw)
+	return holder
+
+
+func finish() -> void:
+	## the ceremony at its end at once: every line written, every medal on, the rank as it now stands
+	for tw in _tweens:
+		if tw != null and tw.is_valid() and tw.is_running():
+			tw.custom_step(60.0)
+	_tweens.clear()
+
+
+# ================================================================ the way on
+
+func _main() -> Node:
+	var p: Node = get_parent()
+	return p.get("main") if p != null and p.get("main") != null else null
+
+
+func _go_setup() -> void:
+	var mn: Node = _main()
+	if mn != null:
+		mn.show_setup()
+
+
+func _rematch() -> void:
+	## the same table, the same seed: the lands dealt as they were
+	var mn: Node = _main()
+	if mn == null:
+		return
+	var cfg: Dictionary = session.config.duplicate(true)
+	cfg["seed"] = int(session.match_seed)
+	mn.start_game(cfg)
+
+
+func _go_road() -> void:
+	var mn: Node = _main()
+	if mn == null:
+		return
+	if mn.has_method("show_tour"):
+		mn.show_tour()
+		return
+	var t: Control = load(TOUR_SCREEN).new()
+	t.set("main", mn)
+	mn._swap(t)
+
+
+func _go_record() -> void:
+	var mn: Node = _main()
+	if mn == null:
+		return
+	if mn.has_method("show_record"):
+		mn.show_record()
+		return
+	var r: Control = ServiceRecord.new()
+	r.main = mn
+	mn._swap(r)
+
+
+func _hush_faces() -> void:
+	## v2.7 (the review of Dad's first hour): a rival's last words floated over the ending's headline.
+	## The faces' bubbles are drawn on top of everything (leader_face.gd, top_level); while the ending is
+	## up, none is let stand
+	_faces.clear()
+	var p: Node = get_parent()
+	if p == null:
+		return
+	for n in p.find_children("*", "Control", true, false):
+		if n != self and not is_ancestor_of(n) and n.has_method("hush") and n.get("_bubble") != null:
+			_faces.append(n)
+	_quiet_bubbles()
+
+
+func _quiet_bubbles() -> void:
+	for f in _faces:
+		if is_instance_valid(f):
+			var b: Variant = f.get("_bubble")
+			if b is Control and (b as Control).visible:
+				f.hush()
+
+
+func _process(_delta: float) -> void:
+	if visible and not _faces.is_empty():
+		_quiet_bubbles()
+
+
+func _gui_input(event: InputEvent) -> void:
+	## a click on the ending (not on a button) brings the ceremony to its end
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		finish()
+
+
+func _sfx(name: String, db: float) -> void:
+	Audio.sfx(name, db)
+
+
+class _Holder extends Control:
+	pass
+
+
+class _Shelf extends Container:
+	## the decorations side by side, as many as fit; past that, "and N more in your service record"
+	var more: Label
+	var total := 0
+
+	func _get_minimum_size() -> Vector2:
+		var h := 0.0
+		for c in get_children():
+			if c is Control and c != more:
+				h = maxf(h, (c as Control).get_combined_minimum_size().y)
+		return Vector2(0, h)
+
+	func _ready() -> void:
+		clip_contents = true
+
+	func _notification(what: int) -> void:
+		if what != NOTIFICATION_SORT_CHILDREN:
+			return
+		var items: Array = []
+		for c in get_children():
+			if c is Control and c != more:
+				items.append(c)
+		if items.size() == 1 and items[0] is Label:
+			fit_child_in_rect(items[0], Rect2(Vector2.ZERO, size))
+			return
+		var widths: Array = items.map(func(c): return (c as Control).get_combined_minimum_size().x)
+		var gap := 6.0
+		var fit: int = _fit(widths, size.x, gap)
+		if total > fit:
+			fit = _fit(widths, size.x - 130.0, gap) ## room for the count of the rest
+		var left: int = total - fit
+		var x := 0.0
+		for i in items.size():
+			var w: float = widths[i]
+			if i < fit:
+				fit_child_in_rect(items[i], Rect2(x, 0, w, size.y))
+				x += w + gap
+			else:
+				fit_child_in_rect(items[i], Rect2(size.x + 2000.0, 0, w, size.y))
+		if more != null:
+			more.text = ("and %d more in your service record" % left) if left > 0 else ""
+			fit_child_in_rect(more, Rect2(x + 4.0, 0, maxf(0.0, minf(126.0, size.x - x - 4.0)), size.y))
+
+	func _fit(widths: Array, room: float, gap: float) -> int:
+		var x := 0.0
+		var n := 0
+		for w in widths:
+			if x + float(w) > room:
+				break
+			x += float(w) + gap
+			n += 1
+		return n
+
+
+class _Line extends HBoxContainer:
+	## a line of the chronicle: lit under the pointer, and a click shows its round on the map
+	signal clicked
+	var round_n := 0
+
+	func _ready() -> void:
+		mouse_entered.connect(func(): modulate = Color(1.15, 1.08, 0.9) if mouse_filter != Control.MOUSE_FILTER_IGNORE else modulate)
+		mouse_exited.connect(func(): modulate = Color(1, 1, 1, modulate.a))
+		if mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			clicked.emit()
+			accept_event()
+
+
+class _Progress extends Control:
+	## the way to the next rank, filling to where this war left it
+	const Style := preload("res://game/core/style.gd")
+	var value := 0.0
+	var aim := 0.0
+
+	func _process(delta: float) -> void:
+		if not is_equal_approx(value, aim):
+			value = move_toward(value, aim, delta * 0.5)
+			queue_redraw()
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.1), true)
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x * clampf(value, 0.0, 1.0), size.y)), Style.GOLD, true)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(Style.GOLD, 0.5), false, 1.0)
 
 
 class _Chart extends Control:

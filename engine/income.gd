@@ -25,7 +25,18 @@ static func income_of(world: Types.World, map: Types.MapDef, player_id: String, 
 		terrs = PackedStringArray(kept)
 	var from_count: int = maxi(INCOME_FLOOR, terrs.size() / 3)
 	var from_bloc: int = connected_bloc(world, map, player_id) / 6
-	return from_count + from_bloc + region_bonus_of(world, map, player_id) + treasury_of(world, map, player_id) + levee_of(world, map, player_id) + cashed_set
+	var total: int = from_count + from_bloc + region_bonus_of(world, map, player_id) + treasury_of(world, map, player_id) + levee_of(world, map, player_id) + cashed_set
+	var mod: int = handicap_of(map, player_id)
+	if mod != 0:
+		total = maxi(1, total + mod) ## v2.7: a posting's handicap, either way; nobody is ever left without a recruit
+	return total
+
+
+static func handicap_of(map: Types.MapDef, player_id: String) -> int:
+	## v2.7: the recruits a round a posting gives this seat (or takes from it); 0 in an ordinary war
+	if map == null or map.income_mod.is_empty():
+		return 0
+	return int(map.income_mod.get(player_id, 0))
 
 
 static func levee_of(world: Types.World, map: Types.MapDef, player_id: String) -> int:
@@ -42,6 +53,8 @@ static func levee_of(world: Types.World, map: Types.MapDef, player_id: String) -
 
 static func treasury_of(world: Types.World, map: Types.MapDef, player_id: String) -> int:
 	## v1.8: the capital pays while you hold it
+	if MapLib.crown_war(map):
+		return TREASURY * MapLib.crowns_held(world, player_id) ## v2.7: in a Capital war every crown pays whoever holds it
 	return TREASURY if map != null and MapLib.capital_of(world, map, player_id) != "" else 0
 
 
