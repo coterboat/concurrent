@@ -124,6 +124,73 @@ func refresh() -> void:
 		crown.visible = crowned
 		(ui["face"] as Control).set_dead(not r["alive"])
 		(ui["panel"] as Control).modulate = Color(1, 1, 1) if r["alive"] else Color(0.7, 0.7, 0.72)
+	_fit_names.call_deferred()
+
+
+const FEW := 3 ## v2.7: at this many commanders or fewer a long name may take the strip's spare room (_fit_names)
+const ROOM_GAP := 16.0 ## ...and the roster keeps this far from the round's plate
+var _watching := false
+
+
+func _fit_names() -> void:
+	## v2.7 (the gate's pre-walk): a duel cut "Grand Marsha…" with half the strip empty. With two or three
+	## commanders a trimmed name takes the room that's there, never past the round's plate (top left); four or
+	## more keep NAME_MIN, as every screen has measured them
+	if not is_inside_tree() or _rows.is_empty():
+		return
+	_watch()
+	var want := {} ## name label -> its whole width
+	for pid in _rows:
+		var l: Label = _rows[pid]["name"]
+		var whole: float = Style.font("bold").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 2.0
+		want[l] = whole
+		l.custom_minimum_size.x = minf(whole, NAME_MIN)
+	if _rows.size() > FEW:
+		return
+	var short: Array = want.keys().filter(func(l): return float(want[l]) > NAME_MIN)
+	if short.is_empty():
+		return
+	var spare: float = room() - get_combined_minimum_size().x
+	if spare <= 0.0:
+		return
+	## the spare room, shared among the trimmed names (one that needs less leaves the rest to the others)
+	short.sort_custom(func(a, b): return float(want[a]) < float(want[b]))
+	for i in short.size():
+		var l: Label = short[i]
+		var share: float = spare / float(short.size() - i)
+		var grow: float = minf(float(want[l]) - NAME_MIN, share)
+		l.custom_minimum_size.x = NAME_MIN + grow
+		spare -= grow
+
+
+func room() -> float:
+	## the width the roster may take along the top: from the round's plate to its own right edge
+	var host: Control = get_parent() as Control
+	if host == null:
+		return 0.0
+	var right: float = host.size.x + offset_right
+	var plate: Control = _round_plate()
+	var left: float = (plate.position.x + plate.size.x + ROOM_GAP) if plate != null else ROOM_GAP ## (hidden or not: it comes back)
+	return right - left
+
+
+func _round_plate() -> Control:
+	var pm: Variant = get_parent().get("_plate_map") if get_parent() != null else null
+	if pm == null or not is_instance_valid(pm):
+		return null
+	var c: Node = (pm as Node).get_parent()
+	return (c.get_parent() if c != null else null) as Control
+
+
+func _watch() -> void:
+	## refitted when the window or the round's plate changes size (a plate's words change with the phase)
+	if _watching:
+		return
+	_watching = true
+	get_viewport().size_changed.connect(func(): _fit_names.call_deferred())
+	var plate: Control = _round_plate()
+	if plate != null:
+		plate.resized.connect(func(): _fit_names.call_deferred())
 
 
 func _make_row(seat: Dictionary) -> Dictionary:

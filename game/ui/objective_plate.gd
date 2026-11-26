@@ -714,13 +714,13 @@ func _round_opens(s: Node) -> void:
 			lands = Facts.held(cr, str(by))
 			title = "WE CLAIM THE CROWNS" if mine2 else "%s CLAIMS THE CROWNS" % _short(s, str(by)).to_upper()
 			sub = ("We hold %d of the %d crowns. Hold them through this round's end and the war is ours." % [lands.size(), cr.size()]) if mine2 \
-				else "%s %d of the %d crowns. Take one back this round, or the war ends with it." % [Style.says(s.name_of(str(by)), "holds"), lands.size(), cr.size()]
+				else "%s %d of the %d crowns, a claim on the war. To break it, take one back this round, or the war ends with it." % [Style.says(s.name_of(str(by)), "holds"), lands.size(), cr.size()]
 		else:
 			var o: Dictionary = Facts.orders(s, str(by))
 			lands = o.get("lands", [])
 			title = "OUR CLAIM STANDS" if mine2 else "%s CLAIMS THE WAR" % _short(s, str(by)).to_upper()
 			sub = ("Our order is done, and the table knows it now. Hold it through this round's end and the war is ours.") if mine2 \
-				else "%s order, revealed: %s %s Or the war ends with this round." % [Style.owns(s.name_of(str(by)), true), str(o.get("text", "")), Facts.breaks(s, str(by), o)]
+				else "%s order, revealed: \"%s\" To break it, %s this round, or the war ends with it." % [Style.owns(s.name_of(str(by)), true), str(o.get("text", "")), Facts.to_break(s, str(by), o, _short(s, str(by)))]
 		news.append({"rank": 1 if not mine2 else 2, "kind": "claim", "key": "claim|%s|%d" % [by, since], "by": str(by), "since": since, "title": title, "sub": sub,
 			"line": ("Our claim stands: hold it this round." if mine2 else ("%s claims the crowns: take one back this round." if mode == "crowns" else "%s claims the war: break it this round.") % s.name_of(str(by))),
 			"mine": mine2, "lands": lands})
@@ -867,7 +867,7 @@ func with_counsel(items: Array) -> Array:
 				add.append({"key": "claim_ours", "text": "Our claim stands, Commander: %s. Hold every one through this round's end and the war is ours. They will all come for them now." % _and(theirs),
 					"mood": "pleased", "voice": "", "focus": Facts.held(cr, by), "rank": 95})
 			else:
-				add.append({"key": "claim_" + by, "text": "%s has claimed the crowns: %s. Take one back this round, or the war is lost when it ends." % [s.name_of(by), _and(theirs)],
+				add.append({"key": "claim_" + by, "text": "%s has claimed the war with %d crowns: %s. To break it, take one of them back this round, or the war is lost when it ends." % [s.name_of(by), theirs.size(), _and(theirs)],
 					"mood": "alarmed", "voice": "", "focus": Facts.held(cr, by), "rank": 99})
 		else:
 			for pid in Facts.one_short(s, cr, n):
@@ -885,7 +885,8 @@ func with_counsel(items: Array) -> Array:
 				add.append({"key": "claim_ours", "text": "Our order is done and the table knows it, Commander. %s Do that through this round's end and the war is ours." % Facts.holding(s, o),
 					"mood": "pleased", "voice": "", "focus": o.get("lands", []), "rank": 95})
 			else:
-				add.append({"key": "claim_" + str(by), "text": "%s has carried out a sealed order, and now we know it: %s %s Or the war is lost when this round ends." % [s.name_of(str(by)), str(o.get("text", "")), Facts.breaks(s, str(by), o)],
+				## his order quoted as his, then the one thing for us to do (the pre-walk: two imperatives read as two orders to us)
+				add.append({"key": "claim_" + str(by), "text": "%s sealed order is done, and the table knows it now: \"%s\" To break it, %s this round, or the war is lost when it ends." % [Style.owns(s.name_of(str(by)), true), str(o.get("text", "")), Facts.to_break(s, str(by), o, _short(s, str(by)))],
 					"mood": "alarmed", "voice": "", "focus": o.get("lands", []), "rank": 99})
 		if v != "":
 			for k in _warned.keys():

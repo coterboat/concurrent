@@ -81,7 +81,8 @@ func _orders(report: Callable) -> void:
 	report.call(Facts.claimants(s) == ["blue"] and Facts.claim_round(s, "blue") == 4 and str(rv.get("title", "")) == "The Wide Realm" and Facts.revealed(s, "red").is_empty(),
 		"a claim stands: Varek's order is revealed to the table (%s), yours stays yours" % str(rv.get("text", "")))
 	report.call(Facts.breaks(s, "blue", rv) == "Take 1 land from Grand Marshal Varek." and Facts.breaks(s, "blue", {"kind": "regions", "lands": ["mill"]}) == "Take one of its lands from Grand Marshal Varek."
-		and Facts.breaks(s, "blue", {"kind": "break", "lands": ["gate"]}) == "Take The Gate from Grand Marshal Varek.",
+		and Facts.breaks(s, "blue", {"kind": "break", "lands": ["gate"]}) == "Take The Gate from Grand Marshal Varek."
+		and Facts.to_break(s, "blue", rv, "Varek") == "take 1 land from Varek",
 		"what breaks a claim, said plainly: \"%s\"" % Facts.breaks(s, "blue", rv))
 	s.config["victory"] = "domination"
 	s.map.victory = "domination"

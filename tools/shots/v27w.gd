@@ -9,6 +9,7 @@
 ##   4. your orders on the table (Secret orders): the plate opens at the war's start, stays within reach, lights
 ##      its lands, shows how near you are; a rival's stay sealed; in hotseat each sees only their own
 ##   5. the crowns (Capital war): who holds which, how many it takes, and the warning when someone is one short
+##   and (the gate's pre-walk) the roster in a duel or at three seats: a long name takes the room that's there
 ##   SHOT_DIR=/dir ./scripts/shot.sh v27w            PROBE_ARGS=--only=clock,seal to run some of them
 extends RefCounted
 
@@ -59,6 +60,8 @@ func run(probe) -> void:
 		await _crowns()
 	if _wants("crowndraft"):
 		await _crown_draft()
+	if _wants("roster"):
+		await _roster()
 	if _wants("seal"):
 		await _seal()
 	if _wants("clock"):
@@ -355,6 +358,14 @@ func _claims() -> void:
 		"the claim: under your order, his, revealed to the table: %s, \"%s\", and what breaks it: \"%s\"" % [his.get("title", ""), his.get("text", ""), brk])
 	var top: Dictionary = (gs.bar.get("_items") as Array)[0]
 	p.ok(str(top.get("key", "")) == "claim_blue" and int(top.get("rank", 0)) == 99, "the claim: the advisor's first page: \"%s\"" % top.get("text", ""))
+	## (the gate's pre-walk: "…now we know it: Hold 12 lands as a round ends. Take 2 lands from Grand Marshal Varek." read
+	## as two orders to us) his order quoted as his, then the one thing for us to do, once
+	var page: String = str(top.get("text", ""))
+	var quoted: String = "\"%s\"" % str(his.get("text", "?"))
+	var to_do: String = "To break it, %s this round" % Facts.to_break(s, "blue", his, "Varek")
+	p.ok(page.begins_with("Grand Marshal Varek's sealed order is done") and page.contains(quoted) and page.contains(to_do) and page.find(quoted) < page.find(to_do)
+		and page.count("To break it") == 1 and page.count("Take ") == 0,
+		"the claim's page: his order in quotes as his, then one thing to do: \"%s\"" % page)
 	p.steady(true, 0.000001)
 	for sc in SCREENS:
 		await _on(sc)
@@ -363,6 +374,8 @@ func _claims() -> void:
 		var bar_top: float = (gs.bar as Control).get_global_rect().position.y
 		p.ok(vis.encloses(r) and r.end.y < bar_top and _clear_of_roster(r) and not r.intersects(gs.objective.panel.get_global_rect()),
 			"the claim, %s: the revealed order on the screen, under your plate, clear of the bar and the roster" % sc[2])
+		var said: Label = gs.bar.get("_counsel")
+		p.ok(said.text == page and said.is_visible_in_tree(), "the claim's page, %s: in full on the bar (%d px)" % [sc[2], int(said.get_theme_font_size("font_size") * main.get_viewport().get_final_transform().get_scale().y)])
 		await _snap("v27w_claim_%s" % _tag(sc))
 	await _on(SCREENS[0])
 	p.steady(false)
@@ -591,6 +604,9 @@ func _crowns() -> void:
 		"the claim: said once: no second banner from this plate, the dispatches keep the record")
 	var top2: Dictionary = (gs.bar.get("_items") as Array)[0]
 	p.ok(str(top2.get("key", "")) == "claim_blue" and int(top2.get("rank", 0)) == 99, "the claim: the advisor's first page: \"%s\"" % top2.get("text", ""))
+	var page2: String = str(top2.get("text", ""))
+	p.ok(page2.begins_with("Grand Marshal Varek has claimed the war with 3 crowns: ") and page2.count("To break it, take one of them back this round") == 1 and page2.count("Take ") == 0,
+		"the claim's page: what he has, then one thing to do: \"%s\"" % page2)
 	p.steady(true, 0.000001)
 	for sc in SCREENS:
 		await _on(sc)
@@ -675,6 +691,46 @@ func _crown_draft() -> void:
 	p.ok(cr.size() == 4 and founders.has("red") and founders.has("blue") and founders.has("green") and founders.has("gold") and _has_text(plate, "THE CROWNS · %d TO WIN" % Facts.need(s)) and not _label_with(plate, "deployment"),
 		"crowns drafted: sealed, the four crowns stand on the plate, one each (%s)" % ", ".join(cr.map(func(c): return "%s (%s)" % [s.hex_name(str(c["land"])), s.name_of(str(c["founder"]))])))
 	await _snap("v27w_crowndraft_round1")
+
+
+func _roster() -> void:
+	## (the gate's pre-walk) a duel cut "Grand Marsha…" with half the strip empty: with two or three commanders a long
+	## name takes the room that's there, never past the round's plate
+	var seats := [{"id": "red", "name": "Dad", "kind": "human", "ai": "", "portrait": "player"},
+		{"id": "blue", "name": "Grand Marshal Varek", "kind": "human", "ai": "", "portrait": "varek"},
+		{"id": "green", "name": "Viceroy Ysolde", "kind": "human", "ai": "", "portrait": "ysolde"}]
+	for n in [2, 3]:
+		await _settle()
+		main.start_game({"map": "res://maps/known24.json", "seed": 283, "length": "standard", "timer": 0, "open_sheets": true, "deal": "random", "seats": seats.slice(0, n)})
+		s = main.session
+		gs = main.current
+		await _until(func(): return gs._seating_now() or s.phase == Session.Phase.OPENING, 300)
+		if gs._seating_now():
+			await _key(KEY_ESCAPE)
+		await _until(func(): return s.phase == Session.Phase.OPENING and not gs._seating_now() and gs.roster._rows.size() == n, 600)
+		await p.frames(10)
+		for sc in SCREENS:
+			await _on(sc)
+			await p.frames(6)
+			var vis: Rect2 = main.get_viewport().get_visible_rect()
+			var plate_end: float = (gs._plate_map.get_parent().get_parent() as Control).get_global_rect().end.x
+			var rr: Rect2 = gs.roster.get_global_rect()
+			var whole := true
+			var trimmed: Array = []
+			var shown: Array = []
+			for pid in gs.roster._rows:
+				var l: Label = gs.roster._rows[pid]["name"]
+				var need: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+				shown.append("%s %d of %d px" % [l.text, int(l.size.x), int(need)])
+				if l.size.x + 1.0 < need:
+					whole = false
+					trimmed.append(l.text)
+			var clear: bool = rr.position.x >= plate_end + 8.0 and vis.encloses(rr)
+			var full_room: bool = rr.position.x <= plate_end + gs.roster.ROOM_GAP + 2.0 ## (a name still cut only when the strip is used up)
+			p.ok(clear and (whole if n == 2 else (whole or full_room)) and trimmed.size() <= (0 if n == 2 else 1),
+				"the roster, %d commanders, %s: %s (%s), clear of the round's plate by %d px" % [n, sc[2], "every name whole" if whole else "the strip used to the plate", ", ".join(shown), int(rr.position.x - plate_end)])
+			await _snap("v27w_roster%d_%s" % [n, _tag(sc)])
+		await _on(SCREENS[0])
 
 
 const BANNER_WAIT := 3.0 ## past the moment this plate's banner would cross (2.4 s into the orders)

@@ -73,25 +73,33 @@ static func revealed(s: Node, pid: String) -> Dictionary:
 
 static func breaks(s: Node, pid: String, o: Dictionary) -> String:
 	## what breaks a claim on this order, said to a rival: "Take one of its lands from Varek."
-	var who: String = s.name_of(pid)
+	var t: String = to_break(s, pid, o)
+	return t.substr(0, 1).to_upper() + t.substr(1) + "."
+
+
+static func to_break(s: Node, pid: String, o: Dictionary, who: String = "") -> String:
+	## the same as a phrase to go after "To break it, ": "take 2 lands from Varek" (`who`: the name to use, his own
+	## by default; never "him", since a commander may be a woman)
+	if who == "":
+		who = s.name_of(pid)
 	var lands: Array = o.get("lands", [])
 	match str(o.get("kind", "")):
 		"lands":
 			var k: int = maxi(1, MapLib.player_territory_ids(s.world, pid).size() - int(o.get("of", 0)) + 1)
-			return "Take %s from %s." % [Style.plural(k, "land"), who]
+			return "take %s from %s" % [Style.plural(k, "land"), who]
 		"holds":
 			var held := 0
 			for t in lands:
 				if s.world.get_territory(str(t)) != null and s.world.get_territory(str(t)).owner == pid:
 					held += 1
 			var k2: int = maxi(1, held - int(o.get("of", 0)) + 1)
-			return "Take %s of the lands it names from %s." % ["one" if k2 == 1 else str(k2), who]
+			return "take %s of the lands it names from %s" % ["one" if k2 == 1 else str(k2), who]
 		"break":
 			if not lands.is_empty():
-				return "Take %s from %s." % [s.hex_name(str(lands[0])), who]
+				return "take %s from %s" % [s.hex_name(str(lands[0])), who]
 		"road":
-			return "Cut the road: take one of %s lands on it." % Style.owns(who)
-	return "Take one of its lands from %s." % who
+			return "cut the road: take one of %s lands on it" % Style.owns(who)
+	return "take one of its lands from %s" % who
 
 
 static func holding(s: Node, o: Dictionary) -> String:

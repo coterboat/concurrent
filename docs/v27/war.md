@@ -136,7 +136,28 @@ open). **Go back** or **Seal anyway**. Said once: the same sheet seals the secon
   sealed."**, the claim says nothing of a capital (none is founded: the session doesn't call `Capitals.claimed`), and
   the game's own DEPLOYMENT banner asks for the capital, as after a random deal.
 
+### The gate's pre-walk (two legibility findings, 26 Nov afternoon, on `v27` at 0b80dd0)
+
+- **A claim's page said two orders.** "…now we know it: Hold 12 lands as a round ends. Take 2 lands from Grand Marshal
+  Varek. Or the war is lost…" read as two orders to the player. Now his order is quoted as his, then the one thing
+  to do: **"Grand Marshal Varek's sealed order is done, and the table knows it now: "Hold 12 lands as a round ends."
+  To break it, take 2 lands from Varek this round, or the war is lost when it ends."** The crowns' page the same
+  way: "Grand Marshal Varek has claimed the war with 3 crowns: Cairn, Dune and Keep. To break it, take one of them
+  back this round, or the war is lost when it ends." (and the two banner lines this plate raises when the stage
+  hasn't). By his name, never "him": a commander may be a woman (the Lioness). `Facts.to_break` is the phrase.
+- **The roster cut a long name with half the strip empty** (a duel: "Grand Marsha…"). With two or three commanders a
+  trimmed name now takes the strip's spare room, shared among the trimmed names, never past the round's plate
+  (`roster.gd` `_fit_names`, refitted when the window or the plate changes size); four or more keep `NAME_MIN`, so
+  `v26`'s and `v114`'s measures stand as they were.
+
 ## Evidence
+
+**The pre-walk's two findings** (this tree brought up to `v27` at 0b80dd0, `.import` files aside): `test_v27w` 25 of
+25 (`to_break`'s words); `v27w`'s orders, crowns and new roster parts **60 of 60**: each claim page with his order in
+quotes before the one thing to do, and in full on the bar at 16 to 18 px on all three screens; the roster in a duel
+and at three seats, every name whole ("Grand Marshal Varek" 128 px for 126) and the roster 204 px or more clear of
+the round's plate on all three screens. **`v26` 73 of 73, `v114` 23 of 23, `v27m` 31 of 31** (its duel screenshot
+now shows the whole name).
 
 **With the rules lane's M2** (a fresh copy of `v27`'s `game/`, `engine/`, `tests/`, `tools/shots/`, `maps/` and the
 harness, 25 Nov evening, keeping my four files of this round): `check.sh` green, all thirteen steps (test_v24, v27,
@@ -222,7 +243,10 @@ through the screen, the ones the walk-in warning could stop.
 
 ## Files changed or added
 
-- This round (capitals named at deployment): `game/ui/command_bar.gd` (the draft's first pick),
+- The pre-walk's round: `game/ui/objective_plate.gd` (the two claim pages, the two banner lines),
+  `game/ui/objective_facts.gd` (`to_break`), `game/ui/roster.gd` (`_fit_names`), `tests/test_v27w.gd`,
+  `tools/shots/v27w.gd` (the page facts; the `roster` part), this note.
+- The round before (capitals named at deployment): `game/ui/command_bar.gd` (the draft's first pick),
   `game/ui/objective_facts.gd` (`crowns_at_deployment`), `game/ui/objective_plate.gd` (`_crowns_to_come`),
   `tests/test_v27w.gd`, `tools/shots/v27w.gd` (the `crowndraft` part). Before it (the claim, the stand-in out):
   `objective_facts.gd`, `objective_plate.gd`, the test and the probe. The rest of the tree is `v27`'s as copied.
