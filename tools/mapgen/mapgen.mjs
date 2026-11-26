@@ -428,7 +428,7 @@ function generate(id) {
     anchors, lanes: laneGeo, regions,
     landAdjacency: landPairs,
   };
-  // v2.7: how the land should look, for the maps that ask (the High Passes: snow, pines, glacier lakes)
+  // v2.7: how the land should look, for the maps that ask (Breckenridge and Vail: snow, pines, glacier lakes)
   if (geo.look) art.look = geo.look;
   fs.writeFileSync(path.join(outDir, `${id}_art.json`), JSON.stringify(art, null, 1));
 

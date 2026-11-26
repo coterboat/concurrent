@@ -14,6 +14,7 @@ var data_image: Image
 var data_texture: ImageTexture
 var ornaments: Array = [] ## [{kind: rose|ship|cartouche, pos, r}] chart decorations in open water
 var look := {} ## v2.7: how the land should look, when the map asks ({alpine, snowLine, treeLine, glacier}); empty for the rest
+var names_at_sea: Array = [] ## v2.7: the label spots of region names written on the water (Vector2), kept clear of ornaments
 
 
 static func load_for(map_id: String) -> RefCounted:
@@ -50,6 +51,8 @@ func _load(map_id: String) -> bool:
 	for r in meta.get("regions", {}).keys():
 		var p: Dictionary = meta["regions"][r]
 		regions[r] = Vector2(float(p["x"]), float(p["y"]))
+		if bool(p.get("atSea", false)):
+			names_at_sea.append(regions[r])
 	var bytes := FileAccess.get_file_as_bytes("res://maps/art/%s_data.png" % map_id)
 	data_image = Image.new()
 	if bytes.is_empty() or data_image.load_png_from_buffer(bytes) != OK:
@@ -94,6 +97,9 @@ func _place_ornaments() -> void:
 			if _deep(x, y):
 				cands.append(Vector2(x, y))
 	var want := [["cartouche", 150.0], ["rose", 120.0], ["ship", 70.0], ["ship", 70.0], ["ship", 70.0]]
+	## v2.7: a region's name the map writes on the water ("atSea" on its label spot: Breckenridge and Vail's top margin)
+	## keeps the ornaments off its letters, the band it's drawn in above its spot. No other map marks one, so their
+	## charts are as they were
 	for kv in want:
 		var kind: String = kv[0]
 		var r: float = kv[1]
@@ -101,6 +107,12 @@ func _place_ornaments() -> void:
 		var best_s := -1.0e9
 		for p in cands:
 			if not _clear(p, r):
+				continue
+			var on_name := false
+			for at in names_at_sea:
+				if p.y + r > at.y - 0.07 * w and p.y - r < at.y + 0.02 * w and absf(p.x - at.x) < 0.22 * w + r:
+					on_name = true
+			if on_name:
 				continue
 			var ok := true
 			var near := 1.0e9

@@ -79,7 +79,7 @@ func setup(p_art: RefCounted, p_map: RefCounted, state_tex: Texture2D, p_terrain
 	_ground_detail()
 	var look: Dictionary = art.look if "look" in art else {}
 	if look.has("snowLine"):
-		gmat.set_shader_parameter("snow_line", float(look["snowLine"])) ## v2.7: the High Passes' snow comes lower
+		gmat.set_shader_parameter("snow_line", float(look["snowLine"])) ## v2.7: Breckenridge and Vail's snow comes lower
 	var pm := PlaneMesh.new()
 	pm.size = ms
 	pm.subdivide_width = terrain.w - 1

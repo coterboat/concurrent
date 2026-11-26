@@ -134,7 +134,7 @@ func _initialize() -> void:
 	V27wTest.new().run(Callable(self, "_ok"))
 	_section("v2.7 first hour: the designed tutorial, its lessons and its stop at the seal")
 	V27fTest.new().run(Callable(self, "_ok"), self)
-	_section("v2.7 map: the High Passes")
+	_section("v2.7 map: Breckenridge and Vail")
 	V27mTest.new().run(Callable(self, "_ok"), self)
 	_section("ai commanders")
 	AiTest.new().run(Callable(self, "_ok"))

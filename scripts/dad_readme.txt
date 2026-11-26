@@ -27,7 +27,7 @@ AFTER YOUR FIRST WAR
 
   The Marshal's Road (on the title) ... ten wars, each with its own task and three medals.
   Capital War and Secret Orders ....... other ways to win: Rules, on the New War screen.
-  The High Passes ..................... a mountain map, best for two.
+  Breckenridge and Vail ............... a mountain map of places you know, best for two.
   Service Record (on the title) ....... your rank, medals, and score against each rival.
 
   Knocked out early? The game asks: watch the rest, see how it ends, or start a new war.

@@ -250,7 +250,7 @@ engine never reads `config["tour"]`.
 | VII | Sealed Orders | The Thousand Isles, Secret orders | Admiral Imre, Governor Quill | Carry out secret orders. |
 | VIII | A Third of the Map | The Wide World, the lands already held, +2 us / −3 him | Grand Marshal Varek, twenty lands to our ten | Win a war begun from behind. |
 | IX | The Crown Besieged | The Ring, the lands already held | Ysolde, Imre, Hask, Quill, sworn together | Outlast a coalition. |
-| X | The Marshal's Baton | The High Passes, even | Varek, Ysolde, Imre | Beat the three hard commanders together. |
+| X | The Marshal's Baton | Breckenridge and Vail, even | Varek, Ysolde, Imre | Beat the three hard commanders together. |
 
 - **How the medals were balanced** (`game/tour/trial.gd`): every posting fought many times through the real Session
   with a brain in our seat (recruit, veteran and general: the game's Easy, Medium and Hard; 30 wars a row unless
@@ -260,7 +260,7 @@ engine never reads `config["tour"]`.
   47% (and Highford held at the end in 53 / 57 / 67%: Highford and The Crown Besieged give bronze without a win); The
   Duel, with its recruit a round, 33% and 70% for the veteran and the general (even, 10–23% and 47–53%); A Third of the
   Map 10 / 30 / 67% (without the handicap the general's brain lost every war by round 5); The Marshal's Baton on the
-  High Passes 10% for the veteran and for the general (n=20).
+  alpine map (then "the High Passes") 10% for the veteran and for the general (n=20).
 - **Not yet benched on the final rules:** V and VII were set on the rules lane's Capital war and Secret orders while
   they were still being built, and IX before the pact was: each wants a second bench.
 - On the Road: the medal struck into its place, the next seal cracking and falling away, the next posting pulsing; a
@@ -270,21 +270,24 @@ engine never reads `config["tour"]`.
   lowered, counted once, every posting played to its end headless); probe `v27t` (the Road not begun, half walked,
   after a war won and lost, walked to the baton, at four screen sizes).
 
-### The High Passes (`maps/alps23.json`; the name is a working one)
+### Breckenridge and Vail (`maps/alps23.json`)
 
-A seventh map, and the first for a duel that lasts. 23 lands in 5 regions, for 2 to 4 commanders, 10 rounds. Four
-valleys, each the mirror image of the others (Larchwald, Hornvale, Vinelands, Edelmoor: 5 lands worth 3, each with a
-lake town, a stair, a fortress under its col and a ford), round the Roof of snow (worth 2: Raven's Col, the Hospice,
-Windscar Col, all passes; the Hospice reached only from the cols, held by a neutral five in a duel). Two long lakes part
-the north valleys from the south. No new rules. Second in the map list: "Four valleys under a roof of snow, and every
-way up takes six men at a time."
+A seventh map, and the first for a duel that lasts, named for where Alex and his dad ski (Alex, 26 Nov:
+"Breckenridge and Vail"). Every land is a real place, spelt as the place spells it, and Vail sits north-west of
+Breckenridge as on the ground. 23 lands in 5 regions, for 2 to 4 commanders, 10 rounds. Four valleys, each the mirror
+image of the others (Gore Creek, Vail's; the Tenmile; the Eagle River; the Blue River, Breckenridge's: 5 lands worth 3,
+each with its town, a pass and a fortress: Riva Ridge, Mount Royal, Battle Mountain, Imperial Bowl), round the Divide
+(worth 2: Vail Pass, Camp Hale and Boreas Pass, all passes; Camp Hale, where the 10th Mountain Division trained, is
+reached only from the two passes and held by a neutral five in a duel). Two long lakes part the north valleys from the
+south. No new rules. Second in the map list: "Four valleys under the Divide, and every way up takes six men at a
+time." (It was built as "the High Passes" with invented names; the ground didn't move when it was renamed.)
 
 - **The duel against the Marches** (`tools/study/alps.gd`, the same seeds, 200 wars, the veteran brain in both chairs):
 
   | | median rounds | conquest | won from behind | finishes within 3 | walk-ins | capitals fallen a war |
   |---|---|---|---|---|---|---|
   | The Marches | 8 | 162 of 200 | 7% | 9 of 38 | 11.2 | 2.19 |
-  | The High Passes | 10 of 10 | 12 of 200 | 28% | 74 of 188 | 4.5 | 0.25 |
+  | Breckenridge and Vail | 10 of 10 | 12 of 200 | 28% | 74 of 188 | 4.5 | 0.25 |
 
   By chair, every seat count is fair (2 seats 97 · 103; 3 seats 70 · 68 · 62; 4 seats 60 · 45 · 51 · 44). The hard
   brain conquers in 7 duels of 40. Its shape came from the arena: a first draft's half-turn left two big
@@ -292,7 +295,7 @@ way up takes six men at a time."
   holder 151 of 151 duels.
 - **On the land it is the Alps** (`game/world3d/`, only for a map whose art asks): valley floors under peaks, snow from
   the snow line up, dark pines to a tree line, glacier-green lakes, a star fort on each fortress, a blockhouse on all
-  seven passes, the Hospice's chapel. The six other maps' land is unchanged (heights, ground colours and terrain
+  seven passes, Camp Hale's tents by its blockhouse. The six other maps' land is unchanged (heights, ground colours and terrain
   weights compared: identical on all six). It costs what the Marches' does to draw (4.5 to 5.4 ms a frame at the fit,
   the Marches 4.3 to 5.1).
 - **The bonus label, on every map** (`map_board.gd` `_bonus_spot`): a region's own name now counts as covered, so where
@@ -364,12 +367,11 @@ The director's own runs, on the merged tree:
   significant; being measured over 120.
 - **The AI's first claim in a draft** (its capital, and the advisor's PICK) is chosen badly, and the first chooser loses
   for it: at 3 seats, 100 wars each, the Ring's first chooser wins 6, the Known World's 21, the Wide World's 18 (a fair
-  share 33); the High Passes' 46 of 200. A fix is in progress.
+  share 33); Breckenridge and Vail's 46 of 200. A fix is in progress.
 - **Probe v25's OpenGL fact** "the land kept every effect through the war's opening" failed three times for the shell
   lane under machine load, and passed in the director's earlier run. To be run on a quiet machine.
 - **Not run on the final merged tree:** the full probe set, the export smoke, the export, and the first-time walk
   inside the pack.
-- **The map's name and its lands' names are placeholders.**
 - **Alex has not walked any of it.**
 
 ## v2.6.1 — 9 Nov 2026: B-018 again, and the bots' loop on the PC (no rule change: rules 23)

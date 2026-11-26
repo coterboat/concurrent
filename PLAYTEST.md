@@ -74,7 +74,7 @@ one change in a Standard war's play is the AI's grudges: a commander leans towar
 new stands around the war: two more ways to win (Capital War and Secret Orders, each won by a claim held a round), a
 designed tutorial, rivals who hold grudges and say so, the war's own screen for all of it, a knocked-out player's
 ways on, an ending that tells the war, a service record, the Marshal's Road (ten postings with medals), a seventh map
-(The High Passes), and a shell that fades and asks every question one way. Eight lanes built it at once; each one's
+(Breckenridge and Vail), and a shell that fades and asks every question one way. Eight lanes built it at once; each one's
 notes are in `docs/v27/`, and `docs/CHANGELOG.md` (v2.7) has the evidence. Your box is the first slow machine to see
 any of it.
 
@@ -113,9 +113,9 @@ any of it.
   after a war won and lost, walked to the baton, at four window sizes). Then
   `godot --headless --path . --script res://game/tour/trial.gd -- posting=highford n=10 brains=veteran`, which plays one
   fixed-start posting ten times with an AI in the player's seat and prints its medals.
-- **The High Passes** (`maps/alps23.json`, second in the map list; the alpine land in `game/world3d/`). **Poke:**
+- **Breckenridge and Vail** (`maps/alps23.json`, second in the map list; the alpine land in `game/world3d/`). **Poke:**
   `./scripts/probes.sh v27m` (the card, the chart and the land at the fit, the look: peaks, snow line, pines, forts,
-  blockhouses, the Hospice's chapel, and its frame cost against the Marches'). Send its two frame-cost lines: on
+  blockhouses, Camp Hale's tents, and its frame cost against the Marches'). Send its two frame-cost lines: on
   software GL the ratio between the maps matters, not the milliseconds. Also `v204` and `board3d`: the six other maps'
   land should look exactly as before.
 - **The shell** (`main.gd`, `title_screen.gd`, `confirm.gd`, `setup_screen.gd`, `howto_screen.gd`): the title's doors and

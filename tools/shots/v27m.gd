@@ -1,11 +1,11 @@
-## v2.7 (map lane): the High Passes, the seventh map, on the setup screen, on the chart and on the land.
+## v2.7 (map lane): Breckenridge and Vail, the seventh map, on the setup screen, on the chart and on the land.
 ## As facts:
 ## - its card stands second in the list, under the teaching map, with its name, its facts and its blurb in two
-##   lines, at 1440×900 and at Large text; choosing it seats two to four;
+##   lines and its long name on one line, at 1440×900 and at Large text; choosing it seats two to four;
 ## - on the chart every land has its token, the lakes' two crossings are drawn, and no region's name runs into
 ##   another's at the fit;
 ## - on the land it is the Alps: snow from its snow line, glacier water, dark pines that stop at the tree line, a
-##   star fort on each fortress, a blockhouse on the passes, the Hospice's chapel, every building on its shadow;
+##   star fort on each fortress, a blockhouse on the passes, Camp Hale's tents, every building on its shadow;
 ##   and the land costs about what the Marches' does to draw (Dad's laptop has integrated graphics).
 ##   SHOT_DIR=/dir ./scripts/probes.sh v27m
 extends RefCounted
@@ -55,10 +55,10 @@ func _setup(tag: String) -> void:
 	await p.frames(20)
 	var ss: Control = main.current
 	var maps: Array = ss.MAPS
-	p.ok(maps.size() == 7 and maps[1] == MAP, "%s: seven maps to choose from, the High Passes second, under the teaching map" % tag)
+	p.ok(maps.size() == 7 and maps[1] == MAP, "%s: seven maps to choose from, Breckenridge and Vail second, under the teaching map" % tag)
 	var card: Button = ss._map_cards.get(MAP)
 	if card == null:
-		p.fail("%s: the High Passes has no card" % tag)
+		p.fail("%s: Breckenridge and Vail has no card" % tag)
 		main.queue_free()
 		return
 	card.pressed.emit()
@@ -80,6 +80,22 @@ func _setup(tag: String) -> void:
 	var lines: int = blurb.get_line_count() if blurb != null else 0
 	var inside: bool = blurb != null and card.get_global_rect().grow(1.0).encloses(blurb.get_global_rect())
 	p.ok(name_ok and facts_ok, "%s: its card says its name and its facts (23 lands, 5 regions, 2–4 players, 10 rounds, cards)" % tag)
+	## the longest map name yet ("Breckenridge and Vail", 21 letters): on one line, whole, in view. Where the list cuts
+	## every card at its right edge (v2.5's C13 at Large text, Alex: "leave it") it is cut as the others are; where the
+	## others' names read whole (the shell's v2.7 list), so must this one
+	var view: Rect2 = scroll.get_global_rect()
+	var mine: float = _name_reads(card, m.display_name, view)
+	var others := 0
+	var others_whole := 0
+	for path in ss._map_cards.keys():
+		if path != MAP:
+			others += 1
+			if _name_reads(ss._map_cards[path], Types.MapDef.from_file(path).display_name, view) > 0.0:
+				others_whole += 1
+	if others_whole == others:
+		p.ok(mine > 0.0, "%s: its name, '%s', reads whole on one line in its card, as the other six do (%.0f px)" % [tag, m.display_name, absf(mine)])
+	else:
+		p.ok(true, "%s: its name is cut at the list's edge as %d of the other six are (C13; %.0f px)" % [tag, others - others_whole, absf(mine)])
 	if tag == "large":
 		## (at Large text every map's card runs past the list's right edge, its words cut there: v2.5's C13, Alex: "leave it")
 		p.ok(blurb != null and lines <= 3, "%s: its blurb wraps to %d lines, as the other maps' do (their cards cut at the right, C13)" % [tag, lines])
@@ -140,12 +156,29 @@ func _chart(tag: String = "") -> void:
 	p.ok(art.lanes.size() == 2, "the chart draws the lakes' two crossings (%d)" % art.lanes.size())
 	await snap("v27m_chart_fit" + ("_" + tag if tag != "" else ""))
 	if tag == "":
-		b.swoop_to(["hospice"], 2.2, 0.05)
+		b.swoop_to(["camphale"], 2.2, 0.05)
 		await p.frames(70)
-		await snap("v27m_chart_hospice")
+		await snap("v27m_chart_camphale")
 		b.restore_view()
 	main.queue_free()
 	await p.frames(5)
+
+
+func _name_reads(card: Control, name: String, view: Rect2) -> float:
+	## a map card's name: its width in px, positive when it reads whole on one line, its letters inside its card and
+	## the list's width (C13's cut is at the right; a card scrolled out of view above or below isn't cut), negative
+	## when it's cut (0 when the card has no such name)
+	for l in card.find_children("*", "Label", true, false):
+		var nl: Label = l
+		if nl.text != name:
+			continue
+		var w: float = nl.get_theme_font("font").get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.get_theme_font_size("font_size")).x
+		var r: Rect2 = nl.get_global_rect()
+		var c: Rect2 = card.get_global_rect()
+		var right: float = minf(c.end.x, view.end.x) + 1.0
+		var whole: bool = nl.get_line_count() <= 1 and w <= r.size.x + 1.0 and r.position.x >= maxf(c.position.x, view.position.x) - 1.0 and r.position.x + w <= right
+		return w if whole else -w
+	return 0.0
 
 
 func _names(b: Control, where: String) -> void:
@@ -173,6 +206,16 @@ func _names(b: Control, where: String) -> void:
 				clash.append("%s/%s" % [regs[i], regs[j]])
 	p.ok(font != null and rects.size() == 5 and clash.is_empty() and off.is_empty(),
 		"%s: the five regions' names at the fit, none into another, all clear of the bars (%d px; clash %s, off %s)" % [where, sz, ", ".join(clash) if clash else "none", ", ".join(off) if off else "none"])
+	if where.begins_with("the chart"):
+		## the chart's ships of the line sail the open water, and the top margin's names are written on it (atSea)
+		var sailing: Array = []
+		for o in art.ornaments:
+			var c: Vector2 = b.map_to_screen(o["pos"])
+			var rr: float = float(o["r"]) * b.zoom
+			for reg in rects.keys():
+				if Rect2(c - Vector2(rr, rr), Vector2(rr, rr) * 2.0).intersects(rects[reg]):
+					sailing.append("%s on %s" % [o["kind"], reg])
+		p.ok(not art.names_at_sea.is_empty() and sailing.is_empty(), "%s: no ship of the chart on a region's name (%d ornaments; %s)" % [where, art.ornaments.size(), ", ".join(sailing) if sailing else "none on a name"])
 	var on_names: Array = []
 	var hidden: Array = []
 	for reg in b.drawn_bonus.keys():
@@ -228,22 +271,22 @@ func _land() -> float:
 		if mat != null and mat.albedo_color.is_equal_approx(Color(0.10, 0.22, 0.14)):
 			pine_dark = true
 	p.ok(trees > 1500 and high == 0 and pine_dark, "%d trees, the pines dark, none above the tree line (%d over)" % [trees, high])
-	## the rules as buildings, and the Hospice's chapel
+	## the rules as buildings, and Camp Hale's tents beside its blockhouse
 	var sc: Node3D = land.scenery
 	var forts := {}
 	var blocks := {}
-	var chapel := false
+	var tents := false
 	for pc in sc.pieces:
 		match str(pc["kind"]):
 			"starfort":
 				forts[pc["land"]] = true
 			"blockhouse":
 				blocks[pc["land"]] = true
-			"church":
-				chapel = chapel or str(pc["land"]) == "hospice"
+			"camp":
+				tents = tents or str(pc["land"]) == "camphale"
 	var built: Array = sc.pieces.filter(func(pc): return not (pc["role"] in ["ship", "lane"]) and pc["kind"] != "bridge")
 	var grounded: int = built.filter(func(pc): return (pc["node"] as Node3D).has_meta("contact")).size()
-	p.ok(forts.size() == 4 and blocks.size() >= 6 and chapel, "a star fort on each of the four fortresses, a blockhouse on %d of the 7 passes, a chapel at the Hospice" % blocks.size())
+	p.ok(forts.size() == 4 and blocks.size() >= 6 and tents, "a star fort on each of the four fortresses, a blockhouse on %d of the 7 passes, Camp Hale's tents" % blocks.size())
 	p.ok(grounded == built.size(), "every building stands on its own shadow (%d of %d)" % [grounded, built.size()])
 	b.restore_view()
 	await p.frames(30)
@@ -251,7 +294,7 @@ func _land() -> float:
 	await snap("v27m_land_00_fit")
 	var ms: float = await _measure(land)
 	var k := 1
-	for spot in [["hospice", 2.6], ["stonegarde", 2.6], ["mirrormere", 2.4], ["windscarcol", 1.8]]:
+	for spot in [["camphale", 2.6], ["rivaridge", 2.6], ["officersgulch", 2.4], ["boreaspass", 1.8], ["vail", 2.4], ["breckenridge", 2.4]]:
 		b.swoop_to([spot[0]], float(spot[1]), 0.05)
 		await p.frames(70)
 		await snap("v27m_land_%02d_%s" % [k, spot[0]])

@@ -13,7 +13,7 @@ uniform float relief = 1.0;
 uniform float fade = 1.0;
 uniform vec3 daylight = vec3(1.0);
 uniform float paint = 0.0; // the chart's own sea laid over the water (the board on the land)
-uniform vec3 shallow_col = vec3(0.14, 0.36, 0.38); // v2.7: a map may ask for its own water (the High Passes' glacier lakes)
+uniform vec3 shallow_col = vec3(0.14, 0.36, 0.38); // v2.7: a map may ask for its own water (Breckenridge and Vail's glacier lakes)
 uniform vec3 deep_col = vec3(0.03, 0.10, 0.16);
 
 varying vec2 mp;

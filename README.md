@@ -56,7 +56,7 @@ Every round has four phases, each announced as it begins: **Reinforcement** (pla
 
 | | |
 |---|---|
-| **Maps** | *The Isthmus* (7, the teaching map) · *The High Passes* (23, four alpine valleys under a roof of snow, every way up a pass; 2 to 4 players, the duel that lasts) · *The Marches* (18, the two-player duel) · *The Known World* (24, an island sea) · *The Thousand Isles* (24, an archipelago run on harbours) · *The Ring* (26, five realms around one crown) · *The Wide World* (30, six regions) |
+| **Maps** | *The Isthmus* (7, the teaching map) · *Breckenridge and Vail* (23, four alpine valleys under the Divide, every way up a pass, every land a real place; 2 to 4 players, the duel that lasts) · *The Marches* (18, the two-player duel) · *The Known World* (24, an island sea) · *The Thousand Isles* (24, an archipelago run on harbours) · *The Ring* (26, five realms around one crown) · *The Wide World* (30, six regions) |
 | **You** | Six commanders to be — the Iron Duke, the Corsair, the Lioness, the Scholar, the Rajah, the Grenadier — or stay an anonymous silhouette. Click the portrait on the setup screen. |
 | **Commanders** | Captain Oren of the Hussars (easy) · Commodore Hask, Governor Quill of the Company (medium) · Grand Marshal Varek, Viceroy Ysolde, Admiral Imre (hard). Hard commanders simulate several plans against predicted enemy moves before sealing. Each fights with a temperament: Hask and Ysolde throw in every reserve, Quill cuts his losses, Oren never knows when to quit. |
 | **Modes** | Solo vs AI, hotseat for 2–5 people (a cover screen hides each sheet), mixed, or all-AI to watch. Points, Capital War or Secret Orders |

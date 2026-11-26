@@ -25,8 +25,9 @@ const BY_NAME := [["mill", "windmill"], ["quarry", "quarry"], ["lantern", "light
 	["oasis", "oasis"], ["mirage", "oasis"], ["well", "oasis"], ["stone", "stones"], ["cairn", "stones"], ["tor", "stones"],
 	["crag", "stones"], ["field", "farm"], ["meadow", "farm"], ["fold", "farm"], ["camp", "camp"]]
 const PORT_WORDS := ["harbor", "harbour", "haven", "port", "quay", "dock", "bay", "strand"]
-## v2.7: a name that calls for a second piece beside the rules' landmark (the Hospice's chapel by its pass's blockhouse)
-const ALSO_BY_NAME := [["hospice", "church"]]
+## v2.7: a name that calls for a second piece beside the rules' landmark (Camp Hale's tents by its pass's blockhouse:
+## the 10th Mountain Division's camp, on Breckenridge and Vail)
+const ALSO_BY_NAME := [["camphale", "camp"]]
 const VILLAGES := ["grass", "forest", "moor", "coast", "desert", "snow", "mountain", "ash"]
 const LENGTHWISE := ["bridge", "harbour", "ship", "frigate"] ## laid along +X, whichever way they were modelled
 const TURN := {} ## a model's own half-turn where it came the wrong way round (radians)

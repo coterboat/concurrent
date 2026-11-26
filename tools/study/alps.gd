@@ -1,12 +1,12 @@
-## Study (v2.7): is the High Passes fair, and does its duel last?
+## Study (v2.7): is Breckenridge and Vail (alps23) fair, and does its duel last?
 ## The arena counts wins by brain; this counts them by chair, by who chose first, and by where a
 ## commander made his capital, with every seat given the same brain, so what's left is the map.
 ##   $G --headless --path . --script res://tools/study/alps.gd -- seats=2 n=40
 ##   ... seats=4 brains=general            (one brain for every chair: the map's own fairness)
 ##   ... seats=2 brains=general,veteran    (rotated round the chairs, as the arena does: the ladder)
 ## Try the map another way on the same seeds, without a second file:
-##   add=a-b,c-d   cut=a-b   pass=a,b   fort=a   plain=a (no traits)   bonus=roof:5,hornvale:3
-##   rounds=12 dominate=0.9 each=6 pool=30 pin=hospice pinarmies=6 left=0|1 leftarmies=2 supply=0|1
+##   add=a-b,c-d   cut=a-b   pass=a,b   fort=a   plain=a (no traits)   bonus=divide:5,tenmile:3
+##   rounds=12 dominate=0.9 each=6 pool=30 pin=camphale pinarmies=6 left=0|1 leftarmies=2 supply=0|1
 extends SceneTree
 
 const Types := preload("res://engine/types.gd")

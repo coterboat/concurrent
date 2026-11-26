@@ -1,5 +1,5 @@
-## v2.7 (map lane): the High Passes, the seventh map. Its graph is sound and fair by construction (four
-## valleys alike round a Roof of passes), its traits stand where docs/v27/map.md says, its art agrees with
+## v2.7 (map lane): Breckenridge and Vail, the seventh map. Its graph is sound and fair by construction (four
+## valleys alike round the Divide's passes), its traits stand where docs/v27/map.md says, its art agrees with
 ## its rules, a whole war on it replays to its hash at 2 and 4 seats, a session boots on it, and its alpine
 ## land is its own (no other map's art asks for one, so their land is drawn as before).
 ##   $G --headless --path . --script res://tools/test_one.gd -- tests/test_v27m.gd
@@ -20,18 +20,21 @@ const MapArt := preload("res://game/board/map_art.gd")
 const Terrain := preload("res://game/world3d/terrain.gd")
 
 const PATH := "res://maps/alps23.json"
-const VALLEYS := ["larchwald", "hornvale", "vinelands", "edelmoor"]
-const STAIRS := ["hawkstair", "marmotstair", "vinestair", "shepherdsstair"]
-const FORTS := ["stonegarde", "eyrie", "sunkeep", "wolfhold"]
-const ROOF := ["ravenscol", "hospice", "windscarcol"]
+const VALLEYS := ["gore", "tenmile", "eagle", "blue"] ## NW, NE, SW, SE
+const STAIRS := ["shrinepass", "fremontpass", "tennesseepass", "hoosierpass"]
+const FORTS := ["rivaridge", "mountroyal", "battlemountain", "imperialbowl"]
+const ROOF := ["vailpass", "camphale", "boreaspass"] ## the road over the top, north to south
+const TOP := "divide" ## their region
+const CAMP := "camphale" ## the middle of the road, held by a neutral in a duel
 const MAPS := ["knife7", "marches18", "known24", "isles24", "ring26", "world30"]
 
 
 func run(report: Callable, tree: SceneTree) -> void:
 	var map: Types.MapDef = Types.MapDef.from_file(PATH)
-	report.call(map != null and map.id == "alps23" and map.display_name != "", "the High Passes loads (%s)" % (map.display_name if map else "none"))
+	report.call(map != null and map.id == "alps23" and map.display_name != "", "Breckenridge and Vail loads (%s)" % (map.display_name if map else "none"))
 	if map == null:
 		return
+	_names(report, map)
 	_graph(report, map)
 	_traits(report, map)
 	_art(report, map)
@@ -40,6 +43,28 @@ func run(report: Callable, tree: SceneTree) -> void:
 	_session(report, tree)
 	_land(report, map)
 	Combat.use_rules(null)
+
+
+func _names(report: Callable, map: Types.MapDef) -> void:
+	## Alex's names: where he and his dad ski. Vail and Breckenridge are two of the four home towns, at the far
+	## ends of opposite valleys, Vail to the north-west as on the real ground; a duel's capitals are drafted, so
+	## no land is a fixed start
+	var art: RefCounted = MapArt.load_for("alps23")
+	var vail: Types.TerritoryDef = map.get_territory("vail")
+	var breck: Types.TerritoryDef = map.get_territory("breckenridge")
+	var ok: bool = map.display_name == "Breckenridge and Vail" and vail != null and breck != null
+	if ok:
+		var va: Vector2 = art.anchors["vail"]
+		var ba: Vector2 = art.anchors["breckenridge"]
+		ok = vail.region == VALLEYS[0] and breck.region == VALLEYS[3] and va.x < ba.x and va.y < ba.y
+		ok = ok and map.is_adjacent("vail", "shrinepass") and map.is_adjacent("breckenridge", "hoosierpass")
+	report.call(ok, "named for Breckenridge and Vail: Vail at the head of Gore Creek, Breckenridge of the Blue River, across the map from each other, Vail to the north-west")
+	var real := true
+	for id in map.territory_ids():
+		var td: Types.TerritoryDef = map.get_territory(id)
+		if td.has_trait("pass") and id != CAMP and not td.display_name.ends_with(" Pass"):
+			real = false
+	report.call(real, "every pass but Camp Hale says so in its name")
 
 
 func _graph(report: Callable, map: Types.MapDef) -> void:
@@ -54,9 +79,9 @@ func _graph(report: Callable, map: Types.MapDef) -> void:
 	for t in map.territory_ids():
 		if not map.region_bonus.has((map.get_territory(t) as Types.TerritoryDef).region):
 			every_land_in_one = false
-	report.call(sum == 23 and every_land_in_one and int(sizes.get("roof", 0)) == 3 and VALLEYS.all(func(v): return int(sizes.get(v, 0)) == 5),
-		"the regions sum to the map: the Roof 3, four valleys of 5, every land in one (%s)" % str(sizes))
-	report.call(int(map.region_bonus["roof"]) == 2 and VALLEYS.all(func(v): return int(map.region_bonus[v]) == 3), "the Roof pays 2, every valley 3")
+	report.call(sum == 23 and every_land_in_one and int(sizes.get(TOP, 0)) == 3 and VALLEYS.all(func(v): return int(sizes.get(v, 0)) == 5),
+		"the regions sum to the map: the Divide 3, four valleys of 5, every land in one (%s)" % str(sizes))
+	report.call(int(map.region_bonus[TOP]) == 2 and VALLEYS.all(func(v): return int(map.region_bonus[v]) == 3), "the Divide pays 2, every valley 3")
 	report.call(map.min_players == 2 and map.max_players == 4 and Setup.pool_for(map, 2) == 26 and Setup.pool_for(map, 3) == 22 and Setup.pool_for(map, 4) == 18,
 		"for 2 to 4 commanders, pools 26 / 22 / 18")
 	var undirected := true
@@ -72,8 +97,8 @@ func _graph(report: Callable, map: Types.MapDef) -> void:
 				no_self = false
 	report.call(undirected and known and no_self, "every road runs both ways, to a land that exists, never to itself")
 	## every land reachable from every other
-	var seen := {"hospice": true}
-	var q: Array = ["hospice"]
+	var seen := {CAMP: true}
+	var q: Array = [CAMP]
 	while not q.is_empty():
 		var c: String = q.pop_front()
 		for n in MapLib.neighbors(map, c):
@@ -94,15 +119,15 @@ func _graph(report: Callable, map: Types.MapDef) -> void:
 				var nr: String = (map.get_territory(n) as Types.TerritoryDef).region
 				if nr == v:
 					inside += 1
-				elif nr == "roof":
+				elif nr == TOP:
 					roof += 1
 				else:
 					out += 1
 			shape.append("%d/%d/%d/%s" % [inside, roof, out, ",".join(td.traits)])
 		shape.sort()
 		shapes[v] = "|".join(shape)
-	report.call(shapes.values().all(func(s): return s == shapes["larchwald"]), "the four valleys are the same valley (%s)" % shapes["larchwald"])
-	## and each touches the Roof at one col only, and one other valley only, across its lake
+	report.call(shapes.values().all(func(s): return s == shapes[VALLEYS[0]]), "the four valleys are the same valley (%s)" % shapes[VALLEYS[0]])
+	## and each touches the Divide at one pass only, and one other valley only, across its lake
 	var touch_ok := true
 	for v in VALLEYS:
 		var cols := {}
@@ -110,12 +135,12 @@ func _graph(report: Callable, map: Types.MapDef) -> void:
 		for t in MapLib.region_members(map, v):
 			for n in MapLib.neighbors(map, t):
 				var nr: String = (map.get_territory(n) as Types.TerritoryDef).region
-				if nr == "roof":
+				if nr == TOP:
 					cols[n] = true
 				elif nr != v:
 					others[nr] = true
-		touch_ok = touch_ok and cols.size() == 1 and others.size() == 1 and not cols.has("hospice")
-	report.call(touch_ok, "each valley climbs to one col (never straight to the Hospice), and meets one other valley, across its lake")
+		touch_ok = touch_ok and cols.size() == 1 and others.size() == 1 and not cols.has(CAMP)
+	report.call(touch_ok, "each valley climbs to one pass over the top (never straight to Camp Hale), and meets one other valley, across its lake")
 
 
 func _traits(report: Callable, map: Types.MapDef) -> void:
@@ -125,19 +150,19 @@ func _traits(report: Callable, map: Types.MapDef) -> void:
 	want_p.sort()
 	var want_f: Array = FORTS.duplicate()
 	want_f.sort()
-	report.call(passes == want_p, "the passes: the four stairs and the three lands of the Roof (%s)" % ", ".join(passes))
-	report.call(forts == want_f, "the fortresses: Stonegarde, the Eyrie, Sunkeep, Wolfhold (%s)" % ", ".join(forts))
+	report.call(passes == want_p, "the passes: each valley's own and the three over the top (%s)" % ", ".join(passes))
+	report.call(forts == want_f, "the fortresses: Riva Ridge, Mount Royal, Battle Mountain, Imperial Bowl (%s)" % ", ".join(forts))
 	report.call(MapLib.trait_ids(map, "port").is_empty() and map.supply and map.fort_bonus == 1 and map.pass_cap == 6,
 		"no ports; supply on; a fortress fires one more, a pass takes six at a time")
-	report.call(Array(MapLib.neighbors(map, "hospice")) == ["ravenscol", "windscarcol"], "the Hospice is reached only from the two cols")
+	report.call(Array(MapLib.neighbors(map, CAMP)) == ["boreaspass", "vailpass"], "Camp Hale is reached only from Vail Pass and Boreas Pass")
 	var forts_up := true
 	for i in 4:
-		var col: String = "ravenscol" if i < 2 else "windscarcol"
+		var col: String = ROOF[0] if i < 2 else ROOF[2]
 		forts_up = forts_up and map.is_adjacent(FORTS[i], col) and map.is_adjacent(STAIRS[i], col)
-	report.call(forts_up, "every fortress and every stair looks up at its valley's col")
-	report.call(map.is_adjacent("greywater", "willowford") and map.is_adjacent("coldspring", "gentianford"), "the lake crossings: Greywater to Willowford, Coldspring to Gentian Ford")
-	report.call(map.pin_neutral == "hospice" and map.neutral_armies == 5 and map.neutral_leftover and map.neutral_leftover_armies == 2 and map.deal_each == 5,
-		"a duel: the Hospice held by a neutral five, five lands each, the rest neutral twos")
+	report.call(forts_up, "every fortress and every valley's pass looks up at its pass over the top (Vail Pass, Boreas Pass)")
+	report.call(map.is_adjacent("backbowls", "beavercreek") and map.is_adjacent("frisco", "dillon"), "the lake crossings: Back Bowls to Beaver Creek, Frisco to Dillon")
+	report.call(map.pin_neutral == CAMP and map.neutral_armies == 5 and map.neutral_leftover and map.neutral_leftover_armies == 2 and map.deal_each == 5,
+		"a duel: Camp Hale held by a neutral five, five lands each, the rest neutral twos")
 	report.call(map.amendments.is_empty(), "no amendments: it plays as drawn under every rules version")
 
 
@@ -160,7 +185,7 @@ func _art(report: Callable, map: Types.MapDef) -> void:
 	for l in art.lanes:
 		lanes.append("%s-%s" % [l["a"], l["b"]])
 	lanes.sort()
-	report.call(lanes == ["coldspring-gentianford", "greywater-willowford"], "the chart draws two crossings, the lakes' (%s)" % ", ".join(lanes))
+	report.call(lanes == ["backbowls-beavercreek", "dillon-frisco"], "the chart draws two crossings, the lakes' (%s)" % ", ".join(lanes))
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://maps/art/alps23_art.json"))
 	var land_pairs := {}
 	for pr in meta["landAdjacency"]:
@@ -186,11 +211,11 @@ func _deal(report: Callable, map: Types.MapDef) -> void:
 	var neutral_twos := 0
 	for t in map.territory_ids():
 		var ts: Types.TerritoryState = w.get_territory(t)
-		if ts.owner == Income.NEUTRAL_ID and t != "hospice" and ts.armies == 2:
+		if ts.owner == Income.NEUTRAL_ID and t != CAMP and ts.armies == 2:
 			neutral_twos += 1
-	report.call(w.get_territory("hospice").owner == Income.NEUTRAL_ID and w.get_territory("hospice").armies == 5
+	report.call(w.get_territory(CAMP).owner == Income.NEUTRAL_ID and w.get_territory(CAMP).armies == 5
 		and MapLib.player_territory_ids(w, "red").size() == 5 and MapLib.player_territory_ids(w, "blue").size() == 5 and neutral_twos == 12,
-		"a duel's deal: the Hospice a neutral five, five lands each, twelve neutral twos")
+		"a duel's deal: Camp Hale a neutral five, five lands each, twelve neutral twos")
 	report.call(Setup.draft_quota(map, 2) == 5 and Setup.draft_quota(map, 3) == 7 and Setup.draft_quota(map, 4) == 5,
 		"lands claimed in turn: 5 each at 2 seats, 7 at 3, 5 at 4")
 	var w4: Types.World = Setup.deal(map, [{"id": "red"}, {"id": "blue"}, {"id": "green"}, {"id": "gold"}], 7)
@@ -251,8 +276,8 @@ func _session(report: Callable, tree: SceneTree) -> void:
 	s.new_game({"map": PATH, "seed": 11, "seats": [
 		{"id": "red", "name": "Dad", "kind": "human", "ai": ""},
 		{"id": "blue", "name": "Varek", "kind": "ai", "ai": "varek"}]})
-	report.call(s.map.id == "alps23" and s.map.rules >= 23 and s.map.capitals and s.map.supply, "a new war boots on the High Passes, under the newest rules (%d), with capitals and supply" % s.map.rules)
-	report.call(s.world.get_territory("hospice").owner == Income.NEUTRAL_ID, "...and in a duel the Hospice starts neutral")
+	report.call(s.map.id == "alps23" and s.map.rules >= 23 and s.map.capitals and s.map.supply, "a new war boots on Breckenridge and Vail, under the newest rules (%d), with capitals and supply" % s.map.rules)
+	report.call(s.world.get_territory(CAMP).owner == Income.NEUTRAL_ID, "...and in a duel Camp Hale starts neutral")
 	s.queue_free()
 
 
@@ -279,8 +304,8 @@ func _land(report: Callable, map: Types.MapDef) -> void:
 		stage_hi = maxf(stage_hi, h)
 		stage_lo = minf(stage_lo, h)
 	report.call(t.alpine > 0.0 and share > 0.03 and share < 0.45, "the land climbs to peaks above the snow line (%.0f%% of it), built in %d ms" % [share * 100.0, t.millis])
-	report.call(t.height_at(art.anchors["hospice"]) > t.height_at(art.anchors["bellmere"]) + 20.0,
-		"the Hospice stands high over the valleys (%.0f, Bellmere's floor %.0f)" % [t.height_at(art.anchors["hospice"]), t.height_at(art.anchors["bellmere"])])
+	report.call(t.height_at(art.anchors[CAMP]) > t.height_at(art.anchors["lionshead"]) + 20.0,
+		"Camp Hale stands high over the valleys (%.0f, Lionshead's floor %.0f)" % [t.height_at(art.anchors[CAMP]), t.height_at(art.anchors["lionshead"])])
 	report.call(stage_hi < snow_line + 40.0 and stage_lo >= 1.0, "every land's battlefield is a stage the armies can stand on (%.0f to %.0f)" % [stage_lo, stage_hi])
 	var m2: Types.MapDef = Types.MapDef.from_file("res://maps/marches18.json")
 	var t2: RefCounted = Terrain.build(MapArt.load_for("marches18"), m2, 3)

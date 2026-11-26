@@ -1,6 +1,6 @@
 {
  "id": "alps23",
- "name": "The High Passes",
+ "name": "Breckenridge and Vail",
  "cards": true,
  "pools": {
   "2": 26,
@@ -9,11 +9,11 @@
  },
  "minPlayers": 2,
  "maxPlayers": 4,
- "blurb": "Four valleys under a roof of snow, and every way up takes six men at a time.",
+ "blurb": "Four valleys under the Divide, and every way up takes six men at a time.",
  "rounds": 10,
  "startingPool": 26,
  "dealEach": 5,
- "pinNeutral": "hospice",
+ "pinNeutral": "camphale",
  "neutralArmies": 5,
  "neutralLeftover": true,
  "neutralLeftoverArmies": 2,
@@ -21,283 +21,283 @@
  "fortBonus": 1,
  "passCap": 6,
  "regionNames": {
-  "roof": "The Roof",
-  "larchwald": "Larchwald",
-  "hornvale": "Hornvale",
-  "vinelands": "Vinelands",
-  "edelmoor": "Edelmoor"
+  "divide": "The Divide",
+  "gore": "Gore Creek",
+  "tenmile": "Tenmile",
+  "eagle": "Eagle River",
+  "blue": "Blue River"
  },
  "regionBonus": {
-  "roof": 2,
-  "larchwald": 3,
-  "hornvale": 3,
-  "vinelands": 3,
-  "edelmoor": 3
+  "divide": 2,
+  "gore": 3,
+  "tenmile": 3,
+  "eagle": 3,
+  "blue": 3
  },
  "regionTerrain": {
-  "roof": "snow",
-  "larchwald": "forest",
-  "hornvale": "mountain",
-  "vinelands": "grass",
-  "edelmoor": "moor"
+  "divide": "snow",
+  "gore": "forest",
+  "tenmile": "mountain",
+  "eagle": "grass",
+  "blue": "moor"
  },
  "regionColors": {
-  "roof": "#b9c9d8",
-  "larchwald": "#5f8a55",
-  "hornvale": "#8b8fa0",
-  "vinelands": "#c9a85a",
-  "edelmoor": "#9a7aa8"
+  "divide": "#b9c9d8",
+  "gore": "#5f8a55",
+  "tenmile": "#8b8fa0",
+  "eagle": "#c9a85a",
+  "blue": "#9a7aa8"
  },
  "territories": {
-  "amberfield": {
-   "name": "Amberfield",
-   "region": "vinelands",
+  "backbowls": {
+   "name": "Back Bowls",
+   "region": "gore",
    "adjacent": [
-    "swanmere",
-    "vinestair",
-    "willowford"
+    "beavercreek",
+    "lionshead",
+    "vail"
    ]
   },
-  "bellmere": {
-   "name": "Bellmere",
-   "region": "larchwald",
+  "battlemountain": {
+   "name": "Battle Mountain",
+   "region": "eagle",
    "adjacent": [
-    "greywater",
-    "hawkstair",
-    "larchholm",
-    "stonegarde"
-   ]
-  },
-  "coldspring": {
-   "name": "Coldspring",
-   "region": "hornvale",
-   "adjacent": [
-    "gentianford",
-    "hornstead",
-    "mirrormere"
-   ]
-  },
-  "eyrie": {
-   "name": "The Eyrie",
-   "region": "hornvale",
-   "adjacent": [
-    "marmotstair",
-    "mirrormere",
-    "ravenscol"
+    "boreaspass",
+    "redcliff",
+    "tennesseepass"
    ],
    "traits": [
     "fort"
    ]
   },
-  "gentianford": {
-   "name": "Gentian Ford",
-   "region": "edelmoor",
+  "beavercreek": {
+   "name": "Beaver Creek",
+   "region": "eagle",
    "adjacent": [
-    "coldspring",
-    "milkwater",
-    "stillwater"
+    "backbowls",
+    "minturn",
+    "redcliff"
    ]
   },
-  "greywater": {
-   "name": "Greywater",
-   "region": "larchwald",
+  "boreaspass": {
+   "name": "Boreas Pass",
+   "region": "divide",
    "adjacent": [
-    "bellmere",
-    "larchholm",
-    "willowford"
-   ]
-  },
-  "hawkstair": {
-   "name": "Hawk Stair",
-   "region": "larchwald",
-   "adjacent": [
-    "bellmere",
-    "larchholm",
-    "ravenscol",
-    "stonegarde"
+    "battlemountain",
+    "camphale",
+    "hoosierpass",
+    "imperialbowl",
+    "tennesseepass"
    ],
    "traits": [
     "pass"
    ]
   },
-  "hornstead": {
-   "name": "Hornstead",
-   "region": "hornvale",
+  "breckenridge": {
+   "name": "Breckenridge",
+   "region": "blue",
    "adjacent": [
-    "coldspring",
-    "marmotstair",
-    "mirrormere"
+    "dillon",
+    "hoosierpass",
+    "peak8"
    ]
   },
-  "hospice": {
-   "name": "The Hospice",
-   "region": "roof",
+  "camphale": {
+   "name": "Camp Hale",
+   "region": "divide",
    "adjacent": [
-    "ravenscol",
-    "windscarcol"
+    "boreaspass",
+    "vailpass"
    ],
    "traits": [
     "pass"
    ]
   },
-  "larchholm": {
-   "name": "Larchholm",
-   "region": "larchwald",
+  "coppermountain": {
+   "name": "Copper Mountain",
+   "region": "tenmile",
    "adjacent": [
-    "bellmere",
-    "greywater",
-    "hawkstair"
+    "fremontpass",
+    "frisco",
+    "officersgulch"
    ]
   },
-  "marmotstair": {
-   "name": "Marmot Stair",
-   "region": "hornvale",
+  "dillon": {
+   "name": "Dillon",
+   "region": "blue",
    "adjacent": [
-    "eyrie",
-    "hornstead",
-    "mirrormere",
-    "ravenscol"
+    "breckenridge",
+    "frisco",
+    "peak8"
+   ]
+  },
+  "fremontpass": {
+   "name": "Fremont Pass",
+   "region": "tenmile",
+   "adjacent": [
+    "coppermountain",
+    "mountroyal",
+    "officersgulch",
+    "vailpass"
    ],
    "traits": [
     "pass"
    ]
   },
-  "milkwater": {
-   "name": "Milkwater",
-   "region": "edelmoor",
+  "frisco": {
+   "name": "Frisco",
+   "region": "tenmile",
    "adjacent": [
-    "gentianford",
-    "shepherdsstair",
-    "stillwater"
+    "coppermountain",
+    "dillon",
+    "officersgulch"
    ]
   },
-  "mirrormere": {
-   "name": "Mirrormere",
-   "region": "hornvale",
+  "hoosierpass": {
+   "name": "Hoosier Pass",
+   "region": "blue",
    "adjacent": [
-    "coldspring",
-    "eyrie",
-    "hornstead",
-    "marmotstair"
-   ]
-  },
-  "ravenscol": {
-   "name": "Raven's Col",
-   "region": "roof",
-   "adjacent": [
-    "eyrie",
-    "hawkstair",
-    "hospice",
-    "marmotstair",
-    "stonegarde"
+    "boreaspass",
+    "breckenridge",
+    "imperialbowl",
+    "peak8"
    ],
    "traits": [
     "pass"
    ]
   },
-  "shepherdsstair": {
-   "name": "Shepherd's Stair",
-   "region": "edelmoor",
+  "imperialbowl": {
+   "name": "Imperial Bowl",
+   "region": "blue",
    "adjacent": [
-    "milkwater",
-    "stillwater",
-    "windscarcol",
-    "wolfhold"
-   ],
-   "traits": [
-    "pass"
-   ]
-  },
-  "stillwater": {
-   "name": "Stillwater",
-   "region": "edelmoor",
-   "adjacent": [
-    "gentianford",
-    "milkwater",
-    "shepherdsstair",
-    "wolfhold"
-   ]
-  },
-  "stonegarde": {
-   "name": "Stonegarde",
-   "region": "larchwald",
-   "adjacent": [
-    "bellmere",
-    "hawkstair",
-    "ravenscol"
+    "boreaspass",
+    "hoosierpass",
+    "peak8"
    ],
    "traits": [
     "fort"
    ]
   },
-  "sunkeep": {
-   "name": "Sunkeep",
-   "region": "vinelands",
+  "lionshead": {
+   "name": "Lionshead",
+   "region": "gore",
    "adjacent": [
-    "swanmere",
-    "vinestair",
-    "windscarcol"
+    "backbowls",
+    "rivaridge",
+    "shrinepass",
+    "vail"
+   ]
+  },
+  "minturn": {
+   "name": "Minturn",
+   "region": "eagle",
+   "adjacent": [
+    "beavercreek",
+    "redcliff",
+    "tennesseepass"
+   ]
+  },
+  "mountroyal": {
+   "name": "Mount Royal",
+   "region": "tenmile",
+   "adjacent": [
+    "fremontpass",
+    "officersgulch",
+    "vailpass"
    ],
    "traits": [
     "fort"
    ]
   },
-  "swanmere": {
-   "name": "Swanmere",
-   "region": "vinelands",
+  "officersgulch": {
+   "name": "Officers Gulch",
+   "region": "tenmile",
    "adjacent": [
-    "amberfield",
-    "sunkeep",
-    "vinestair",
-    "willowford"
+    "coppermountain",
+    "fremontpass",
+    "frisco",
+    "mountroyal"
    ]
   },
-  "vinestair": {
-   "name": "Vine Stair",
-   "region": "vinelands",
+  "peak8": {
+   "name": "Peak 8",
+   "region": "blue",
    "adjacent": [
-    "amberfield",
-    "sunkeep",
-    "swanmere",
-    "windscarcol"
-   ],
-   "traits": [
-    "pass"
+    "breckenridge",
+    "dillon",
+    "hoosierpass",
+    "imperialbowl"
    ]
   },
-  "willowford": {
-   "name": "Willowford",
-   "region": "vinelands",
+  "redcliff": {
+   "name": "Red Cliff",
+   "region": "eagle",
    "adjacent": [
-    "amberfield",
-    "greywater",
-    "swanmere"
+    "battlemountain",
+    "beavercreek",
+    "minturn",
+    "tennesseepass"
    ]
   },
-  "windscarcol": {
-   "name": "Windscar Col",
-   "region": "roof",
+  "rivaridge": {
+   "name": "Riva Ridge",
+   "region": "gore",
    "adjacent": [
-    "hospice",
-    "shepherdsstair",
-    "sunkeep",
-    "vinestair",
-    "wolfhold"
-   ],
-   "traits": [
-    "pass"
-   ]
-  },
-  "wolfhold": {
-   "name": "Wolfhold",
-   "region": "edelmoor",
-   "adjacent": [
-    "shepherdsstair",
-    "stillwater",
-    "windscarcol"
+    "lionshead",
+    "shrinepass",
+    "vailpass"
    ],
    "traits": [
     "fort"
+   ]
+  },
+  "shrinepass": {
+   "name": "Shrine Pass",
+   "region": "gore",
+   "adjacent": [
+    "lionshead",
+    "rivaridge",
+    "vail",
+    "vailpass"
+   ],
+   "traits": [
+    "pass"
+   ]
+  },
+  "tennesseepass": {
+   "name": "Tennessee Pass",
+   "region": "eagle",
+   "adjacent": [
+    "battlemountain",
+    "boreaspass",
+    "minturn",
+    "redcliff"
+   ],
+   "traits": [
+    "pass"
+   ]
+  },
+  "vail": {
+   "name": "Vail",
+   "region": "gore",
+   "adjacent": [
+    "backbowls",
+    "lionshead",
+    "shrinepass"
+   ]
+  },
+  "vailpass": {
+   "name": "Vail Pass",
+   "region": "divide",
+   "adjacent": [
+    "camphale",
+    "fremontpass",
+    "mountroyal",
+    "rivaridge",
+    "shrinepass"
+   ],
+   "traits": [
+    "pass"
    ]
   }
  }

@@ -19,7 +19,7 @@ func _run() -> void:
 	st.data["motion"] = "paintings"
 	var MapArt: Script = load("res://game/board/map_art.gd")
 	var bad := 0
-	## v2.7: every map the setup screen offers (seven with the High Passes), read from its list, so a new map
+	## v2.7: every map the setup screen offers (seven with Breckenridge and Vail), read from its list, so a new map
 	## is never left out of the smoke again
 	var maps: Array = []
 	for path in load("res://game/ui/setup_screen.gd").MAPS:

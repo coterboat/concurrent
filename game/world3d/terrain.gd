@@ -193,7 +193,7 @@ func _build(art: RefCounted, map: RefCounted, p_step: int) -> void:
 	var crag := _noise(sd + 2, FastNoiseLite.FRACTAL_RIDGED, 1.0 / 110.0, 2)
 	var detail := _noise(sd + 3, FastNoiseLite.FRACTAL_FBM, 1.0 / 46.0, 3)
 	var warp := _noise(sd + 4, FastNoiseLite.FRACTAL_FBM, 1.0 / 320.0, 2)
-	## v2.7: an alpine map (the High Passes). Each land's heart stays its valley floor, where its garrison
+	## v2.7: an alpine map (Breckenridge and Vail). Each land's heart stays its valley floor, where its garrison
 	## stands and its battles are fought; the ground climbs from there to peaks between the valleys, cut
 	## by the passes the roads carve below. Only a map whose art asks for it: the six before it are drawn
 	## exactly as they were

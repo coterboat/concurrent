@@ -14,7 +14,7 @@
  },
  "minLake": 1500,
  "territories": {
-  "larchholm": {
+  "vail": {
    "pts": [
     [
      300,
@@ -27,7 +27,7 @@
    ],
    "r": 225
   },
-  "hornstead": {
+  "coppermountain": {
    "pts": [
     [
      2500,
@@ -40,7 +40,7 @@
    ],
    "r": 225
   },
-  "amberfield": {
+  "minturn": {
    "pts": [
     [
      300,
@@ -53,7 +53,7 @@
    ],
    "r": 225
   },
-  "milkwater": {
+  "breckenridge": {
    "pts": [
     [
      2500,
@@ -66,7 +66,7 @@
    ],
    "r": 225
   },
-  "hawkstair": {
+  "shrinepass": {
    "pts": [
     [
      810,
@@ -79,7 +79,7 @@
    ],
    "r": 225
   },
-  "marmotstair": {
+  "fremontpass": {
    "pts": [
     [
      1990,
@@ -92,7 +92,7 @@
    ],
    "r": 225
   },
-  "vinestair": {
+  "tennesseepass": {
    "pts": [
     [
      810,
@@ -105,7 +105,7 @@
    ],
    "r": 225
   },
-  "shepherdsstair": {
+  "hoosierpass": {
    "pts": [
     [
      1990,
@@ -118,7 +118,7 @@
    ],
    "r": 225
   },
-  "bellmere": {
+  "lionshead": {
    "pts": [
     [
      670,
@@ -131,7 +131,7 @@
    ],
    "r": 220
   },
-  "mirrormere": {
+  "officersgulch": {
    "pts": [
     [
      2130,
@@ -144,7 +144,7 @@
    ],
    "r": 220
   },
-  "swanmere": {
+  "redcliff": {
    "pts": [
     [
      670,
@@ -157,7 +157,7 @@
    ],
    "r": 220
   },
-  "stillwater": {
+  "peak8": {
    "pts": [
     [
      2130,
@@ -170,7 +170,7 @@
    ],
    "r": 220
   },
-  "stonegarde": {
+  "rivaridge": {
    "pts": [
     [
      1000,
@@ -183,7 +183,7 @@
    ],
    "r": 215
   },
-  "eyrie": {
+  "mountroyal": {
    "pts": [
     [
      1800,
@@ -196,7 +196,7 @@
    ],
    "r": 215
   },
-  "sunkeep": {
+  "battlemountain": {
    "pts": [
     [
      1000,
@@ -209,7 +209,7 @@
    ],
    "r": 215
   },
-  "wolfhold": {
+  "imperialbowl": {
    "pts": [
     [
      1800,
@@ -222,7 +222,7 @@
    ],
    "r": 215
   },
-  "greywater": {
+  "backbowls": {
    "pts": [
     [
      300,
@@ -231,7 +231,7 @@
    ],
    "r": 185
   },
-  "coldspring": {
+  "frisco": {
    "pts": [
     [
      2500,
@@ -240,7 +240,7 @@
    ],
    "r": 185
   },
-  "willowford": {
+  "beavercreek": {
    "pts": [
     [
      300,
@@ -249,7 +249,7 @@
    ],
    "r": 185
   },
-  "gentianford": {
+  "dillon": {
    "pts": [
     [
      2500,
@@ -258,7 +258,7 @@
    ],
    "r": 185
   },
-  "ravenscol": {
+  "vailpass": {
    "pts": [
     [
      1400,
@@ -271,7 +271,7 @@
    ],
    "r": 225
   },
-  "hospice": {
+  "camphale": {
    "pts": [
     [
      1400,
@@ -280,7 +280,7 @@
    ],
    "r": 250
   },
-  "windscarcol": {
+  "boreaspass": {
    "pts": [
     [
      1400,
@@ -295,30 +295,35 @@
   }
  },
  "regionLabels": {
-  "roof": {
-   "x": 1400,
+  "divide": {
+   "x": 1440,
    "y": 160,
-   "room": 200
+   "room": 200,
+   "atSea": true
   },
-  "larchwald": {
-   "x": 240,
+  "gore": {
+   "x": 170,
    "y": 160,
-   "room": 200
+   "room": 200,
+   "atSea": true
   },
-  "hornvale": {
+  "tenmile": {
    "x": 2560,
    "y": 160,
-   "room": 200
+   "room": 200,
+   "atSea": true
   },
-  "vinelands": {
+  "eagle": {
    "x": 600,
    "y": 1100,
-   "room": 200
+   "room": 200,
+   "atSea": true
   },
-  "edelmoor": {
+  "blue": {
    "x": 2200,
    "y": 1100,
-   "room": 200
+   "room": 200,
+   "atSea": true
   }
  },
  "look": {
