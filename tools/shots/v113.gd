@@ -30,7 +30,7 @@ func run(probe) -> void:
 	var r: Array = await _start(main, 113)
 	await _fates(r[0], r[1])
 	await _threats(r[0], r[1])
-	_recap(r[0], r[1])
+	await _recap(r[0], r[1])
 	await _lead(r[0], r[1])
 	await _howto()
 	await _upset(main)
@@ -94,11 +94,11 @@ func _bot_0b2fe07(main: Control) -> void:
 	## B-005: the recap names the human seat as "you", never "You's"
 	var evs := [
 		{"kind": Types.EVENT_CAPITAL_TAKEN, "playerId": "red", "by": "blue", "terrId": "ridge"},
-		{"kind": Types.EVENT_CLASH, "hexA": "gate", "hexB": "ridge", "playerA": "blue", "playerB": "red", "winnerId": "blue"},
+		{"kind": Types.EVENT_CLASH, "hexA": "gate", "hexB": "ridge", "playerA": "blue", "playerB": "red", "winnerId": "blue", "sizeA": 6, "sizeB": 4},
 		{"kind": Types.EVENT_CARDS_CAPTURED, "from": "red", "to": "blue", "cards": []},
 		{"kind": Types.EVENT_PLAYER_ELIMINATED, "playerId": "red"}]
-	var all: String = " / ".join(gs.recap._lines(evs).map(func(l): return str(l[1])))
-	p.ok(not all.contains("You's") and not all.contains("You has") and all.contains("took your capital") and all.contains("beat your column")
+	var all: String = await _report_says(s, gs, evs)
+	p.ok(not all.contains("You's") and not all.contains("You has") and all.contains("took your capital") and all.contains("beat your column on the road between The Gate and Ridge, 6 against 4")
 		and all.contains("seized your cards") and all.contains("You have been eliminated"), "B-005: the recap says \"your\" and \"you have\" (%s)" % all)
 	## B-006 / B-007: your assault in round 2 pauses for a call; while the camera swoops down to it
 	var w: Types.World = s.world
@@ -373,18 +373,30 @@ func _threats(s: Node, gs: Control) -> void:
 func _recap(s: Node, gs: Control) -> void:
 	## the recap names what it used to leave out: a melee held, a scramble won, a fall-back, a capital
 	var evs := [
-		{"kind": Types.EVENT_MELEE, "to": "vaneholt", "defenderId": "blue", "defenderSize": 9, "defenderLeft": 3, "fronts": [{"attackerId": "red"}, {"attackerId": "green"}]},
+		{"kind": Types.EVENT_MELEE, "to": "vaneholt", "defenderId": "blue", "defenderSize": 9, "defenderLeft": 3, "fronts": [{"attackerId": "red", "size": 5}, {"attackerId": "green", "size": 4}]},
 		{"kind": Types.EVENT_SCRAMBLE, "to": "vanewick", "winnerId": "green", "winnerLeft": 2, "fronts": [{"playerId": "red"}, {"playerId": "green"}, {"playerId": "blue"}]},
-		{"kind": Types.EVENT_INVASION, "from": "vanefell", "to": "vanehead", "attackerId": "red", "defenderId": "green", "attackerWon": false, "fellBack": true, "attackerLeft": 2, "refuge": "vanefell"},
+		{"kind": Types.EVENT_INVASION, "from": "vanefell", "to": "vanehead", "attackerId": "red", "defenderId": "green", "attackerWon": false, "fellBack": true, "attackerLeft": 2, "refuge": "vanefell", "attackerSize": 6, "defenderSize": 4},
 		{"kind": Types.EVENT_CAPITAL_TAKEN, "playerId": "blue", "by": "red", "terrId": "vanewick"},
-		{"kind": Types.EVENT_CLASH, "hexA": "vanetor", "hexB": "vaneholt", "playerA": "blue", "playerB": "red", "winnerId": "red"}]
-	var lines: Array = gs.recap._lines(evs).map(func(l): return str(l[1]))
-	var all: String = " / ".join(lines)
-	p.ok(all.contains("held Vaneholt against Dad and Commodore Hask at once"), "recap: a melee held")
+		{"kind": Types.EVENT_CLASH, "hexA": "vanetor", "hexB": "vaneholt", "playerA": "blue", "playerB": "red", "winnerId": "red", "sizeA": 3, "sizeB": 5}]
+	var all: String = await _report_says(s, gs, evs)
+	p.ok(all.contains("held Vaneholt against Dad and Commodore Hask at once, 9 against 5 and 4"), "recap: a melee held, and by how many against how many")
 	p.ok(all.contains("Commodore Hask won the scramble for Vanewick"), "recap: a scramble won")
-	p.ok(all.contains("(2 fell back to Vanefell)"), "recap: a fall-back")
+	p.ok(all.contains("Commodore Hask held Vanehead against Dad, 4 against 6 (2 fell back to Vanefell)"), "recap: a fall-back")
 	p.ok(all.contains("Dad took Grand Marshal Varek's capital, Vanewick"), "recap: a capital taken")
-	p.ok(all.contains("on the road between Vane Tor and Vaneholt"), "recap: a border clash named by its road (%s)" % all)
+	p.ok(all.contains("Dad beat Grand Marshal Varek's column on the road between Vane Tor and Vaneholt, 5 against 3"), "recap: a border clash named by its road (%s)" % all)
+
+
+func _report_says(s: Node, gs: Control, evs: Array) -> String:
+	## v2.7 (the report rewritten: a line is {icon, text, rank...}, no longer a pair): the round's report with
+	## these events, opened on the screen, every word on it (the facts are about what the table reads)
+	var real_ev: Array = s.events
+	s.events = evs
+	gs.recap.show_round()
+	await p.frames(20)
+	var shown: String = " / ".join(_labels(gs.recap))
+	gs.recap.visible = false
+	s.events = real_ev
+	return shown
 
 
 func _banner_gone(gs: Control) -> void:
@@ -455,7 +467,7 @@ func _upset(main: Control) -> void:
 			if str(th._state) == "done" and shout == "":
 				await p.frames(4)
 				shout = str(th._shout.text)
-				closing = str(th._odds_bar.edge) ## the bar draws its own words: head over it, edge under
+				closing = str(th._score.text) if th._score.visible else "" ## (v2.7: the line under the bar says how it was decided; the bar itself shows who was favoured)
 				await snap("07_against_all_odds")
 			match str(th._state):
 				"ready", "done":

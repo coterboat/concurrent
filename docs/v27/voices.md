@@ -306,6 +306,19 @@ Every line of `v27v_voices` got one take, or none, and the batch's own Install p
 
 ## Evidence
 
+- **`v113` on the rewritten report (11-27, `v27` at 5856f3c):** the probe read each report line as a pair
+  (`l[1]`), and lines are `{icon, text, rank…}` now. It reads the report off the screen instead (`_report_says`:
+  `show_round()` with the events, every label on it), so each v1.13 fact is about what the table reads. Its
+  hand-built events now carry the numbers a real round's do, because the new report gives each fight's
+  numbers ("0 against 0" before). It checks them too: "held Vaneholt against Dad and Commodore Hask at once, 9
+  against 5 and 4", "Commodore Hask held Vanehead against Dad, 4 against 6 (2 fell back to Vanefell)", "Dad beat
+  Grand Marshal Varek's column on the road between Vane Tor and Vaneholt, 5 against 3", and B-005's "beat your
+  column on the road between The Gate and Ridge, 6 against 4". Nothing v1.13 said is gone. One more old shape
+  in it wasn't mine: v2.7's `battle_theater.gd` puts "Decided, against N% odds." on the line under the bar
+  (`_bar_odds` → `_score`), not on the bar's edge, so the upset fact reads it there (on screen: "Decided, against
+  8% odds."). Probes `v113` **ok, 36 facts** and `v27v` **ok, 60 facts**. No other older probe or tool reads
+  `recap._lines`, `Moments`, the faces, the greeting or the voice queue by an old shape (the tests' `Moments`
+  and `Recap` calls are on functions whose shape didn't change).
 - **The lean only in the two new wars (11-26, on the rules lane's change):** `tests/test_v27v.gd` **83 passed, 0
   failed**. Standard: Varek speaks his grudge on the march with `grudge_of` empty and `rivals_lean()` false; the
   same far-beneath march that is silent in a Capital war is spoken in a war for points and under rules 23; a
