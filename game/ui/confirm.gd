@@ -66,6 +66,82 @@ static func backdrop() -> ColorRect:
 	return d
 
 
+static func answers(host: Control, row: Array, first: int = 0) -> Node:
+	## v2.7 (the gate's pre-walk: in the seal's stops no answer looked lit, and Dad's readme says "Enter: answer
+	## a question with the lit choice"). A question that builds its own card (the tutorial's stop, the walk-in
+	## warning) answers as this dialog does: one call after its buttons are made, the safe answer first
+	##   Confirm.answers(root, [safe_button, other_button, ...])
+	## lights the first, Enter or Space gives the lit one (not in its first moment), the arrows and the mouse move
+	## the light. Esc stays the caller's (game_screen.gd closes its _modal). Returns the keeper (a Node in host)
+	var keeper := _Answers.new()
+	keeper.name = "Answers"
+	keeper.buttons = row.filter(func(x): return x is Button)
+	keeper.lit = clampi(first, 0, maxi(0, keeper.buttons.size() - 1))
+	host.add_child(keeper)
+	return keeper
+
+
+static func lit_answer(host: Node) -> Button:
+	## (for the probes) the answer Enter gives under host, drawn lit: this dialog's own, or an answers() keeper's
+	## (null when there is none, or it isn't drawn so)
+	if host == null:
+		return null
+	var keeper: Node = host if host is _Answers else host.find_child("Answers", true, false)
+	if keeper is _Answers:
+		return (keeper as _Answers).lit_button()
+	if host.get_script() == load("res://game/ui/confirm.gd"):
+		var i: int = int(host.get("lit"))
+		return host.buttons[i] if host.is_lit(i) else null
+	return null
+
+
+class _Answers extends Node:
+	## the light and the keys over a row of answers someone else laid out (answers() above)
+	var buttons: Array = []
+	var lit := 0
+	var _born := 0
+
+	func _ready() -> void:
+		_born = Time.get_ticks_msec()
+		for i in buttons.size():
+			(buttons[i] as Button).mouse_entered.connect(func(): light(i))
+		light(lit)
+
+	func light(i: int) -> void:
+		if buttons.is_empty():
+			return
+		lit = posmod(i, buttons.size())
+		for j in buttons.size():
+			if is_instance_valid(buttons[j]):
+				Style.light(buttons[j], j == lit)
+
+	func lit_button() -> Button:
+		if lit >= buttons.size() or not is_instance_valid(buttons[lit]):
+			return null
+		var b: Button = buttons[lit]
+		return b if b.get_theme_color("font_color") == Style.GOLD and b.has_theme_stylebox_override("normal") else null
+
+	func _input(e: InputEvent) -> void:
+		if not (e is InputEventKey) or not e.pressed or e.echo or buttons.is_empty():
+			return
+		var host: Node = get_parent()
+		if host == null or host.is_queued_for_deletion() or not (host is CanvasItem and (host as CanvasItem).is_visible_in_tree()):
+			return
+		var k: InputEventKey = e
+		if k.ctrl_pressed or k.meta_pressed or k.alt_pressed:
+			return ## (ctrl-enter is the war's seal: never an answer)
+		if k.keycode == KEY_UP or k.keycode == KEY_LEFT or (k.keycode == KEY_TAB and k.shift_pressed):
+			light(lit - 1)
+		elif k.keycode == KEY_DOWN or k.keycode == KEY_RIGHT or k.keycode == KEY_TAB:
+			light(lit + 1)
+		elif k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER or k.keycode == KEY_SPACE:
+			if Time.get_ticks_msec() - _born >= KEY_HOLD_MS and is_instance_valid(buttons[lit]):
+				(buttons[lit] as Button).pressed.emit()
+		else:
+			return
+		get_viewport().set_input_as_handled()
+
+
 static func saved_war_line() -> String:
 	## the saved war, as the title's Continue names it ("" when there is none)
 	if not SessionScript.has_save():

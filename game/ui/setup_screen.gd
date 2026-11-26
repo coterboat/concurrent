@@ -61,6 +61,17 @@ var _column: VBoxContainer ## the commanders' and options' column
 var _options_head: Label
 
 var _map_cards := {}
+## v2.7 (the gate's pre-walk: at Large text every map's name ran past its card, "BRECKENRII"): a card's parts,
+## so a list too narrow for a name beside the full-size picture can lay all seven out the other way (_fit_cards)
+var _card_parts := {} ## path: {"outer", "h", "thumb", "txt", "name", "facts", "blurb"}
+var _map_list: VBoxContainer
+var cards_narrow := false ## (for the probes) the names across the top of their cards
+const THUMB := Vector2(208, 130)
+const THUMB_NARROW := Vector2(140, 88)
+const THUMB_LEAST := 176.0 ## (beside the words, the picture gives up a little width before a facts line breaks)
+const CARD_PAD := 10.0
+const CARD_GAP := 14.0
+const CARD_MIN_H := 150.0
 var _seat_box: VBoxContainer
 var _add_btn: Button
 var _note: Label
@@ -124,6 +135,8 @@ func _ready() -> void:
 	for p in MAPS:
 		var card := _map_card(p)
 		list.add_child(card)
+	_map_list = list
+	list.resized.connect(_fit_cards)
 	## the map you played last may be at the bottom of the list: bring it into view
 	get_tree().process_frame.connect(func():
 		if _map_cards.has(map_path):
@@ -294,17 +307,24 @@ func _map_card(path: String) -> Control:
 		map_path = path
 		_fit_seats()
 		_refresh())
+	## (v2.7: the card's words wrap inside it, and it grows to hold them: _fit_cards; its name sits beside the
+	## picture where there's room, across the top where there isn't)
+	var outer := VBoxContainer.new()
+	outer.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	outer.offset_left = CARD_PAD
+	outer.offset_right = -CARD_PAD
+	outer.offset_top = CARD_PAD
+	outer.offset_bottom = -CARD_PAD
+	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outer.add_theme_constant_override("separation", 6)
+	b.add_child(outer)
 	var h := HBoxContainer.new()
-	h.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	h.offset_left = 10
-	h.offset_right = -10
-	h.offset_top = 10
-	h.offset_bottom = -10
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_theme_constant_override("separation", 14)
-	b.add_child(h)
+	h.add_theme_constant_override("separation", int(CARD_GAP))
+	outer.add_child(h)
 	var thumb := Board.new()
-	thumb.custom_minimum_size = Vector2(208, 130)
+	thumb.custom_minimum_size = THUMB
+	thumb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	thumb.interactive = false
 	h.add_child(thumb)
@@ -318,9 +338,12 @@ func _map_card(path: String) -> Control:
 	txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(txt)
-	txt.add_child(Style.label(m.display_name, 26, Style.CREAM, "display"))
+	var name_l := Style.label(m.display_name, 26, Style.CREAM, "display")
+	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	txt.add_child(name_l)
 	var who: String = ("%d players" % m.min_players) if m.min_players == m.max_players else ("%d–%d players" % [m.min_players, m.max_players])
 	var facts := Style.label("%d lands · %d regions · %s · %d rounds%s" % [m.territories.size(), m.region_bonus.size(), who, Setup.rounds_for(m), " · cards" if m.cards else ""], 17, Style.GOLD, "bold")
+	facts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	txt.add_child(facts)
 	var blurb := Style.label(m.blurb, 17, Style.PARCH)
 	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -328,7 +351,58 @@ func _map_card(path: String) -> Control:
 	for c in txt.get_children():
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_map_cards[path] = b
+	_card_parts[path] = {"outer": outer, "h": h, "thumb": thumb, "txt": txt, "name": name_l, "facts": facts, "blurb": blurb}
+	outer.minimum_size_changed.connect(func(): _card_height.call_deferred(b, outer))
 	return b
+
+
+func _fit_cards() -> void:
+	## v2.7: where the list is too narrow for any map's name beside the full-size picture (Large text: about 140 px
+	## left for "Breckenridge and Vail", 322 px long), every card puts its name across its top, on one line, and the
+	## picture goes a little smaller beside the facts and the blurb. All seven alike, so the list reads as one
+	## (beside the words, the picture gives up a few px, to 176 wide, so the longest facts line stays on one line:
+	## at 1440 "26 lands · 6 regions · 3–5 players · 10 rounds · cards" wants 4 px more than 208 leaves)
+	if _map_list == null or _card_parts.is_empty():
+		return
+	var inner: float = _map_list.size.x - 2.0 * CARD_PAD
+	var name_w := 0.0
+	var facts_w := 0.0
+	for path in _card_parts:
+		var nl: Label = _card_parts[path]["name"]
+		var fl: Label = _card_parts[path]["facts"]
+		name_w = maxf(name_w, text_width(nl, nl.text))
+		facts_w = maxf(facts_w, text_width(fl, fl.text))
+	var narrow: bool = inner - CARD_GAP - THUMB_LEAST < name_w
+	var thumb := THUMB_NARROW
+	if not narrow:
+		var w: float = clampf(floorf(inner - CARD_GAP - maxf(name_w, facts_w) - 2.0), THUMB_LEAST, THUMB.x)
+		thumb = Vector2(w, roundf(w * THUMB.y / THUMB.x))
+	cards_narrow = narrow
+	for path in _card_parts:
+		var part: Dictionary = _card_parts[path]
+		var nl: Label = part["name"]
+		var home: Control = part["outer"] if narrow else part["txt"]
+		if nl.get_parent() != home:
+			nl.reparent(home, false)
+			home.move_child(nl, 0)
+		(part["thumb"] as Control).custom_minimum_size = thumb
+
+
+func _card_height(b: Button, outer: Control) -> void:
+	## a card stands as tall as its words, wrapped to its width (150 at least, as it always did)
+	if is_instance_valid(b) and is_instance_valid(outer):
+		b.custom_minimum_size.y = maxf(CARD_MIN_H, ceilf(outer.get_combined_minimum_size().y) + 2.0 * CARD_PAD)
+
+
+static func text_width(l: Label, words: String) -> float:
+	## how wide `words` stand on one line in this label's own font and size
+	return l.get_theme_font("font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+
+
+func card_words(path: String) -> Dictionary:
+	## (for the probes) a map card's labels: {"name", "facts", "blurb"}
+	var part: Dictionary = _card_parts.get(path, {})
+	return {"name": part.get("name"), "facts": part.get("facts"), "blurb": part.get("blurb")}
 
 
 func _fit_seats() -> void:

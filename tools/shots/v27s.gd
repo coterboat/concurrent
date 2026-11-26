@@ -271,6 +271,34 @@ func _questions() -> void:
 	var lit_by_mouse: int = q.lit
 	await _click(q.buttons[0])
 	p.ok(lit_by_mouse == 1 and _question(main) == null and started[0] == 1, "the mouse moves the light as it points, and a click on Keep my war keeps it")
+	## a question that lays out its own card (the tutorial's stop, the walk-in warning) answers the same way:
+	## ConfirmDialog.answers() over its row lights the safe answer, and Enter gives it
+	var said: Array = []
+	var stop := PanelContainer.new()
+	var row := HBoxContainer.new()
+	stop.add_child(row)
+	var row_b: Array = []
+	for w in ["Hold Ridge", "Seal anyway", "Go back"]:
+		var word: String = w
+		var b: Button = Style.button(word, func(): said.append(word), 0, 19)
+		row.add_child(b)
+		row_b.append(b)
+	main.add_child(stop)
+	ConfirmDialog.answers(stop, row_b)
+	await p.frames(2)
+	var first_lit: bool = ConfirmDialog.lit_answer(stop) == row_b[0] and _is_lit(row_b[0]) and not _is_lit(row_b[1]) and not _is_lit(row_b[2])
+	_key_now(KEY_ENTER)
+	await p.frames(2)
+	var early: int = said.size()
+	await p.secs(0.45)
+	await _key(KEY_RIGHT)
+	var moved: bool = ConfirmDialog.lit_answer(stop) == row_b[1] and not _is_lit(row_b[0])
+	await _key(KEY_LEFT)
+	await _key(KEY_ENTER)
+	p.ok(first_lit and early == 0 and moved and said == ["Hold Ridge"],
+		"a card's own row of answers, through ConfirmDialog.answers(): the safe one first and lit, the arrows move the light, Enter gives the lit one (not in its first moment) (%s)" % ", ".join(said))
+	stop.queue_free()
+	await p.frames(2)
 
 
 func _pause() -> void:
@@ -568,6 +596,33 @@ func _fits() -> void:
 		await _title()
 		var t: Control = main.current
 		await _on_screen("%s: the title at its fullest (%d buttons)" % [tag, _column(t).size()], "v27s_%s_title" % tag, t)
+		## the Road's card holds its words: its name on one line, a fresh Road's line on one line, and any line (a
+		## long posting's name) wrapped inside the card, which grows for it
+		var rb: Button = t.road_button
+		var rl: Label = rb.find_child("RoadLine", true, false) if rb != null else null
+		var road_bad: Array = []
+		if rl == null:
+			road_bad.append("no card")
+		else:
+			var ten: Array = []
+			for i in 10:
+				ten.append({"name": "Posting %d" % (i + 1), "medal": ""})
+			var shown: String = rl.text
+			var fresh: String = TitleScreen.road_line({"postings": ten, "won": 0})
+			for words in [fresh, TitleScreen.road_line({"postings": ten, "won": 3, "next": "The Long Descent from the Pass at Highford"}), TitleScreen.road_line({"postings": ten, "won": 10})]:
+				rl.text = words
+				await p.frames(4)
+				var whole: bool = rb.get_global_rect().grow(1.0).encloses(rl.get_global_rect()) and rl.get_visible_line_count() == rl.get_line_count() and rl.get_combined_minimum_size().y <= rl.size.y + 1.0
+				if not whole:
+					road_bad.append("\"%s\" cut" % words)
+			if SetupScreen.text_width(rl, fresh) > rl.size.x:
+				road_bad.append("a fresh Road's line on two lines (%.0f px of %.0f)" % [SetupScreen.text_width(rl, fresh), rl.size.x])
+			var name_l: Label = rb.find_children("*", "Label", true, false).filter(func(l): return (l as Label).text == "The Marshal's Road").front()
+			if SetupScreen.text_width(name_l, name_l.text) > name_l.size.x + 1.0:
+				road_bad.append("its name cut")
+			rl.text = shown
+			await p.frames(4)
+		p.ok(road_bad.is_empty(), "%s: the Road's card holds its words, a fresh Road's line on one line and a long posting's wrapped inside it (%s)" % [tag, ", ".join(road_bad) if not road_bad.is_empty() else "all whole"])
 		## and with the line a save that couldn't be opened leaves (no Continue then)
 		Session.SAVE_PATH = SAVE + ".none"
 		main.show_title("That saved war couldn't be opened. It's kept for Alex to look at.")
@@ -621,27 +676,38 @@ func _fits() -> void:
 		cw._custom.queue_free()
 		cw._custom = null
 		await p.frames(2)
-		## the seven maps: each card holds its words (at Large text cut at the list's right edge, as Alex let stand:
-		## v2.5's C13, probe v27m), the High Passes second; the High Passes' card brought into view
+		## the seven maps: every card holds its words at every size (the gate's pre-walk: at Large text every name ran
+		## past its card, "BRECKENRII"; v2.5's C13 had let it stand): each name whole on one line, the facts and the
+		## blurb wrapped inside the card and the list, none past its bottom. Breckenridge and Vail second
 		var spilt: Array = []
-		var cut_right: bool = tag == "large"
+		var alps: Button = cw._map_cards.get("res://maps/alps23.json")
+		var scroll: ScrollContainer = alps.get_parent().get_parent() if alps != null else null
+		var list_r: Rect2 = scroll.get_global_rect() if scroll != null else Rect2()
 		for path in SetupScreen.MAPS:
 			var card: Button = cw._map_cards[path]
-			var txt: Control = card.get_child(0).get_child(1)
-			var blurb: Label = txt.get_child(2)
-			var why: String = ""
-			if txt.get_combined_minimum_size().y > card.size.y - 20.0 + 1.0:
-				why = "past its bottom"
-			elif blurb.get_visible_line_count() < blurb.get_line_count():
-				why = "its blurb cut"
-			elif not cut_right and txt.get_global_rect().end.x > card.get_global_rect().end.x + 1.0:
-				why = "past its right edge"
-			if why != "":
-				spilt.append("%s %s" % [cw._mapdefs[path].display_name, why])
-		var alps: Button = cw._map_cards.get("res://maps/alps23.json")
+			var cr: Rect2 = card.get_global_rect().grow(1.0)
+			var lw: Dictionary = cw.card_words(path)
+			var nl: Label = lw["name"]
+			var why: Array = []
+			if nl == null:
+				why.append("no name")
+			else:
+				if nl.get_line_count() > 1 or SetupScreen.text_width(nl, nl.text) > nl.size.x + 1.0:
+					why.append("its name on %d lines" % nl.get_line_count())
+				if not cw.cards_narrow and (lw["facts"] as Label).get_line_count() > 1:
+					why.append("its facts on %d lines beside the picture" % (lw["facts"] as Label).get_line_count())
+				for k in ["name", "facts", "blurb"]:
+					var l: Label = lw[k]
+					var r: Rect2 = l.get_global_rect()
+					if r.position.x < cr.position.x or r.end.x > cr.end.x or r.end.y > cr.end.y or r.end.x > list_r.end.x + 1.0:
+						why.append("its %s past the card" % k)
+					elif l.get_visible_line_count() < l.get_line_count() or l.get_combined_minimum_size().y > l.size.y + 1.0:
+						why.append("its %s cut" % k)
+			if not why.is_empty():
+				spilt.append("%s: %s" % [cw._mapdefs[path].display_name, ", ".join(why)])
 		p.ok(SetupScreen.MAPS.size() == 7 and SetupScreen.MAPS[1] == "res://maps/alps23.json" and alps != null and alps.get_index() == 1 and spilt.is_empty(),
-			"%s: seven maps, the High Passes second, every card holding its words%s (%s)" % [tag, " (cut at the right: C13)" if cut_right else "", ", ".join(spilt) if not spilt.is_empty() else "all whole"])
-		var scroll: ScrollContainer = alps.get_parent().get_parent()
+			"%s: seven maps, Breckenridge and Vail second, every card holding its words, the names %s (%s)" % [tag, "across the top" if cw.cards_narrow else "beside the pictures", "; ".join(spilt) if not spilt.is_empty() else "all whole"])
+		await _snap("v27s_%s_setup_maps" % tag)
 		alps.pressed.emit()
 		await p.frames(2)
 		scroll.ensure_control_visible(alps)

@@ -9,6 +9,45 @@ and the dedication, since taken off: Alex, "don't address him directly just keep
 merged `v27` (M3, next): the setup screen for the five presets and the claim, How to Play corrected from the
 lanes' final notes, and the seven maps checked at every size.
 
+## After the gate's pre-walk (on `v27` at 0b80dd0)
+
+A fresh-eyes walk of the gate's screenshots found three things cut off or unlit on this lane's screens.
+
+1. **Every map's name whole at every size** (`setup_screen.gd`). At Large text the list is about 380 px wide and
+   left the text column under 140 px, so every name ran past its card ("BRECKENRII") and was cut at the list's edge
+   (v2.5's C13 had let that stand). Now a card's words wrap inside it and the card grows to hold them
+   (`_card_height`), and where the list is too narrow for any name beside the full-size picture, every card puts
+   its name across its top on one line, the picture at 140×88 beside the facts and the blurb (`_fit_cards`,
+   `cards_narrow`). All seven switch together, so the list reads as one. At 1440 and on the laptop the names still
+   sit beside the pictures; at Large they go across the top. `card_words(path)` gives a probe the labels.
+2. **The Road's card holds its words** (`title_screen.gd`). A fresh Road's line ran past the card ("…to a
+   marshal's bat"). It reads "Ten postings, from a first command to the baton." (one line, under the card's
+   name), and any line now wraps, the card growing for it (`_road_height`), so a long posting's name can't be cut.
+3. **The lit answer in the seal's stops** (`confirm.gd`). The two stops at the seal build their own cards, not this
+   dialog, with plain buttons: nothing lit, and Enter did nothing (the war hands every key to a card over it).
+   `ConfirmDialog.answers(host, [buttons…])` gives such a row what the dialog has: the first (the safe one) lit,
+   Enter or Space gives the lit one (not in its first 0.35 s), the arrows and the mouse move the light; Esc stays
+   the caller's. `ConfirmDialog.lit_answer(host)` tells a probe which answer is lit. **Each caller needs one line
+   (not my files):**
+   - `game/core/tutorial.gd` (first lane), the stop, after `row.add_child(back)`:
+     `preload("res://game/ui/confirm.gd").answers(root, [mend_b, anyway, back])` ("Hold Ridge" first and lit; its
+     `mend_b.grab_focus.call_deferred()` does nothing, since `Style.button` takes no focus, and can go).
+   - `game/ui/seal_warning.gd` (war lane), the walk-in warning: keep the two buttons in variables and, after both
+     are in the row, `preload("res://game/ui/confirm.gd").answers(root, [back_b, anyway_b])` ("Go back" first and
+     lit).
+   - Their probes could hold it: `ConfirmDialog.lit_answer(gs._modal) == <the first button>` (v23 at its stop,
+     v27w at the seal).
+
+Evidence (this worktree holding `v27` at 0b80dd0, with only these files changed): compile 138, 0 failed;
+**`v27s` ok, 132 facts, 46 shots** (new: at each size every map card's name whole on one line, its facts and blurb
+inside the card and the list, and beside the picture the facts on one line; at each size the Road's card holding a
+fresh Road's line on one line and a long posting's wrapped inside it; a card's own row through `answers()`: the
+first lit, the arrows move it, Enter in the first moment does nothing, Enter after gives the lit one);
+**`v27m` ok, 31 facts** (at Large its name check now takes the "whole on one line, as the other six" branch, not
+C13's; its comment and its Large blurb line still say "cut at the right, C13", now stale); **`v25` ok, 45 facts**
+(on the step before the picture's few px; nothing in it measures the cards). Screenshots looked at: the setup at
+1440 (as v2.6, the facts on one line) and at Large (names across the top), the laptop title.
+
 ## M3 (the last item, on the merged `v27`): what changed since M2
 
 **Run on the merged game.** Every file the director's `v27` worktree changes (118: `engine/`, the session,
@@ -143,7 +182,7 @@ would only make this worktree's probes run on code that isn't mine.
   silver, bronze where won, a cream ring on the next one, faint rings for the rest). It reads the tour's own
   `res://game/tour/tour.gd` (`POSTINGS` and `progress()`, contract 3b) and says only what the Road is when that
   file isn't there or doesn't answer as the contract says.
-  - Not begun: "Ten postings, from a first command to a marshal's baton."
+  - Not begun: "Ten postings, from a first command to the baton."
   - Under way: "3 of 10 won. Next: The Pass at Highford."
   - Done: "Every posting won. The medals can still be bettered."
 - **The rest stand two to a row** under it: Tutorial (once played), How to Play, Service Record, Settings, Quit.

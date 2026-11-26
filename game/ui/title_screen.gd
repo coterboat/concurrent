@@ -161,9 +161,13 @@ func _road_card() -> Button:
 	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(name_l)
 	var sub := Style.label(road_line(state), 16, Style.PARCH, "italic")
+	sub.name = "RoadLine"
 	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sub.clip_text = true
+	## (v2.7, the gate's pre-walk: a fresh Road's line was cut, "…to a marshal's bat". It wraps now, and the card
+	## grows to hold it, whatever a posting is called)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(sub)
+	row.minimum_size_changed.connect(func(): _road_height.call_deferred(b, row))
 	var posts: Array = state.get("postings", [])
 	if not posts.is_empty():
 		var pips := _Pips.new()
@@ -172,6 +176,12 @@ func _road_card() -> Button:
 		pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(pips)
 	return b
+
+
+func _road_height(b: Button, row: Control) -> void:
+	## the Road's card stands 100 high, or as tall as its words need (the row's 10 px above and 12 below)
+	if is_instance_valid(b) and is_instance_valid(row):
+		b.custom_minimum_size.y = maxf(100.0, ceilf(row.get_combined_minimum_size().y) + 22.0)
 
 
 static func road_state(tour_data: String) -> Dictionary:
@@ -217,7 +227,8 @@ static func road_line(state: Dictionary) -> String:
 		return "A ladder of postings, each a war with its own orders."
 	if won == 0:
 		var count: String = _count_word(n, "posting")
-		return "%s%s, from a first command to a marshal's baton." % [count.left(1).to_upper(), count.substr(1)]
+		## (one line on the card, under its name, the Marshal's Road: "a marshal's baton" ran past it)
+		return "%s%s, from a first command to the baton." % [count.left(1).to_upper(), count.substr(1)]
 	if won >= n:
 		return "Every posting won. The medals can still be bettered."
 	var next: String = str(state.get("next", ""))
