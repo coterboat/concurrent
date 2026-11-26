@@ -154,6 +154,29 @@ def generate(takes=TAKES, only=None):
     return len(failed)
 
 
+def chip(path):
+    """A take's ending in a few words for its chip (docs/PROMPTING.md: the advisor's lines want a falling end):
+    "falls 3.6 st" (the last 350 ms against the line), and ", lifts on the last word" when its last few voiced
+    frames climb 2 semitones or more off the low of that tail (the rising end the cast table keeps away from)."""
+    import math
+    import statistics
+    import voice_measure as vm
+    m = vm.measure(path, detail=True)
+    end = m.get("end_slope_st")
+    if end is None:
+        return ""
+    words = ("falls %.1f st" % -end) if end <= -0.5 else (("rises %.1f st" % end) if end >= 0.5 else "level")
+    v = [(t, f) for t, f, _ in m.get("_frames") or [] if f]
+    if len(v) >= 10:
+        med = statistics.median(f for _, f in v)
+        tail = [12 * math.log2(f / med) for t, f in v if t >= v[-1][0] - 0.35]
+        if len(tail) >= 6:  ## (a last word's voiced frames can be few: 7 in one of the Third's takes)
+            low = min(statistics.median(tail[i:i + 5]) for i in range(len(tail) - 4))
+            if statistics.median(tail[-4:]) - low >= 2.0:
+                words += ", lifts on the last word"
+    return words
+
+
 def write_batch():
     st = state()
     items = []
@@ -164,7 +187,7 @@ def write_batch():
         for k in range(1, 10):
             p = take_path(pid, k)
             if os.path.exists(p):
-                info[os.path.relpath(p, BATCH_DIR).replace(os.sep, "/")] = ""
+                info[os.path.relpath(p, BATCH_DIR).replace(os.sep, "/")] = chip(p)
         tdir = os.path.join(BATCH_DIR, ".takes")
         if os.path.isdir(tdir):
             for f in sorted(os.listdir(tdir)):

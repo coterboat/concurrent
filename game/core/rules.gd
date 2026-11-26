@@ -9,9 +9,9 @@ extends RefCounted
 ## id: config key · name · [[value, label], ...] · help
 const RULES := [
 	{"id": "victory", "name": "Way to win", "choices": [["domination", "Points"], ["capitals", "Capital war"], ["orders", "Secret orders"]],
-		"help": "Points: the most points when the last round ends, or four-fifths of the map at once. Capital war: the capitals stand where they were founded; hold more than half of them as two rounds end, or the most when the last one does. Secret orders: a sealed mission each; complete yours and hold it through the next round."},
+		"help": "Points: the most points when the last round ends, or four-fifths of the map at once. Capital war: everyone chooses a capital at deployment, and it never moves; hold more than half of them as two rounds end, or the most when the last one does. Secret orders: a sealed mission each; complete yours and hold it through the next round."},
 	{"id": "deal", "name": "Lands", "choices": [["draft", "Claimed in turn"], ["random", "Dealt at random"]],
-		"help": "Claimed in turn: every commander's die drops for the order, then everyone claims one land at a time (your first claim is your capital). Dealt at random is quicker."},
+		"help": "Claimed in turn: every commander's die drops for the order, then everyone claims one land at a time (your first claim is your capital, except in a Capital war, where everyone chooses theirs at deployment). Dealt at random is quicker."},
 	{"id": "capitals", "name": "Capitals", "choices": [[true, "Every commander keeps a capital"], [false, "No capitals"]],
 		"help": "A capital pays 2 recruits a round and fights like a fortress. Take a rival's and plunder half their cards and raise 3 troops there. (A Capital war always has them.)"},
 	{"id": "fortune", "name": "Fortune", "choices": [[true, "Bad luck banks a throw-again ✦"], [false, "The dice are the dice"]],

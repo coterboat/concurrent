@@ -167,13 +167,14 @@ static func aims(world: Types.World, map: Types.MapDef, pid: String, prof: Dicti
 	##                          and how many he still needs
 	##   "block", "block_any"   the lands that would break a rival's claim, revealed
 	##   "allies"               the commanders his pact leaves be, while the pact's enemy stands
-	## Under rules 23 or older, nothing: those wars plan exactly as before.
+	## Under rules 23 or older, nothing: those wars plan exactly as before. In a war for points the grudges
+	## turn nobody (leans()): there the commanders plan as v2.6's did.
 	if map.rules < 24:
 		return prof
 	var p: Dictionary = prof
 	## the grudge he holds hottest, within reason: fully against a rival who stands as high as he does,
 	## fading to nothing against one beneath him (Victory MEASURES g_floor, g_span: revenge is not piling on the weak)
-	var heat: Dictionary = prof.get("grudge", {})
+	var heat: Dictionary = prof.get("grudge", {}) if leans(map) else {}
 	if not heat.is_empty():
 		var foe := ""
 		var hot := 0.0
@@ -231,6 +232,14 @@ static func aims(world: Types.World, map: Types.MapDef, pid: String, prof: Dicti
 			p = p.duplicate()
 		p["allies"] = allies
 	return p
+
+
+static func leans(map: Types.MapDef) -> bool:
+	## v2.7: do this war's rivals plan by their grudges, and draft by lot among their near-best? Only in the
+	## two new ways to win (rules 24). In a war for points they plan and draft exactly as v2.6's did: over 360
+	## wars on the Known World the lean and the variety each took Standard's close finishes from 28% to about
+	## 22%, and the director chose that war's closeness (docs/v27/rules.md). The voices speak grudges either way.
+	return map != null and map.rules >= 24 and map.victory != Victory.DOMINATION
 
 
 static func allies_of(world: Types.World, map: Types.MapDef, pid: String) -> Array:
@@ -1088,8 +1097,8 @@ static func _varied(scored: Array, best_s: float, best_l: String, map: Types.Map
 	## order meant the same lands, and on every map one place lost (docs/v27/rules.md, the draft's chairs).
 	## The advisor (no noise) always gives the best.
 	var spread: float = Victory.k("draft_var") * maxf(1.0, absf(best_s))
-	if map.rules < 24 or float(prof.get("noise", 0.0)) <= 0.0 or spread <= 0.0:
-		return best_l
+	if not leans(map) or float(prof.get("noise", 0.0)) <= 0.0 or spread <= 0.0:
+		return best_l ## (in a war for points, v2.6's claim: his very best)
 	var near: Array = []
 	for c in scored:
 		if float(c[0]) >= best_s - spread:

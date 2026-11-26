@@ -11,8 +11,8 @@ Nothing committed. Test file for the director to register in `tests/runner.gd`: 
 | M1 | The ladder (ten postings), progress and medals (`game/tour/tour.gd`, contract 3b), the Road's screen, test and probe | **in** (carried into `v27`) |
 | M2 | The postings on the seam: three fixed starts (Highford, A Third of the Map, The Crown Besieged) | **in**: they play on the rules lane's M1 and are balanced |
 | M2b | A Crown for the Taking (Capital War), Sealed Orders (Secret Orders) | **in**: balanced on the final rules |
-| M3 | Balance: every posting played headless with a brain in our seat, medals set from the numbers | **in**, on the final rules (table below) |
-| M4 | The advisor's ten briefings as a review batch | script written and priced (`--plan`: 5,370 characters, about $0.43); the director said run it, but this session's permission check refused the run (it reads the ElevenLabs key from the main checkout's `.env.local`): **to be run from a checkout that has `.env.local`** (below) |
+| M3 | Balance: every posting played headless with a brain in our seat, medals set from the numbers | **in**, benched on the final rules (11-26: a war for domination keeps v2.6's commanders; Capital war and Secret orders the draft by lot, the grudges and, for a Capital war, the capital named at deployment): every posting in its band, nothing changed (table below). Posting V's words were checked against the capital named at deployment and still hold (they never say how it's chosen) |
+| M4 | The advisor's ten briefings as a review batch | **made** (11-26, on Alex's word): 30 takes in his ElevenLabs v4 clone, 5,511 characters, about $0.44 (and the tenth again when its words named Camp Hale: 654 characters, about $0.05), every take 10-15 s and within half a LUFS of his welcome line; batch `review/v27t_briefings` in this worktree. **Picked** by measure: nine, A Third of the Map left as words (below). **Not installed:** this session's permission check refused recording the picks as verdicts on a relayed answer; it waits on Alex's own word |
 | + | Each posting's sketch map on its page (`game/ui/tour_chart.gd`) | **in** |
 
 ## What's built
@@ -99,7 +99,7 @@ The medals build: silver asks bronze's terms and its own, gold all three.
 | VII | **Sealed Orders** | The Thousand Isles, Secret orders | Admiral Imre, Governor Quill | Carry out secret orders. |
 | VIII | **A Third of the Map** | The Wide World, the lands already held | Grand Marshal Varek, holding twenty lands to our ten | Win a war begun from behind. |
 | IX | **The Crown Besieged** | The Ring, the lands already held | Ysolde, Imre, Hask, Quill, sworn together | Outlast a coalition. |
-| X | **The Marshal's Baton** | The High Passes (the map lane's alpine map) | Varek, Ysolde, Imre | Beat the three hard commanders together. |
+| X | **The Marshal's Baton** | Breckenridge and Vail (the map lane's alpine map) | Varek, Ysolde, Imre | Beat the three hard commanders together. |
 
 **I. First Command.** *Seven lands and one road between them, Commander, with Captain Oren at the far end of it.
 He charges at whatever he sees first, so let him, and take what he leaves behind.*
@@ -153,9 +153,12 @@ realm, the Windmoor, is neutral. A recruit a round more for us.
 Bronze: still hold The Throne when the war ends (won or lost). Silver: never lose it, not for a single round.
 Gold: win the war with the whole Crown in hand.
 
-**X. The Marshal's Baton.** *Varek, Ysolde and Imre at one table: the three best commanders alive, and not one of
-them gives a second chance. Win this, Commander, and there is nothing left that we can teach you.*
-Fought on the High Passes, even.
+**X. The Marshal's Baton.** *Varek, Ysolde and Imre at one table, with Camp Hale in the middle of it: the three
+best commanders alive, and not one of them gives a second chance. Win this, Commander, and there is nothing left
+that we can teach you.*
+Fought on Breckenridge and Vail (the map lane's alpine map, named 11-26 for where Alex and his dad ski), even. Camp
+Hale is the middle of the board, and on the real ground where the 10th Mountain Division trained for war in the
+mountains: hence the last words.
 Bronze: win. Silver: put one of them out of the war. Gold: put two of them out.
 
 ## Evidence
@@ -171,11 +174,11 @@ Bronze: win. Silver: put one of them out of the war. Gold: put two of them out.
   sketches (Highford's held lands, the Ledger's Heartlands, the Third's twenty lands); at 1440×900, 1440 Large
   (1252×783), a 1366×768 laptop at Large and 1080p at 150%. Every posting at least 119 px on the sheet (laptop),
   none over another; every posting's page (forty) inside the dispatch with its button whole.
-- All ten postings play to an end on the final rules (the summit on the High Passes, IX with its pact).
+- All ten postings play to an end on the final rules (the summit on Breckenridge and Vail, IX with its pact).
 - `./scripts/check.sh`: **green** (tool tests, compile 118 scripts, test_match, test_properties, test_v24, test_v27,
   test_v27t, test_view_events).
 
-### Balance (on the final rules: rules 24, the claim, the pact, the AI's grudges)
+### Balance (on the final rules, 11-26: rules 24, the claim, the pact; a war for domination keeps v2.6's commanders, a Capital war and Secret orders the draft by lot and the grudges)
 
 Every posting fought many times through the real Session with a brain in our seat: recruit, veteran and general
 are the game's Easy, Medium and Hard. The aim: bronze there for the veteran (a decent commander), gold hard for
@@ -186,26 +189,31 @@ brains=recruit,veteran,general` (`income=you:1` tries a handicap, `rivals=`, `ma
 
 | Posting | set as | veteran | general | the posting's own measure (all wars, veteran / general) |
 |---|---|---|---|---|
-| I First Command | Isthmus, Oren | 70% | 67% | silver's capital 17 / 20%; gold's walk-in 23 / 27% (recruit: 60% win) |
-| II The Open Door | Ring, Hask and Oren | 37% | 43% | three walk-ins 73 / 63%; gold (five, walked in on once at most) 13 / 3% |
-| III The Company's Ledger | Wide World, Quill and Oren | 40% | 60% | the Heartlands held at the end 17 / 37%; whole from round 7: 7 / 20% |
-| IV The Pass at Highford | fixed start, Hask massed at Lowmeadow | win 17% | win 50% | Highford held at the end 40 / 70%; never lost 30 / 67% |
-| V A Crown for the Taking | Known World, Capital War, Quill, Hask, Oren | 27% | 37% | medals: veteran 13 / 10 / 3%, general 23 / 0 / 13% (recruit: 20% win) |
-| VI The Duel | Marches, Ysolde, **+1 recruit a round for us** | 33% | 67% | even it was 10-23% / 47-53% |
-| VII Sealed Orders | Isles, Imre and Quill, Secret Orders, **+1 for us** | 30% | 47% | won by the orders (a claim held) 17 / 33%; even it was 20 / 37% (recruit 10%) |
-| VIII A Third of the Map | fixed start, Varek's twenty lands thin, +2 us / -3 him | 37% | 63% | twenty lands at the end 7 / 37%; his capital 10 / 27% |
-| IX The Crown Besieged | fixed start, the four in a pact, **+1 for us** (n=20) | win 15% | win 10% | the Throne held at the end 60 / 30%; never lost 45 / 15%. In the pact and even: 40 / 20% held, 10 / 0% won; at +2: 65 / 55% held, 40 / 35% won |
-| X The Marshal's Baton | High Passes, Varek, Ysolde, Imre, even (two seed sets, 44 wars) | 16% | 32% | a commander put out: half the wars; two put out: veteran 2%, general 5%. A recruit more for us made it 36% / 34% |
+| I First Command | Isthmus, Oren | 70% | 70% | silver's capital 17 / 20%; gold's walk-in 20 / 23% |
+| II The Open Door | Ring, Hask and Oren | 33% | 50% | three walk-ins 63 / 60%; gold (five, walked in on once at most) 7 / 3% |
+| III The Company's Ledger | Wide World, Quill and Oren | 40% | 53% | the Heartlands held at the end 33 / 27%; whole from round 7: 13 / 10% |
+| IV The Pass at Highford | fixed start, Hask massed at Lowmeadow | win 20% | win 47% | Highford held at the end 57 / 67%; never lost 50 / 60% |
+| V A Crown for the Taking | Known World, Capital War (capitals named at deployment), Quill, Hask, Oren, even (two seed sets, 60 wars) | 25% | 37% | the seed sets: 13 / 30% and 37 / 43%; two capitals taken 20 / 30%. A recruit more for us made it 33 / 32%: no better for the general, so left even |
+| VI The Duel | Marches, Ysolde, **+1 recruit a round for us** | 33% | 70% | her capital never ours to lose: 47 / 47%; won early 23 / 43% |
+| VII Sealed Orders | Isles, Imre and Quill, Secret Orders, **+1 for us** | 27% | 43% | won by the orders (a claim held) 27 / 27%; the Vane held 20 / 20% |
+| VIII A Third of the Map | fixed start, Varek's twenty lands thin, +2 us / -3 him | 30% | 67% | twenty lands at the end 3 / 33%; his capital 7 / 30% |
+| IX The Crown Besieged | fixed start, the four in a pact, **+1 for us** | win 20% | win 10% | the Throne held at the end 53 / 37%; never lost 43 / 17%; the whole Crown and the war 20 / 7% |
+| X The Marshal's Baton | Breckenridge and Vail, Varek, Ysolde, Imre, even (44 wars) | 23% | 25% | a commander put out: 57 / 45%; two put out: 5 / 5% |
 
-The others barely moved when the AI changed (the same seeds, before and after: First Command 70/70 to 70/67,
-the Open Door 33/50 to 37/43, the Ledger 40/53 to 40/60, the Duel 33/70 to 33/67, the Third 30/67 to 37/63);
-Highford's veteran holds the pass less often (57% to 40%), the general's as often (67 to 70%).
+**The last bench (11-26), against the one before it (11-25, when every war had the draft by lot and the
+grudges):** nothing left its band, so nothing was changed. The wars for domination (I, II, III, VI, X, and the
+fixed starts IV, VIII, IX) are back on v2.6's commanders, and the first bench's numbers came back exactly where
+the posting and its map are the same: First Command 70/70, the Open Door 33/50, the Ledger 40/53, Highford's pass
+held 57% by the veteran (40% on the draft by lot), the Third 30/67. The Duel 33/70 and Sealed Orders 27/43 as
+before. A Crown for the Taking (a Capital war, the capitals now named at deployment) read 13/30 on the usual seeds,
+so it was run again on seeds 3100 (37/43): 25/37 over 60 wars, where it was 27/37. The summit on its renamed map
+(the lands in another order, which moves the AI's draft) is 23/25 where it was 16/32.
 
 Variants measured and set aside (the rows behind the calls): the Open Door on the Known World 33% (veteran,
 three seats), against Hask alone 48%; the Ledger with Quill and Hask 27%, Quill alone 57%; Highford with Hask on a
 recruit more 23% and his men doubled 0-8%; A Third of the Map at +3/-3 10%, thin at +3/-4 65%; Sealed Orders with
 Imre and Ysolde 25% (before the final AI); the summit on the Wide World (before the final AI) 10-17% / 21-35%, on
-the map lane's draft of the High Passes 44% / 50%.
+the map lane's first draft of the alpine map 44% / 50%.
 
 ## Files added (all mine; nothing outside the plan's table)
 
@@ -216,7 +224,7 @@ the map lane's draft of the High Passes 44% / 50%.
 
 Copied in from the director's `v27`, not mine (as told): `CLAUDE.md`, `docs/V27_PLAN.md`, `tools/probe.gd`,
 `tools/first_war.gd`, `scripts/probes.sh`, `scripts/shot.sh`, `engine/**` (the finished rules), `game/core/session.gd`,
-`game/core/rules.gd`, `game/view_events.gd`, `maps/**` (the High Passes), `tests/test_v24.gd`, `tests/test_v27.gd`,
+`game/core/rules.gd`, `game/view_events.gd`, `maps/**` (Breckenridge and Vail), `tests/test_v24.gd`, `tests/test_v27.gd`,
 `tools/shots/v24b.gd`. `tests/runner.gd` is left at HEAD here: the
 director's preloads the record and voices lanes' tests, which aren't in this worktree.
 
@@ -249,8 +257,10 @@ director's preloads the record and voices lanes' tests, which aren't in this wor
 13. **The advisor speaks a briefing only when its voice is installed** (`assets/voice/advisor/tour_<id>.mp3`); the
     words stand alone until Alex accepts a take. The batch reuses the voices lane's `tools/elevenlabs/el.py` and
     the advisor's clone in `cast.json` (imported, not edited).
-14. **The summit is on the High Passes** (`maps/alps23.json`), the alpine map, now in `v27`: Dad's map for the last
-    war. A posting's place is read from its map, so the map's final name (waiting on Alex) carries over by itself.
+14. **The summit is on Breckenridge and Vail** (`maps/alps23.json`, "The High Passes" while it waited for its name),
+    the alpine map, in `v27`: Dad's map for the last war. A posting's place is read from its map, so the page took the
+    new name by itself; the fallback, the tests and this note were changed by hand (11-26), and the briefing now
+    names Camp Hale, the land in the middle of the board, where the 10th Mountain Division trained.
 15. **The Duel gives us a recruit a round more.** Even, a decent commander (the veteran's brain) won 10-23%
     against Ysolde while a good one won half: the steepest step on the Road for the player it's for. With it,
     33-47% and 70%. Ysolde stays the rival: she's alone nowhere else on the Road.
@@ -278,16 +288,64 @@ director's preloads the record and voices lanes' tests, which aren't in this wor
   or the pause menu, if either wants to remind a player what the posting asks.
 - **Rules:** nothing: the seam, both ways to win and the pact are all in, and every posting is balanced on them.
 
-## The briefings batch: how to run it
+## The briefings batch
 
-From a checkout with the ElevenLabs key in its `.env.local` (the main checkout has it; a worktree doesn't), once
-these files are there: `python tools/ludo/v27t_content.py` (`python3` on the Mac). It makes three takes of each of
-the ten briefings in the advisor's own ElevenLabs v4 clone (`tools/elevenlabs/cast.json`, kind "clone"), each
-loudness-matched to his welcome line, into the review batch **`review/v27t_briefings`** (5,370 characters, about
-$0.43 at v4's $0.08 per 1,000). Resumable. Nothing is installed until Alex accepts a take: the table's "Put
-accepted in the game" copies it to `assets/voice/advisor/tour_<posting>.mp3`, which the Road plays when a
-posting's page is opened. `--plan` prices it with no calls; `--regen` re-rolls the rejected, a note steering the
-words.
+**Made on 11-26** (Alex: "go ahead and run it here"): `python tools/ludo/v27t_content.py` made three takes of each
+of the ten briefings in the advisor's own ElevenLabs v4 clone (`tools/elevenlabs/cast.json`, kind "clone"), each
+loudness-matched to his welcome line (-22.0 LUFS; the takes measure -21.7 to -22.6, 10.4 to 14.6 s), into the review
+batch **`review/v27t_briefings`**: 5,511 characters, about $0.44 at v4's $0.08 per 1,000, in 37 s. The key can't read
+the account (no `user_read`), so there was no balance check before; the cost is the characters. A worktree has no
+`.env.local`: the run read the main checkout's key into its own environment only, never printed or written.
+
+`review/` is gitignored, so the batch is in **this worktree** and doesn't travel with the files. Open it with this
+worktree's own table, on a port of its own so it doesn't meet a table already running from the main checkout:
+`python tools/review/review.py serve --port 8770 --open` (run from this worktree). Nothing is installed until Alex
+accepts a take: the table's "Put accepted in the game" copies it to `assets/voice/advisor/tour_<posting>.mp3` (in the
+checkout the table runs from), which the Road plays when a posting's page is opened; carry those mp3s with the lane's
+files. `--plan` prices it with no calls; `--regen` re-rolls the rejected, a note steering the words. The briefing's
+words are read from `game/tour/tour.gd`, so a reworded briefing needs its line made again (`--regen` after a reject).
+Each take's chip in the table now says how it ends (`chip()` in the script, from `tools/ludo/voice_measure.py`):
+"falls 3.6 st", and ", lifts on the last word" when its last few voiced frames climb 2 st or more off the low of
+the last 350 ms.
+
+### Claude's picks (by measure, not by ear; Alex: "Install Claude's picks, I review after")
+
+By `docs/PROMPTING.md`: the ending falls (the advisor's "satisfied close", never a rising end), the pauses sit at
+the commas and full stops, no word swallowed. Measured with `voice_measure.py` (the end against the line, the end
+against the 350 ms before, the lift on the last word) and a scratch aligner that places each mark on the speech's
+clock and matches it, in order, to the pauses (runs of 70 ms or more, 20 dB under the clip's loud level).
+
+| # | Posting | Pick | Why |
+|---|---|---|---|
+| I | First Command | take 2 | falls 3.6 st; 0.72 s between the sentences (the three are near twins: 3.5, 3.6, 3.2) |
+| II | The Open Door | take 3 | falls 4.0 st and stays down; 0.70 s between the sentences; no pause off a mark (takes 1 and 2 add one, about "attacks everything") |
+| III | The Company's Ledger | take 3 | falls 2.5 st (take 1 1.6, take 2 level) |
+| IV | The Pass at Highford | take 3 | falls 1.5 st, the most of the three (take 2 ends level); 0.4 s shorter than take 2 but the same speaking time as take 1: its pauses are shorter, no word lost |
+| V | A Crown for the Taking | take 3 | all three fall 3 st; the most air between the sentences (0.62 s) |
+| VI | The Duel | take 1 | falls 5.9 st cleanly; takes 2 and 3 lift on "ours" |
+| VII | Sealed Orders | take 2 | the only one that falls (5.4 st): take 1 rises, take 3 lifts on its last word |
+| VIII | A Third of the Map | **none: words alone** | all three fall to -5 or -6 st through "every mile cost" and then lift on "him" (+3.5, +8.1, +3.8 st in its last tenth of a second): the rising end the cast table keeps away from. A redo: three more takes cost about $0.05 |
+| IX | The Crown Besieged | take 2 | falls 1.8 st, the most; take 3 lifts on "gates" |
+| X | The Marshal's Baton | take 2 (of the new words) | the briefing now names Camp Hale, so its line was made again (11-26: three takes, 654 characters, about $0.05; the old words' takes are kept unlisted in the batch's `.old_words/`). All three pause at every mark and run 14.8 s; take 2 falls the most (4.0 st) and gives the colon after "the middle of it" the most air (0.71 s) |
+
+In the nine picks every pause of a quarter second or more sits on a mark. Every mark has its pause except two
+that all three takes run through: "between them, Commander" (I) and "come to us, Commander" (VIII). No take runs
+short for its words: the three of a briefing are within 0.4 s, and where a pick is shorter its pauses account for
+it. There's no Whisper on the PC (VoiceStudio isn't running), so a slurred word can only be heard.
+
+What every take of a line shares, so only a redo (a note on a reject) could change it: the full stop before the
+short last sentence is quick in IX ("Commander. Hold the gates.", about 0.1 s) and X ("a second chance. Win this",
+about 0.15 s), and the colon in II ("Commander: the land") and the comma in V ("this war, Commander") get under
+0.1 s. PROMPTING's rule 1: an ellipsis is the only mark that adds a pause, and it goes in the line's `speak`, never
+its words; a note asking for "more pause before Hold the gates" does that on `--regen`.
+
+**Not installed yet.** Accepting the picks writes verdicts into the batch's `review.json`, which is how its
+install step knows what to copy; this session's permission check refused that on an answer relayed by the
+director (CLAUDE.md: "Don't make review verdicts for the owner"). Either Alex says so in the tour session ("install
+your picks") and it accepts the nine and runs `--install`, or he accepts them in the table himself (port 8770)
+and presses "Put accepted in the game". Either way each lands as `assets/voice/advisor/tour_<id>.mp3`; then
+`--headless --import` writes their `.import` files, and probe `v27t` checks the Road reads the nine and leaves
+the Third silent.
 
 ## What to poke at
 

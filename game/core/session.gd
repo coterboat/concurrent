@@ -478,11 +478,17 @@ func brain_of(pid: String) -> Dictionary:
 	## the commander's planning profile this round: his temperament, and v2.7 (rules 24) the grudges he
 	## holds from the war's story, the same heat feuds() reports, so what he says is what he does
 	var p: Dictionary = Ai.profile_for(ai_of(pid))
-	if map.rules >= 24:
+	if rivals_lean():
 		var heat: Dictionary = Story.heat_of(stories(), pid)
 		if not heat.is_empty():
 			p["grudge"] = heat
 	return p
+
+
+func rivals_lean() -> bool:
+	## v2.7: do this war's rivals plan by their grudges? Only in a Capital war or a war of Secret orders (rules
+	## 24). In a war for points they plan as v2.6's did: their grudges are in their voices, not their plans.
+	return map != null and Ai.leans(map)
 
 
 func _resolve_round() -> void:
@@ -1868,8 +1874,8 @@ func grudge_of(pid: String) -> Dictionary:
 	## how far it turns his planning (0..1, by his temper)}; {} when he acts on none. It is feuds()'s
 	## hottest feud of his, within reason: he takes revenge only on a rival who stands level with him or
 	## higher, never on the weak. What a rival says of a grudge should be this one: it's what he does.
-	if world == null or map.rules < 24 or not world.players.has(pid) or is_human(pid):
-		return {}
+	if world == null or not rivals_lean() or not world.players.has(pid) or is_human(pid):
+		return {} ## (in a war for points nobody's plans lean on a grudge)
 	var brain: Dictionary = brain_of(pid)
 	var p: Dictionary = Ai.aims(world, map, pid, brain)
 	var on: String = str(p.get("spite_on", ""))

@@ -2,9 +2,11 @@
 ## - a line with words and no voice yet shows them (in a commander's bubble, and over the advisor's head),
 ##   holds the floor for a reading time in silence, and the voice queue's rules stand around it;
 ## - a rival you have met greets you by your record against him, a first meeting keeps his greeting;
-## - a grudge spoken only when it is the one his plans leaned on (rules 24: session.grudge_of as his orders
-##   were sealed) and his own orders, planned by the AI, march on that rival; not when he stands far above
-##   the one who hurt him; once; a quarrel between two rivals, answered; a capital for a capital; a rival's
+## - a grudge spoken on the round his own orders, planned by the AI, march on the one who gave it: in a war
+##   for points (Standard) the march is the deed, his plans leaning on nobody; in a war whose rivals plan by
+##   their grudges (Secret orders, a Capital war) only the one his plans leaned on (session.grudge_of as his
+##   orders were sealed), and not when he stands far above the one who hurt him; once; a quarrel between
+##   two rivals, answered; a capital for a capital; a rival's
 ##   region; a rival's fall and another's view of it; the comeback; the last stand; the war's last round;
 ## - a claim to the war (rules 24): the report says it, the claimant has his word, the next round opens on
 ##   it (the banner, the advisor saying what must be done; an order revealed), a broken one brings relief;
@@ -267,28 +269,17 @@ func _said(pid: String, who: String, key: String, frames: int = 900) -> bool:
 # ------------------------------------------------------------------ the moments
 
 func _grudge() -> void:
-	## Under rules 24 a rival's plans lean on his hottest grudge (session.grudge_of): the one he speaks of
-	## must be that one, and he must be marching on him. His orders here are his own, planned by the AI.
+	## A rival speaks of a grudge on the round his orders march on the one who gave it. In a war for points
+	## (this war: Standard, the one most tables play) the rivals plan as v2.6's did, by no grudge, so the march
+	## is the deed. Where they plan by their grudges (rules 24: a war of Secret orders here, a Capital war the
+	## same) the one he speaks of must be the one his plans leaned on (session.grudge_of). His orders here are
+	## his own, planned by the AI.
 	await _quiet()
 	var was: Types.World = s.world
+	var was_victory: String = s.map.victory
 	var pair: Array = _border("blue", "red")
 	var took := [{"kind": "capital", "by": "red", "from": "blue", "land": pair[1]}]
-	## Dad stands far beneath him: revenge isn't piling on the weak, so his plans lean on nobody, and though
-	## he marches on Dad he says nothing of it
-	var low: Types.World = was.clone()
-	for t in MapLib.player_territory_ids(was, "red"):
-		if str(t) != str(pair[1]):
-			low.set_hex(str(t), "blue", 2)
-	_sealing(low, 3, {2: took})
-	var none: Dictionary = s.grudge_of("blue")
-	_told(3, [{"playerId": "blue", "packets": [{"from": pair[0], "to": pair[1], "strength": 3}]}])
-	var n0: int = gs.talk.staged.size()
-	_reveal()
-	await p.secs(5.0) ## (a grudge would be up 3.4 s after the orders open)
-	p.ok(s.map.rules >= 24 and none.is_empty() and gs.talk.banter.acting_on(s, "blue") == "" and gs.talk.staged.size() == n0,
-		"a grudge he doesn't act on: Dad stands far beneath Varek (grudge_of is empty), and though he marches on Dad he says nothing")
-	await _quiet()
-	## Dad stands level with him: Varek's plans lean on Dad, his own orders march on Dad, and he says so
+	## Dad stands level with him (in a war whose rivals lean, Varek's plans would lean on Dad)
 	var high: Types.World = was.clone()
 	var given := 0
 	for t in MapLib.player_territory_ids(was, "gold"):
@@ -297,20 +288,21 @@ func _grudge() -> void:
 			given += 1
 	high.set_hex(str(pair[0]), "blue", 12)
 	high.set_hex(str(pair[1]), "red", 1)
+	## 1. the war for points: his plans lean on nobody, his own orders march on Dad, and he speaks of it
 	_sealing(high, 4, {3: took})
-	var want: Dictionary = s.grudge_of("blue")
+	var none: Dictionary = s.grudge_of("blue")
 	var sheet: Dictionary = Ai.plan(s.world, s.map, "blue", Rng.derive_stream(s.match_seed, 4, "ai|blue"), s.brain_of("blue")).to_dict()
 	var marches: Dictionary = Banter.marching([sheet], s.world)
-	p.ok(str(want.get("on", "")) == "red" and (marches.get("blue", {}) as Dictionary).has("red"),
-		"as round 4's orders are sealed, Varek's plans lean on Dad (session.grudge_of: %s), and his own orders, planned by the AI, march on Dad's lands (%s)" % [str(want), str(marches.get("blue", {}).keys())])
+	p.ok(s.map.victory == Victory.DOMINATION and not s.rivals_lean() and none.is_empty() and (marches.get("blue", {}) as Dictionary).has("red"),
+		"in a war for points Varek's plans lean on no grudge, as v2.6's didn't (session.grudge_of: %s), and his own orders, planned by the AI, march on Dad's lands (%s)" % [str(none), str(marches.get("blue", {}).keys())])
 	_told(4, [sheet])
-	n0 = gs.talk.staged.size()
+	var n0: int = gs.talk.staged.size()
 	_reveal()
 	var said: bool = await _said("blue", "varek", "grudge_capital")
 	var f: Control = gs.roster.faces["blue"]
 	var st: Dictionary = gs.talk.staged[n0] if gs.talk.staged.size() > n0 else {}
-	p.ok(said and f.said_to == "" and gs._spoken.has("reveal") and str(st.get("to", "")) == str(want.get("on", "-")) and gs.talk.banter.acting_on(s, "blue") == "red",
-		"...so he speaks of that grudge, to that commander, after the advisor's word: “%s” (to %s, the one grudge_of named)" % [f.said, str(st.get("to", ""))])
+	p.ok(said and f.said_to == "" and gs._spoken.has("reveal") and str(st.get("to", "")) == "red" and gs.talk.banter.acting_on(s, "blue") == "",
+		"...so his march is the deed: he speaks of the grudge, to Dad, after the advisor's word: “%s” (to %s)" % [f.said, str(st.get("to", ""))])
 	await p.frames(4)
 	p.ok(_inside(Rect2(f._bubble.global_position, f._bubble.size)), "...his words fit on the screen under his face in the roster")
 	await _snap("04_grudge")
@@ -318,6 +310,46 @@ func _grudge() -> void:
 	_reveal()
 	await p.secs(4.5)
 	p.ok(gs.talk.staged.size() == n0 + 1, "one grudge a round: the orders opening again bring no second word (%d staged)" % (gs.talk.staged.size() - n0))
+	## 2. a war whose rivals plan by their grudges (Secret orders, none dealt here): another war at the same
+	## table, so his line is his to say again
+	await _quiet()
+	s.map.victory = Victory.ORDERS
+	gs.talk.banter.said.erase("varek|grudge_capital")
+	## Dad stands far beneath him: revenge isn't piling on the weak, so his plans lean on nobody, and though
+	## he marches on Dad he says nothing of it
+	var low: Types.World = was.clone()
+	for t in MapLib.player_territory_ids(was, "red"):
+		if str(t) != str(pair[1]):
+			low.set_hex(str(t), "blue", 2)
+	_sealing(low, 3, {2: took})
+	var nobody: Dictionary = s.grudge_of("blue")
+	_told(3, [{"playerId": "blue", "packets": [{"from": pair[0], "to": pair[1], "strength": 3}]}])
+	n0 = gs.talk.staged.size()
+	_reveal()
+	await p.secs(5.0) ## (a grudge would be up 3.4 s after the orders open)
+	p.ok(s.rivals_lean() and nobody.is_empty() and gs.talk.banter.acting_on(s, "blue") == "" and gs.talk.staged.size() == n0,
+		"in a war of Secret orders, a grudge he doesn't act on: Dad stands far beneath Varek (grudge_of is empty), and though he marches on Dad he says nothing")
+	await _quiet()
+	## Dad stands level with him: Varek's plans lean on Dad, his own orders march on Dad, and he says so
+	_sealing(high, 6, {5: took})
+	var want: Dictionary = s.grudge_of("blue")
+	var sheet2: Dictionary = Ai.plan(s.world, s.map, "blue", Rng.derive_stream(s.match_seed, 6, "ai|blue"), s.brain_of("blue")).to_dict()
+	var marches2: Dictionary = Banter.marching([sheet2], s.world)
+	p.ok(str(want.get("on", "")) == "red" and (marches2.get("blue", {}) as Dictionary).has("red"),
+		"...and with Dad level with him, as the orders are sealed Varek's plans lean on Dad (session.grudge_of: %s), and his own orders march on Dad's lands (%s)" % [str(want), str(marches2.get("blue", {}).keys())])
+	_told(6, [sheet2])
+	n0 = gs.talk.staged.size()
+	_reveal()
+	## (his face still shows the same words from the first war: wait for this round's line to be staged)
+	var up2: bool = await _until(func(): return gs.talk.staged.size() > n0, 900)
+	var said2 := false
+	if up2:
+		said2 = await _said("blue", "varek", "grudge_capital")
+	var st2: Dictionary = gs.talk.staged[n0] if gs.talk.staged.size() > n0 else {}
+	p.ok(said2 and str(st2.get("to", "")) == str(want.get("on", "-")) and gs.talk.banter.acting_on(s, "blue") == "red",
+		"...so he speaks of that grudge, to that commander: “%s” (to %s, the one grudge_of named)" % [f.said, str(st2.get("to", ""))])
+	await _quiet()
+	s.map.victory = was_victory
 	s.world = was
 	s.pre_world = was.clone()
 
@@ -340,7 +372,7 @@ func _quarrel() -> void:
 	await _quiet()
 	var was: Types.World = s.world
 	var gp: Array = _border("blue", "green")
-	## (Hask stands level with Varek, or Varek's plans wouldn't lean on him: revenge, not piling on the weak)
+	## (Hask stands level with Varek: in a war whose rivals lean, Varek's plans would lean on him too)
 	var level: Types.World = was.clone()
 	var given := 0
 	for t in MapLib.player_territory_ids(was, "gold"):
@@ -351,20 +383,24 @@ func _quarrel() -> void:
 	_hist(5, {4: [{"kind": "took", "by": "green", "from": "blue", "land": gp[1]}, {"kind": "took", "by": "green", "from": "blue", "land": gp[1]}],
 		3: [{"kind": "took", "by": "green", "from": "blue", "land": gp[1]}]})
 	_marches("blue", gp[0], gp[1])
+	## (his shorter set of words, so Hask's answer comes up while Varek's are still up: the giving way is tested)
+	Lines._bag["varek|quarrel"] = [0]
 	_reveal()
 	var said: bool = await _said("blue", "varek", "quarrel")
 	var v: Control = gs.roster.faces["blue"]
 	var h: Control = gs.roster.faces["green"]
-	p.ok(said and v.said_to == "Hask" and v._bubble_text.text.begins_with("To Hask: “") and gs.talk.banter.acting_on(s, "blue") == "green",
-		"a quarrel: Varek, robbed of three lands by Hask, his plans leaning on him, marches on him and tells him so: %s" % v._bubble_text.text)
+	p.ok(said and v.said_to == "Hask" and v._bubble_text.text.begins_with("To Hask: “") and not s.rivals_lean() and s.grudge_of("blue").is_empty(),
+		"a quarrel: Varek, robbed of three lands by Hask, marches on him and tells him so (a war for points: the march is the deed): %s" % v._bubble_text.text)
 	await p.frames(4)
 	await _snap("05_quarrel")
 	var answered: bool = await _said("green", "hask", "retort")
+	var at_answer := "Varek's up %s (%.2f s left, listed %s), Hask's %s" % [str(Rect2(v._bubble.global_position, v._bubble.size)) if v._bubble.visible else "no",
+		v._bubble_timer, str(LeaderFace._up.has(v)), str(Rect2(h._bubble.global_position, h._bubble.size))]
 	p.ok(answered and h.said_to == "Varek", "...and Hask answers him: %s" % h._bubble_text.text)
 	await p.frames(4)
 	var vr := Rect2(v._bubble.global_position, v._bubble.size)
 	var hr := Rect2(h._bubble.global_position, h._bubble.size)
-	p.ok(not vr.intersects(hr) or v._bubble_timer <= 0.0, "...and the two never sit on each other: the first gives way (%s, %s)" % [str(vr), str(hr)])
+	p.ok(not vr.intersects(hr) or v._bubble_timer <= 0.0, "...and the two never sit on each other: the first gives way (as Hask's came up: %s; now %.2f s left)" % [at_answer, v._bubble_timer])
 	await _snap("06_quarrel_answer")
 	s.world = was
 	s.pre_world = was.clone()
@@ -384,10 +420,13 @@ func _revenge() -> void:
 
 func _region() -> void:
 	await _quiet()
+	## (his first set of words, the longest line the voices have: the advisor's must still not be dropped)
+	Lines._bag["hask|region"] = [0]
 	gs._on_beat({"region_won": "green", "region": "crownlands", "caption": "Commodore Hask holds all of Crownlands"})
 	var said: bool = await _said("green", "hask", "region")
+	var long: float = Audio.voice_left()
 	var warned: bool = await _said("advisor", "advisor", "region_them", 600)
-	p.ok(said and warned, "a rival's region: Hask has his word (“%s”), and the advisor says what it means" % gs.roster.faces["green"].said)
+	p.ok(said and warned, "a rival's region: Hask has his word (“%s”, %.1f s of it), and the advisor says what it means after it, not dropped by the queue" % [gs.roster.faces["green"].said, long])
 	## the report's beat for it, from the world before and after the round
 	var pre: Types.World = s.world.clone()
 	var post: Types.World = s.world.clone()
@@ -609,7 +648,8 @@ func _never_twice() -> void:
 			grudges[int(st["round"])] = int(grudges.get(int(st["round"]), 0)) + 1
 	var twice: Array = grudges.keys().filter(func(r): return int(grudges[r]) > 1)
 	var keys: Array = gs.talk.staged.map(func(st): return str(st["key"]))
-	p.ok(over.is_empty() and twice.is_empty(), "nobody said the same words twice, and no round had two grudges (%s)" % str(keys))
+	p.ok(over.is_empty() and twice.is_empty(), "nobody said the same words twice, and no round had two grudges (%s%s%s)" % [str(keys),
+		"; said too often: %s" % str(over) if not over.is_empty() else "", "; two in round %s" % str(twice) if not twice.is_empty() else ""])
 
 
 # ------------------------------------------------------------------ the round's report

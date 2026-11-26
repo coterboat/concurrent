@@ -146,10 +146,23 @@ func _region_won(pid: String, region: String) -> void:
 	if session.is_human(pid):
 		gs._say_once("region", "happy", "region_" + region)
 		return
-	var spoke: bool = _take(banter.region_won(session, pid))
+	var pick: Dictionary = banter.region_won(session, pid)
+	var spoke: bool = _take(pick)
 	if not _warned_region or not spoke:
-		if _advisor("region_them", "alarm", 0.4 if spoke else 0.0):
+		## (the advisor comes in as his words end: the voice queue drops a line kept waiting past 5 s, and a
+		## region won is said at length: Hask's, laugh and all, runs to 6)
+		if _advisor("region_them", "alarm", maxf(0.4, _line_secs(pick) - 1.0) if spoke else 0.0):
 			_warned_region = true
+
+
+func _line_secs(pick: Dictionary) -> float:
+	## how long a pick's line holds the floor once it starts: its voice's length, or its reading time (the take
+	## is the one just staged: Lines keeps a line's take for the moment)
+	if pick.is_empty():
+		return 0.0
+	var path: String = Lines.voice_path(str(pick["voice"]), str(pick["key"]))
+	var st: AudioStream = load(path) if path != "" else null
+	return st.get_length() if st != null else Audio.read_secs(Lines.text(str(pick["voice"]), str(pick["key"])))
 
 
 func revenge(by: String, victim: String) -> bool:
@@ -339,11 +352,12 @@ func planning() -> bool:
 
 
 func _answer(asker: Control, n0: int, pick: Dictionary, left: float) -> void:
-	## the quarrel's answer, half a second after the first line comes up (it then waits for its words)
+	## the quarrel's answer, once the first line is up (it then waits for its words: it comes in a second before
+	## they end, so the voice queue, which drops a line kept waiting past 5 s, never loses it)
 	if not is_instance_valid(asker):
 		return
 	if asker.heard.slice(n0).has(str(pick["key"])):
-		_later(0.5, func(): _stage(pick["reply"]))
+		_later(maxf(0.5, Audio.voice_left() - 1.0), func(): _stage(pick["reply"]))
 	elif left <= 0.0:
 		banter.unsay(pick["reply"])
 	else:

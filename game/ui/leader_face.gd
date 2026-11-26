@@ -51,6 +51,7 @@ var _hold := false ## v2.4: the face stays on a fall's last frame
 static var _mask: Shader
 static var _loops := {} ## "who_kind" -> {tex, meta} or {}
 static var _up: Array = [] ## v2.7: the faces whose bubbles are up
+var _fade: Tween ## v2.7: the bubble's fade in or out (a new line stops the last one's fade-out)
 
 
 func _ready() -> void:
@@ -373,12 +374,19 @@ func say_text(text: String, hold: float = 2.8, to: String = "", words_only: bool
 			f._bubble_timer = 0.001
 	if not _up.has(self):
 		_up.append(self)
+	## v2.7: his last words' fade-out, if it's still running, would hide these (and dim them to nothing):
+	## back-to-back lines, a quarrel after a grudge
+	if _fade != null and _fade.is_valid():
+		_fade.kill()
 	_bubble.modulate.a = 0.0
-	create_tween().tween_property(_bubble, "modulate:a", 1.0, 0.15)
+	_fade = create_tween()
+	_fade.tween_property(_bubble, "modulate:a", 1.0, 0.15)
 	_bubble_timer = hold
 
 
 func hush() -> void:
+	if _fade != null and _fade.is_valid():
+		_fade.kill()
 	_bubble.visible = false
 	_bubble_timer = 0.0
 	if _hold:
@@ -395,9 +403,11 @@ func _process(delta: float) -> void:
 	if _bubble_timer > 0.0:
 		_bubble_timer -= delta
 		if _bubble_timer <= 0.0:
-			var tw := create_tween()
-			tw.tween_property(_bubble, "modulate:a", 0.0, 0.3)
-			tw.tween_callback(func(): _bubble.visible = false)
+			if _fade != null and _fade.is_valid():
+				_fade.kill()
+			_fade = create_tween()
+			_fade.tween_property(_bubble, "modulate:a", 0.0, 0.3)
+			_fade.tween_callback(func(): _bubble.visible = false)
 	if _dead:
 		return
 	if _clip_on:

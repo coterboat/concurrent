@@ -129,7 +129,7 @@ const POSTINGS := [
 		"map": "res://maps/isles24.json", "rivals": ["imre", "quill"], "length": "standard", "rules": "standard",
 		"victory": "orders", "needs": "orders", "icon": "scroll",
 		## on the final rules (the AI chases its order and blocks a claim) the veteran's brain won 20% and the
-		## general's 37%; a recruit a round more for us made it 30% and 47%
+		## general's 37%; a recruit a round more for us made it 30% and 47% (27% and 43% on the last draft, 11-26)
 		"scenario": {"income": {"you": 1}},
 		"brief": "The War Office has sent our orders under seal, and the Admiral and the Governor have theirs. Carry ours out before they carry out their own, and give neither of them cause to guess what ours say.",
 		"task": "Carry out secret orders.",
@@ -190,12 +190,15 @@ const POSTINGS := [
 		],
 	},
 	{
-		"id": "baton", "name": "The Marshal's Baton", "place": "The High Passes",
+		"id": "baton", "name": "The Marshal's Baton", "place": "Breckenridge and Vail",
 		"map": "res://maps/alps23.json", "rivals": ["varek", "ysolde", "imre"], "length": "standard", "rules": "standard",
 		"icon": "horn",
-		## fought even: on the final rules the veteran's brain won 16% and the general's 32% (two seed sets, 44 wars
-		## each); a recruit a round more for us made it 36% and 34%, as easy as the middle of the Road
-		"brief": "Varek, Ysolde and Imre at one table: the three best commanders alive, and not one of them gives a second chance. Win this, Commander, and there is nothing left that we can teach you.",
+		## fought even: on the final rules, on Breckenridge and Vail, the veteran's brain won 23% and the general's 25%
+		## (44 wars each; 16% and 32% on the map before its rename); a recruit a round more for us made it 36% and 34%
+		## on the old map, as easy as the middle of the Road
+		## (Camp Hale is the middle of the board, and on the real ground where the 10th Mountain Division trained for
+		## war in the mountains: hence the last words)
+		"brief": "Varek, Ysolde and Imre at one table, with Camp Hale in the middle of it: the three best commanders alive, and not one of them gives a second chance. Win this, Commander, and there is nothing left that we can teach you.",
 		"task": "Beat the three hard commanders together.",
 		"terms": [
 			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},

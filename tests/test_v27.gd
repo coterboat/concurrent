@@ -165,6 +165,9 @@ func _old_wars(report: Callable) -> void:
 			if k < (r["maneuvers"] as Array).size() and not (r["maneuvers"][k] as Dictionary).is_empty():
 				Maneuver.apply(w, m24, r["maneuvers"][k])
 			same = same and Hash.world_hash(w) == str(r["hashes"][k])
+		var r24: Dictionary = Autoplay.play(_war_map(str(g[0]), 24), _seats(int(g[2])), int(g[1]), 0, true)
+		report.call(r24["ok"] and str(Hash.world_hash(r24["world"])) == str(g[3]),
+			"rules 24, for points, played by the commanders themselves (their claims, their plans): the %s war ends on its v2.6 world (%s)" % [g[0], str(Hash.world_hash(r24["world"]))])
 		report.call(same and books and Hash.world_hash(w) == str(g[3]),
 			"rules 24, for domination: the same orders give the %s war the same world every round (%d rounds), conserved, the report agreeing" % [g[0], (r["sheets"] as Array).size()])
 
@@ -796,8 +799,10 @@ func _table_rule(report: Callable) -> void:
 # ---------------------------------------------------------------- the commanders: grudges and pacts
 
 func _grudges(report: Callable, tree: SceneTree) -> void:
+	## the lean is the new ways to win's (a war of Secret orders here); in a war for points nobody leans
 	var Ai = load("res://engine/ai.gd")
 	var m: Types.MapDef = _knife()
+	m.victory = "orders"
 	var w: Types.World = H.paint(m, {"gate": ["red", 10], "harbor": ["red", 3], "quarry": ["red", 3],
 		"ridge": ["blue", 2], "beacon": ["blue", 2], "mill": ["blue", 2], "docks": ["green", 2]})
 	var prof: Dictionary = Ai.profile_for("hask|noise=0")
@@ -830,7 +835,7 @@ func _grudges(report: Callable, tree: SceneTree) -> void:
 		spites.append(float(Ai.profile_for(c)["spite"]))
 	report.call(spites == [0.25, 0.3, 0.4, 0.8, 0.8, 1.0], "the commanders' tempers: Varek forgives most, Hask least (%s)" % str(spites))
 	## the session plans by the same heat feuds() reports
-	var s: Node = _session(tree, {"map": "res://maps/known24.json", "seed": 77, "length": "short", "deal": "draft", "seats": [
+	var s: Node = _session(tree, {"map": "res://maps/known24.json", "seed": 77, "length": "short", "deal": "draft", "victory": "orders", "seats": [
 		{"id": "red", "name": "Varek", "kind": "ai", "ai": "varek"}, {"id": "blue", "name": "Hask", "kind": "ai", "ai": "hask"}, {"id": "green", "name": "Imre", "kind": "ai", "ai": "imre"}]})
 	_play_on(s, 3)
 	var agree := true
@@ -845,7 +850,26 @@ func _grudges(report: Callable, tree: SceneTree) -> void:
 		var g2: Dictionary = s.grudge_of(pid)
 		var aimed: Dictionary = Ai.aims(s.world, s.map, pid, s.brain_of(pid))
 		told = told and str(g2.get("on", "")) == str(aimed.get("spite_on", "")) and (g2.is_empty() or float(g2["lean"]) > 0.0)
-	report.call(told, "grudge_of() names the rival each commander is acting on, as his planning does")
+	report.call(told and s.rivals_lean(), "grudge_of() names the rival each commander is acting on, as his planning does")
+	## a war for points: the rivals' grudges are in their voices, not their plans
+	var md: Types.MapDef = _knife()
+	var pd: Dictionary = Ai.profile_for("hask|noise=0")
+	pd["grudge"] = {"blue": 6.0}
+	var plain = Ai.Planner.new()
+	plain.setup(w, md, "red", Rng.derive_stream(1, 1, "t"), Ai.aims(w, md, "red", Ai.profile_for("hask|noise=0")))
+	plain.begin(0)
+	var held = Ai.Planner.new()
+	held.setup(w, md, "red", Rng.derive_stream(1, 1, "t"), Ai.aims(w, md, "red", pd))
+	held.begin(0)
+	var sd: Node = _session(tree, {"map": "res://maps/known24.json", "seed": 77, "length": "short", "deal": "draft", "seats": [
+		{"id": "red", "name": "Varek", "kind": "ai", "ai": "varek"}, {"id": "blue", "name": "Hask", "kind": "ai", "ai": "hask"}, {"id": "green", "name": "Imre", "kind": "ai", "ai": "imre"}]})
+	_play_on(sd, 3)
+	var none := true
+	for pid in ["red", "blue", "green"]:
+		none = none and sd.grudge_of(pid).is_empty() and not sd.brain_of(pid).has("grudge")
+	report.call(not Ai.leans(md) and is_equal_approx(plain.target_value("ridge", {}), held.target_value("ridge", {})) and none and not sd.rivals_lean() and not sd.feuds().is_empty(),
+		"in a war for points nobody's plans lean on a grudge: grudge_of() is empty for all three, though the feuds are kept (%d) for the voices" % sd.feuds().size())
+	sd.queue_free()
 	s.queue_free()
 
 
@@ -923,7 +947,7 @@ func _capital_claims(report: Callable, tree: SceneTree) -> void:
 		Victory.tune["draft_var"] = keep_var
 	report.call(same_claim, "the commanders' capital claim is v2.6's (with no variety, the same land under rules 24 as under 23, on three maps)")
 	## by lot among his near-best: the same seed the same claim, other wars other claims; the advisor never varies
-	var m2: Types.MapDef = _war_map("known24", 24)
+	var m2: Types.MapDef = _war_map("known24", 24, "orders")
 	var w2: Types.World = Setup.draft_world(m2, _seats(3), 410)
 	var seen := {}
 	var again := true
@@ -942,6 +966,13 @@ func _capital_claims(report: Callable, tree: SceneTree) -> void:
 		old[Ai.draft_pick(w2, m23, "red", Rng.derive_stream(seed, 0, "draft|0"), Ai.profile_for("general"), {"red": 8, "blue": 8, "green": 8}, ["blue", "green"])] = true
 	report.call(again and seen.size() >= 3 and advised.size() == 1,
 		"an AI's claim is taken by lot among its near-best, and the same seed takes the same one (%d different capitals over 20 wars; %d under rules 23); the advisor always gives the one" % [seen.size(), old.size()])
+	var same26 := true
+	var wp: Types.World = Setup.draft_world(_war_map("known24", 24), _seats(3), 410)
+	for seed in range(410, 430):
+		var c23: String = Ai.draft_pick(wp, _war_map("known24", 23), "red", Rng.derive_stream(seed, 0, "draft|0"), Ai.profile_for("general"), {"red": 8, "blue": 8, "green": 8}, ["blue", "green"])
+		var c24: String = Ai.draft_pick(wp, _war_map("known24", 24), "red", Rng.derive_stream(seed, 0, "draft|0"), Ai.profile_for("general"), {"red": 8, "blue": 8, "green": 8}, ["blue", "green"])
+		same26 = same26 and c23 == c24
+	report.call(same26, "in a war for points an AI claims as v2.6's did: the same land as under rules 23, every one of 20 wars")
 	## the advisor's PICK for a human's first claim comes from the same place
 	var s: Node = Session.new()
 	s.instant = false ## (an instant session claims every land at once, the human's too)

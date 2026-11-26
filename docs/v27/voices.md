@@ -15,14 +15,18 @@ nothing here changes a war's outcome or its hashes.
    rounds). He must still hold what he took. One grudge a round; a line once a war (twice when it has two sets
    of words; a line the voice queue drops isn't spent). It reads `session.feuds()` and `history[i]["story"]`
    (contract 2: the rules lane's M1, the numbers the rivals plan by), and only a session without them (an old
-   build) falls back on the same facts worked out of the round's events (`Moments.offences`). **Under rules 24
-   the grudge he speaks of is the one his plans leaned on** as that round's orders were sealed
-   (`session.grudge_of(pid).on`: his hottest feud, and only against a rival who stands level with him or
-   higher), and his own orders march on that rival. `Banter.acting_on(s, pid)` reads it a round on, from the
+   build) falls back on the same facts worked out of the round's events (`Moments.offences`). **In a war for
+   points (Standard, the war Dad plays) the rivals plan as v2.6's did** (the rules lane's call: their lean cost
+   Standard its close finishes), so there his march is the deed: he speaks on the round his orders go for the
+   one who hurt him (`session.rivals_lean()` is false, `grudge_of` empty). **Where the rivals plan by their
+   grudges (rules 24: a Capital war, a war of Secret orders) the grudge he speaks of is the one his plans
+   leaned on** as that round's orders were sealed (`session.grudge_of(pid).on`: his hottest feud, and only
+   against a rival who stands level with him or higher), and his own orders march on that rival. `Banter.acting_on(s, pid)` reads it a round on, from the
    story up to the round before and the board as the round opened, exactly what `session.brain_of()` handed
    `Ai.plan` (`grudge_of` itself reads the war as it is now). A rival far above the one who hurt him leans on
    nobody and says nothing, though he marches on him; a posting's staged round says nothing either. A quarrel
-   between two rivals follows the same rule. Under rules 23 (old saves) his march alone is the deed, as before.
+   between two rivals follows the same rule. Under rules 23 (old saves) his march alone is the deed, as in a
+   war for points. (`Banter.leans(s)` is `s.rivals_lean()`.)
 2. **Quarrels overheard.** When a rival marches on another who has hurt him (heat 2 or more: lands, a broken
    region, a capital) the table hears it, every other round at most: "To Hask: You are on my ground. Get off
    it." and Hask answers once the first line has been heard. Two bubbles never sit on each other: the first
@@ -302,6 +306,24 @@ Every line of `v27v_voices` got one take, or none, and the batch's own Install p
 
 ## Evidence
 
+- **The lean only in the two new wars (11-26, on the rules lane's change):** `tests/test_v27v.gd` **83 passed, 0
+  failed**. Standard: Varek speaks his grudge on the march with `grudge_of` empty and `rivals_lean()` false; the
+  same far-beneath march that is silent in a Capital war is spoken in a war for points and under rules 23; a
+  quarrel is had and answered. A Capital war and Secret orders: the grudge spoken is the one `grudge_of` names
+  (Dad, heat 3.2), a quarrel's rival is the one it names (Hask), and Dad far beneath is left unsaid. Seven AI
+  wars: 9 grudges spoken on the march in the three wars for points (`grudge_of` named nobody in 54 rivals'
+  rounds), 6 in the four Capital and Secret-orders wars (every one of 51 rivals' rounds matching `grudge_of`, 22
+  leaning on someone). `./scripts/check.sh` **ok** (with the other lanes' current tests: test_v27 90 s, test_v27r
+  73 s, test_v27t 30 s). Probe `v27v` **ok, 60 facts, 17 shots**: in a war for points Varek's own AI-planned
+  orders march on Dad, `grudge_of` is empty, and he speaks of it; in a war of Secret orders, silent when Dad is
+  far beneath, and with Dad level the grudge `grudge_of` names (Dad, heat 4.0, lean 0.25) is the one spoken.
+- **Two timing faults the kept takes showed, fixed (11-26):** a commander's next words were hidden early when his
+  last bubble's fade-out was still running (`leader_face.gd` keeps its fade and stops it for a new line; the
+  probe's quarrel now always takes Varek's short line, so Hask's answer comes up over his and he gives way); and
+  the advisor's word after a rival's region was dropped by the voice queue (5 s) behind Hask's 5.8 s line
+  (`table_talk.gd` brings the advisor in a second before the region line ends, and a quarrel's answer likewise
+  near the end of the first line, by `Audio.voice_left()`; the probe forces Hask's longest line and the advisor
+  follows it).
 - **With the kept takes in (11-26):** `tests/test_v27v.gd` **79 passed, 0 failed** (26 s): a new line is on the
   waiting list exactly while a take of it has no voice (125 of the 127 new keys speak; the two that don't are
   Ysolde's). `./scripts/check.sh` **ok** (compile, tool tests, test_match, test_properties, test_v24, test_v27,
@@ -365,6 +387,14 @@ Changed: `game/core/audio.gd`, `game/core/lines.gd`, `game/data/lines.json`, `ga
 
 Added: `game/core/banter.gd`, `game/ui/table_talk.gd`, `tests/test_v27v.gd`, `tools/shots/v27v.gd`,
 `tools/elevenlabs/el_v27v.py`, `docs/v27/voices.md`. (Their `.uid` files, when Godot writes them, are mine too.)
+
+**The lean pass (11-26):** `game/core/banter.gd` (`leans()` asks `session.rivals_lean()`, and its header),
+`game/ui/leader_face.gd` (the bubble's fade), `game/ui/table_talk.gd` (`_line_secs`, the region's advisor and the
+quarrel's answer timed to the line before), `game/core/audio.gd` (`voice_left()`), `tests/test_v27v.gd`,
+`tools/shots/v27v.gd`, this note. Copied from `v27` to test on (not mine, don't carry them from here): `engine/ai.gd`,
+`engine/autoplay.gd`, `engine/setup.gd`, `engine/victory.gd`, `game/core/session.gd`, `game/core/rules.gd`,
+`game/core/career.gd`, `game/ui/chronicle.gd`, `game/ui/medal.gd` (+ `.uid`), `game/tour/tour.gd`,
+`tests/test_v27.gd`, `tests/test_v27r.gd`, `tests/test_v27t.gd`, `maps/alps23.json` and its `maps/art/alps23_*`.
 
 **The kept takes (11-26), added by the batch's Install:** 163 voice files and their 163 `.import` files,
 `assets/voice13/<who>/<line>.mp3` for the six commanders (24 each, Ysolde 22) and `assets/voice/advisor/<line>.mp3`
@@ -458,6 +488,11 @@ the base files (`CLAUDE.md`, `docs/V27_PLAN.md`, `tools/probe.gd`, `tools/first_
   copy of the rule: `acting_on` hands `Ai.aims` the profile and the heat `brain_of` would have, on the board the
   orders were sealed on; the test proves it equal to `grudge_of` round by round over seven wars. Only the
   grudge he leans on is spoken, and only on a round he marches on that rival.
+- **A war for points speaks on the march** (11-26, the rules lane's change: the lean only in a Capital war or
+  Secret orders). `Banter.leans` asks `session.rivals_lean()`, so in Standard the first rule stands: a rival
+  speaks of a hurt on the round his orders go for the one who did it. That is the path Dad will hear most, so
+  the test and the probe now prove it first (Standard: spoken on the march, `grudge_of` empty in every rival's
+  round) and the lean in the two new wars.
 - **The claim is told in the round's report, on the banner and in the voices only**: the board and the order
   card are the war lane's. No cinema beat of mine for it (a claim is made as the round ends, after the battles:
   the report is where it lands, then the next round's banner).
@@ -669,8 +704,8 @@ and sit in it, and the round his columns come for it he tells you to stand up. R
 have words the table overhears, and answer back. A capital taken back is said, a rival's region gets its moment
 in the report, a rival's fall gets the others' view, the comeback (last at the halfway mark, leading now), the
 last stand (down to your last two lands) and the war's last round are all told. A rival you've met greets you
-by your record against him. Under rules 24 the grudge a rival speaks of is the one he is acting on, against
-the one he is marching on. A claim to the war (a Capital war's crowns, a Secret order done) is told as the
+by your record against him. A rival speaks of a grudge on the round he marches on the one who gave it; in a
+Capital war or Secret orders, where the rivals' plans lean on their grudges, it is the one he is acting on. A claim to the war (a Capital war's crowns, a Secret order done) is told as the
 war's tensest round: the report says it, the claimant has his word, the next round opens on "BREAK THE CLAIM"
 (or "HOLD THE CROWNS") and the advisor says what must be done, and a broken claim brings relief. 165 new lines,
 in the cast's ElevenLabs voices: 163 speak (Claude's picks of two takes each, on Alex's word; he reviews them in

@@ -80,7 +80,7 @@ func _ladder(report: Callable) -> void:
 				if str(c[0]) == "rival_regions" and not (p["rivals"] as Array).has(str(c[1])):
 					wrong.append("%s: %s isn't in this war" % [id, c[1]])
 	report.call(Tour.POSTINGS.size() == 10 and wrong.is_empty(), "the Road is ten postings, each with a name, a place, a briefing, a task and three medals the judge can read (%s)" % ("all right" if wrong.is_empty() else "; ".join(wrong)))
-	report.call(maps.size() == 7, "the ten postings go to all seven maps, the High Passes among them (%d)" % maps.size())
+	report.call(maps.size() == 7, "the ten postings go to all seven maps, Breckenridge and Vail among them (%d)" % maps.size())
 	## it climbs: Captain Oren alone first, the three hard commanders together last
 	var first: Dictionary = Tour.POSTINGS[0]
 	var last: Dictionary = Tour.POSTINGS[-1]
@@ -171,11 +171,19 @@ func _configs(report: Callable) -> void:
 	report.call(inc == {"id": "x", "income": {"red": 2, "blue": -3}}, "a handicap is written on the right seats (%s)" % str(inc))
 	report.call(Tour.config_for("no_such_posting").is_empty() and str(Tour.config_for("first_command", "  ")["seats"][0]["name"]) == "You",
 		"a posting that isn't there is no war, and a blank name is You")
-	## the summit is on the High Passes (the map lane's alpine map), a recruit a round more for us
+	## the summit is on Breckenridge and Vail (the map lane's alpine map), fought even
 	var summit: Dictionary = Tour.POSTINGS[-1]
 	var cfg_x: Dictionary = Tour.config_for("baton")
-	report.call(Tour.map_of(summit) == "res://maps/alps23.json" and str(cfg_x["map"]).ends_with("alps23.json") and not cfg_x.has("scenario"),
-		"the summit is fought on the High Passes, even")
+	report.call(Tour.map_of(summit) == "res://maps/alps23.json" and str(cfg_x["map"]).ends_with("alps23.json") and not cfg_x.has("scenario")
+		and Tour.place_of(summit) == "Breckenridge and Vail" and str(summit["place"]) == "Breckenridge and Vail",
+		"the summit is fought on Breckenridge and Vail, even, and its fallback place says so too")
+	var alps: Types.MapDef = Types.MapDef.from_file(Tour.map_of(summit))
+	var hale := ""
+	for t in alps.territories.keys():
+		if str((alps.territories[t] as Types.TerritoryDef).display_name) == "Camp Hale":
+			hale = str(t)
+	report.call(str(summit["brief"]).contains("Camp Hale") and hale != "",
+		"the summit's briefing names Camp Hale, a land on its map (%s)" % hale)
 	## a posting's place is its map's own name (a renamed map renames it)
 	var places_ok := true
 	for q in Tour.POSTINGS:

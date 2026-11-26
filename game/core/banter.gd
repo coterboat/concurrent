@@ -1,9 +1,11 @@
 ## v2.7 rivals who remember: who has a word to say, and which. One war's memory of the table: what
 ## each commander has already said (nobody repeats himself in a war), the one grudge a round, the
 ## quarrels already had. It reads the war's story (history[i]["story"] and session.feuds(), from
-## engine/story.gd: the numbers the rivals plan by) and picks. Under rules 24 a rival speaks of a grudge
-## only when it is the one his plans leaned on as his orders were sealed (session.grudge_of, acting_on()
-## below) and he is marching on that rival: what one says is what he does. The claim to the war (a
+## engine/story.gd) and picks. A rival speaks of a grudge on the round he marches on the one who gave it:
+## what one says is what he does. Where the war's rivals plan by their grudges (a Capital war or Secret
+## orders: session.rivals_lean()) it must also be the one his plans leaned on as his orders were sealed
+## (session.grudge_of, acting_on() below); in a war for points they plan as v2.6's did, and the march
+## alone is the deed. The claim to the war (a
 ## Capital war's crowns, an order done) has its words here too;
 ## game/ui/table_talk.gd stages what it picks. No Node, no sound, no autoload, and nothing here
 ## changes the war: every pick is settled by the war's seed and its round, never by randf().
@@ -279,9 +281,10 @@ func grudge(s: Node) -> Dictionary:
 
 
 static func leans(s: Node) -> bool:
-	## the war's rivals plan by their grudges (rules 24: session.grudge_of), so a grudge he speaks of must
-	## be the one he acts on. An older war's rivals planned by no grudge: there his marching is the deed.
-	return s.has_method("grudge_of") and s.map != null and s.map.rules >= 24
+	## the war's rivals plan by their grudges (session.rivals_lean(): rules 24, and only in a Capital war or a war
+	## of Secret orders), so a grudge he speaks of must be the one he acts on. In a war for points (Standard: the
+	## war most tables play) and in an older war the rivals plan by no grudge: there his marching is the deed.
+	return s.has_method("rivals_lean") and s.rivals_lean()
 
 
 func acting_on(s: Node, pid: String) -> String:

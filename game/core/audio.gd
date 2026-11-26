@@ -524,6 +524,14 @@ func voice_playing() -> bool:
 	return _voice.playing or _reading > 0.0 ## (v2.7: a line being read in silence has the floor too)
 
 
+func voice_left() -> float:
+	## v2.7: seconds left of the line that has the floor, spoken or read in silence (a line that answers it
+	## comes in near its end, or the queue, which drops a line kept waiting past STALE_MS, could lose it)
+	if _voice.playing and _voice.stream != null:
+		return maxf(0.0, _voice.stream.get_length() - _voice.get_playback_position())
+	return maxf(0.0, _reading)
+
+
 func voice_waiting() -> bool:
 	## v2.4: a line is queued behind the one being spoken (the battlefield waits for it before it closes)
 	return not _queue.is_empty()

@@ -219,12 +219,22 @@ func _memory(report: Callable, tree: SceneTree) -> void:
 	b.note_said("varek", "revenge")
 	b.note_said("varek", "finisher")
 	report.call(not b.can_say("varek", "finisher") and not b.can_say("varek", "nothing"), "a line with one set of words, once; a line he hasn't got, never")
-	## the grudge: Dad took Varek's capital last round, Varek marches on Dad now
+	## the grudge: Dad took Varek's capital last round, Varek marches on Dad now (a war for points, Standard's)
 	var s := _table(tree, 3)
 	var g: Dictionary = b.grudge(s)
 	report.call(str(g.get("key", "")) == "grudge_capital" and str(g.get("pid", "")) == "blue" and str(g.get("to", "")) == "red", "a grudge: Varek marches on the commander sitting in his capital (%s)" % str(g))
-	report.call(Banter.leans(s) and b.acting_on(s, "blue") == "red" and str(s.grudge_of("blue").get("on", "")) == "red",
-		"...the grudge his plans leaned on this round (session.grudge_of: %s)" % str(s.grudge_of("blue")))
+	report.call(not Banter.leans(s) and not s.rivals_lean() and s.grudge_of("blue").is_empty() and b.acting_on(s, "blue") == "",
+		"...in a war for points his plans lean on no grudge, as v2.6's didn't (session.grudge_of: %s): his march is the deed" % str(s.grudge_of("blue")))
+	## where the rivals plan by their grudges (rules 24: a Capital war, or Secret orders), the one he speaks of is
+	## the one his plans leaned on as the orders were sealed
+	for victory in ["capitals", "orders"]:
+		var b5 := Banter.new()
+		var s5 := _table(tree, 3, false, victory)
+		var g5: Dictionary = b5.grudge(s5)
+		report.call(Banter.leans(s5) and b5.acting_on(s5, "blue") == "red" and str(s5.grudge_of("blue").get("on", "")) == "red" \
+			and str(g5.get("key", "")) == "grudge_capital" and str(g5.get("to", "")) == "red",
+			"in a war for %s his plans lean on that grudge (session.grudge_of: %s), and it is the one he speaks of (%s)" % [victory, str(s5.grudge_of("blue")), str(g5.get("key", ""))])
+		s5.queue_free()
 	b.spoke(g, Banter.round_fought(s))
 	report.call(b.grudge(s).is_empty(), "one grudge a round")
 	b.grudge_round = -99
@@ -233,25 +243,34 @@ func _memory(report: Callable, tree: SceneTree) -> void:
 	var b2 := Banter.new()
 	s.rounds_log[-1] = [{"playerId": "blue", "packets": []}]
 	report.call(b2.grudge(s).is_empty(), "no march on the one who hurt him, no grudge: what he says is what he does")
-	## he marches on Dad, but stands far above him: revenge isn't piling on the weak, so his plans lean on
-	## no grudge (rules 24), and he doesn't speak of one
+	## he marches on Dad, but stands far above him: in a Capital war revenge isn't piling on the weak, so his
+	## plans lean on no grudge, and he doesn't speak of one
 	var b4 := Banter.new()
-	var s3 := _table(tree, 3)
+	var s3 := _table(tree, 3, false, "capitals")
 	for t in ["harbor", "docks", "quarry"]:
 		s3.world.set_hex(t, "blue", 3)
 	s3.pre_world = s3.world.clone()
 	report.call(b4.acting_on(s3, "blue") == "" and s3.grudge_of("blue").is_empty() and b4.grudge(s3).is_empty(),
-		"a grudge he doesn't act on (Dad stands far beneath him: grudge_of is empty) goes unsaid, though he marches on Dad")
-	## an older war's rivals planned by no grudge: there the march is the deed
+		"in a Capital war, a grudge he doesn't act on (Dad stands far beneath him: grudge_of is empty) goes unsaid, though he marches on Dad")
+	## a war for points, and an older war: the rivals plan by no grudge, and the same march is the deed
+	s3.map.victory = "domination"
+	report.call(not Banter.leans(s3) and str(b4.grudge(s3).get("key", "")) == "grudge_capital", "...in a war for points the same march is spoken: his march is the deed")
+	s3.map.victory = "capitals"
 	s3.map.rules = 23
-	report.call(not Banter.leans(s3) and str(b4.grudge(s3).get("key", "")) == "grudge_capital", "...in a war under rules 23 his march alone is the deed, as before")
+	report.call(not Banter.leans(s3) and str(b4.grudge(s3).get("key", "")) == "grudge_capital", "...and in a war under rules 23, as before")
 	s3.queue_free()
-	## the quarrel: Hask has taken two of Varek's lands, Varek marches on Hask
+	## the quarrel: Hask has taken two of Varek's lands, Varek marches on Hask (a war for points, then a Capital war)
 	var b3 := Banter.new()
 	var s2 := _table(tree, 3, true)
 	var q: Dictionary = b3.grudge(s2)
 	report.call(str(q.get("key", "")) == "quarrel" and str(q.get("pid", "")) == "blue" and str(q.get("to", "")) == "green" and str(q.get("reply", {}).get("key", "")) == "retort",
 		"two rivals quarrel, and the other answers (%s)" % str(q))
+	var b6 := Banter.new()
+	var s6 := _table(tree, 3, true, "capitals")
+	var q6: Dictionary = b6.grudge(s6)
+	report.call(b6.acting_on(s6, "blue") == "green" and str(q6.get("key", "")) == "quarrel" and str(q6.get("to", "")) == "green",
+		"...and in a Capital war, the rival his plans leaned on (session.grudge_of: %s) is the one he quarrels with" % str(s6.grudge_of("blue")))
+	s6.queue_free()
 	b3.spoke(q, 3)
 	report.call(b3.quarrelled.has("blue|green") and int(b3.said.get("hask|retort", 0)) == 1 and b3.grudge(s2).is_empty(),
 		"the quarrel is had, the answer counted, and the round has had its word")
@@ -259,13 +278,13 @@ func _memory(report: Callable, tree: SceneTree) -> void:
 	s2.queue_free()
 
 
-func _table(tree: SceneTree, round_n: int, quarrel := false) -> Node:
+func _table(tree: SceneTree, round_n: int, quarrel := false, victory := "domination") -> Node:
 	## a session telling round round_n, set by hand: Dad (red), Varek (blue), Hask (green). The hurts
-	## were done in the rounds before it.
+	## were done in the rounds before it. A war for points unless `victory` says otherwise.
 	var s: Node = Session.new()
 	s.instant = true
 	tree.root.add_child(s)
-	s.new_game({"map": "res://maps/knife7.json", "seed": 11, "length": "standard", "seats": [
+	s.new_game({"map": "res://maps/knife7.json", "seed": 11, "length": "standard", "victory": victory, "seats": [
 		{"id": "red", "name": "Dad", "kind": "human", "ai": "", "portrait": "player"},
 		{"id": "blue", "name": "Grand Marshal Varek", "kind": "ai", "ai": "varek", "portrait": "varek"},
 		{"id": "green", "name": "Commodore Hask", "kind": "ai", "ai": "hask", "portrait": "hask"}]})
@@ -457,15 +476,20 @@ const WARS := [["domination", "short", 3], ["domination", "short", 8], ["dominat
 
 func _war(report: Callable, tree: SceneTree) -> void:
 	## AI wars (Dad's seat played by his counsel): the facts and the moments agree with the world, every
-	## grudge spoken is the one his plans leaned on as the orders were sealed (session.grudge_of) and he
-	## marches on that one, a claim and a broken claim have their lines, and the table never repeats itself
-	var st := {"regions": 0, "falls": 0, "grudges": 0, "leant": 0, "compared": 0, "claims": 0, "broken": 0, "bad": []}
+	## grudge spoken is said by one marching on the one who gave it, and where the war's rivals plan by their
+	## grudges (a Capital war, Secret orders) it is the one his plans leaned on as the orders were sealed
+	## (session.grudge_of); in a war for points grudge_of names nobody. A claim and a broken claim have their
+	## lines, and the table never repeats itself
+	var st := {"regions": 0, "falls": 0, "grudges": 0, "grudges_lean": 0, "leant": 0, "compared": 0, "compared_pts": 0, "leant_pts": 0,
+		"claims": 0, "broken": 0, "bad": []}
 	for w in WARS:
 		_war_one(tree, str(w[0]), str(w[1]), int(w[2]), st)
 	var bad: Array = st["bad"]
 	report.call(bad.is_empty(), "%d AI wars: every region won is held, every fallen commander is out, every grudge spoken is the one acted on, nobody says the same words twice %s" % [WARS.size(), str(bad.slice(0, 6))])
-	report.call(int(st["regions"]) > 0 and int(st["grudges"]) > 0, "...regions were won (%d), commanders fell (%d), grudges and quarrels were spoken (%d)" % [st["regions"], st["falls"], st["grudges"]])
-	report.call(int(st["compared"]) > 0 and int(st["leant"]) > 0, "...and every rival's grudge, round by round, as the table reads it matches session.grudge_of as his orders were sealed (%d rivals' rounds, %d leaning on someone)" % [st["compared"], st["leant"]])
+	report.call(int(st["regions"]) > 0 and int(st["grudges"]) > 0 and int(st["grudges_lean"]) > 0,
+		"...regions were won (%d), commanders fell (%d), grudges and quarrels were spoken: %d in the wars for points (on the march), %d where the rivals lean (the grudge leaned on)" % [st["regions"], st["falls"], st["grudges"], st["grudges_lean"]])
+	report.call(int(st["compared"]) > 0 and int(st["leant"]) > 0 and int(st["compared_pts"]) > 0 and int(st["leant_pts"]) == 0,
+		"...and in the Capital wars and Secret orders every rival's grudge, round by round, as the table reads it matches session.grudge_of as his orders were sealed (%d rivals' rounds, %d leaning on someone); in the wars for points grudge_of named nobody in %d rivals' rounds (%d did)" % [st["compared"], st["leant"], st["compared_pts"], st["leant_pts"]])
 	report.call(int(st["claims"]) > 0, "...claims made (%d) and broken (%d) in the Capital wars and Secret orders, each with its line in the report" % [st["claims"], st["broken"]])
 
 
@@ -532,20 +556,22 @@ func _round_told(s: Node, b: RefCounted, Recap: Script, want: Dictionary, st: Di
 		st["falls"] = int(st["falls"]) + 1
 		if s.world.players[str(f["pid"])].alive:
 			bad.append("%s: fallen but alive %s" % [tag, str(f)])
-	## the grudge each rival acted on, as the table reads it a round on, is the one grudge_of named then
+	## the grudge each rival acted on, as the table reads it a round on, is the one grudge_of named then (and in a
+	## war for points, where they plan as v2.6's did, grudge_of names nobody and the table reads nobody)
+	var leaning: bool = Banter.leans(s)
 	var lean: Dictionary = want.get(r, {})
 	for pid in lean.keys():
-		st["compared"] = int(st["compared"]) + 1
+		st["compared" if leaning else "compared_pts"] = int(st["compared" if leaning else "compared_pts"]) + 1
 		if str(lean[pid]) != "":
-			st["leant"] = int(st["leant"]) + 1
+			st["leant" if leaning else "leant_pts"] = int(st["leant" if leaning else "leant_pts"]) + 1
 		if b.acting_on(s, str(pid)) != str(lean[pid]):
 			bad.append("%s r%d: %s acted on %s, read as %s" % [tag, r, pid, lean[pid], b.acting_on(s, str(pid))])
 	var g: Dictionary = b.grudge(s)
 	if not g.is_empty():
-		st["grudges"] = int(st["grudges"]) + 1
+		st["grudges_lean" if leaning else "grudges"] = int(st["grudges_lean" if leaning else "grudges"]) + 1
 		var marching: Dictionary = Banter.marching(s.rounds_log[-1], s.pre_world)
-		if (want.has(r) and str(lean.get(str(g["pid"]), "")) != str(g["to"])) or not (marching.get(str(g["pid"]), {}) as Dictionary).has(str(g["to"])):
-			bad.append("%s r%d: %s spoke of %s (%s) but acted on %s" % [tag, r, g["pid"], g["to"], g["key"], lean.get(str(g["pid"]), "?")])
+		if (leaning and want.has(r) and str(lean.get(str(g["pid"]), "")) != str(g["to"])) or not (marching.get(str(g["pid"]), {}) as Dictionary).has(str(g["to"])):
+			bad.append("%s r%d: %s spoke of %s (%s) but acted on %s" % [tag, r, g["pid"], g["to"], g["key"], lean.get(str(g["pid"]), "?") if leaning else "his march"])
 		b.spoke(g, r)
 	## a claim made, or broken: its line in the report, and the claimant's (or the breaker's) word
 	for e in Moments.claims(s.events):

@@ -68,7 +68,7 @@ static func play(map: Types.MapDef, seats: Array, match_seed: int, max_rounds: i
 				sheet = Bot.legal_sheet(world, map, pid, rng)
 			else:
 				var prof: Dictionary = Ai.profile_for(brains[pid])
-				if map.rules >= 24:
+				if Ai.leans(map):
 					var heat: Dictionary = Story.heat_of(stories, pid)
 					if not heat.is_empty():
 						prof["grudge"] = heat ## as the session hands them in (session.gd brain_of)

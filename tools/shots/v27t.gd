@@ -6,7 +6,9 @@
 ##   as that posting (the player's seat first, its commanders after);
 ## - back from a war won: the medal struck into its place, the seal broken on the posting it opens, the next
 ##   one chosen, and the result shown once;
-## - every posting won: the baton, and nothing left under seal; the keys (arrows, Esc) work.
+## - every posting won: the baton, and nothing left under seal;
+## - a posting's page opened by hand reads its briefing once a visit when it has a voice, and asks for nothing
+##   when it has none; the keys (arrows, Esc) work.
 ## It keeps its own Road and its own save slot: never the player's.
 ##   SHOT_DIR=/dir ./scripts/shot.sh v27t
 extends RefCounted
@@ -45,6 +47,7 @@ func run(probe) -> void:
 	await _take()
 	await _back_from_a_war()
 	await _baton()
+	await _voices()
 	await _keys()
 	await _on(SCREENS[0])
 	_wipe()
@@ -248,6 +251,42 @@ func _baton() -> void:
 	await _on(SCREENS[0])
 	await _open()
 	p.ok(road_screen.news.text.contains("the baton is yours") and road_screen.take_button.text == "Fight it again", "opened again it stands finished, every posting still there to better")
+
+
+func _voices() -> void:
+	## the advisor reads a posting's briefing when its page is opened by hand, once a visit, if the line has a
+	## voice (assets/voice/advisor/tour_<id>.mp3, installed from the review batch v27t_briefings); a posting
+	## without one opens as words alone, asking for nothing. (Every posting is open here: the baton's Road.)
+	Audio.tracing = true
+	var voiced: Array = []
+	var bad: Array = []
+	for q in Tour.POSTINGS:
+		var id := str(q["id"])
+		var path := "res://assets/voice/advisor/tour_%s.mp3" % id
+		var has := ResourceLoader.exists(path)
+		if has:
+			voiced.append(id)
+		Audio.trace.clear()
+		road_screen.choose(id, true)
+		await p.frames(2)
+		var asked: Array = Audio.trace.filter(func(t): return str(t["kind"]) == "voice")
+		if has and not (asked.size() == 1 and str(asked[0]["name"]) == path and bool(asked[0]["ok"]) and Audio.voice_playing()):
+			bad.append("%s: its voice wasn't played once (%s, playing %s)" % [id, str(asked), str(Audio.voice_playing())])
+		elif not has and not asked.is_empty():
+			bad.append("%s: no voice, yet one was asked for (%s)" % [id, str(asked)])
+	## a page opened again on the same visit isn't read again
+	Audio.trace.clear()
+	for id in voiced:
+		road_screen.choose(str(id), true)
+	await p.frames(2)
+	var again: Array = Audio.trace.filter(func(t): return str(t["kind"]) == "voice")
+	Audio.tracing = false
+	Audio.trace.clear()
+	Audio.skip_voice()
+	p.log("briefings with a voice: %d of %d (%s)" % [voiced.size(), Tour.POSTINGS.size(), ", ".join(voiced)])
+	p.ok(bad.is_empty() and again.is_empty(),
+		"each posting opened by hand reads its briefing once if it has a voice (%d do) and asks for nothing if not (%d): %s"
+		% [voiced.size(), Tour.POSTINGS.size() - voiced.size(), "all right" if bad.is_empty() and again.is_empty() else "; ".join(bad) + (" read again: %s" % str(again) if not again.is_empty() else "")])
 
 
 func _keys() -> void:
