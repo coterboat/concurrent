@@ -362,17 +362,20 @@ func _wars() -> Control:
 		var mark := Style.label("WON" if won else ("" if bool(e.get("table", false)) else _place(e)), 14, Style.GOOD if won else Style.PARCH, "bold")
 		mark.custom_minimum_size = Vector2(40, 0)
 		row.add_child(mark)
+		## (in its words whole, wrapped where the row is short of room: trimmed to "Oren won, o…" at Large, the
+		## pre-walk's 05_record, it said nothing of how the war went)
 		var words := Style.label(_war_words(e), 15, Style.CREAM, "body")
+		words.name = "Words"
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		words.clip_text = true
-		words.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		words.tooltip_text = words.text
+		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.custom_minimum_size = Vector2(160, 0)
 		words.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(words)
 		for id in (e.get("medals", []) as Array).slice(0, 4):
 			var md: Control = Medal.new()
 			md.setup(str(id), true, 1)
 			md.custom_minimum_size = Vector2(16, 24)
+			md.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			md.tooltip_text = str(Career.medal(str(id)).get("name", id))
 			row.add_child(md)
 		list.add_child(row)

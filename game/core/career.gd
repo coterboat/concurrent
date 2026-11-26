@@ -156,15 +156,26 @@ static func read() -> Dictionary:
 	return c
 
 
-static func _write(c: Dictionary) -> void:
-	## written whole beside the record, then put in its place (as the save is, v2.5)
+static func _write(c: Dictionary) -> bool:
+	## written whole beside the record, then put in its place (as the save is, v2.5). False when it couldn't be:
+	## the record as it was is left whole, and the caller mustn't say the war was kept (RV-009 F2)
 	var part: String = PATH + ".part"
 	var f := FileAccess.open(part, FileAccess.WRITE)
 	if f == null:
-		return
+		push_warning("career: couldn't write %s (%s)" % [part, error_string(FileAccess.get_open_error())])
+		return false
 	f.store_string(JSON.stringify(c, "\t"))
+	var stored: bool = f.get_error() == OK
 	f.close()
-	DirAccess.rename_absolute(ProjectSettings.globalize_path(part), ProjectSettings.globalize_path(PATH))
+	if not stored:
+		push_warning("career: couldn't write all of %s" % part)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(part))
+		return false
+	var err: Error = DirAccess.rename_absolute(ProjectSettings.globalize_path(part), ProjectSettings.globalize_path(PATH))
+	if err != OK:
+		push_warning("career: couldn't put %s in place of %s (%s)" % [part, PATH, error_string(err)])
+		return false
+	return true
 
 
 # ================================================================ lookups
@@ -665,12 +676,25 @@ static func earned(f: Dictionary, c: Dictionary) -> Array:
 
 # ================================================================ the war ends
 
-static func war_ended(session: Node) -> Dictionary:
+static func war_and_road(session: Node, road_of: Callable) -> Array:
+	## [the career's answer (war_ended), the Road's (road_of: tour.gd's war_ended, or a probe's own)], in the order
+	## the ending needs them (RV-009 F3): the rank the war began at is read first, then the Road writes the posting's
+	## medal, and only then is the war counted, so the rank it ends at has that medal's merit in it, and the Road's
+	## end when this posting was its last (the Marshal asks for it). Counted the other way, the last posting's
+	## promotion went unshown, and the record kept the rank below as the one held
+	var before: Dictionary = rank()
+	var rd: Variant = road_of.call()
+	return [war_ended(session, before), rd if typeof(rd) == TYPE_DICTIONARY else {}]
+
+
+static func war_ended(session: Node, rank_before: Dictionary = {}) -> Dictionary:
 	## Called once by the ending. Counts the war into the record and says what it earned:
 	##   {"rank_before", "rank_after", "medals": [id], "first": bool}   (the contract; ranks as rank() gives them)
 	## and: "new" (the decorations never held before), "merit" ([{"what", "n"}], how this war's merit adds
 	## up), "counted" (written to the record), "again" (this war was already counted: the same answer as
-	## then), "table" (a hotseat war: listed, nothing earned). {} for a war with no human in it.
+	## then), "table" (a hotseat war: listed, nothing earned), "unsaved" (a player's war the record couldn't be
+	## written for: nothing of it is kept, and the ending says so). {} for a war with no human in it.
+	## `rank_before`: the rank as the war began, read before the Road wrote this war's medal (war_and_road)
 	var humans: Array = humans_of(session)
 	if humans.is_empty() or session.map == null:
 		return {}
@@ -684,7 +708,7 @@ static func war_ended(session: Node) -> Dictionary:
 			return again
 		var r_now: Dictionary = rank(c)
 		return {"rank_before": r_now, "rank_after": r_now, "medals": [], "new": [], "first": false, "merit": [], "counted": false, "again": true, "table": humans.size() > 1}
-	var before: Dictionary = rank(c)
+	var before: Dictionary = rank_before if not rank_before.is_empty() else rank(c)
 	var first: bool = int(c["wars"]) == 0 and (c["log"] as Array).is_empty()
 	var me: String = player_of(session)
 	var entry := {"id": war, "when": Time.get_date_string_from_system(), "map": str(session.map.id), "map_name": str(session.map.display_name),
@@ -761,10 +785,12 @@ static func war_ended(session: Node) -> Dictionary:
 		(c["seen"] as Array).append(war)
 		while (c["seen"] as Array).size() > SEEN_MOST:
 			(c["seen"] as Array).pop_front()
-	result["counted"] = on()
 	var kept: Dictionary = result.duplicate(true)
 	kept.erase("facts") ## (the war's numbers are the ending's, not the record's)
+	kept["counted"] = true ## (as the file that holds it will say, asked again)
 	c["last"] = {"war": war, "result": kept}
-	if on():
-		_write(c)
+	## counted only once the record is written: a war the file doesn't hold isn't said to be kept (RV-009 F2)
+	result["counted"] = on() and _write(c)
+	if on() and not bool(result["counted"]):
+		result["unsaved"] = true
 	return result

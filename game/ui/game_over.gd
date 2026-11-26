@@ -47,8 +47,10 @@ func show_result() -> void:
 			any_human = true
 	var over: bool = str(s.winner) != ""
 	## v2.7: what the war leaves behind is counted the once, when it is over (an older probe shows this mid-war)
-	career = Career.war_ended(s) if over else {}
-	road = (road_given if not road_given.is_empty() else _road_result()) if over else {}
+	## (the Road's medal written before the war is counted, so the rank it ends at has it in it: RV-009 F3)
+	var both: Array = Career.war_and_road(s, func() -> Dictionary: return road_given if not road_given.is_empty() else _road_result()) if over else [{}, {}]
+	career = both[0]
+	road = both[1]
 	_an = Career.annals(s)
 	told = Chronicle.lines(s, _an)
 	_hush_faces()
@@ -494,17 +496,24 @@ func _chronicle_panel() -> Control:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
+	## (the lines in a box whose bottom margin is the room the chronicle needs to come to rest on a line's top)
+	var box := MarginContainer.new()
+	box.name = "LinesBox"
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
 	var list := VBoxContainer.new()
 	list.name = "Lines"
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 5)
-	scroll.add_child(list)
+	box.add_child(list)
 	var can_film: bool = Chronicle.can_show(_an)
 	_chron_scroll = scroll
+	_chron_box = box
 	_chron_last = null
 	## (and again whenever the panel or its lines change size: the window, the text size)
 	scroll.resized.connect(_refollow)
 	list.resized.connect(_refollow)
+	box.resized.connect(_refollow)
 	var k := 0
 	for l in told:
 		var rn: int = int(l["round"])
@@ -545,6 +554,7 @@ func _chronicle_panel() -> Control:
 
 
 var _chron_scroll: ScrollContainer
+var _chron_box: MarginContainer
 var _chron_last: Control ## the newest line written
 
 
@@ -559,9 +569,29 @@ func _follow(line: Control) -> void:
 func _refollow() -> void:
 	if not is_inside_tree() or _chron_last == null:
 		return
-	get_tree().process_frame.connect(func():
-		if is_instance_valid(_chron_scroll) and is_instance_valid(_chron_last):
-			_chron_scroll.ensure_control_visible(_chron_last), CONNECT_ONE_SHOT)
+	get_tree().process_frame.connect(func(): _rest_chronicle(), CONNECT_ONE_SHOT)
+
+
+func _rest_chronicle() -> void:
+	## where the chronicle comes to rest with the newest line in sight: the least scroll that shows all of it, moved
+	## on to the top of a line, so the line at the top of the panel is whole and not half cut off (the pre-walk's
+	## 03b at Large). The box under the lines gives the room to scroll that far
+	if not (is_instance_valid(_chron_scroll) and is_instance_valid(_chron_last) and is_instance_valid(_chron_box)):
+		return
+	var list: Control = _chron_last.get_parent()
+	var view_h: float = _chron_scroll.size.y
+	var need: float = _chron_last.position.y + _chron_last.size.y - view_h
+	var rest := 0.0
+	if need > 0.0:
+		rest = need
+		for c in list.get_children():
+			if (c as Control).position.y >= need - 0.5:
+				rest = (c as Control).position.y
+				break
+	var pad: int = int(ceil(maxf(0.0, rest - (list.size.y - view_h))))
+	if _chron_box.get_theme_constant("margin_bottom") != pad:
+		_chron_box.add_theme_constant_override("margin_bottom", pad) ## (and the box's resize rests it again)
+	_chron_scroll.scroll_vertical = int(ceil(rest))
 
 
 func _index_of_round(rn: int) -> int:
@@ -613,7 +643,8 @@ func _honours() -> Control:
 	h.add_theme_constant_override("separation", 14)
 	panel.add_child(h)
 	if bool(career.get("table", false)):
-		var l := Style.label("A war of the table's: it goes in the service record as fought, and nobody's honours.", 17, Style.PARCH, "italic")
+		var l := Style.label("A war of the table's, and nobody's honours. The service record couldn't be written, so it isn't in it." if bool(career.get("unsaved", false))
+			else "A war of the table's: it goes in the service record as fought, and nobody's honours.", 17, Style.PARCH, "italic")
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		h.add_child(l)
@@ -654,9 +685,18 @@ func _honours() -> Control:
 	## again when the window or the text size changes)
 	shelf.total = order.size() + (1 if not road.is_empty() else 0)
 	shelf.more = Style.label("", 14, Style.PARCH, "italic")
+	shelf.more.name = "More"
 	shelf.more.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	shelf.more.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	shelf.kept = not bool(career.get("unsaved", false))
 	shelf.add_child(shelf.more)
+	## the count of the rest comes in once the last decoration shown is pinned on, not before them: alone in an
+	## empty strip, "and 3 more" read as a mistake (the pre-walk's v23 shot, mid-ceremony)
+	shelf.more.modulate.a = 0.0
+	var tw_more := create_tween()
+	tw_more.tween_interval(delay)
+	tw_more.tween_property(shelf.more, "modulate:a", 1.0, 0.3)
+	_tweens.append(tw_more)
 	_promotion_at(delay)
 	return panel
 
@@ -744,9 +784,11 @@ func _rank_plate() -> Control:
 	_rank_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	## the plate counts up as the ceremony unfolds: it stands at the rank the war began at, its bar and its line
 	## said from there, until the promotion beat steps it through each rank passed (_promotion_at)
-	var promoted: bool = int(after.get("index", 0)) > int(before.get("index", 0))
+	## (a war the record couldn't be written for claims nothing: the plate stays at the rank the war began at)
+	var unsaved: bool = bool(career.get("unsaved", false))
+	var promoted: bool = int(after.get("index", 0)) > int(before.get("index", 0)) and not unsaved
 	(_rank_bar as _Progress).value = float(before.get("progress", 0.0))
-	(_rank_bar as _Progress).aim = float(before.get("progress", 0.0)) if promoted else float(after.get("progress", 0.0))
+	(_rank_bar as _Progress).aim = float(before.get("progress", 0.0)) if promoted or unsaved else float(after.get("progress", 0.0))
 	v.add_child(_rank_bar)
 	_rank_note = Style.label(_merit_words() if promoted else _rank_words(after), 14, Style.PARCH, "italic")
 	_rank_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -759,7 +801,10 @@ func _rank_plate() -> Control:
 		gained += int(m["n"])
 	v.tooltip_text = "Merit this war: %d\n%s" % [gained, "\n".join(PackedStringArray(lines))] if not lines.is_empty() else ""
 	v.mouse_filter = Control.MOUSE_FILTER_PASS
-	if bool(career.get("first", false)):
+	if unsaved:
+		_promoted.text = "NOT KEPT"
+		_rank_note.text = "%s Your service record couldn't be written, so this war isn't in it." % _merit_words()
+	elif bool(career.get("first", false)):
 		_promoted.text = "YOUR SERVICE RECORD BEGINS"
 	return v
 
@@ -793,7 +838,7 @@ static func next_words(r: Dictionary) -> String:
 func _promotion_at(delay: float) -> void:
 	var before: Dictionary = career.get("rank_before", {})
 	var after: Dictionary = career.get("rank_after", {})
-	if int(after.get("index", 0)) <= int(before.get("index", 0)):
+	if int(after.get("index", 0)) <= int(before.get("index", 0)) or bool(career.get("unsaved", false)):
 		return
 	## each rank passed in turn (Ensign, Lieutenant, Captain): a tap of the drum for the ones on the way, the
 	## fanfare for the one it stops at, and only then the bar and the line for the way on from there
@@ -1018,6 +1063,7 @@ class _Shelf extends Container:
 	## the decorations side by side, as many as fit; past that, "and N more in your service record"
 	var more: Label
 	var total := 0
+	var kept := true ## the record was written: the rest are in it (RV-009 F2)
 
 	func _get_minimum_size() -> Vector2:
 		var h := 0.0
@@ -1054,7 +1100,7 @@ class _Shelf extends Container:
 			else:
 				fit_child_in_rect(items[i], Rect2(size.x + 2000.0, 0, w, size.y))
 		if more != null:
-			more.text = ("and %d more in your service record" % left) if left > 0 else ""
+			more.text = ("and %d more %s" % [left, "in your service record" if kept else "this war"]) if left > 0 else ""
 			fit_child_in_rect(more, Rect2(x + 4.0, 0, maxf(0.0, minf(126.0, size.x - x - 4.0)), size.y))
 
 	func _fit(widths: Array, room: float, gap: float) -> int:

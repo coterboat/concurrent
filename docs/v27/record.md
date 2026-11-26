@@ -16,6 +16,7 @@ Nothing committed. Test file for the runner: `tests/test_v27r.gd` (already regis
 | M7 | The tour lane's request: a posting's terms, a medal earned in a war lost leads, Back to the Road first | **in** |
 | M8 | The rules lane's M2: a Capital war and Secret orders, each won by a claim held through a round, in the ending's words, the chronicle, the playback and the record; The Reprieve | **in** |
 | M9 | Alex's word, "Install Claude's picks, I review after": a picture for each of the 29 installed, two of them image edits; his review table left undecided | **in**: 2.0 credits (2,996.7 → 2,994.7); the lane's total **36.0** |
+| M10 | The outside review RV-009 (F3, F2) and the pre-walk's three layout findings, from v27 at 0b80dd0 | **in** (below) |
 
 ## What's built
 
@@ -251,6 +252,31 @@ pictures (about 3 credits) are the director's call, made with that screen in vie
 Regenerate: `python tools/ludo/v27r_content.py --make` (only what's missing), `--redo <id> …` (a new take, the
 earlier ones kept), `--edit <id>` (an image edit of its nearest take), `--cost` first.
 
+## RV-009 and the pre-walk (M10)
+
+- **F3, the promotion the last posting earns** (confirmed): the ending counted the war before the Road wrote the
+  posting's medal, so the rank it ends at had neither that medal's merit nor the Road's end, which the Marshal asks
+  for, and the record kept the rank below as the one held. Now `Career.war_and_road(session, road_of)` reads the
+  rank the war began at, lets the Road write, and only then counts the war (`war_ended(session, rank_before)`); the
+  ending calls it. The test (`_road_first`: a General with the Road one bronze short, its last posting won) **failed
+  first on the old order** ("General to General", the bronze's 1 merit missing, the record's rank still 6) and passes
+  now: General before, Marshal after, the merit 78 then 91, the record holding the Marshal.
+- **F2, a record that can't be written** (partial, quick, so fixed): `_write` says when it failed (the open, the
+  writing, the rename; a `push_warning` naming which) and leaves the record as it was; the war is `counted` only once
+  the file is in place, else `"unsaved"`. The ending then claims nothing: no promotion beat, the plate at the rank
+  the war began at under "NOT KEPT", "+N merit this war. Your service record couldn't be written, so this war isn't
+  in it.", and the shelf's count says "and N more this war", not "in your service record". (The Road's own writer is
+  the tour lane's: F2's tour half is theirs.)
+- **03b at Large, the chronicle's top line cut**: following the pen scrolled by pixels. It now comes to rest on a
+  line's top: the least scroll that shows the newest line, moved on to the next line's start, with the room for it
+  under the lines (the lines sit in a box whose bottom margin is that room).
+- **05_record at Large, the war's row trimmed** ("Oren won, o…"): each war's words wrap now, whole, the decorations
+  at the top of the row.
+- **v23's "and 3 more in your service record" alone in an empty strip: mid-ceremony**, the chronicle at its third
+  line and the decorations still to be pinned; but the count was there from the start, before the medals it counts
+  the rest of. It now comes in once the last decoration shown is pinned (on the ceremony's own tweens, so `finish()`
+  settles it with the rest).
+
 ## Calls made
 
 - **Whose career.** A war with exactly one human is that human's. An all-AI war writes nothing. **A hotseat war is
@@ -303,7 +329,8 @@ earlier ones kept), `--edit <id>` (an image edit of its nearest take), `--cost` 
 
 ## Evidence
 
-- `tests/test_v27r.gd` under `tools/test_one.gd`: **98 passed, 0 failed**, no `SCRIPT ERROR`, on the rules lane's
+- `tests/test_v27r.gd` under `tools/test_one.gd`: **103 passed, 0 failed** (M10 adds F3's three facts, watched failing
+  first, and F2's two), no `SCRIPT ERROR`, on the rules lane's
   M2 files (copied from `v27`) and the tour lane's. (One more without `tour.gd`: "with no Road in the build, 70
   merit is the baton" only runs when the Road isn't there.) M8's: twelve Capital wars and twelve Secret orders wars
   on the Known World (four AI seats) read back: the claim in the sentence, the claim told (and the claim broken,
@@ -312,7 +339,11 @@ earlier ones kept), `--edit <id>` (an image edit of its nearest take), `--cost` 
   each decoration is its picture exactly where one is installed (29 of 29), no picture installed that isn't a
   decoration's, a medal with no picture of its own (a posting's) drawn, and one not yet won the same shadow for a
   picture and a drawing.
-- Probe `v27r` (`./scripts/probes.sh v27r`): **104 facts, 0 failed**, no `SCRIPT ERROR`, 19 shots. M9 adds, at 1440
+- Probe `v27r` (`./scripts/probes.sh v27r`): **118 facts, 0 failed**, no `SCRIPT ERROR`, 19 shots. M10 adds: the
+  chronicle at rest with its top line whole and its last in sight (every ending, at 1440 and Large: the ordinary,
+  the posting's, the Capital war's, the Secret orders'); each war in the record's list in its words whole (Dad's and
+  a seasoned record, both sizes); the count of the rest never in before the decorations on the shelf (watched frame
+  by frame through the ceremony); a record that can't be written: "NOT KEPT", no promotion claimed. M9 adds, at 1440
   and at Large: the case, the plate and the ending's shelf each showing every decoration as its picture exactly where
   one is installed (29 of 29 in the case), the ones not won in shadow. M8 adds a
   Capital war (seed 72: Hask claimed it with three of the four crowns in round 5 and held all four through round 6)

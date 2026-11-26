@@ -27,6 +27,8 @@ func run(report: Callable, tree: SceneTree) -> void:
 	_decorations(report)
 	_pictures(report)
 	_real_war(report, tree)
+	_road_first(report, tree)
+	_unsaved(report, tree)
 	_tables(report, tree)
 	_words(report, tree)
 	_claims(report, tree)
@@ -356,6 +358,61 @@ func _real_war(report: Callable, tree: SceneTree) -> void:
 	report.call(typeof(raw) == TYPE_DICTIONARY and int(raw.get("v", 0)) == Career.VERSION and not FileAccess.file_exists(_path + ".part"), "the record on disk is whole (written beside itself, then put in place)")
 	s.queue_free()
 	s2.queue_free()
+
+
+func _road_first(report: Callable, tree: SceneTree) -> void:
+	## RV-009 F3: the last posting's medal finishes the Road, and the Road walked to its end is what the Marshal asks
+	## for. The ending counts the war only once the Road has written that medal (Career.war_and_road), so the rank it
+	## shows has the medal's merit and the Road's end in it, and the rank the war began at hasn't
+	Career.PATH = _path
+	_clean()
+	var c: Dictionary = Career._blank()
+	c["name"] = "Dad"
+	c["wars"] = 30
+	c["won"] = 18
+	c["merit"] = 75
+	c["rank"] = 6 ## a general's, held
+	Career._write(c)
+	Career.road_stub = {"postings": 2, "a": {"medal": "gold"}, "b": {"medal": ""}}
+	var s: Node = _war(tree, 271)
+	_sit(s, "red")
+	var road_of := func() -> Dictionary:
+		## the Road judges the last posting and writes its bronze, as tour.gd's war_ended writes tour.json
+		Career.road_stub = {"postings": 2, "a": {"medal": "gold"}, "b": {"medal": "bronze"}}
+		return {"posting": "b", "medal": "bronze", "baton": true}
+	var both: Array = Career.war_and_road(s, road_of)
+	var got: Dictionary = both[0]
+	var gained := 0
+	for m in got.get("merit", []):
+		gained += int(m["n"])
+	var before: Dictionary = got.get("rank_before", {})
+	var after: Dictionary = got.get("rank_after", {})
+	report.call(str(before.get("id", "")) == "general" and str(after.get("id", "")) == "marshal",
+		"the last posting's ending: General before the war, Marshal after it, the Road's end counted (%s to %s)" % [str(before.get("name", "?")), str(after.get("name", "?"))])
+	report.call(int(after.get("merit", 0)) == 75 + gained + 4 and int(before.get("merit", 0)) == 78,
+		"the rank after has the posting's bronze in its merit, the rank before hasn't (%d, then %d: 75 kept, %d this war, the Road's 3 and 1)" % [int(before.get("merit", 0)), int(after.get("merit", 0)), gained])
+	report.call(int(Career.read()["rank"]) == 7 and str((both[1] as Dictionary).get("medal", "")) == "bronze", "and the record keeps the Marshal as a rank held, the Road's answer handed on")
+	Career.road_stub = null
+	_clean()
+	s.queue_free()
+
+
+func _unsaved(report: Callable, tree: SceneTree) -> void:
+	## RV-009 F2: a record that can't be written (here, its folder isn't there). The war isn't said to be kept, the
+	## ending is told so ("unsaved"), and nothing is left half-written
+	Career.road_stub = null
+	Career.PATH = "user://no_such_folder_%d/career.json" % OS.get_process_id()
+	var s: Node = _war(tree, 271)
+	_sit(s, "red")
+	var got: Dictionary = Career.war_ended(s)
+	report.call(not got.is_empty() and not bool(got["counted"]) and bool(got.get("unsaved", false)) and not FileAccess.file_exists(Career.PATH) and not FileAccess.file_exists(Career.PATH + ".part"),
+		"a record that can't be written: the war isn't said to be kept, the ending is told so, nothing half-written")
+	Career.PATH = _path
+	_clean()
+	var ok: Dictionary = Career.war_ended(s)
+	report.call(bool(ok["counted"]) and not ok.has("unsaved") and int(Career.read()["wars"]) == 1, "and where it can be, the same war is kept, and said to be")
+	_clean()
+	s.queue_free()
 
 
 func _tables(report: Callable, tree: SceneTree) -> void:

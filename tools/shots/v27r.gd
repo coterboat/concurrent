@@ -137,6 +137,7 @@ func _ending() -> void:
 	p.ok(go.visible, "the ending is shown")
 	await p.secs(1.0)
 	await _snap("01_ending_unfolding")
+	await _count_after_medals(go)
 	go.finish()
 	await p.frames(10)
 	var o: Dictionary = s.outcome()
@@ -193,14 +194,85 @@ func _ending() -> void:
 		_shelf_facts(go, c.get("medals", []), sc[2])
 		var lines_box: Control = go.find_child("Lines", true, false)
 		var last_line: Control = lines_box.get_child(lines_box.get_child_count() - 1) if lines_box != null and lines_box.get_child_count() > 0 else null
-		var scroll: Control = lines_box.get_parent() if lines_box != null else null
+		var scroll: Control = go.get("_chron_scroll")
 		p.ok(last_line != null and scroll != null and last_line.get_global_rect().end.y <= scroll.get_global_rect().end.y + 1.0,
 			"%s: the chronicle whole, its ending line in sight" % sc[2])
+		_chron_top(go, sc[2])
 		var chart: Control = null
 		for k in go.find_children("*", "", true, false):
 			if k.get("mode") != null and k.get("session") != null and k.has_method("_draw"):
 				chart = k
 		p.ok(chart != null and chart.size.y >= 110.0, "%s: the chart has room (%d px tall)" % [sc[2], int(chart.size.y) if chart else 0])
+	await _on(SCREENS[0])
+	await _unsaved(go)
+
+
+func _chron_top(go: Control, tag: String) -> void:
+	## (the pre-walk's 03b at Large) the chronicle at rest: no line cut across the top of its panel, the newest whole
+	var scroll: ScrollContainer = go.get("_chron_scroll")
+	var lines_box: Control = go.find_child("Lines", true, false)
+	if scroll == null or lines_box == null or lines_box.get_child_count() == 0:
+		p.fail("%s: the chronicle's scroll and lines" % tag)
+		return
+	var top: float = float(scroll.scroll_vertical)
+	var cut := 0
+	var first_seen := ""
+	for ln in lines_box.get_children():
+		var y0: float = (ln as Control).position.y
+		var y1: float = y0 + (ln as Control).size.y
+		if y0 < top - 0.5 and y1 > top + 0.5:
+			cut += 1
+		if first_seen == "" and y0 >= top - 0.5:
+			first_seen = _text_of(ln).strip_edges().left(40)
+	var last: Control = lines_box.get_child(lines_box.get_child_count() - 1)
+	var whole_last: bool = last.position.y + last.size.y <= top + scroll.size.y + 1.0
+	p.ok(cut == 0 and whole_last, "%s: the chronicle at rest, its top line whole (scrolled %d px, from \"%s…\") and its last in sight" % [tag, int(top), first_seen])
+
+
+func _count_after_medals(go: Control) -> void:
+	## (the pre-walk's v23 shot) the count of the rest ("and 3 more in your service record") comes in only once the
+	## decorations it follows are on the shelf: never alone in an empty strip while the ceremony unfolds
+	var shelf: Control = go.find_child("Medals", true, false)
+	var more: Label = go.find_child("More", true, false)
+	if shelf == null or more == null:
+		p.fail("the shelf and its count")
+		return
+	var early := 0
+	var frames := 0
+	while frames < 600 and more.modulate.a < 0.99:
+		var room: Rect2 = shelf.get_global_rect().grow(1.0)
+		var any_waiting := false
+		for k in shelf.get_children():
+			if k == more or not (k is Control) or not room.encloses((k as Control).get_global_rect()):
+				continue
+			for md in (k as Control).get_children():
+				if md.get_script() == Medal and (md as Control).modulate.a < 0.01:
+					any_waiting = true
+		if any_waiting and more.modulate.a > 0.01:
+			early += 1
+		frames += 1
+		await p.frames(1)
+	p.ok(early == 0 and more.modulate.a >= 0.99, "the count of the rest comes in after the decorations on the shelf, never before them (%d frames watched, \"%s\")" % [frames, more.text])
+
+
+func _unsaved(go: Control) -> void:
+	## (RV-009 F2) a record that can't be written: the ending says so, and claims neither the rank nor the record
+	var keep: String = Career.PATH
+	Career.PATH = "user://no_such_folder_v27r/career.json"
+	go.show_result()
+	go.finish()
+	await p.frames(6)
+	var c: Dictionary = go.career
+	var rank_box: Control = go.find_child("Rank", true, false)
+	var said: String = _text_of(rank_box) if rank_box != null else ""
+	var more: Label = go.find_child("More", true, false)
+	p.ok(bool(c.get("unsaved", false)) and not bool(c.get("counted", true)) and said.contains("NOT KEPT") and said.contains("couldn't be written") and not said.contains("PROMOTED")
+		and said.contains(str(c["rank_before"]["name"]).to_upper()) and (more == null or not more.text.contains("service record")) and not FileAccess.file_exists(Career.PATH),
+		"a record that can't be written: the ending says the war isn't kept, and claims no promotion (\"%s\")" % said.replace("\n", " / ").strip_edges())
+	Career.PATH = keep
+	go.show_result()
+	go.finish()
+	await p.frames(6)
 
 
 func _settled(go: Control, tag: String) -> void:
@@ -310,8 +382,10 @@ func _posting_endings() -> void:
 		go.finish()
 		await p.frames(8)
 		_settled(go, "the posting's ending at %s" % sc[2])
+		await p.frames(3) ## (the chronicle comes to rest a frame or two after the window's size changes)
 		await _snap("03b_posting_" + sc[2])
 		_fits(go, "the posting's ending at %s" % sc[2])
+		_chron_top(go, "the posting's ending at %s" % sc[2])
 	await _on(SCREENS[0])
 	go.road_given = {}
 	s.config.erase("tour")
@@ -516,7 +590,7 @@ func _claim_endings() -> void:
 			_fits(go, "the %s ending at %s" % [victory, sc[2]])
 			var lines_box: Control = go.find_child("Lines", true, false)
 			var last_line: Control = lines_box.get_child(lines_box.get_child_count() - 1) if lines_box != null and lines_box.get_child_count() > 0 else null
-			var scroll: Control = lines_box.get_parent() if lines_box != null else null
+			var scroll: Control = go.get("_chron_scroll")
 			p.ok(last_line != null and scroll != null and scroll.size.y >= 120.0, "%s: the chronicle has room beside the %s (%d px)" % [sc[2], "crowns" if victory == "capitals" else "orders", int(scroll.size.y) if scroll else 0])
 			## the chronicle follows the pen: settled, the claim's line and the ending's are both in sight
 			var claim_ctl: Control = null
@@ -527,6 +601,7 @@ func _claim_endings() -> void:
 			var view: Rect2 = scroll.get_global_rect().grow(1.0) if scroll != null else Rect2()
 			p.ok(claim_ctl != null and last_line != null and view.encloses(claim_ctl.get_global_rect()) and view.encloses(last_line.get_global_rect()),
 				"%s: settled, the chronicle rests on the claim and the ending, both in sight" % sc[2])
+			_chron_top(go, "the %s ending at %s" % [victory, sc[2]])
 		await _on(SCREENS[0])
 		## the playback, at the claim: a seal on the reel, and the claim (and a Capital war's crowns) beside the name
 		var film: Control = go.open_film(go._index_of_round(int(d["since"])))
@@ -578,12 +653,31 @@ func _record() -> void:
 		await p.frames(8)
 		await _snap("05_record_" + sc[2])
 		_fits(rec, "Dad's service record at %s" % sc[2])
+		_wars_whole(rec, "Dad's service record at %s" % sc[2])
 	var list: Control = rec.find_child("List", true, false)
 	p.ok(list != null and list.get_child_count() == 1 and _text_of(list).contains("Known World"), "the war is in the list of wars fought (%s)" % (_text_of(list).strip_edges() if list else ""))
 	await _on(SCREENS[0])
 	await _click(_button(rec, "Back"))
 	await p.frames(20)
 	p.ok(main.current != null and main.current.get_script() == load("res://game/ui/title_screen.gd"), "Back leads to the title")
+
+
+func _wars_whole(rec: Control, tag: String) -> void:
+	## (the pre-walk's 05_record at Large) each war in the list in its words whole: wrapped where the row is short of
+	## room, never trimmed to "Oren won, o…"
+	var list: Control = rec.find_child("List", true, false)
+	var n := 0
+	var whole := true
+	var most := 1
+	for row in (list.get_children() if list != null else []):
+		var w: Label = row.find_child("Words", false, false)
+		if w == null:
+			continue
+		n += 1
+		most = maxi(most, w.get_line_count())
+		whole = whole and not w.clip_text and w.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and w.get_visible_line_count() >= w.get_line_count() \
+			and w.get_global_rect().end.x <= list.get_global_rect().end.x + 1.0
+	p.ok(n > 0 and whole, "%s: each war in the list in its words whole (%d of them, up to %d lines)" % [tag, n, most])
 
 
 func _record_facts(rec: Control, c: Dictionary, whose: String) -> void:
@@ -655,6 +749,7 @@ func _seasoned() -> void:
 		await p.frames(8)
 		await _snap("06_seasoned_" + sc[2])
 		_fits(rec, "a seasoned record at %s" % sc[2])
+		_wars_whole(rec, "a seasoned record at %s" % sc[2])
 	## the plate under the case says what a decoration was for, or what it asks
 	rec.pick("restoration")
 	await p.frames(2)
