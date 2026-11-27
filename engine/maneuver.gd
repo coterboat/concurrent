@@ -9,6 +9,7 @@ extends RefCounted
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
+const Weather := preload("res://engine/weather.gd")
 
 
 static func can_leave(world: Types.World, terr_id: String) -> int:
@@ -34,6 +35,10 @@ static func validate(world: Types.World, map: Types.MapDef, pid: String, moves: 
 		## v1.7: two of your own ports are joined by sea, so the march may go between them.
 		if from == to or not Array(MapLib.supply_links(world, map, from)).has(to):
 			errors.append("move %s -> %s: one land at a time" % [from, to])
+			continue
+		## v2.8: the regroup after a round's battles marches under the coming round's sky (world.round)
+		if Weather.closed(map, world.round, from, to):
+			errors.append("move %s -> %s: the storm closes the sea" % [from, to])
 			continue
 		if n < 1:
 			errors.append("move %s -> %s: nobody moves" % [from, to])
@@ -101,7 +106,7 @@ static func plan(world: Types.World, map: Types.MapDef, pid: String, prof: Dicti
 		var ts: Types.TerritoryState = world.get_territory(t)
 		var friends: Array = []
 		for n in MapLib.supply_links(world, map, t): ## v1.7: our own harbours are next door by sea
-			if world.get_territory(n).owner == pid:
+			if world.get_territory(n).owner == pid and not Weather.closed(map, world.round, t, n):
 				friends.append(n)
 		if friends.is_empty():
 			continue

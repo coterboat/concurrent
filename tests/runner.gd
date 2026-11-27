@@ -44,6 +44,7 @@ const V27tTest = preload("res://tests/test_v27t.gd")
 const V27wTest = preload("res://tests/test_v27w.gd")
 const V27fTest = preload("res://tests/test_v27f.gd")
 const V27mTest = preload("res://tests/test_v27m.gd")
+const V28Test = preload("res://tests/test_v28.gd")
 
 const KNIFE7 := "res://maps/knife7.json"
 
@@ -136,6 +137,8 @@ func _initialize() -> void:
 	V27fTest.new().run(Callable(self, "_ok"), self)
 	_section("v2.7 map: Breckenridge and Vail")
 	V27mTest.new().run(Callable(self, "_ok"), self)
+	_section("v2.8 rules: weather (storms, mud and snow)")
+	V28Test.new().run(Callable(self, "_ok"), self)
 	_section("ai commanders")
 	AiTest.new().run(Callable(self, "_ok"))
 	_section("v2.4 the map: a bare land's warning, and who is marching in")

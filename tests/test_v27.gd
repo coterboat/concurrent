@@ -401,8 +401,8 @@ func _victory_key(report: Callable, tree: SceneTree) -> void:
 	var base := {"map": "res://maps/knife7.json", "seed": 27, "length": "short", "deal": "random", "seats": [
 		{"id": "red", "name": "Varek", "kind": "ai", "ai": "varek"}, {"id": "blue", "name": "Oren", "kind": "ai", "ai": "oren"}]}
 	var s: Node = _session(tree, base)
-	report.call(s.map.rules == 24 and s.map.victory == "domination" and str(s.config["victory"]) == "domination" and s.scenario().is_empty() and s.map.income_mod.is_empty(),
-		"a new game plays rules 24, for domination unless the table says otherwise, and is no posting (rules %d, %s)" % [s.map.rules, s.map.victory])
+	report.call(s.map.rules >= 24 and s.map.victory == "domination" and str(s.config["victory"]) == "domination" and s.scenario().is_empty() and s.map.income_mod.is_empty(),
+		"a new game plays rules 24 or later, for domination unless the table says otherwise, and is no posting (rules %d, %s)" % [s.map.rules, s.map.victory])
 	s.save()
 	## a save from before v2.7 has no such key: it was a war for domination
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Session.SAVE_PATH))

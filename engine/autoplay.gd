@@ -30,6 +30,7 @@ static var watch: Callable = Callable()
 static func play(map: Types.MapDef, seats: Array, match_seed: int, max_rounds: int = 0, draft: bool = false) -> Dictionary:
 	if max_rounds > 0:
 		map.rounds = max_rounds
+	map.weather_seed = match_seed ## v2.8: the sky is read from the match seed (nothing, unless the table plays with weather)
 	var brains := {}
 	for seat in seats:
 		brains[str(seat["id"])] = str(seat.get("ai", "veteran"))

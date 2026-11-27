@@ -9,7 +9,7 @@ const MapLib := preload("res://engine/map.gd")
 
 
 func _initialize() -> void:
-	var args := {"map": "known24", "n": "30", "seats": "general,veteran,recruit", "rounds": "0", "seed": "1000", "battle": "volleys", "moves": "1", "wild": "0", "scramble": "1", "deal": "random", "dig": "3", "rules": "24", "victory": "domination", "first": "0", "line": "5", "supply": "map", "traits": "map", "capitals": "1", "fortune": "1", "levee": "map", "fbar": "0", "ffloor": "0", "frebate": "0"}
+	var args := {"map": "known24", "n": "30", "seats": "general,veteran,recruit", "rounds": "0", "seed": "1000", "battle": "volleys", "moves": "1", "wild": "0", "scramble": "1", "deal": "random", "dig": "3", "rules": "25", "victory": "domination", "weather": "0", "first": "0", "line": "5", "supply": "map", "traits": "map", "capitals": "1", "fortune": "1", "levee": "map", "fbar": "0", "ffloor": "0", "frebate": "0"}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		if kv.size() == 2:
@@ -21,6 +21,14 @@ func _initialize() -> void:
 	load("res://engine/fortune.gd").tune_floor = int(args["ffloor"])
 	load("res://engine/fortune.gd").tune_rebate = int(args["frebate"])
 	load("res://engine/setup.gd").snake = str(args.get("snake", "0")) == "1" ## v2.7: try a snake draft (an instrument)
+	## v2.8: try the weather's dials on the same seeds: wx=regions:1,clear:25,big:28
+	if args.has("wx"):
+		for pair in str(args["wx"]).split(","):
+			var kv3: PackedStringArray = pair.split(":")
+			if kv3.size() == 2:
+				load("res://engine/weather.gd").tune[kv3[0]] = int(kv3[1])
+	var ai_script: GDScript = load("res://engine/ai.gd")
+	ai_script.repairs = 0
 	## v2.7: try other measures for the ways to win on the same seeds: vt=lands:0.3,road:0.12,hold:0
 	if args.has("vt"):
 		for pair in str(args["vt"]).split(","):
@@ -83,6 +91,7 @@ func _initialize() -> void:
 		map.capitals = str(args["capitals"]) == "1" ## v1.8 (new games default on)
 		map.fortune = str(args["fortune"]) == "1"
 		map.victory = str(args["victory"]) ## v2.7: domination | capitals | orders
+		map.weather = str(args["weather"]) == "1" ## v2.8: storms, mud and snow (rules 25)
 		if str(args["levee"]) != "map":
 			map.levee = int(args["levee"])
 		if str(args["supply"]) != "map":
@@ -176,6 +185,8 @@ func _initialize() -> void:
 	## v1.11: every war's winner, length and final scores, hashed: the same on any machine, or the
 	## engine isn't deterministic there (PLAYTEST.md lists the Mac's fingerprints)
 	print("  fingerprint %s" % "\n".join(fp).md5_text().left(12))
+	## v2.8: AI sheets the engine had to repair (an order the rules refused); the weather must add none
+	print("  repairs     %d AI sheets repaired%s" % [ai_script.repairs, (": " + str(ai_script.repair_log.slice(0, 3))) if ai_script.repairs > 0 else ""])
 	print("  wins        %s" % wins)
 	print("  rounds      mean %.1f  median %s  domination %s/%s (before the last round %s)" % [float(rounds_total) / n, lengths[n / 2], early, n, before_last])
 	## v2.7: how the wars were decided (each with the median round it ended on), and when

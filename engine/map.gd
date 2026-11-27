@@ -2,6 +2,7 @@
 extends RefCounted
 
 const Types := preload("res://engine/types.gd")
+const Weather := preload("res://engine/weather.gd")
 
 
 static func neighbors(map: Types.MapDef, terr_id: String) -> PackedStringArray:
@@ -190,11 +191,17 @@ static func defender_bonus(world: Types.World, map: Types.MapDef, terr_id: Strin
 	return b
 
 
-static func column_cap(map: Types.MapDef, terr_id: String) -> int:
+static func column_cap(map: Types.MapDef, terr_id: String, round: int = 0) -> int:
 	## Most men who may be sent in one attacking column into this land. 0 = no cap.
-	if map == null or not has_trait(map, terr_id, "pass"):
+	## v2.8: in the round given, mud holds every border into its region to a pass's column
+	if map == null:
 		return 0
-	return maxi(0, map.pass_cap)
+	var col: int = maxi(0, map.pass_cap) if has_trait(map, terr_id, "pass") else 0
+	if round > 0:
+		var mud: int = Weather.cap(map, round, "", terr_id)
+		if mud > 0:
+			col = mud if col <= 0 else mini(col, mud)
+	return col
 
 
 # ---------------------------------------------------------------- v1.7 supply

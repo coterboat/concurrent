@@ -20,6 +20,7 @@ const Cards := preload("res://engine/cards.gd")
 const Capitals := preload("res://engine/capitals.gd")
 const Fortune := preload("res://engine/fortune.gd")
 const Victory := preload("res://engine/victory.gd")
+const Weather := preload("res://engine/weather.gd")
 
 
 class Transit extends RefCounted:
@@ -54,6 +55,8 @@ static func resolve_round(world: Types.World, map: Types.MapDef, sheets: Array, 
 	for terr_id in world.territories.keys():
 		held[str(terr_id)] = world.get_territory(str(terr_id)).owner
 	var events: Array = []
+	if Weather.on(map):
+		events.append(Weather.event(map, w.round)) ## v2.8: the round's weather, told first (it changes no state)
 	var ctx := _context(by_player, live)
 	Capitals.apply_moves(w, map, by_player, events) ## v1.8: a capital moved the round after it fell
 	_apply_regroups(w, map, by_player, events)
@@ -123,10 +126,11 @@ static func reserves_available(w: Types.World, owner: String, froms: PackedStrin
 	return n
 
 
-static func _column_room(map: Types.MapDef, dest: String, froms: PackedStringArray, a: int) -> int:
+static func _column_room(map: Types.MapDef, round: int, dest: String, froms: PackedStringArray, a: int) -> int:
 	## v1.7: how many more men may join a column storming a pass: at most the pass's cap
 	## from each road in, reserves included. -1: no limit (open ground, or an older game).
-	var col: int = MapLib.column_cap(map, dest)
+	## v2.8: mud holds a land's borders to the same column (MapLib.column_cap with the round)
+	var col: int = MapLib.column_cap(map, dest, round)
 	if col <= 0 or map.rules < 17:
 		return -1
 	return maxi(0, col * maxi(1, froms.size()) - a)
@@ -229,7 +233,7 @@ static func _invade(w: Types.World, map: Types.MapDef, t: Transit, dest: String,
 					if side == "a" and a > 0 and d > 0:
 						## the attacker's call comes straight after: ask both on one plate
 						var res0: int = 0 if used_reserves else reserves_available(w, t.owner, froms)
-						var room0: int = _column_room(map, dest, froms, a)
+						var room0: int = _column_room(map, w.round, dest, froms, a)
 						pend["reserves"] = mini(res0, room0) if room0 >= 0 else res0
 						pend["reserveFrom"] = _reserve_sources(w, t.owner, froms)
 						pend["refuge"] = refuge_for(w, map, t.owner, froms, dest)
@@ -265,7 +269,7 @@ static func _invade(w: Types.World, map: Types.MapDef, t: Transit, dest: String,
 			break
 		## the call
 		var reserves: int = 0 if used_reserves else reserves_available(w, t.owner, froms)
-		var room: int = _column_room(map, dest, froms, a)
+		var room: int = _column_room(map, w.round, dest, froms, a)
 		if room >= 0:
 			reserves = mini(reserves, room)
 		var refuge: String = refuge_for(w, map, t.owner, froms, dest)
@@ -776,7 +780,7 @@ static func _melee(w: Types.World, map: Types.MapDef, dest: String, invaders: Ar
 						var t3: Transit = fronts[fi]["t"]
 						var froms3: PackedStringArray = _froms(t3)
 						var res3: int = 0 if bool(fronts[fi]["used"]) else reserves_available(w, t3.owner, froms3)
-						var room3: int = _column_room(map, dest, froms3, int(fronts[fi]["a"]))
+						var room3: int = _column_room(map, w.round, dest, froms3, int(fronts[fi]["a"]))
 						pend["reserves"] = mini(res3, room3) if room3 >= 0 else res3
 						pend["reserveFrom"] = _reserve_sources(w, t3.owner, froms3)
 						pend["refuge"] = refuge_for(w, map, t3.owner, froms3, dest)
@@ -849,7 +853,7 @@ static func _melee(w: Types.World, map: Types.MapDef, dest: String, invaders: Ar
 			var t: Transit = f["t"]
 			var froms: PackedStringArray = _froms(t)
 			var reserves: int = _front_reserves(w, map, dest, f)
-			var room: int = _column_room(map, dest, froms, int(f["a"]))
+			var room: int = _column_room(map, w.round, dest, froms, int(f["a"]))
 			var refuge: String = refuge_for(w, map, t.owner, froms, dest)
 			var share_now: int = d if Combat.line > 0 else maxi(1, int(round(float(d) * float(f["a"]) / float(maxi(1, tot2)))))
 			var recorded: Array = (ctx["calls"].get(t.owner, {}) as Dictionary).get(f["key"], [])
@@ -998,7 +1002,7 @@ static func _front_reserves(w: Types.World, map: Types.MapDef, dest: String, f: 
 	var t: Transit = f["t"]
 	var froms: PackedStringArray = _froms(t)
 	var n: int = reserves_available(w, t.owner, froms)
-	var room: int = _column_room(map, dest, froms, int(f["a"]))
+	var room: int = _column_room(map, w.round, dest, froms, int(f["a"]))
 	return mini(n, room) if room >= 0 else n
 
 
@@ -1192,8 +1196,8 @@ static func _resolve_surges(w: Types.World, map: Types.MapDef, match_seed: int, 
 		var strength: int = ts.armies - 1
 		if map.rules >= 15 and int(info.get("n", 0)) > 0:
 			strength = mini(strength, int(info["n"])) ## v1.5: the count the surge was ordered with, at most
-		if map.rules >= 17 and MapLib.column_cap(map, surge_to) > 0:
-			strength = mini(strength, MapLib.column_cap(map, surge_to)) ## v1.7: a pass takes a column of six, surge or not
+		if map.rules >= 17 and MapLib.column_cap(map, surge_to, w.round) > 0:
+			strength = mini(strength, MapLib.column_cap(map, surge_to, w.round)) ## v1.7: a pass takes a column of six, surge or not (v2.8: mud too)
 		if joins:
 			## v1.10 the second wave: the first assault already took it, so these men march
 			## in to hold it (they fight whoever else surges there, as its garrison)

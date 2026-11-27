@@ -9,6 +9,7 @@ const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
 const Cards := preload("res://engine/cards.gd")
+const Weather := preload("res://engine/weather.gd")
 
 
 static func validate_sheet(world: Types.World, map: Types.MapDef, sheet: Types.Sheet) -> PackedStringArray:
@@ -70,6 +71,9 @@ static func _validate_regroup(world: Types.World, map: Types.MapDef, sheet: Type
 		return
 	if not Array(MapLib.supply_links(world, map, r.from_id)).has(r.to_id):
 		errors.append("regroup requires adjacent hexes")
+		return
+	if Weather.closed(map, world.round, r.from_id, r.to_id):
+		errors.append("regroup: the storm closes the sea between %s and %s" % [r.from_id, r.to_id])
 		return
 	if r.from_id == r.to_id:
 		errors.append("regroup to self")
@@ -157,8 +161,12 @@ static func _validate_packets(world: Types.World, map: Types.MapDef, sheet: Type
 		if to_ts.owner == sheet.player_id:
 			errors.append("%s cannot attack a friendly hex" % tag)
 			continue
-		## v1.7: only so many can come through a pass at once, however many you have.
-		var col: int = MapLib.column_cap(map, p.to_id)
+		## v2.8: a storm closes the sea crossings touching its region
+		if Weather.closed(map, world.round, p.from_id, p.to_id):
+			errors.append("%s the storm closes the sea between %s and %s" % [tag, p.from_id, p.to_id])
+			continue
+		## v1.7: only so many can come through a pass at once, however many you have (v2.8: or through mud)
+		var col: int = MapLib.column_cap(map, p.to_id, world.round)
 		if col > 0 and p.strength > col:
 			errors.append("%s only %s can storm %s at once" % [tag, col, p.to_id])
 			continue
@@ -167,6 +175,10 @@ static func _validate_packets(world: Types.World, map: Types.MapDef, sheet: Type
 				errors.append("%s surgeTo cannot be from" % tag)
 			elif not MapLib.is_adjacent(map, p.to_id, p.surge_to):
 				errors.append("%s surgeTo must be adjacent to to" % tag)
+			elif Weather.closed(map, world.round, p.to_id, p.surge_to):
+				errors.append("%s the storm closes the sea between %s and %s" % [tag, p.to_id, p.surge_to])
+			elif Weather.no_surge(map, world.round, p.surge_to):
+				errors.append("%s no surge goes into %s in the snow" % [tag, p.surge_to])
 		outgoing[p.from_id] = int(outgoing.get(p.from_id, 0)) + p.strength
 
 	## v1.8: a table may play without surges
@@ -188,6 +200,10 @@ static func _validate_packets(world: Types.World, map: Types.MapDef, sheet: Type
 			errors.append("surge from %s: nothing attacks it" % dest)
 		elif to == str(dest) or not MapLib.is_adjacent(map, str(dest), to):
 			errors.append("surge from %s must go to a neighbouring land" % dest)
+		elif Weather.closed(map, world.round, str(dest), to):
+			errors.append("surge from %s: the storm closes the sea to %s" % [dest, to])
+		elif Weather.no_surge(map, world.round, to):
+			errors.append("surge from %s: no surge goes into %s in the snow" % [dest, to])
 
 	## v1.5 a surge may carry a count: at least one man, and only for a surge that was ordered
 	for dest in sheet.surge_n.keys():

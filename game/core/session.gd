@@ -20,6 +20,7 @@ const Maneuver := preload("res://engine/maneuver.gd")
 const Capitals := preload("res://engine/capitals.gd")
 const Story := preload("res://engine/story.gd")
 const Victory := preload("res://engine/victory.gd")
+const Weather := preload("res://engine/weather.gd")
 const LastRound := preload("res://game/core/last_round.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
 const WarRecords := preload("res://game/core/war_records.gd")
@@ -164,8 +165,12 @@ func _apply_length() -> void:
 	## v1.5 rules: surges clash head-on and carry a count; v1.6: the firing line, fair ties,
 	## and campaign cards with a land on each; v1.7: an even volley is fired again in every
 	## battle actually fought, and a pass holds to its column of six, surges and reserves too
-	map.rules = int(config.get("rules", 24)) ## v2.7: rules 24 (ways to win, a posting's handicap, commanders who hold grudges; a war for domination resolves as rules 23 did)
+	map.rules = int(config.get("rules", 25)) ## v2.8: rules 25 (weather, when the table plays with it; without it a war resolves as rules 24 did)
 	config["rules"] = map.rules
+	## v2.8: the weather (game/core/rules.gd "weather"), read from the match seed and the round
+	map.weather = bool(config.get("weather", false))
+	config["weather"] = map.weather
+	map.weather_seed = match_seed
 	## v2.7: how the war is won (game/core/rules.gd "victory"); every war before v2.7 was for domination
 	map.victory = str(config.get("victory", "domination"))
 	config["victory"] = map.victory
@@ -665,6 +670,8 @@ func add_move(from_id: String, to_id: String, n: int = -1) -> String:
 		return "March between two of your own lands."
 	if not marches_to(from_id, to_id):
 		return "One land at a time: %s does not border %s." % [hex_name(to_id), hex_name(from_id)]
+	if Weather.closed(map, world.round, from_id, to_id):
+		return storm_text(from_id, to_id)
 	var idx: int = move_index(from_id, to_id)
 	var mx: int = can_move_from(from_id, idx)
 	if mx < 1:
@@ -1261,9 +1268,9 @@ func set_capital(id: String) -> String:
 
 
 func max_attack(from_id: String, to_id: String, skip_packet: int = -1) -> int:
-	## max_send, and v1.7: no more than a pass's column may storm it from any one land
+	## max_send, and v1.7: no more than a pass's column may storm it from any one land (v2.8: or through mud)
 	var mx: int = max_send(from_id, skip_packet)
-	var col: int = MapLib.column_cap(map, to_id)
+	var col: int = MapLib.column_cap(map, to_id, world.round)
 	return mini(mx, col) if col > 0 else mx
 
 
@@ -1291,6 +1298,8 @@ func set_attack(from_id: String, to_id: String, strength: int = -1) -> String:
 		return "That land is already yours."
 	if not map.is_adjacent(from_id, to_id):
 		return "%s does not border %s." % [hex_name(to_id), hex_name(from_id)]
+	if Weather.closed(map, world.round, from_id, to_id):
+		return storm_text(from_id, to_id)
 	var idx: int = packet_index(from_id, to_id)
 	var mx: int = max_attack(from_id, to_id, idx)
 	if mx < 1:
@@ -1371,6 +1380,10 @@ func set_surge(i: int, target: String) -> String:
 		return ""
 	if target == p.from_id or not map.is_adjacent(p.to_id, target):
 		return "A surge must go on to a land bordering %s." % hex_name(p.to_id)
+	if Weather.closed(map, world.round, p.to_id, target):
+		return storm_text(p.to_id, target)
+	if Weather.no_surge(map, world.round, target):
+		return "Snow lies on %s: no surge goes into it this round." % hex_name(target)
 	if world.get_territory(target).owner == planner:
 		return "Surge targets an enemy or empty land."
 	p.surge_to = target
@@ -1398,8 +1411,9 @@ func surge_most(dest: String) -> int:
 			total += (raw as Types.Packet).strength
 	var most: int = maxi(1, total - 1)
 	var on: String = str(sheet().surges.get(dest, ""))
-	if on != "" and map.rules >= 17 and MapLib.column_cap(map, on) > 0:
-		most = mini(most, MapLib.column_cap(map, on)) ## v1.7: into a pass, a column of six at most
+	var col: int = MapLib.column_cap(map, on, world.round) if on != "" else 0
+	if on != "" and map.rules >= 17 and col > 0:
+		most = mini(most, col) ## v1.7: into a pass, a column of six at most (v2.8: into mud too)
 	return most
 
 
@@ -1708,6 +1722,8 @@ func load_save() -> bool:
 	map.capitals = bool(config.get("capitals", false)) ## saves from before v1.8 had no capitals
 	map.fortune = bool(config.get("fortune", false)) ## ...and no Fortune
 	map.victory = str(config.get("victory", "domination")) ## saves from before v2.7 were all for domination
+	map.weather = bool(config.get("weather", false)) ## ...and from before v2.8 had no weather
+	map.weather_seed = match_seed
 	_apply_scenario() ## v2.7: a posting's handicap and coalitions (its length was saved as "rounds")
 	_apply_rules(false)
 	Combat.use_rules(map)
@@ -1854,6 +1870,38 @@ func crowns() -> Dictionary:
 	if by != "":
 		claim = {"by": by, "since": (world.players[by] as Types.PlayerState).claim}
 	return {"need": crowns_needed(), "crowns": out, "claim": claim}
+
+
+func weather_on() -> bool:
+	## v2.8: whether this war has weather (game/core/rules.gd "weather")
+	return map != null and Weather.on(map)
+
+
+func weather_now() -> Array:
+	## v2.8: the sky over the round being planned (the regroup after a round's battles marches under the
+	## next one's, as the world is already on it): [{"region", "kind" (storm|mud|snow), "name"}]; [] when
+	## it is clear or the war has no weather
+	return _weather_named(world.round if world != null else 0)
+
+
+func weather_next() -> Array:
+	## v2.8: the forecast for the round after this one, in the same shape (never a surprise)
+	return _weather_named(world.round + 1 if world != null else 0)
+
+
+func _weather_named(round: int) -> Array:
+	var out: Array = []
+	if map == null or round < 1:
+		return out
+	for w in Weather.at(map, round):
+		var region: String = str(w["region"])
+		out.append({"region": region, "kind": str(w["kind"]), "name": str(map.region_names.get(region, region.capitalize()))})
+	return out
+
+
+func storm_text(from_id: String, to_id: String) -> String:
+	## v2.8: why an order across a stormy sea can't be given
+	return "A storm closes the sea between %s and %s this round." % [hex_name(from_id), hex_name(to_id)]
 
 
 func crowns_needed() -> int:

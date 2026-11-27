@@ -33,6 +33,7 @@ const EVENT_SCRAMBLE := "Scramble" ## v1.4: three or more (or two) armies of dif
 const EVENT_ORDER_CHANGED := "OrderChanged" ## v2.7 Secret orders: a commander's sealed order is done, or gives way to new orders
 const EVENT_CLAIMED := "Claimed" ## v2.7: a commander's claim to the war (a Capital war's crowns, a completed order): hold it a round to win
 const EVENT_CLAIM_BROKEN := "ClaimBroken" ## v2.7 ...and his claim is broken: it no longer stands as the next round ends
+const EVENT_WEATHER := "Weather" ## v2.8: the round's weather, the first event of a round when the table plays with weather (engine/weather.gd)
 
 const UNOCCUPIED := ""
 
@@ -101,6 +102,10 @@ class MapDef extends RefCounted:
 	var victory: String = "domination"
 	var income_mod: Dictionary = {} ## v2.7 a posting's handicap: pid -> recruits a round more (or fewer); empty in an ordinary war
 	var pacts: Array = [] ## v2.7 a posting's coalitions: [[pid, pid, ...]] AI seats that leave one another be (engine/ai.gd)
+	## v2.8 (rules 25): the table plays with weather (engine/weather.gd), a pure function of the match seed and
+	## the round; the session copies its match seed here so validation and the AI can read the sky
+	var weather: bool = false
+	var weather_seed: int = 0
 
 	func territory_ids() -> PackedStringArray:
 		var ids: Array = territories.keys()

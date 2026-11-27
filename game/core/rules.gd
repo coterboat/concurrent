@@ -30,21 +30,23 @@ const RULES := [
 		"help": "After the battles, everyone marches troops one land toward the front."},
 	{"id": "cards", "name": "Cards", "choices": [[true, "Capture cards, turn in sets"], [false, "No cards"]],
 		"help": "Capture a land in a round to draw a card; three alike or one of each turn in for fresh troops (on the maps that use cards)."},
+	{"id": "weather", "name": "Weather", "choices": [[false, "Fair skies"], [true, "Storms, mud and snow"]],
+		"help": "Each round one region has weather, shown while you plan, with the next round's forecast. Storm: no crossing by sea touching it. Mud: every border into it holds six, like a pass. Snow (mountains): no surge goes into it."},
 ]
 
 ## v2.7: the two new ways to win are Standard's war with another way to win it (arena tables:
 ## docs/v27/rules.md); every preset before them is a war for points
 const PRESETS := {
 	"standard": {"victory": "domination", "deal": "draft", "capitals": true, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
-		"surges": true, "terrain": true, "maneuvers": true, "cards": true},
+		"surges": true, "terrain": true, "maneuvers": true, "cards": true, "weather": false},
 	"capital_war": {"victory": "capitals", "deal": "draft", "capitals": true, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
-		"surges": true, "terrain": true, "maneuvers": true, "cards": true},
+		"surges": true, "terrain": true, "maneuvers": true, "cards": true, "weather": false},
 	"secret_orders": {"victory": "orders", "deal": "draft", "capitals": true, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
-		"surges": true, "terrain": true, "maneuvers": true, "cards": true},
+		"surges": true, "terrain": true, "maneuvers": true, "cards": true, "weather": false},
 	"recruit": {"victory": "domination", "deal": "random", "capitals": false, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
-		"surges": false, "terrain": false, "maneuvers": true, "cards": true},
+		"surges": false, "terrain": false, "maneuvers": true, "cards": true, "weather": false},
 	"classic": {"victory": "domination", "deal": "random", "capitals": false, "fortune": false, "levee": 0, "firing_line": false, "battle": "volleys",
-		"surges": true, "terrain": false, "maneuvers": true, "cards": true},
+		"surges": true, "terrain": false, "maneuvers": true, "cards": true, "weather": false},
 }
 const PRESET_ORDER := ["standard", "capital_war", "secret_orders", "recruit", "classic"]
 const PRESET_NAMES := {
@@ -75,12 +77,22 @@ static func preset_of(values: Dictionary) -> String:
 		var same := true
 		for k in pv.keys():
 			## (rules kept from before v2.7 have no way to win: they were all for points)
-			if values.get(k, "domination" if k == "victory" else null) != pv[k]:
+			if values.get(k, _unset(k)) != pv[k]:
 				same = false
 				break
 		if same:
 			return p
 	return "custom"
+
+
+static func _unset(k: String) -> Variant:
+	## what a rule was before it existed: wars for points (v2.7), fair skies (v2.8)
+	match k:
+		"victory":
+			return "domination"
+		"weather":
+			return false
+	return null
 
 
 static func label(id: String, value) -> String:
@@ -115,4 +127,6 @@ static func summary(values: Dictionary) -> String:
 		bits.append("no regroup")
 	if not values.get("cards", true):
 		bits.append("no cards")
+	if values.get("weather", false):
+		bits.append("weather")
 	return " · ".join(bits)

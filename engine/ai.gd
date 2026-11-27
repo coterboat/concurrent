@@ -19,6 +19,7 @@ const Combat := preload("res://engine/combat.gd")
 const Cards := preload("res://engine/cards.gd")
 const Setup := preload("res://engine/setup.gd")
 const Victory := preload("res://engine/victory.gd")
+const Weather := preload("res://engine/weather.gd") ## v2.8: the AI never orders what the weather forbids
 
 ## Personality knobs.
 ##   p_win      capture chance it wants before committing
@@ -583,16 +584,17 @@ class Planner extends RefCounted:
 		if threat_cache.has(t):
 			return threat_cache[t]
 		var by_owner := {}
+		var col: int = MapLib.column_cap(map, t, w.round) ## v1.7: our pass lets in six a road (v2.8: and mud)
 		for n in MapLib.neighbors(map, t):
 			var o: String = owner_of(n)
-			if not is_foe(o):
+			if not is_foe(o) or Weather.closed(map, w.round, n, t): ## v2.8: nobody crosses a stormy sea
 				continue
 			var ns: Types.TerritoryState = w.get_territory(n)
 			var send: int = Income.max_send(ns)
 			var extra: int = mini(Income.cap_of(w, map, n), int(incomes.get(o, 3)))
 			var punch: int = send + extra
-			if MapLib.column_cap(map, t) > 0:
-				punch = mini(punch, MapLib.column_cap(map, t)) ## v1.7: our pass lets in six a road
+			if col > 0:
+				punch = mini(punch, col)
 			by_owner[o] = float(by_owner.get(o, 0.0)) + float(punch)
 		var best := 0.0
 		for o in by_owner.keys():
@@ -639,7 +641,7 @@ class Planner extends RefCounted:
 			if n_send < 2 or int(dist.get(t, 99)) == 0:
 				continue
 			for n in MapLib.neighbors(map, t):
-				if owner_of(n) != pid:
+				if owner_of(n) != pid or Weather.closed(map, w.round, t, n):
 					continue
 				if int(dist.get(n, 99)) >= int(dist.get(t, 99)):
 					continue
@@ -661,7 +663,7 @@ class Planner extends RefCounted:
 					worst = t
 			if worst != "":
 				for n in MapLib.neighbors(map, worst):
-					if owner_of(n) != pid:
+					if owner_of(n) != pid or Weather.closed(map, w.round, n, worst):
 						continue
 					var ns: Types.TerritoryState = w.get_territory(n)
 					var spare: int = int(float(Income.max_send(ns)) - threat(n) * 0.8)
@@ -812,7 +814,7 @@ class Planner extends RefCounted:
 		var allies: Array = prof.get("allies", [])
 		for t in mine():
 			for n in MapLib.neighbors(map, t):
-				if owner_of(n) != pid and not targeted.has(n) and not allies.has(owner_of(n)):
+				if owner_of(n) != pid and not targeted.has(n) and not allies.has(owner_of(n)) and not Weather.closed(map, w.round, t, n):
 					out[n] = true
 		var keys: Array = out.keys()
 		keys.sort()
@@ -826,7 +828,7 @@ class Planner extends RefCounted:
 		## Sources and what they can offer: spare men first, then fresh placements, then reserves.
 		var srcs: Array = []
 		for s in MapLib.neighbors(map, e):
-			if owner_of(s) == pid:
+			if owner_of(s) == pid and not Weather.closed(map, w.round, s, e):
 				srcs.append(s)
 		if srcs.is_empty():
 			return {}
@@ -868,8 +870,8 @@ class Planner extends RefCounted:
 			need = _needed(d_eff, p_want, fort)
 		elif es.owner == Types.UNOCCUPIED:
 			need = 2 ## someone else may walk in too
-		## v1.7: a pass takes no more than its column from any one land
-		var col: int = MapLib.column_cap(map, e)
+		## v1.7: a pass takes no more than its column from any one land (v2.8: so does mud)
+		var col: int = MapLib.column_cap(map, e, w.round)
 		var total := 0
 		var per := {}
 		for o in offers:
@@ -972,10 +974,13 @@ class Planner extends RefCounted:
 			for n in MapLib.neighbors(map, e):
 				if owner_of(n) == pid or targeted.has(n) or from_set.has(n):
 					continue
+				if Weather.closed(map, w.round, e, n) or Weather.no_surge(map, w.round, n):
+					continue ## v2.8: no surge across a stormy sea, nor into the snow
 				var d: int = w.get_territory(n).held() + enemy_add(n)
 				var push: int = left - 1
-				if MapLib.column_cap(map, n) > 0:
-					push = mini(push, MapLib.column_cap(map, n)) ## a surge into a pass is a column of six too
+				var ncol: int = MapLib.column_cap(map, n, w.round)
+				if ncol > 0:
+					push = mini(push, ncol) ## a surge into a pass is a column of six too (v2.8: into mud)
 				var p: float = 1.0 if d == 0 else Combat.capture_rate(push, d, map.battle, MapLib.defender_bonus(w, map, n))
 				if p < 0.62:
 					continue
@@ -1289,8 +1294,10 @@ static func staged(world: Types.World, map: Types.MapDef, pid: String, spec: Dic
 		var tt: Types.TerritoryState = w.get_territory(to)
 		if fs == null or tt == null or fs.owner != pid or tt.owner == pid or from == to or not map.is_adjacent(from, to):
 			continue
+		if Weather.closed(map, w.round, from, to):
+			continue ## v2.8: a staged order the storm forbids is dropped
 		var can: int = Income.max_send(fs) - int(sent.get(from, 0))
-		var col: int = MapLib.column_cap(map, to)
+		var col: int = MapLib.column_cap(map, to, w.round)
 		if col > 0:
 			can = mini(can, col)
 		var n2: int = int(a.get("n", 0))
@@ -1303,7 +1310,7 @@ static func staged(world: Types.World, map: Types.MapDef, pid: String, spec: Dic
 		p.strength = n2
 		p.stance = str(a.get("stance", prof.get("stance", "judgment")))
 		var on: String = str(a.get("surge", ""))
-		if on != "" and map.surges and on != from and map.is_adjacent(to, on):
+		if on != "" and map.surges and on != from and map.is_adjacent(to, on) and not Weather.closed(map, w.round, to, on) and not Weather.no_surge(map, w.round, on):
 			p.surge_to = on
 			sheet.surges[to] = on
 		sent[from] = int(sent.get(from, 0)) + n2
