@@ -726,8 +726,8 @@ func _fits() -> void:
 						why.append("its %s cut" % k)
 			if not why.is_empty():
 				spilt.append("%s: %s" % [cw._mapdefs[path].display_name, ", ".join(why)])
-		p.ok(SetupScreen.MAPS.size() == 7 and SetupScreen.MAPS[1] == "res://maps/alps23.json" and alps != null and alps.get_index() == 1 and spilt.is_empty(),
-			"%s: seven maps, Breckenridge and Vail second, every card holding its words, the names %s (%s)" % [tag, "across the top" if cw.cards_narrow else "beside the pictures", "; ".join(spilt) if not spilt.is_empty() else "all whole"])
+		p.ok(SetupScreen.MAPS.size() >= 7 and SetupScreen.MAPS[1] == "res://maps/alps23.json" and alps != null and alps.get_index() == 1 and spilt.is_empty(),
+			"%s: seven maps or more, Breckenridge and Vail second, every card holding its words, the names %s (%s)" % [tag, "across the top" if cw.cards_narrow else "beside the pictures", "; ".join(spilt) if not spilt.is_empty() else "all whole"])
 		await _snap("v27s_%s_setup_maps" % tag)
 		alps.pressed.emit()
 		await p.frames(2)

@@ -64,11 +64,17 @@ var _column: VBoxContainer ## the commanders' and options' column
 var _options_head: Label
 
 var _map_cards := {}
+## v2.8: the maps this screen offers, MAPS unless a probe adds one before the screen is built (an eighth card,
+## against a stand-in of its own: `maps.append(path)` and `_mapdefs[path] = def`)
+var maps: Array = MAPS.duplicate()
 ## v2.7 (the gate's pre-walk: at Large text every map's name ran past its card, "BRECKENRII"): a card's parts,
 ## so a list too narrow for a name beside the full-size picture can lay all seven out the other way (_fit_cards)
 var _card_parts := {} ## path: {"outer", "h", "thumb", "txt", "name", "facts", "blurb"}
 var _map_list: VBoxContainer
 var cards_narrow := false ## (for the probes) the names across the top of their cards
+var name_px := 26 ## (for the probes) the size the names are drawn at: NAME_PX, less only where one wouldn't fit
+const NAME_PX := 26
+const NAME_LEAST := 18 ## (v2.8: a name too long for its card even across its top goes smaller, every name alike)
 const THUMB := Vector2(208, 130)
 const THUMB_NARROW := Vector2(140, 88)
 const THUMB_LEAST := 176.0 ## (beside the words, the picture gives up a little width before a facts line breaks)
@@ -83,8 +89,9 @@ var _mapdefs := {}
 
 
 func _ready() -> void:
-	for p in MAPS:
-		_mapdefs[p] = Types.MapDef.from_file(p)
+	for p in maps:
+		if not _mapdefs.has(p):
+			_mapdefs[p] = Types.MapDef.from_file(p)
 	_load_last()
 	var bg := TextureRect.new()
 	bg.texture = Style.tex("res://assets/tex/wood.webp")
@@ -135,7 +142,7 @@ func _ready() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 12)
 	scroll.add_child(list)
-	for p in MAPS:
+	for p in maps:
 		var card := _map_card(p)
 		list.add_child(card)
 	_map_list = list
@@ -240,7 +247,7 @@ func _fit_column() -> void:
 func _load_last() -> void:
 	var last: Dictionary = Settings.get_value("last_setup", {})
 	map_path = str(last.get("map", map_path))
-	if not MAPS.has(map_path):
+	if not maps.has(map_path):
 		map_path = "res://maps/known24.json"
 	length = str(last.get("length", "standard"))
 	timer = int(last.get("timer", 0))
@@ -365,6 +372,8 @@ func _fit_cards() -> void:
 	## picture goes a little smaller beside the facts and the blurb. All seven alike, so the list reads as one
 	## (beside the words, the picture gives up a few px, to 176 wide, so the longest facts line stays on one line:
 	## at 1440 "26 lands · 6 regions · 3–5 players · 10 rounds · cards" wants 4 px more than 208 leaves)
+	## (v2.8, eight maps: a name longer than the card is wide, even across its top, has every name drawn smaller,
+	## 18 at the least, so each stays whole on one line)
 	if _map_list == null or _card_parts.is_empty():
 		return
 	var inner: float = _map_list.size.x - 2.0 * CARD_PAD
@@ -373,7 +382,7 @@ func _fit_cards() -> void:
 	for path in _card_parts:
 		var nl: Label = _card_parts[path]["name"]
 		var fl: Label = _card_parts[path]["facts"]
-		name_w = maxf(name_w, text_width(nl, nl.text))
+		name_w = maxf(name_w, text_width_at(nl, nl.text, NAME_PX))
 		facts_w = maxf(facts_w, text_width(fl, fl.text))
 	var narrow: bool = inner - CARD_GAP - THUMB_LEAST < name_w
 	var thumb := THUMB_NARROW
@@ -381,9 +390,15 @@ func _fit_cards() -> void:
 		var w: float = clampf(floorf(inner - CARD_GAP - maxf(name_w, facts_w) - 2.0), THUMB_LEAST, THUMB.x)
 		thumb = Vector2(w, roundf(w * THUMB.y / THUMB.x))
 	cards_narrow = narrow
+	var px: int = NAME_PX
+	if narrow and name_w > inner - 2.0:
+		px = maxi(NAME_LEAST, floori(float(NAME_PX) * (inner - 2.0) / name_w))
+	name_px = px
 	for path in _card_parts:
 		var part: Dictionary = _card_parts[path]
 		var nl: Label = part["name"]
+		if nl.get_theme_font_size("font_size") != px:
+			nl.add_theme_font_size_override("font_size", px)
 		var home: Control = part["outer"] if narrow else part["txt"]
 		if nl.get_parent() != home:
 			nl.reparent(home, false)
@@ -399,7 +414,12 @@ func _card_height(b: Button, outer: Control) -> void:
 
 static func text_width(l: Label, words: String) -> float:
 	## how wide `words` stand on one line in this label's own font and size
-	return l.get_theme_font("font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	return text_width_at(l, words, l.get_theme_font_size("font_size"))
+
+
+static func text_width_at(l: Label, words: String, px: int) -> float:
+	## how wide `words` would stand on one line in this label's font, at `px`
+	return l.get_theme_font("font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 
 
 func card_words(path: String) -> Dictionary:
