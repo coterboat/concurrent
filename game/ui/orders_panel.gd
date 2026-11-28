@@ -10,6 +10,7 @@ const Session := preload("res://game/core/session.gd")
 ## v2.7 (the gate's pre-walk): the odds word from the number the player is shown, as the order card says it
 ## ("lock", and "toss-up" beside 70%, were Combat.odds_word's bands, made for the AI)
 const OddsSaid := preload("res://game/ui/odds_said.gd")
+const WeatherFacts := preload("res://game/ui/weather_facts.gd") ## v2.8: the weather's reason on the Attack chip
 
 var session: Node
 var gs: Control ## game screen: selection + surge picking
@@ -322,6 +323,7 @@ func _attack_row(from_id: String, to_id: String, from_enemy_view: bool) -> Contr
 			b.tooltip_text = "With all %d who can march: %s (%d%%) against %d now" % [mx, said, OddsSaid.pct(float(o["p"])), d["now"]]
 		else:
 			b.tooltip_text = session._cannot_send(from_id)
+		WeatherFacts.dress_attack(session, b, from_id, to_id, mx) ## v2.8: "Storm: no crossing", or mud's cap first
 		row.add_child(b)
 	return row
 

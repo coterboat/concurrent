@@ -268,6 +268,8 @@ func _say() -> void:
 		_hold.text = hold
 	_hold.disabled = s.phase == Session.Phase.RECAP and s.winner != ""
 	var below: float = gs.objective.bottom() if gs.get("objective") != null else 0.0
+	if gs.get("forecast") != null:
+		below = maxf(below, gs.forecast.bottom()) ## v2.8: and under the weather
 	_plate.position.y = maxf(TOP + 14.0, below + 8.0) ## (under the crowns, in a Capital war)
 	if _plate.get_index() != gs.get_child_count() - 1 and gs._modal == null:
 		gs.move_child(_plate, gs.get_child_count() - 1) ## (over the round's report, which takes the whole screen)

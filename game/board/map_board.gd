@@ -11,6 +11,7 @@ const MapArt := preload("res://game/board/map_art.gd")
 const LastRound := preload("res://game/core/last_round.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
 const TokenMesh := preload("res://game/board/token_mesh.gd")
+const WeatherMarks := preload("res://game/board/weather_marks.gd") ## v2.8 (the war lane): the region wearing its weather
 
 signal territory_clicked(id: String, button: int)
 signal territory_hovered(id: String)
@@ -80,6 +81,9 @@ var show_ceiling := false
 ## v2.7 (first): which marks show while planning (board_marks.gd): {threat: {land: true} or null for all,
 ## ceiling: "border" (an enemy land beside yours, and the one pointed at) | "hover" (only that one) | "none"}
 var marks := {}
+var weather := {} ## v2.8: land -> "storm" | "mud" | "snow", this round's (weather_plate.gd sets it); empty: no weather
+var weather_closed: Array = [] ## v2.8: the sea lanes the storm closes this round, [a, b]
+var drawn_weather: Dictionary = {} ## v2.8: what the weather drew this frame (the probe reads it)
 var drawn_threats: Dictionary = {} ## v2.7: land -> the sword plate's number this frame (the probe reads it)
 var drawn_home_face: Dictionary = {} ## v2.7: lands whose men all stay home, the shield on the token's face (the probe reads it)
 var ceiling_mult := 1 ## deployment folds two capped passes into one
@@ -225,6 +229,8 @@ func refresh() -> void:
 			flags |= 8
 		if owner == Types.UNOCCUPIED:
 			flags |= 16
+		if not weather.is_empty():
+			flags |= WeatherMarks.flag(str(weather.get(id, ""))) ## v2.8
 		_state_img.set_pixel(i, 0, Color(col.r, col.g, col.b, float(flags) / 255.0))
 		var region: String = map.get_territory(id).region
 		_state_img.set_pixel(i, 1, _region_tint(region))
@@ -758,6 +764,8 @@ func _process(delta: float) -> void:
 			_mat.set_shader_parameter("daylight", Vector3(_day.r, _day.g, _day.b))
 	if not smoke.is_empty():
 		live = true
+	if not weather.is_empty() and WeatherMarks.live(self):
+		live = true ## v2.8: the rain and the snow fall
 	if live:
 		overlay.queue_redraw()
 
@@ -871,6 +879,7 @@ func _draw_overlay() -> void:
 	_draw_lanes(ci)
 	if show_region_labels:
 		_draw_region_labels(ci)
+	WeatherMarks.draw(self, ci) ## v2.8: the region's weather, the crossings it closes
 	if plain:
 		return
 	_surges_drawn = {}
@@ -1562,6 +1571,8 @@ func _draw_lanes(ci: CanvasItem) -> void:
 	for l in art.lanes:
 		if map != null and not map.lane_live(str(l["a"]), str(l["b"])):
 			continue ## v1.12: a lane a map amendment added shows only under the rules that added it
+		if not weather_closed.is_empty() and WeatherMarks.is_closed(self, str(l["a"]), str(l["b"])):
+			continue ## v2.8: drawn closed (weather_marks.gd)
 		var a: Vector2 = map_to_screen(l["pa"])
 		var b: Vector2 = map_to_screen(l["pb"])
 		var d: Vector2 = b - a

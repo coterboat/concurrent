@@ -1,7 +1,7 @@
 ## v1.13: what the planning map says that the engine already knows. Pure functions of a world
 ## (no Node, no UI, no RNG): the board draws them, the land tooltip words them, the tests pin them.
 ## Display only; nothing here changes an outcome.
-##   threats: how much could land on each of your lands next round, and from whom
+##   threats: how much could land on each of your lands next round, and from whom (v2.8: under the round's weather)
 ##   hinges:  your lands that hold the road home for others (supply maps)
 ##   shares:  who holds how much of each region
 ##   ways_in: how many crossings lead into a region, and where
@@ -10,6 +10,7 @@ extends RefCounted
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
+const Weather := preload("res://engine/weather.gd")
 
 
 static func threats(w: Types.World, map: Types.MapDef, pid: String) -> Dictionary:
@@ -36,14 +37,22 @@ static func threat_on(w: Types.World, map: Types.MapDef, pid: String, t: String,
 	## {owner, max, from}: the biggest single-owner punch that could land on t, everyone who can
 	## march from their bordering lands plus what they could place there ({} when nobody borders it).
 	## v2.7: `but` leaves neighbours out (the lands t itself is marching on: walk_ins)
+	## v2.8 (the war lane): under the round's weather, nothing comes over a crossing the storm closes, and through mud
+	## no more than its column from each land (with the rule off, as before)
 	var by_owner := {}
 	var from := {}
+	var wx: bool = Weather.on(map)
 	for n in MapLib.neighbors(map, t):
 		var ns: Types.TerritoryState = w.get_territory(n)
 		var o: String = ns.owner
 		if o == pid or o == Types.UNOCCUPIED or o == Income.NEUTRAL_ID or but.has(n):
 			continue
+		if wx and Weather.closed(map, w.round, n, t):
+			continue
 		var punch: int = Income.max_send(ns) + mini(Income.cap_of(w, map, n), Income.income_of(w, map, o))
+		var col: int = Weather.cap(map, w.round, n, t) if wx else 0
+		if col > 0:
+			punch = mini(punch, col)
 		by_owner[o] = int(by_owner.get(o, 0)) + punch
 		if not from.has(o) or punch > int(from[o][1]):
 			from[o] = [n, punch]

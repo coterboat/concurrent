@@ -8,6 +8,7 @@ const MapLib := preload("res://engine/map.gd")
 const Combat := preload("res://engine/combat.gd")
 const Session := preload("res://game/core/session.gd")
 const OddsSaid := preload("res://game/ui/odds_said.gd")
+const WeatherFacts := preload("res://game/ui/weather_facts.gd") ## v2.8 (the war lane): the weather's reason on the Attack chip
 
 var session: Node
 var gs: Control
@@ -251,6 +252,7 @@ func _strike_row(from_id: String, to_id: String, from_view: bool) -> Control:
 	else:
 		b.disabled = true
 		b.tooltip_text = s._cannot_send(from_id)
+	WeatherFacts.dress_attack(s, b, from_id, to_id, mx) ## v2.8: "Storm: no crossing", or mud's cap first in the tooltip
 	row.add_child(b)
 	return row
 

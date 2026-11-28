@@ -35,6 +35,7 @@ const LandBoard := preload("res://game/world3d/land_board.gd")
 const WarWatch := preload("res://game/ui/war_watch.gd") ## v2.7 (the war lane): a beaten commander's way on
 const SealWarning := preload("res://game/ui/seal_warning.gd") ## v2.7: the walk-in, said once before the seal
 const ObjectivePlate := preload("res://game/ui/objective_plate.gd") ## v2.7: your sealed order, or the crowns
+const WeatherPlate := preload("res://game/ui/weather_plate.gd") ## v2.8 (the war lane): the forecast, and the region wearing it
 const Tutorial := preload("res://game/core/tutorial.gd") ## v2.7 (first): the designed war's guard at the seal and its regroup words
 const BoardMarks := preload("res://game/board/board_marks.gd") ## v2.7 (first): which marks a land wears
 
@@ -63,6 +64,7 @@ var game_over: Control
 var cutscene: Control ## v1.9: the war's big moments on film
 var watch: Node ## v2.7: watch on at speed, see how it ends, or a new war (war_watch.gd)
 var objective: Node ## v2.7: the war's own way to win on the table (objective_plate.gd)
+var forecast: Node ## v2.8: the weather on the table, and on the map (weather_plate.gd)
 var _films_seen := {} ## each film plays once a war
 var land_card: PanelContainer
 var order_card: PanelContainer
@@ -232,6 +234,9 @@ func _ready() -> void:
 	objective = ObjectivePlate.new()
 	add_child(objective)
 	objective.attach(self)
+	forecast = WeatherPlate.new()
+	add_child(forecast)
+	forecast.attach(self)
 	session.changed.connect(_refresh)
 	session.phase_changed.connect(_on_phase)
 	Audio.ambience(true)
@@ -454,7 +459,7 @@ func _on_phase(ph: int) -> void:
 					_say_once("final", "alarm")
 				elif session.world.round == 1 and not bool(session.config.get("tutorial", false)):
 					_say_once("reinforce")
-				elif not talk.planning(): ## v2.7: down to our last lands, the advisor says that first
+				elif not talk.planning() and not talk.forecast(): ## v2.7: down to our last lands, the advisor says that first; v2.8: then next round's weather, where it touches us (the voices lane's table_talk.forecast)
 					_standing_remark()
 		Session.Phase.PASS:
 			_show_pass()

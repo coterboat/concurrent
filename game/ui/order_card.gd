@@ -11,6 +11,7 @@ const Combat := preload("res://engine/combat.gd")
 const MapLib := preload("res://engine/map.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
 const OddsSaid := preload("res://game/ui/odds_said.gd")
+const WeatherFacts := preload("res://game/ui/weather_facts.gd") ## v2.8 (the war lane): the mud says itself, not "a pass"
 
 var session: Node
 var gs: Control
@@ -109,6 +110,8 @@ func _rebuild_surge() -> void:
 	var into_pass: bool = s.map.rules >= 17 and MapLib.column_cap(s.map, to_id) > 0
 	if n0 > 0:
 		_box.add_child(Style.label("Up to %d push on (fewer if the battle costs more); the rest hold %s." % [shown, s.hex_name(from_id)], 14, Style.PARCH))
+	elif WeatherFacts.surge_line(s, from_id, to_id) != "":
+		_box.add_child(Style.label(WeatherFacts.surge_line(s, from_id, to_id), 14, Style.PARCH)) ## v2.8: mud holds the surge's column too
 	elif into_pass:
 		_box.add_child(Style.label("%s is a pass: no more than %d push on; the rest hold %s." % [s.hex_name(to_id), MapLib.column_cap(s.map, to_id), s.hex_name(from_id)], 14, Style.PARCH))
 	else:
@@ -266,7 +269,8 @@ func rebuild() -> void:
 		_danger_line.custom_minimum_size = Vector2(300, 0)
 		_box.add_child(_danger_line)
 	if s.max_attack(from_id, to_id, idx) < s.max_send(from_id, idx):
-		var pl := Style.label("A pass: no more than %d may storm it from %s. Attack from another land too to bring more." % [s.max_attack(from_id, to_id, idx), s.hex_name(from_id)], 15, Style.GOLD.darkened(0.1), "italic")
+		var mud: String = WeatherFacts.cap_line(s, from_id, to_id, s.max_attack(from_id, to_id, idx)) ## v2.8
+		var pl := Style.label(mud if mud != "" else "A pass: no more than %d may storm it from %s. Attack from another land too to bring more." % [s.max_attack(from_id, to_id, idx), s.hex_name(from_id)], 15, WeatherFacts.colour("mud") if mud != "" else Style.GOLD.darkened(0.1), "italic")
 		pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		pl.custom_minimum_size = Vector2(300, 0)
 		_box.add_child(pl)

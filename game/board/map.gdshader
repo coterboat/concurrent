@@ -24,10 +24,27 @@ const int F_DIM = 2;
 const int F_BATTLE = 4;
 const int F_OWNED = 8;
 const int F_EMPTY = 16;
+const int F_WEATHER = 96; // v2.8: 32 storm, 64 mud, 96 snow (weathered)
 
 vec3 desat(vec3 c, float k) {
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
 	return mix(c, vec3(l), k);
+}
+
+// v2.8 (the war lane, game/board/weather_marks.gd): a land wears its region's weather, from bits 5 and 6 of its
+// flags: 32 storm (slate, and rain sweeping over it), 64 mud (churned brown), 96 snow (white). 0: as before.
+vec3 weathered(vec3 c, int flags, vec2 p) {
+	int wk = (flags & F_WEATHER) / 32;
+	if (wk == 1) {
+		c = desat(c, 0.45) * vec3(0.62, 0.68, 0.82);
+		float rain = smoothstep(0.93, 1.0, fract((p.x * 0.3 + p.y) / 23.0 - TIME * 1.6));
+		c = mix(c, vec3(0.78, 0.84, 0.95), rain * 0.18);
+	} else if (wk == 2) {
+		c = mix(desat(c, 0.3), vec3(0.42, 0.3, 0.18), 0.42);
+	} else if (wk == 3) {
+		c = mix(c, vec3(0.94, 0.96, 1.0), 0.52);
+	}
+	return c;
 }
 
 void fragment() {
@@ -90,6 +107,7 @@ void fragment() {
 	land = mix(land, region_tint * 1.1, rglow * (view_mode == 1 ? 0.25 : 0.45));
 	bool hovered = id == hover_id;
 	bool selected = id == select_id;
+	land = weathered(land, flags, mp); // v2.8
 	if ((flags & F_DIM) != 0) {
 		land = desat(land, 0.65) * 0.72;
 	}
