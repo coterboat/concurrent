@@ -192,24 +192,42 @@ the posting's point, and no brain on the bench plays that way. They are judgment
 | `game/ui/tour_road.gd` | the sheet for either leg (`leg`, `road_prog`, `SPOTS2`, the far frontier, the station's own number) |
 | `game/ui/tour_screen.gd` | the tab and `show_leg`; the screen reads the shown leg's progress, opens on the far sheet when its war was there, the words for a sealed leg, `leg2_opened` and `leg2_done`; "weather" in a posting's facts |
 | `tests/test_v28t.gd`, `tools/shots/v28t.gd`, `docs/v28/tour.md` | slice 2's facts and notes |
+| `tools/ludo/v28t_content.py` | new: the far briefings' batch (made by the voices lane for this lane) |
 
 **For testing only, not this lane's:** v28's weather files (`engine/*`, `rules.gd`, `session.gd`, `setup_screen.gd`,
 `view_events.gd`, `test_v27`, `test_v28`, `arena.gd`, `v27s`, `v28s`, `docs/v28/rules.md` and `shell.md`) and the map
-lane's `maps/globe47.json` and `maps/art/globe47_*`. They are copied into this worktree so the leg is tested on the
+lane's Globe from v28 be0f139 (`maps/`, `tools/mapgen`, `game/board`, `game/world3d`). They are copied into this worktree so the leg is tested on the
 engine and the map it will ship with.
 
-### The record lane (the seam)
+### The record lane (the seam), agreed 11-27 at about 19:40
 
-Asked 11-27 at 18:55: should the far postings' medals feed the career?
-- Proposal: each one earns merit at MERIT_ROAD's rates beside the Road's, plus one honour for the whole leg won,
-  with nothing about the baton or the last rank changing.
-- No answer by handover. As it stands, the career reads `Tour.progress()`, the Road's ten, so **the far postings feed
-  nothing in the career tonight**. The record lane can add it later by reading `Tour.leg2_progress()` (the same shape
-  as `progress()`) and `Tour.leg2_done()`.
+- **Merit.** `Career.road()` adds the Far Postings' medals at MERIT_ROAD's rates (each posting at its best, read
+  from `Tour.leg2_progress()`) to the Road's merit, so the rank counts them. "done" and "postings" stay the Road's
+  ten, so "(n of 10 postings)" doesn't move.
+- **A decoration, "The Far Postings",** for every one of them won. It is earned at the war's end when
+  `Tour.leg2_done(Tour.leg2_progress())` turns true. It is worth 2 merit like any decoration, sits in the case and
+  is pinned on the ending.
+- **The last rank** still asks for the Road's end: `finished` is `Tour.baton(Tour.progress())`, the first ten.
+- **The tutorial.** Nothing is needed from the record lane: its config carries no `config["tour"]`, the ending's
+  gate lets it through, and `Tour.posting_of(config)` names it First Command.
+- **The contract the record lane builds on:** `leg2_progress()`, the same shape as `progress()`, and
+  `leg2_done(prog2)`. A name or shape change needs telling them first.
 
 ### Open
 
-- The five far briefings have no voice yet. The words stand alone, as the Road's did until its batch. A batch for
-  them (`tools/ludo/v27t_content.py`'s way, in the advisor's ElevenLabs voice) is a follow-up. The Road's own nine
-  picks still wait on Alex's line in this session.
+- **The five far briefings are voiced into a review batch**, `review/v28t_far_briefings`.
+  - The voices lane made it for this lane with `tools/ludo/v28t_content.py`, which is `v27t_content.py` limited to
+    LEG2 plus a `SPEAK` map for direction: "..." before the verdict in the Quarrel and the Long Retreat, the words on
+    screen unchanged.
+  - Three takes each in the advisor's ElevenLabs clone, loudness-matched: 15 takes, about $0.21.
+  - Nothing is installed and no verdict is given. As for the Road's own nine, the install waits on Alex's word.
+  - The voices lane's picks, as advice in the chips: quarrel t3, treaty t1, crown_retaken t1, long_retreat t2 (t3
+    falls further; listen to both), ocean_road t3.
+  - The voices lane's read against PROMPTING.md: no word needs changing. Two optional changes, both kept as they
+    are so the takes match the screen:
+    - the Treaty's verbless "Not one of his lands" could read "We take not one of his lands";
+    - "every ocean a door" was heard as "adore" in 2 of 3 takes, but take 3 is clean.
+  - The batch sits in this worktree's `review/` (gitignored), beside `v27t_briefings`. Copy both to whichever
+    checkout Alex reviews in.
+- The Road's own nine briefing picks (v2.7) still wait on Alex's line in this session.
 - The Ocean Road appears once the Globe is in the build. Weather is already in.
