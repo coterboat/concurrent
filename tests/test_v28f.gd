@@ -92,3 +92,6 @@ func _picture_only(report: Callable) -> void:
 	var feel: String = FileAccess.get_file_as_string("res://game/ui/battle_feel.gd")
 	report.call(feel.count("randf(") == feel.count("_rng.randf(") and feel.count("randf_range(") == feel.count("_rng.randf_range(") and feel.find("randi(") < 0,
 		"its shake and smoke throw their own dice, never the game's randf()")
+	## and it waits on nothing: no await, no hold on the battle's state, so a battle is as long with it as without
+	report.call(feel.find("await") < 0 and feel.find("_state") < 0 and feel.find("_auto_t") < 0,
+		"the feel waits on nothing: no await, and it never touches the battle's state or its clock")

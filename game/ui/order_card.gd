@@ -350,15 +350,16 @@ func rebuild() -> void:
 		pick.custom_minimum_size = Vector2(0, Style.CHIP_H)
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cur: String = p.stance if p.stance != "" else Combat.STANCE_HOLD
-		for i in Combat.STANCES.size():
-			var st: String = Combat.STANCES[i]
+		var stances: Array = Combat.stances_for(s.map) ## v2.8: and the Charge, where the table plays it
+		for i in stances.size():
+			var st: String = stances[i]
 			pick.add_item(Combat.stance_name(st), i)
 			pick.set_item_tooltip(i, Combat.stance_help(st))
 			if st == cur:
 				pick.select(i)
 		pick.tooltip_text = "What your officers do when you aren't watching the battle.\n" + Combat.stance_help(cur)
 		pick.item_selected.connect(func(i: int):
-			s.set_stance(idx, Combat.STANCES[i])
+			s.set_stance(idx, stances[i])
 			Audio.sfx("click", -6.0))
 		st_row.add_child(pick)
 		_box.add_child(st_row)

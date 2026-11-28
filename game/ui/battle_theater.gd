@@ -98,6 +98,10 @@ var _odds: Label
 var _btn_reserves: Button
 var _btn_fall: Button
 var _btn_fortune: Button ## v1.8: throw that exchange again
+var _btn_charge: Button ## v2.8 (rules 25, the table's "charge"): one throw settles the rest
+var charges := 0 ## v2.8: charges played on this field (probes read it)
+var _offered_in := "" ## v2.8: the war the advisor has offered the Charge in (once a war)
+const RUN_IN := 1.3 ## v2.8: a charge's run-in: the drum rolls up, the line goes in, the throw comes at its peak
 var _call_plate: PanelContainer
 var _hint: Label
 var view: RefCounted ## v1.9: the world the map shows as these fights begin (Fortune's counts)
@@ -290,6 +294,10 @@ func _ready() -> void:
 	_btn_fall = Style.chip("↩ Fall back", func(): _answer(Combat.CALL_FALL_BACK), Style.PARCH, 19)
 	_btn_fall.custom_minimum_size = Vector2(250, 48)
 	_calls.add_child(_btn_fall)
+	_btn_charge = Style.chip("⚔ Charge", func(): _answer(Combat.CALL_CHARGE), Style.CRIMSON.lightened(0.45), 19)
+	_btn_charge.custom_minimum_size = Vector2(230, 48)
+	_btn_charge.visible = false
+	_calls.add_child(_btn_charge)
 	_btn_fortune = Style.chip("✦ Fortune", func(): _answer(Combat.CALL_FORTUNE), Style.GOLD.lightened(0.2), 19)
 	_btn_fortune.custom_minimum_size = Vector2(250, 48)
 	_btn_fortune.visible = false
@@ -581,8 +589,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.keycode == KEY_SPACE or e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER:
 			press()
 			get_viewport().set_input_as_handled()
-		elif not bare and e.keycode in [KEY_R, KEY_F, KEY_T]:
+		elif not bare and e.keycode in [KEY_R, KEY_F, KEY_T, KEY_C]:
 			return
+		elif e.keycode == KEY_C and _state == "call" and _btn_charge.visible and not _btn_charge.disabled:
+			_answer(Combat.CALL_CHARGE) ## v2.8
+			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_R and _state == "call" and not _btn_reserves.disabled:
 			_answer(Combat.CALL_RESERVES)
 			get_viewport().set_input_as_handled()
@@ -1955,6 +1966,14 @@ func _ask() -> void:
 	_btn_reserves.disabled = res <= 0
 	_btn_fall.text = "↩ Fall back to %s   (F)" % session.hex_name(refuge) if refuge != "" else "Cut off — no retreat!"
 	_btn_fall.disabled = refuge == ""
+	## v2.8 (rules 25, the table's "charge"): the bayonet, at the odds the engine gives it, beside pressing on's
+	var can_charge: bool = bool(p.get("charge", false)) and not only_fortune
+	_btn_charge.visible = can_charge
+	if can_charge:
+		var co: float = float(p.get("chargeOdds", Combat.charge_rate(a, d, mini(1, _fort_bonus()))))
+		_btn_charge.text = "⚔ Charge: %d%%   (C)" % OddsSaid.pct(co)
+		_btn_charge.tooltip_text = "Fix bayonets: one throw settles the rest of this battle. Each side adds its men to twice its die%s; the winner loses half as many men as the loser had. Pressing on instead: %d%%." % [", and the walls add a pip to theirs" if _fort_bonus() > 0 else "", OddsSaid.pct(pr)]
+		_odds.text += "   ·   charge: %d%%" % OddsSaid.pct(co)
 	if (manual and not _quiet) or _fortune_ask:
 		var seen: int = int(Settings.get_value("calls_seen", 0))
 		_hint.visible = seen < 4 or fortune ## v2.7: what Fortune is, every time it's offered
@@ -1962,6 +1981,10 @@ func _ask() -> void:
 			Settings.remember("calls_seen", seen + 1)
 		_call_plate.visible = true
 		_dial.set_label("LET IT STAND" if only_fortune else "PRESS ON", "Space")
+		var war_key: String = "%d|%d" % [session.get_instance_id(), int(session.get("match_seed"))]
+		if can_charge and _offered_in != war_key and _advisor.visible and session.is_human(str(p.get("attacker", ""))) and Lines.has("advisor", "charge_offer"):
+			_offered_in = war_key ## v2.8: once a war, the first time the Charge is his to call (the battle is waiting on him)
+			_advisor.react("alarm", "charge_offer", 6.2)
 		_call_plate.modulate.a = 0.0
 		create_tween().tween_property(_call_plate, "modulate:a", 1.0, 0.15)
 		## v2.3: the call is the moment. The dice help that opens by itself in a first battle covered
@@ -2069,12 +2092,19 @@ func _show_calls(calls: Array) -> void:
 	_state = "wait"
 	var delay := 0.0
 	var ends := false
+	var charge: Dictionary = {}
 	for c in _together(calls):
 		var cc: Dictionary = c
+		if str(cc.get("call", "")) == Combat.CALL_CHARGE:
+			charge = cc ## v2.8: the charge is the battle's last word: told after the rest, and it settles the battle
+			continue
 		get_tree().create_timer(delay).timeout.connect(func(): _show_call(cc))
 		delay += 1.5 if str(cc.get("call", "")) == Combat.CALL_RESERVES else (2.4 if str(cc.get("call", "")) == Combat.CALL_FORTUNE else 1.8)
 		if str(cc.get("call", "")) == Combat.CALL_FALL_BACK and not _melee:
 			ends = true
+	if not charge.is_empty():
+		get_tree().create_timer(delay).timeout.connect(func(): _charge(charge))
+		return
 	get_tree().create_timer(delay).timeout.connect(func():
 		if _state != "wait":
 			return
@@ -2086,6 +2116,97 @@ func _show_calls(calls: Array) -> void:
 			_state = "ready"
 			_auto_t = 0.3
 			_dial.set_label("ROLL", "%d vs %d" % [_a_left, _b_left]))
+
+
+func _charge(_c: Dictionary) -> void:
+	## v2.8 (the Charge, rules 25): the bayonet. One throw settles the rest of the battle. The drum rolls up under a
+	## run-in (the line goes in, whoever charged calls it: our side the advisor, a rival his own bark), and the two dice
+	## fly at its peak: each side's men and twice its die (the walls a pip more), the loser's men all gone, the winner
+	## short half as many. Live (his own click) or off the log (his officers, a rival), the same moment
+	var ch: Dictionary = Combat.charge_of(_event())
+	if ch.is_empty() or not visible:
+		_finish_engagement() ## (a call the log doesn't hold: nothing to throw)
+		return
+	charges += 1
+	_state = "wait"
+	_call_plate.visible = false
+	_dial.set_label("…", "")
+	var a: int = int(ch.get("a", _a_left))
+	var d: int = int(ch.get("d", _b_left))
+	var s: float = FeelRules.stakes(_start_a, _start_b, true, _capital_here)
+	_shout_text("CHARGE!", Style.GOLD)
+	## the rule under the bar is the charge's now (it read the volleys' through the charge)
+	_score.text = "One throw settles it: each side's men and twice its die%s. The higher takes the field." % (", the walls a pip more" if int(ch.get("fort", 0)) > 0 else "")
+	_score.tooltip_text = "A charge: men + %d × the die each side; the winner loses half as many men as the loser had. An even throw is thrown again." % int(ch.get("pip", 2))
+	match _field.charge(0):
+		"horse":
+			Audio.sfx("horse_trample", -4.0, 0.08)
+			Audio.sfx("hurrah", -6.0)
+		_:
+			Audio.sfx("hurrah", -4.0)
+	feel.anticipate(maxf(s, 0.5))
+	if session.is_human(_a_pid):
+		if _advisor.visible and Lines.has("advisor", "charge"):
+			_advisor.react("happy", "charge", RUN_IN)
+	elif Lines.has(_who(_a_pid), "charge"):
+		_face_a.react("win", "charge", RUN_IN)
+	var co: float = Combat.charge_rate(a, d, int(ch.get("fort", 0)))
+	_bar_odds(co, _a_pid, _b_pid, "Charge! %s %d%% to take %s" % [session.name_of(_a_pid) + ":", OddsSaid.pct(co), session.hex_name(str(_beats[_bi].get("resolves", "")))], "One throw: men + twice the die" + (", the walls a pip more" if int(ch.get("fort", 0)) > 0 else ""))
+	get_tree().create_timer(RUN_IN).timeout.connect(func(): _charge_throw(ch, s))
+
+
+func _charge_throw(ch: Dictionary, s: float) -> void:
+	if not visible or _state != "wait":
+		return
+	_clear_dice()
+	if int(ch.get("rethrown", 0)) > 0:
+		_tray_note("AN EVEN THROW IS THROWN AGAIN")
+	var a: int = int(ch.get("a", 0))
+	var d: int = int(ch.get("d", 0))
+	var specs: Array = [
+		{"value": int(ch.get("da", 1)), "n": a, "tint": Style.seat_color(_a_pid), "to": Vector2(-0.72, -0.35), "from": Vector3(-11.0, 2.8, -0.2), "delay": 0.0},
+		{"value": int(ch.get("db", 1)), "n": d, "tint": Style.seat_color(_b_pid), "to": Vector2(0.72, -0.35), "from": Vector3(11.0, 2.8, -0.2), "delay": 0.03}]
+	Audio.sfx("dice_shake", -4.0)
+	var dur: float = _tray.throw(specs)
+	get_tree().create_timer(dur + 0.05).timeout.connect(func(): _charge_land(ch, s))
+
+
+func _charge_land(ch: Dictionary, s: float) -> void:
+	if not visible or _state != "wait":
+		return
+	var a: int = int(ch.get("a", 0))
+	var d: int = int(ch.get("d", 0))
+	var pip: int = int(ch.get("pip", 2))
+	var fort: int = int(ch.get("fort", 0))
+	var da: int = int(ch.get("da", 1))
+	var db: int = int(ch.get("db", 1))
+	var w: String = str(ch.get("w", "a"))
+	var sl: float = float(a + pip * da)
+	var sr: float = float(d + pip * (db + fort))
+	var tl: String = "%d + %d×%d = %d" % [a, pip, da, int(sl)]
+	var tr: String = ("%d + %d×(%d + %d) = %d" % [d, pip, db, fort, int(sr)]) if fort > 0 else ("%d + %d×%d = %d" % [d, pip, db, int(sr)])
+	_plaque(0, sl, sr, tl, tr, w, _a_pid, _b_pid)
+	_tray.mark(0, "win" if w == "a" else "lose")
+	_tray.mark(1, "win" if w == "b" else "lose")
+	var left: int = int(ch.get("left", 1))
+	_a_left = left if w == "a" else 0
+	_b_left = 0 if w == "a" else left
+	_left = [_a_left, _b_left]
+	_float_at(1 if w == "a" else 0, "−%d" % (d if w == "a" else a), Style.CRIMSON.lightened(0.35), 1.0)
+	var lost_w: int = (a if w == "a" else d) - left
+	if lost_w > 0:
+		_float_at(0 if w == "a" else 1, "−%d" % lost_w, Style.CRIMSON.lightened(0.35), s)
+	_field.volley(0 if w == "a" else 1, 1 if w == "a" else 0)
+	Audio.sfx("melee_steel", -3.0, 0.05)
+	feel.volley(a + d)
+	feel.impact(s, true)
+	get_tree().create_timer(0.35).timeout.connect(func():
+		_field.set_count(0, _a_left)
+		_field.set_count(1, _b_left))
+	_update_counts()
+	feel.pop(_count_b if w == "a" else _count_a, 1.0)
+	_feel_wavers()
+	get_tree().create_timer(1.1).timeout.connect(func(): _finish_engagement())
 
 
 func _together(calls: Array) -> Array:

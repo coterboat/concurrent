@@ -9,7 +9,13 @@
 extends RefCounted
 
 const Types := preload("res://engine/types.gd")
+const Combat := preload("res://engine/combat.gd")
+const Resolve := preload("res://engine/resolve.gd")
+const Hash := preload("res://engine/hash.gd")
 const Rules := preload("res://game/ui/feel_rules.gd")
+## the furthest the field may be found from rest under Living paintings: the shake throws x and y at once (y at 60%),
+## so its corner lies sqrt(1 + 0.36) out from the throw
+const REACH := Rules.SHAKE_PX * 0.6 * 1.1662
 
 var p
 var s: Node
@@ -39,9 +45,6 @@ func run(probe) -> void:
 	await p.frames(5)
 	gs.cinema.skip()
 	await p.frames(10)
-	if gs.recap.visible:
-		gs.recap.continue_pressed.emit() ## round 1's report read: on to round 2's orders
-		await p.frames(10)
 	## stage it: Ridge with 12, the Gate held by 5; everything else thin, so this is the round's one battle of size
 	var w: Types.World = s.world
 	for t in ["ridge", "beacon", "mill"]:
@@ -66,7 +69,8 @@ func run(probe) -> void:
 		await p.frames(1)
 	p.ok(th.visible, "the battlefield opens for the assault")
 	var view0 = th.view
-	var live: Dictionary = await _watch(true)
+	var live: Dictionary = await _watch(true, "0")
+	p.ok(not bool(live.get("charge_seen", false)), "a war without the Charge never offers it at a call")
 	var beats: Array = th._beats.duplicate(true) ## (at its end: a battle paused for a call is extended as it resolves on)
 	_live_facts(live)
 	## the round resolves on; the map comes back
@@ -81,20 +85,29 @@ func run(probe) -> void:
 			gs.cinema.advance()
 		await p.frames(1)
 	await p.frames(20)
+	gs.recap.visible = false ## the round's report waits behind: the replays below are watched on the field alone
 	## the battle's length, before and after: the same battle off its log, the feel off then on, three times each
 	var off: Array = []
 	var on: Array = []
-	for k in 6:
+	p.steady(true) ## (no leap over a slow frame)
+	await p.frames(1)
+	for k in 8:
 		var with_feel: bool = k % 2 == 1
 		th.feel.enabled = with_feel
 		seed(2828)
 		th.view = view0
 		var r: Dictionary = await _replay(beats, false)
 		(on if with_feel else off).append(float(r["secs"]))
-	var m_off: float = _mean(off)
-	var m_on: float = _mean(on)
-	p.log("battle length off %s on %s" % [str(off), str(on)])
-	p.ok(m_on <= m_off + 0.3 and m_on <= m_off * 1.04, "the battle is no longer with the feel on: %.2f s against %.2f s without it (three runs each, the same log)" % [m_on, m_off])
+	p.steady(false)
+	## the same log played again is not the same length twice: the dice's flights draw from randf(), whose draws shift
+	## with every frame-timed sound, and each wait ends on a frame, so frames lost to other programs (the probe shares
+	## the machine) add to it. The runs without the feel spread over a second or more. So the fact is the medians, the
+	## feel's within the spread the battle has without it (and the feel itself waits on nothing: tests/test_v28f.gd)
+	var m_off: float = _median(off)
+	var m_on: float = _median(on)
+	var spread: float = maxf(0.6, off.max() - off.min())
+	p.log("battle length off %s (median %.2f) on %s (median %.2f)" % [str(off), m_off, str(on), m_on])
+	p.ok(m_on <= m_off + spread, "the battle is no longer with the feel on: %.2f s against %.2f s without it (medians of four runs each, the same log; the runs without it spread %.2f s)" % [m_on, m_off, off.max() - off.min()])
 	th.feel.enabled = true
 	## a capital's last stand: the Gate made Varek's capital, the same battle played again
 	var was_cap: bool = s.map.capitals
@@ -104,7 +117,7 @@ func run(probe) -> void:
 		view0.players["blue"].capital = "gate"
 		th.view = view0
 		Audio.trace = []
-		var cap: Dictionary = await _replay(beats, true)
+		var cap: Dictionary = await _replay(beats, true, "05_capital_")
 		s.map.capitals = was_cap
 		view0.players["blue"].capital = was_seat
 		var top := 0.0
@@ -116,8 +129,8 @@ func run(probe) -> void:
 		var stung: bool = cap["said"].any(func(e): return str(e["beat"]) == "sting")
 		p.ok(stung == took and (not took or _traced("capital_sting") or _traced("cannon_big")),
 			"the capital taken has its sting, heard (%s)" % ("taken, " + ("capital_sting" if _traced("capital_sting") else "cannon and drum") if took else "it held: no sting"))
-		p.ok(float(cap["max_off"]) <= Rules.SHAKE_PX * 0.6 + 0.5 and float(cap["max_off"]) > float(live["max_off"]),
-			"the capital's battle shakes harder than the plain one, and still within Living paintings' 60%% (%.1f px against %.1f)" % [float(cap["max_off"]), float(live["max_off"])])
+		p.ok(float(cap["max_off"]) <= REACH and float(cap["max_off"]) > float(live["max_off"]),
+			"the capital's battle shakes harder than the plain one, and still within Living paintings' 60%% (%.1f px against %.1f; %.1f at most)" % [float(cap["max_off"]), float(live["max_off"]), REACH])
 	## Still paintings: nothing shakes, flashes or dims
 	Settings.data["motion"] = "off"
 	var still: Dictionary = await _replay(beats, false)
@@ -173,10 +186,201 @@ func run(probe) -> void:
 		guard += 1
 		await p.frames(1)
 	p.ok(th.feel.sky_kind == "" and th.feel.drops() == 0, "the sky clears with the battle")
+	await _on_the_land(beats, view0)
+	await _charge_war(main)
 	Audio.tracing = false
 
 
-func _watch(shots: bool) -> Dictionary:
+func _charge_war(main: Control) -> void:
+	## v2.8 wave 2, the Charge (rules 25, the table's "charge"): Dad rolls himself, 7 from Ridge at the Gate. At the
+	## first call he charges: the plate offers it at its odds, C calls it, the drum and the run-in, one throw, and the
+	## battle ends as the engine recorded it; the round replays to the same world with the call on his sheet
+	Settings.data["roll_yourself"] = true
+	main.start_game({"map": "res://maps/knife7.json", "seed": 33, "length": "standard", "timer": 0, "battle": "volleys", "charge": true, "seats": [
+		{"id": "red", "name": "Dad", "kind": "human", "ai": "", "portrait": "player"},
+		{"id": "blue", "name": "Grand Marshal Varek", "kind": "ai", "ai": "varek", "portrait": "varek"}]})
+	await p.frames(5)
+	s = main.session
+	gs = main.current
+	th = gs.theater
+	p.ok(s.charge_on(), "a war with the Charge on (rules %d)" % s.map.rules)
+	gs.intro._done()
+	s.auto_deploy()
+	s.lock()
+	await p.frames(5)
+	gs.cinema.skip()
+	await p.frames(10)
+	var w: Types.World = s.world
+	for t in ["ridge", "beacon", "mill"]:
+		w.set_hex(t, "red", 2)
+	w.set_hex("ridge", "red", 9)
+	for t in ["gate", "harbor", "docks", "quarry"]:
+		w.set_hex(t, "blue", 1)
+	w.set_hex("gate", "blue", 7)
+	s.drafts.clear()
+	s.changed.emit()
+	var err: String = s.set_attack("ridge", "gate", 8)
+	p.ok(err == "", "order: 8 from Ridge at the Gate's 7 (%s)" % err)
+	gs.edit_order("ridge", "gate")
+	await p.frames(6)
+	var offered := false
+	for n in gs.order_card.find_children("*", "OptionButton", true, false):
+		for i in (n as OptionButton).item_count:
+			offered = offered or (n as OptionButton).get_item_text(i) == "Charge"
+	p.ok(offered, "the standing orders offer the Charge where the table plays it")
+	gs.edit_order("", "")
+	s.auto_deploy()
+	gs.try_seal()
+	var guard := 0
+	while not th.visible and guard < 900:
+		guard += 1
+		if gs.cinema.visible and not gs.cinema._waiting:
+			gs.cinema.advance()
+		await p.frames(1)
+	guard = 0
+	while th.visible and th._state != "call" and guard < 2400:
+		guard += 1
+		if th._state == "ready":
+			th.press()
+		elif th._state == "done":
+			th.press()
+		await p.frames(1)
+	p.ok(th._state == "call" and th._btn_charge.visible and th._btn_charge.text.contains("%") and th._odds.text.contains("charge:"),
+		"at the call the plate offers the Charge at its odds (\"%s\"; %s)" % [th._btn_charge.text, th._odds.text])
+	if th._state != "call" or not th._btn_charge.visible:
+		return
+	await p.frames(10)
+	await _snap("07_charge_call")
+	var said0: int = th.feel.said.size()
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_C
+	ev.pressed = true
+	th._unhandled_input(ev)
+	await p.frames(2)
+	p.ok(th.charges == 1 and th._shout.text == "CHARGE!", "C calls it: CHARGE! across the field")
+	p.ok(th._score.text.begins_with("One throw settles it"), "the rule under the bar is the charge's (\"%s\")" % th._score.text)
+	var thrown_at := -1.0
+	var t := 0.0
+	var shot := false
+	guard = 0
+	while th.visible and th._state != "done" and guard < 900:
+		guard += 1
+		await p.frames(1)
+		t += p.get_process_delta_time()
+		if thrown_at < 0.0 and th.feel.said.slice(said0).any(func(e): return str(e["beat"]) == "impact"):
+			thrown_at = t
+		if not shot and t > th.RUN_IN + 0.3:
+			shot = true
+			await _snap("08_charge_throw")
+	var after: Array = th.feel.said.slice(said0)
+	var antic := -1
+	var hit_i := -1
+	for i in after.size():
+		if antic < 0 and str(after[i]["beat"]) == "anticipate":
+			antic = i
+		if hit_i < 0 and str(after[i]["beat"]) == "impact" and bool(after[i].get("last", false)):
+			hit_i = i
+	p.ok(antic >= 0 and hit_i > antic and thrown_at >= th.RUN_IN, "the drum rolls up under the run-in, and the throw lands after it (%.2f s in, the run-in %.1f)" % [thrown_at, th.RUN_IN])
+	var ch: Dictionary = Combat.charge_of(th._event())
+	var won: bool = str(ch.get("w", "")) == "a"
+	p.ok(not ch.is_empty() and th._state == "done" and th._a_left == (int(ch["left"]) if won else 0) and th._b_left == (0 if won else int(ch["left"])),
+		"one throw settles it as the engine recorded: %d + %d×%d against %d + %d×%d, %s with %d left" % [int(ch.get("a", 0)), int(ch.get("pip", 2)), int(ch.get("da", 0)), int(ch.get("d", 0)), int(ch.get("pip", 2)), int(ch.get("db", 0)), "Dad takes the Gate" if won else "the Gate holds", int(ch.get("left", 0))])
+	await p.frames(30)
+	await _snap("09_charge_result")
+	var cbeats: Array = th._beats.duplicate(true)
+	var cview = th.view
+	guard = 0
+	while (th.visible or gs.cinema.visible) and guard < 1800:
+		guard += 1
+		if th.visible and th._state == "done":
+			th.press()
+		elif th.visible and th._state == "call":
+			th._answer("p")
+		elif th.visible and th._state == "ready":
+			th.press()
+		elif gs.cinema.visible and not gs.cinema._waiting:
+			gs.cinema.advance()
+		await p.frames(1)
+	var sheets: Array = []
+	var calls: Dictionary = {}
+	for d in s.rounds_log[-1]:
+		sheets.append(Types.Sheet.from_dict(d))
+		if str(d.get("playerId", "")) == "red":
+			calls = d.get("calls", {})
+	var again: Dictionary = Resolve.resolve_round(s.pre_world, s.map, sheets, s.match_seed)
+	p.ok(Hash.world_hash(again["world"]) == Hash.world_hash(s.world) and JSON.stringify(calls).contains("\"c\""),
+		"the round with his charge replays to the same world, the call on his sheet (%s)" % JSON.stringify(calls))
+	## off the log (his officers' charge, a rival's): the same battle played again by itself shows the same moment
+	Settings.data["roll_yourself"] = false
+	await p.frames(10)
+	gs.recap.visible = false
+	th.view = cview
+	var before: int = th.charges
+	th.play(s, cbeats, true)
+	guard = 0
+	while th.visible and th._state != "done" and guard < 2400:
+		guard += 1
+		await p.frames(1)
+	p.ok(th.charges == before + 1 and th._a_left == (int(ch["left"]) if won else 0) and th._b_left == (0 if won else int(ch["left"])),
+		"a charge off the log (an officer's, a rival's) plays the same moment and ends as recorded (%d against %d)" % [th._a_left, th._b_left])
+	th._skip()
+	guard = 0
+	while th.visible and guard < 300:
+		guard += 1
+		await p.frames(1)
+
+
+func _on_the_land(beats: Array, view0) -> void:
+	## the players' default: the battle on the land. Its shake is the land's own camera (diorama.shake), and the flash
+	## and the smoke lie over the land as over the painted field
+	Settings.data["battle_land"] = true
+	th.prepare_land()
+	var guard := 0
+	while not th._land_field.prepared and guard < 1500:
+		guard += 1
+		await p.frames(1)
+	p.ok(th._land_field.prepared, "the land is built for the battle (%d frames)" % guard)
+	if not th._land_field.prepared:
+		return
+	th.view = view0
+	th.play(s, beats, true)
+	var seen := 0
+	var camera := 0 ## hits whose shake reached the land's camera
+	var hits := 0
+	var top_flash := 0.0
+	var shot := false
+	guard = 0
+	while th.visible and guard < 5000:
+		guard += 1
+		await p.frames(1)
+		if th._state == "call" and (bool(th._fortune_ask) or (th.manual and not bool(th._quiet))):
+			th._answer("p")
+		top_flash = maxf(top_flash, th.feel._flash.color.a)
+		var said: Array = th.feel.said
+		for i in range(seen, said.size()):
+			if str(said[i]["beat"]) == "impact" and float(said[i]["shake"]) > 0.0:
+				hits += 1
+				var dio = th._land_field.get("dio")
+				var want: float = clampf(float(said[i]["shake"]) / Rules.SHAKE_PX, 0.0, 1.0) * 0.8
+				if dio != null and float(dio.get("shake")) >= want - 0.08:
+					camera += 1
+				if not shot and float(said[i]["stakes"]) >= 0.3:
+					shot = true
+					await _snap("06_land_impact")
+		seen = said.size()
+		if th._state == "done" and th._bi >= th._beats.size() - 1:
+			break
+	p.ok(th._on_land and hits > 0 and camera == hits and top_flash > 0.0,
+		"on the land every hit that shakes reaches the land's own camera (%d of %d) and flashes over it (%.2f)" % [camera, hits, top_flash])
+	th._skip()
+	guard = 0
+	while th.visible and guard < 600:
+		guard += 1
+		await p.frames(1)
+	Settings.data["battle_land"] = false
+
+
+func _watch(shots: bool, tag := "") -> Dictionary:
 	## the battle as it runs: what the feel did, how far the field moved, the flash and the dimming, the counts' pops
 	var out := {"said": [], "max_off": 0.0, "max_flash": 0.0, "max_dim": 0.0, "pops": 0, "impacts": 0, "secs": 0.0}
 	var base: Vector2 = th._flat_field.position
@@ -187,6 +391,8 @@ func _watch(shots: bool) -> Dictionary:
 	while th.visible and guard < 4000:
 		guard += 1
 		await p.frames(1)
+		if th._state == "call":
+			out["charge_seen"] = bool(out.get("charge_seen", false)) or th._btn_charge.visible
 		if th._state == "call" and (bool(th._fortune_ask) or (th.manual and not bool(th._quiet))):
 			th._answer("p") ## a call that waits for the commander (Fortune's offer waits even on auto-roll): press on
 		out["secs"] = float(out["secs"]) + p.get_process_delta_time()
@@ -202,18 +408,18 @@ func _watch(shots: bool) -> Dictionary:
 						out["pops"] = int(out["pops"]) + 1
 					if shots and not shot_hit and float(said[i]["stakes"]) >= 0.3:
 						shot_hit = true
-						await _snap("01_impact")
+						await _snap(tag + "1_impact")
 				elif shots and not shot_waver and str(said[i]["beat"]) == "waver":
 					shot_waver = true
 					await p.frames(6)
-					await _snap("02_waver")
+					await _snap(tag + "2_waver")
 			seen = said.size()
 			out["said"] = said.duplicate(true)
 		if th._state == "done" and th._bi >= th._beats.size() - 1:
 			out["said"] = th.feel.said.duplicate(true)
 			if shots:
 				await p.frames(20)
-				await _snap("03_aftermath")
+				await _snap(tag + "3_aftermath")
 			break
 	out["said"] = th.feel.said.duplicate(true)
 	if guard >= 4000:
@@ -221,10 +427,10 @@ func _watch(shots: bool) -> Dictionary:
 	return out
 
 
-func _replay(beats: Array, shots: bool) -> Dictionary:
+func _replay(beats: Array, shots: bool, tag := "") -> Dictionary:
 	## the same battle off its log (no session pause: its calls are on the log), timed from the field opening to its close
 	th.play(s, beats, true)
-	var r: Dictionary = await _watch(shots)
+	var r: Dictionary = await _watch(shots, tag)
 	var guard := 0
 	while th.visible and guard < 600:
 		guard += 1
@@ -256,8 +462,8 @@ func _live_facts(live: Dictionary) -> void:
 	p.ok(not final_hit.is_empty() and bool(final_hit.get("last", false)) and float(final_hit["stakes"]) >= top,
 		"the killing blow hit hardest (%.2f, the battle's top %.2f; the stakes only climb as a battle goes)" % [float(final_hit.get("stakes", 0.0)), top])
 	var felt: bool = impacts.any(func(e): return float(e["shake"]) > 0.0)
-	p.ok(felt and float(live["max_off"]) > 0.0 and float(live["max_off"]) <= Rules.SHAKE_PX * 0.6 + 0.5,
-		"the field shook, and no more than Living paintings allows (%.1f px of %.1f)" % [float(live["max_off"]), Rules.SHAKE_PX * 0.6])
+	p.ok(felt and float(live["max_off"]) > 0.0 and float(live["max_off"]) <= REACH,
+		"the field shook, and no more than Living paintings allows (%.1f px of %.1f)" % [float(live["max_off"]), REACH])
 	p.ok(float(live["max_flash"]) > 0.0, "a hit flashes (peak %.2f)" % float(live["max_flash"]))
 	p.ok(int(live["pops"]) >= 1, "a count pops when its man falls (%d of %d hits)" % [int(live["pops"]), impacts.size()])
 	var vol: Array = said.filter(func(e): return str(e["beat"]) == "volley")
@@ -277,6 +483,13 @@ func _traced(name: String) -> bool:
 		if str(t.get("name", "")) == name and bool(t.get("ok", false)):
 			return true
 	return false
+
+
+func _median(xs: Array) -> float:
+	var v: Array = xs.duplicate()
+	v.sort()
+	var n: int = v.size()
+	return 0.0 if n == 0 else (float(v[n / 2]) if n % 2 == 1 else (float(v[n / 2 - 1]) + float(v[n / 2])) * 0.5)
 
 
 func _mean(xs: Array) -> float:
