@@ -151,7 +151,7 @@ up, spread across oceans.
 | XII The Treaty | won 33% | won 40% | Spare Quill reads 0% for the same reason: the brain attacks everyone. With gold, the Viceroy's capital fell in 80% of the wars won. |
 | XIII The Crown Retaken | won 30%, a medal in 40%, gold 20% (n=20) | won 60%, gold 55% (n=20) | First drawn, 3% and 17%: Varek ended it in five rounds. Re-armed (our six lands 4–5 men, his Queensholt 4, Olivespire 2) with +2 recruits a round for us. +3/−2 made it 85%, too easy. |
 | XIV The Long Retreat | Highcourt kept 40%, 13 lands 27% (all 30 wars) | 47%, 27% | Gold was 10 lands, 47%: as often as bronze. Thirteen puts it at about a quarter. |
-| XV The Ocean Road | won 25% of a four-commander war (n=20) | won 10% (n=20) | n=20 is ±20 points. In the wars won, five regions and the Sandwich Islands were held every time. The gold asking for the islands from round 8 is meant to make the door a plan, not a last-round grab. |
+| XV The Ocean Road | on the final Globe (48 lands, Prussia in): won 45%, bronze 10%, silver 25%, gold 10% (n=20) | won 20%, gold 10% (n=20) | A four-commander war; n=20 is ±20 points. On the first Globe (47 lands) it was 25% and 10%, and every war won took all three medals. The gold, the Sandwich Islands from round 8, now separates them: it held in 22% of the veteran's wins and half the general's. The islands still join New Spain, the Oregon Country, Japan and the Philippines, and the briefing names no bonus. |
 
 Noise at n=30 is about ±9 points. The medals that ask for restraint (the Quarrel's patience, the Treaty's promise) are
 the posting's point, and no brain on the bench plays that way. They are judgment calls for Alex's walk.
@@ -199,17 +199,20 @@ the posting's point, and no brain on the bench plays that way. They are judgment
 lane's Globe from v28 be0f139 (`maps/`, `tools/mapgen`, `game/board`, `game/world3d`). They are copied into this worktree so the leg is tested on the
 engine and the map it will ship with.
 
-### The record lane (the seam), agreed 11-27 at about 19:40
+### The record lane (the seam): agreed 11-27 at about 19:40, built and on v28 (16075ce)
 
+**The second leg feeds the career: merit, plus one decoration.**
 - **Merit.** `Career.road()` adds the Far Postings' medals at MERIT_ROAD's rates (each posting at its best, read
-  from `Tour.leg2_progress()`) to the Road's merit, so the rank counts them. "done" and "postings" stay the Road's
-  ten, so "(n of 10 postings)" doesn't move.
-- **A decoration, "The Far Postings",** for every one of them won. It is earned at the war's end when
-  `Tour.leg2_done(Tour.leg2_progress())` turns true. It is worth 2 merit like any decoration, sits in the case and
-  is pinned on the ending.
+  from `Tour.leg2_progress()`) to the Road's merit, and reports them separately as `"far"`. So `merit_of()` and
+  `rank()` count them, while "done" and "postings" stay the Road's ten and "(n of 10 postings)" doesn't move.
+- **A decoration, "The Far Postings"** (the 30th), once, for every one of them won. It is earned at the war's end
+  when `Tour.leg2_done(Tour.leg2_progress())` is true. It is worth 2 merit like any decoration, sits in the case and
+  is pinned on the ending, which is the moment the ending marks. The ending doesn't use the result's `leg`,
+  `leg2_opened` or `leg2_done` tonight.
 - **The last rank** still asks for the Road's end: `finished` is `Tour.baton(Tour.progress())`, the first ten.
 - **The tutorial.** Nothing is needed from the record lane: its config carries no `config["tour"]`, the ending's
-  gate lets it through, and `Tour.posting_of(config)` names it First Command.
+  gate lets it through, and `Tour.posting_of(config)` names it First Command. The career log's `"posting"` stays ""
+  for it (nothing on screen reads it, and the war list already says "(the tutorial)").
 - **The contract the record lane builds on:** `leg2_progress()`, the same shape as `progress()`, and
   `leg2_done(prog2)`. A name or shape change needs telling them first.
 
