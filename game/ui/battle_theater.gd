@@ -22,6 +22,8 @@ const LandField := preload("res://game/world3d/land_field.gd")
 const FrontMarks := preload("res://game/ui/front_marks.gd")
 const BattleControls := preload("res://game/ui/battle_controls.gd")
 const OddsSaid := preload("res://game/ui/odds_said.gd")
+const BattleFeel := preload("res://game/ui/battle_feel.gd")
+const FeelRules := preload("res://game/ui/feel_rules.gd")
 
 signal finished(skip_rest: bool)
 
@@ -107,6 +109,12 @@ var _f_spent := {} ## pid -> favours spent in the fights shown so far
 var _f_used := {} ## pid -> true once they called on Fortune in this battle
 var _pieces_final := false
 var _voice_hold := 0.0
+var feel: Control ## v2.8 (first): the feel of each exchange, picture and sound (battle_feel.gd)
+var _start_a := 0 ## v2.8: the men each side brought to this fight (a line nearly spent wavers)
+var _start_b := 0
+var _throw_s := 0.0 ## v2.8: how much the throw on the table matters (FeelRules.stakes)
+var _throw_heard := false ## v2.8: its volley's layers are laid once a throw
+var _capital_here := false ## v2.8: a capital is fought over in this battle
 var _fortune_ask := false ## v1.10: a Fortune offer is on the plate: it waits for the commander, even on auto-roll ## v1.9: the battle's over: the colours stand, the loser's piece lies
 
 
@@ -119,6 +127,10 @@ func _ready() -> void:
 	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in [SIDE_LEFT, SIDE_TOP]: ## v2.8: a little ground past the edges, so a shaken field never shows the map behind it
+		_bg.set_offset(side, -20.0)
+	for side in [SIDE_RIGHT, SIDE_BOTTOM]:
+		_bg.set_offset(side, 20.0)
 	add_child(_bg)
 	_land_field = LandField.new()
 	_land_field.land = land
@@ -139,6 +151,8 @@ func _ready() -> void:
 	_field.offset_left = 40
 	_field.offset_right = -40
 	add_child(_field)
+	feel = BattleFeel.new() ## v2.8: over the field (its smoke and flash), under the words and the dice
+	add_child(feel)
 	## title
 	var tv := VBoxContainer.new()
 	tv.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
@@ -389,6 +403,7 @@ func play(p_session: Node, beats: Array, human_involved: bool) -> void:
 	_field = _land_field if _on_land else _flat_field
 	_flat_field.visible = not _on_land
 	_bg.visible = not _on_land
+	feel.begin([] if _on_land else [_flat_field, _bg], _land_field if _on_land else null)
 	if _on_land:
 		## v2.0: the map tips up and the land rises; the battle's words come in over it
 		modulate.a = 1.0
@@ -497,6 +512,7 @@ func _skip() -> void:
 func abort() -> void:
 	## Closed from outside (the whole report was skipped): no signal, no fade.
 	_state = "idle"
+	feel.settle()
 	_wipe_words()
 	visible = false
 	if _on_land:
@@ -513,6 +529,7 @@ func abort() -> void:
 
 func _close(skip_rest: bool) -> void:
 	_state = "idle"
+	feel.settle()
 	_wipe_words()
 	_call_plate.visible = false
 	Audio.ambience(true, "ambience_tent")
@@ -754,6 +771,11 @@ func _next_engagement() -> void:
 		list = [{"pid": _a_pid, "side": 0, "n": _left[0]}, {"pid": _b_pid, "side": 1, "n": _left[1]}]
 	_a_left = _left[0]
 	_b_left = _left[_def()] if not _scramble else _left[_b_front()]
+	_start_a = _attackers_up() if _melee else _a_left
+	_start_b = _b_left
+	_capital_here = _capital_at(land)
+	feel.settle()
+	feel.sky(_weather_at(land))
 	## the ground under this fight
 	var region: String = session.map.get_territory(land).region if land != "" else ""
 	var terrain: String = str(session.map.region_terrain.get(region, "grass"))
@@ -1074,6 +1096,7 @@ func _update_counts() -> void:
 		_last_stand = true
 		_shout_text("ONE MAN LEFT", Style.PARCH)
 		Audio.sfx("drumroll", -6.0)
+		feel.rolled() ## v2.8: the next throw's drum doesn't stack on this one
 	## v1.9: the painted pieces on the table: what each side's men are worth (v1.10: in a melee
 	## and a free-for-all too, the lead army against the one across the field)
 	if DiceStage.has_pieces() and not _pieces_final:
@@ -1186,6 +1209,13 @@ func _next_throw(throws: Array, k: int) -> void:
 			"from": Vector3(-11.0, 2.6 + randf() * 0.6, randf_range(-1.0, 0.4)), "delay": 0.05 * i})
 		specs.append({"value": int(pr["rv"]), "n": int(pr["rn"]), "tint": Style.seat_color(str(pr["rp"])), "to": Vector2(cx + 0.72, -0.35 + randf_range(-0.12, 0.12)),
 			"from": Vector3(11.0, 2.6 + randf() * 0.6, randf_range(-1.0, 0.4)), "delay": 0.03 + 0.05 * i})
+	## v2.8: how much this throw matters; a throw that can end the battle holds its breath while the dice fly
+	var men_a: int = _attackers_up() if _melee else _a_left
+	var dec: bool = not _volley_mode or FeelRules.deciding(men_a, _b_left, m)
+	_throw_s = FeelRules.stakes(_start_a, _start_b, dec, _capital_here) ## (the men the fight began with: it only climbs)
+	_throw_heard = false
+	if dec:
+		feel.anticipate(_throw_s)
 	var dur: float = _tray.throw(specs)
 	if _melee or _scramble:
 		_marks.place(_tray, _pair_marks(pairs))
@@ -1348,7 +1378,7 @@ func _settle_pair(pr: Dictionary, k: int) -> void:
 	var winner_army: int = la if w == "a" else ra
 	var loser_army: int = ra if w == "a" else la
 	_left[loser_army] = int(_left[loser_army]) - 1
-	_float_at(k * 2 + (1 if w == "a" else 0), "−1", Style.CRIMSON.lightened(0.35))
+	_float_at(k * 2 + (1 if w == "a" else 0), "−1", Style.CRIMSON.lightened(0.35), _throw_s)
 	var sound: String = _field.volley(winner_army, loser_army)
 	_field.set_count(loser_army, maxi(0, int(_left[loser_army])))
 	if _scramble:
@@ -1360,6 +1390,14 @@ func _settle_pair(pr: Dictionary, k: int) -> void:
 	_a_left = _attackers_up() if _melee else int(_left[0])
 	_b_left = int(_left[_def()]) if not _scramble else int(_left[_b_front()])
 	_update_counts()
+	## v2.8: the hit lands: its volley heard by the men in it (once a throw), the field takes it (the stakes say how
+	## hard), the count pops, and a line nearly spent wavers
+	if not _throw_heard:
+		_throw_heard = true
+		feel.volley(int(pr["ln"]) + int(pr["rn"]))
+	feel.impact(_throw_s, int(_left[loser_army]) <= 0)
+	feel.pop(_count_b if loser_army == (_b_front() if _scramble else _def()) else _count_a, _throw_s)
+	_feel_wavers()
 	if not _melee or salvo_done:
 		_update_odds() ## v2.4: a melee's odds once its salvo is all read (a half-read salvo is a state the price never meets)
 	if sound != "": ## on the land the field plays its own (a crack per musket), and hands back none
@@ -1471,8 +1509,43 @@ func _tray_note(text: String) -> void:
 	tw.tween_callback(l.queue_free)
 
 
-func _float_at(i: int, text: String, col: Color) -> void:
-	var l := Style.label(text, 26, col, "display")
+func _feel_wavers() -> void:
+	## v2.8: each side's count trembles while its line is nearly spent (FeelRules.spent)
+	var wa: bool = FeelRules.spent(_a_left, _start_a)
+	var wb: bool = FeelRules.spent(_b_left, _start_b)
+	feel.waver(_count_a, wa)
+	feel.waver(_count_b, wb)
+	if not _on_land and not _scramble and feel.enabled:
+		## the painted line sways too (not under Still paintings); on the land the plates and counts carry it
+		_flat_field.waver(0 if not _melee else _lead_front(), wa and feel.power > 0.0)
+		_flat_field.waver(_def(), wb and feel.power > 0.0)
+
+
+func _weather_at(land: String) -> String:
+	## v2.8: the sky over this battle when the table plays with weather (engine/weather.gd, rules 25): the round
+	## being fought is the view's, the world as these fights began. Loaded, not preloaded, and asked only of a map
+	## that has the rule, so a war without weather (and a build without the file) never asks
+	if land == "" or session == null or view == null or session.map.get("weather") != true:
+		return ""
+	if not ResourceLoader.exists("res://engine/weather.gd"):
+		return ""
+	var wx: Script = load("res://engine/weather.gd")
+	return str(wx.kind_in(session.map, int(view.round), wx.region_of(session.map, land)))
+
+
+func _capital_at(land: String) -> bool:
+	## v2.8: someone's capital is the prize of this battle
+	if land == "" or session == null or not session.map.capitals or view == null:
+		return false
+	for pid in view.players:
+		if str(view.players[pid].capital) == land:
+			return true
+	return false
+
+
+func _float_at(i: int, text: String, col: Color, big: float = 0.0) -> void:
+	## (v2.8: a man lost at high stakes is written bigger, and pops)
+	var l := Style.label(text, 26 + int(round(16.0 * big)), col, "display")
 	l.add_theme_constant_override("outline_size", 7)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1481,6 +1554,11 @@ func _float_at(i: int, text: String, col: Color) -> void:
 	if not _marks.tags.is_empty():
 		l.position.y -= 30.0 ## v2.2: over the pair's front tag on the rail, not on it
 	add_child(l)
+	if big >= FeelRules.QUIET and feel.enabled and feel.power > 0.0:
+		l.reset_size()
+		l.pivot_offset = l.size * 0.5
+		l.scale = Vector2.ONE * (1.0 + 0.5 * big)
+		create_tween().tween_property(l, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(l, "position:y", l.position.y - 34.0, 0.8)
 	tw.tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.3)
@@ -1701,6 +1779,7 @@ func _after_exchange() -> void:
 		_b_left = 0 if a_won else left
 		Audio.sfx("cannon", -4.0)
 		_field.volley(0 if a_won else 1)
+		feel.impact(FeelRules.stakes(int(b["a_size"]), int(b["b_size"]), true, _capital_here), true) ## v2.8
 		get_tree().create_timer(0.35).timeout.connect(func():
 			_field.set_count(0, _a_left)
 			_field.set_count(1, _b_left))
@@ -2295,6 +2374,7 @@ func _finish_engagement() -> void:
 		## v1.9: a capital taken burns behind its fallen defenders
 		if a_won and session.map.capitals and view != null and view.players.has(_b_pid) and str(view.players[_b_pid].capital) == land:
 			_field.burst("capital_fire", Vector2(_field.size.x * 0.78, _field.size.y * 0.72), _field.size.y * 0.95, true, 0.2, 6.0)
+			feel.sting(land) ## v2.8: and its sting
 	else:
 		_result.text = ("%s the field" % Style.says(session.name_of(winner), "wins")).to_upper()
 		Audio.sfx("clash")
@@ -2323,8 +2403,14 @@ func _finish_engagement() -> void:
 		_tray.topple(1 if a_won else 0)
 	_pieces_final = true
 	var cheering: int = _a_left if a_won else _b_left
+	## v2.8: the end heard from his side: his men cheer, or they groan and the enemy's cheer carries from across the field
+	var att_h: bool = session.is_human(_a_pid)
+	var def_h: bool = session.is_human(_b_pid)
+	var heard: String = "" if fell else FeelRules.heard((a_won and att_h) or (not a_won and def_h), (a_won and def_h) or (not a_won and att_h))
 	if not fell:
-		get_tree().create_timer(0.35).timeout.connect(func(): Audio.cheer(cheering))
+		var far: float = -16.0 if heard == "groan" and Audio.has_sfx("groan") else -6.0
+		get_tree().create_timer(0.35).timeout.connect(func(): Audio.cheer(cheering, far))
+	feel.aftermath(FeelRules.stakes(int(b["a_size"]), int(b["b_size"]), true, _capital_here), heard)
 	## reactions: winner exults, loser curses; AI commanders speak one line
 	var face_w: Control = _face_a if a_won else _face_b
 	var face_l: Control = _face_b if a_won else _face_a
@@ -2470,13 +2556,28 @@ func _finish_melee(e: Dictionary, land: String) -> void:
 			_face_a.react("win")
 		_face_b.react("lose")
 	var cheering := 0
+	var men := 0 ## v2.8: the men the storm began with, for its stakes
+	var front_h := false ## a player's front in the storm
+	var won_h := false ## a player's front still standing at the end
 	if held:
 		cheering = int(_left[_def()])
 	else:
 		for i in _fronts.size():
 			if not bool(_fronts[i].get("fellBack", false)):
 				cheering += maxi(0, int(_left[i]))
-	get_tree().create_timer(0.35).timeout.connect(func(): Audio.cheer(cheering))
+	for i in _fronts.size():
+		men += int(_fronts[i].get("size", 0))
+		if session.is_human(_front_pid(i)):
+			front_h = true
+			if not held and int(_left[i]) > 0 and not bool(_fronts[i].get("fellBack", false)):
+				won_h = true
+	var def_h: bool = session.is_human(_b_pid)
+	var heard: String = FeelRules.heard((held and def_h) or won_h, (held and front_h) or (not held and def_h))
+	var far: float = -16.0 if heard == "groan" and Audio.has_sfx("groan") else -6.0
+	get_tree().create_timer(0.35).timeout.connect(func(): Audio.cheer(cheering, far))
+	if not held and _capital_here:
+		feel.sting(land) ## v2.8: a capital stormed
+	feel.aftermath(FeelRules.stakes(men, int(e.get("defenderSize", 0)), true, _capital_here), heard)
 	if DiceStage.has_pieces():
 		_tray.set_piece(1 if held else 0, "flag", Style.seat_color(_b_pid if held else _melee_lead_pid()))
 		_tray.topple(0 if held else 1)
@@ -2513,7 +2614,17 @@ func _finish_scramble(e: Dictionary, land: String) -> void:
 		if i != wi:
 			_face_of_front(i).react("lose")
 	var cheering: int = int(_left[wi])
-	get_tree().create_timer(0.35).timeout.connect(func(): Audio.cheer(cheering))
+	## v2.8: the end heard from his side (his army took it, or another did)
+	var men := 0
+	var lost_h := false
+	for i in _fronts.size():
+		men += int(_fronts[i].get("size", 0))
+		if i != wi and session.is_human(_front_pid(i)):
+			lost_h = true
+	var heard: String = FeelRules.heard(session.is_human(win), lost_h)
+	var far: float = -16.0 if heard == "groan" and Audio.has_sfx("groan") else -6.0
+	get_tree().create_timer(0.35).timeout.connect(func(): Audio.cheer(cheering, far))
+	feel.aftermath(FeelRules.stakes(int(_fronts[wi].get("size", 0)), men - int(_fronts[wi].get("size", 0)), true, _capital_here), heard)
 	if DiceStage.has_pieces():
 		var left_side: bool = wi == _lead_front() or (wi != _b_front() and win == _melee_lead_pid())
 		_tray.set_piece(0 if left_side else 1, "flag", Style.seat_color(win))

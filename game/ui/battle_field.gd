@@ -36,6 +36,7 @@ var _soft: GradientTexture2D ## a feathered disc for smoke
 var bursts: Array = [] ## v1.9: painted effect sheets in play: {name, pos, t, px, flip}
 var _fx := {} ## name -> sheet (assets/fx), {} when missing
 var _elite_ok := {"inf": false, "cav": false}
+var wavering := {} ## v2.8: army -> 0..1, a line nearly spent: its men sway on their feet (battle_feel.gd says when)
 
 
 func _ready() -> void:
@@ -110,12 +111,21 @@ static func pieces(n: int) -> Dictionary:
 	return {"gun": guns, "cav": rest / 5, "inf": rest % 5}
 
 
+func waver(ai: int, on: bool) -> void:
+	## v2.8: army ai's line is nearly spent (or has steadied: a new fight)
+	if on:
+		wavering[ai] = 1.0
+	else:
+		wavering.erase(ai)
+
+
 func setup(list: Array) -> void:
 	## list: [{pid, side: 0 left / 1 right / 2 the back row, n}]; attackers first, the defender last.
 	## v1.12: side 2 is for a free-for-all (the scramble): a third or fourth army stands on its own
 	## ground at the back, in the middle, and turns to face whoever it fires at, so three armies read
 	## as three armies and not as two ganging up on one.
 	armies = []
+	wavering = {}
 	figs = []
 	puffs = []
 	bursts = []
@@ -682,7 +692,14 @@ func _draw() -> void:
 				var full: float = PI * 0.5 if type != "gun" else 0.22
 				tilt = (1.0 if flip else -1.0) * full * e
 				col = col.darkened(0.45 * e if type != "gun" else 0.6 * e)
-		_draw_anim(an, fi, f["cur"], float(f["scale"]), flip, col, float(f["alpha"]), tilt, float(SIZE[type]))
+		var foot0: Vector2 = f["cur"]
+		var wv: float = float(wavering.get(int(f["army"]), 0.0))
+		if wv > 0.0 and (f["state"] == "idle" or f["state"] == "merge"):
+			## v2.8: a line nearly spent wavers: each man sways on his feet, out of step with the next
+			var ph: float = _clock * 5.0 + float(f["phase"]) * 6.0
+			foot0 += Vector2(sin(ph) * 3.5 * wv * float(f["scale"]), 0.0)
+			tilt += sin(ph * 0.7) * 0.05 * wv
+		_draw_anim(an, fi, foot0, float(f["scale"]), flip, col, float(f["alpha"]), tilt, float(SIZE[type]))
 	## powder smoke: soft feathered billows that swell, drift up and thin out
 	if _soft == null:
 		var g := Gradient.new()

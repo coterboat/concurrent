@@ -23585,6 +23585,96 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/870c61d34ea40f2b55ae4f066d4d61a8.png",
   "v": 1
  },
+ "v28f_sfx_capital_sting": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28f_sounds/raw/capital_sting.mp3",
+  "id": "v28f_sfx_capital_sting",
+  "job": "7fb82e44-5c08-4713-ac1a-faa7a0ea5c5e",
+  "params": {
+   "augment_prompt": true,
+   "description": "a single huge orchestral brass and timpani hit, a dark dramatic stinger as a great city falls, one chord that rings out and decays, no melody",
+   "duration": 2.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-34fdd30c3b01d09c5fd64ca0683cf736.mp3",
+  "v": 1
+ },
+ "v28f_sfx_capital_sting~t2": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28f_sounds/raw/.takes/capital_sting.t2.mp3",
+  "id": "v28f_sfx_capital_sting~t2",
+  "job": "ad556186-2a13-46d5-8c0c-91c4fec1ef0d",
+  "params": {
+   "augment_prompt": true,
+   "description": "a single huge orchestral brass and timpani hit, a dark dramatic stinger as a great city falls, one chord that rings out and decays, no melody",
+   "duration": 2.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-60e43516eb9f8e8073347c51ab1c4cff.mp3",
+  "v": 1
+ },
+ "v28f_sfx_groan": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28f_sounds/raw/groan.mp3",
+  "id": "v28f_sfx_groan",
+  "job": "039cba24-2835-4a02-8681-a7e7603092aa",
+  "params": {
+   "augment_prompt": true,
+   "description": "a company of about forty soldiers groaning together in dismay as their side loses, a low disappointed \"ohhh\" from many men's voices outdoors on a battlefield, falling away, no music",
+   "duration": 2.0,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-91cfa12bc495aa5520dcd3777940d8b5.mp3",
+  "v": 1
+ },
+ "v28f_sfx_groan~t2": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28f_sounds/raw/.takes/groan.t2.mp3",
+  "id": "v28f_sfx_groan~t2",
+  "job": "68e359e3-186a-4837-b185-50bae791724e",
+  "params": {
+   "augment_prompt": true,
+   "description": "a company of about forty soldiers groaning together in dismay as their side loses, a low disappointed \"ohhh\" from many men's voices outdoors on a battlefield, falling away, no music",
+   "duration": 2.0,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-0ebd5e8b9f18afd31257b66308295d9a.mp3",
+  "v": 1
+ },
+ "v28f_sfx_roll_deciding": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28f_sounds/raw/roll_deciding.mp3",
+  "id": "v28f_sfx_roll_deciding",
+  "job": "a17f6bb9-0362-4d3c-bb2b-9e4c45fe3f00",
+  "params": {
+   "augment_prompt": true,
+   "description": "a tight military snare drum roll building quickly in a crescendo for one second and stopping dead, outdoors, one drum, no music",
+   "duration": 1.4,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-89789a6fdc6c3c9c4d1da2df56cb5a49.mp3",
+  "v": 1
+ },
+ "v28f_sfx_roll_deciding~t2": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28f_sounds/raw/.takes/roll_deciding.t2.mp3",
+  "id": "v28f_sfx_roll_deciding~t2",
+  "job": "fdb55ac9-2f34-409d-a685-1663c4b3b1fd",
+  "params": {
+   "augment_prompt": true,
+   "description": "a tight military snare drum roll building quickly in a crescendo for one second and stopping dead, outdoors, one drum, no music",
+   "duration": 1.4,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-d06d2612af902ffa844651cb6502e8be.mp3",
+  "v": 1
+ },
  "v28s_howto_weather_a": {
   "credits": 0.5,
   "endpoint": "/assets/image",
