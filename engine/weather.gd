@@ -168,6 +168,14 @@ static func no_surge(map: Types.MapDef, round: int, to: String) -> bool:
 	return on(map) and kind_in(map, round, region_of(map, to)) == SNOW
 
 
+static func no_charge(map: Types.MapDef, round: int, to: String) -> bool:
+	## v2.8, with the Charge: the bayonets bog down; no charge into a land under mud or snow
+	if not on(map):
+		return false
+	var k: String = kind_in(map, round, region_of(map, to))
+	return k == MUD or k == SNOW
+
+
 # ---------------------------------------------------------------- the sea
 
 static func sea_lane(map: Types.MapDef, a: String, b: String) -> bool:
@@ -209,7 +217,11 @@ static func _touches_sea(map: Types.MapDef, region: String) -> bool:
 # ---------------------------------------------------------------- the report
 
 static func event(map: Types.MapDef, round: int) -> Dictionary:
-	## the round's one weather event (the report names what applied); {} when there is none to tell
+	## the round's one weather event (the report names what applied): [{"region", "kind", "line"}], the line
+	## in the words the plate and the report use ("Storm over Midsea"); {} when there is none to tell
 	if not on(map):
 		return {}
-	return {"kind": Types.EVENT_WEATHER, "round": round, "weather": at(map, round)}
+	var sky: Array = at(map, round)
+	for w in sky:
+		w["line"] = line(map, w)
+	return {"kind": Types.EVENT_WEATHER, "round": round, "weather": sky}

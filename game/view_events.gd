@@ -213,8 +213,8 @@ static func caption(event: Dictionary) -> String:
 			## v2.8: the round's weather (it changes nothing on the board)
 			var bits: Array = []
 			for w in event.get("weather", []):
-				bits.append("%s in %s" % [str(w.get("kind", "")).capitalize(), str(w.get("region", "")).capitalize()])
-			return "Round %s's weather: %s." % [event.get("round"), ", ".join(bits) if not bits.is_empty() else "clear"]
+				bits.append(str(w.get("line", "%s in %s" % [str(w.get("kind", "")).capitalize(), str(w.get("region", "")).capitalize()])))
+			return "Round %s: %s." % [event.get("round"), ", ".join(bits) if not bits.is_empty() else "clear skies"]
 		Types.EVENT_VACATED:
 			return "%s leaves %s with %s — %s walk toward %s." % [event.get("playerId"), event.get("from"), event.get("originRemaining"), event.get("strength"), event.get("to")]
 		Types.EVENT_PLACED:

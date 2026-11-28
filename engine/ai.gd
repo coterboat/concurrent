@@ -42,9 +42,9 @@ const COMMANDERS := {
 	"varek": {"name": "Grand Marshal Varek", "level": "general", "lean": {"spite": 0.25}, "blurb": "Old, patient, never wastes a man. Falls back when it's hopeless."},
 	"ysolde": {"name": "Viceroy Ysolde", "level": "general", "lean": {"caution": 0.6, "p_win": 0.78, "stance": "bold", "spite": 0.8}, "blurb": "Holds what she takes. Throws in every reserve."},
 	"imre": {"name": "Admiral Imre", "level": "general", "lean": {"region": 1.6, "hunt": 0.5}, "blurb": "Goes for bonuses and the leader's throat."},
-	"hask": {"name": "Commodore Hask", "level": "veteran", "lean": {"p_win": 0.6, "attacks": 6, "caution": 0.15, "stance": "bold", "spite": 1.0}, "blurb": "Attacks everything. Never retreats. Leaves the door open."},
+	"hask": {"name": "Commodore Hask", "level": "veteran", "lean": {"p_win": 0.6, "attacks": 6, "caution": 0.15, "stance": "bold", "spite": 1.0, "charge": "charge"}, "blurb": "Attacks everything. Never retreats. Leaves the door open."},
 	"quill": {"name": "Governor Quill", "level": "veteran", "lean": {"region": 1.5, "attacks": 3, "stance": "careful", "spite": 0.3}, "blurb": "Counts coin. Cuts his losses the moment a battle turns."},
-	"oren": {"name": "Captain Oren", "level": "recruit", "lean": {"p_win": 0.5, "attacks": 3, "spite": 0.8}, "blurb": "Young, brave, and never knows when to quit."},
+	"oren": {"name": "Captain Oren", "level": "recruit", "lean": {"p_win": 0.5, "attacks": 3, "spite": 0.8, "charge": "charge"}, "blurb": "Young, brave, and never knows when to quit."},
 }
 
 const ARMY_COST := 0.11
@@ -151,6 +151,9 @@ static func plan(world: Types.World, map: Types.MapDef, pid: String, rng: RefCou
 	if not map.surges and bool(prof.get("surge", false)):
 		prof = prof.duplicate()
 		prof["surge"] = false ## v1.8: a war played without surges
+	if prof.has("charge") and Combat.charge_on(map):
+		prof = prof.duplicate()
+		prof["stance"] = str(prof["charge"]) ## v2.8: where charges are played, the commanders who love them fight under the Charge
 	prof = aims(world, map, pid, prof)
 	var s: Types.Sheet
 	if bool(prof.get("search", false)):

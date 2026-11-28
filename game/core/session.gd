@@ -171,6 +171,9 @@ func _apply_length() -> void:
 	map.weather = bool(config.get("weather", false))
 	config["weather"] = map.weather
 	map.weather_seed = match_seed
+	## v2.8: the Charge, a battle call (game/core/rules.gd "charge")
+	map.charge = bool(config.get("charge", false))
+	config["charge"] = map.charge
 	## v2.7: how the war is won (game/core/rules.gd "victory"); every war before v2.7 was for domination
 	map.victory = str(config.get("victory", "domination"))
 	config["victory"] = map.victory
@@ -792,7 +795,9 @@ func officer_call() -> String:
 		return Combat.CALL_PRESS
 	if bool(pending.get("fortune", false)) and (str(pending.get("side", "")) == "d" or bool(pending.get("ended", false))):
 		return Combat.CALL_STAND ## officers never spend a commander's favours
-	return Combat.doctrine(str(pending.get("stance", "")), int(pending["a"]), int(pending["d"]), int(pending["reserves"]), str(pending["refuge"]) != "")
+	## v2.8: where the Charge may be called, the officers weigh it (on the walls' odds)
+	var ch: bool = bool(pending.get("charge", false))
+	return Combat.doctrine(str(pending.get("stance", "")), int(pending["a"]), int(pending["d"]), int(pending["reserves"]), str(pending["refuge"]) != "", int(pending.get("fort", 0)) if ch else 0, ch)
 
 
 func _absorb(sheets: Array, result: Dictionary) -> void:
@@ -1724,6 +1729,7 @@ func load_save() -> bool:
 	map.victory = str(config.get("victory", "domination")) ## saves from before v2.7 were all for domination
 	map.weather = bool(config.get("weather", false)) ## ...and from before v2.8 had no weather
 	map.weather_seed = match_seed
+	map.charge = bool(config.get("charge", false)) ## ...nor charges
 	_apply_scenario() ## v2.7: a posting's handicap and coalitions (its length was saved as "rounds")
 	_apply_rules(false)
 	Combat.use_rules(map)
@@ -1870,6 +1876,12 @@ func crowns() -> Dictionary:
 	if by != "":
 		claim = {"by": by, "since": (world.players[by] as Types.PlayerState).claim}
 	return {"need": crowns_needed(), "crowns": out, "claim": claim}
+
+
+func charge_on() -> bool:
+	## v2.8: whether this war plays with the Charge (a battle call; the paused battle's pending["charge"] says
+	## whether it may be called now, pending["chargeOdds"] at what odds; answer(Combat.CALL_CHARGE) calls it)
+	return map != null and Combat.charge_on(map)
 
 
 func weather_on() -> bool:

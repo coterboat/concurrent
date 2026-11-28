@@ -179,6 +179,8 @@ static func _invade(w: Types.World, map: Types.MapDef, t: Transit, dest: String,
 	var fortuned := {} ## v1.8: "a"/"d" once that side has called on Fortune in this battle
 	var luck_on: bool = map.rules >= 18
 	fight.luck_kept = luck_on
+	## v2.8 (rules 25): the attacker may charge at a call (the table's rule; not into mud or snow)
+	var charging: bool = Combat.charge_on(map) and not Weather.no_charge(map, w.round, dest)
 	var guard := 0
 	while a > 0 and d > 0 and guard < 4000:
 		var a0: int = a
@@ -237,6 +239,10 @@ static func _invade(w: Types.World, map: Types.MapDef, t: Transit, dest: String,
 						pend["reserves"] = mini(res0, room0) if room0 >= 0 else res0
 						pend["reserveFrom"] = _reserve_sources(w, t.owner, froms)
 						pend["refuge"] = refuge_for(w, map, t.owner, froms, dest)
+						if charging:
+							pend["charge"] = true ## v2.8: and the charge, if the battle goes on
+							pend["chargeOdds"] = Combat.charge_rate(a, d, fortify)
+							pend["fort"] = fortify
 					ctx["pending"] = pend
 					return fight
 				elif (ctx.get("auto", {}) as Dictionary).has(chooser):
@@ -286,14 +292,20 @@ static func _invade(w: Types.World, map: Types.MapDef, t: Transit, dest: String,
 				"refuge": refuge, "stance": stance, "call": fight.calls.size(), "rolls": fight.rolls.size(),
 				## v2.4: what his officers would call here (auto-roll), the very call they make unwatched:
 				## a fortress's or a capital's longer line counted (the session's own officer_call() didn't)
-				"officer": Combat.doctrine(stance, a, d, reserves, refuge != "", fortify)}
+				"officer": Combat.doctrine(stance, a, d, reserves, refuge != "", fortify, charging)}
+			if charging:
+				ctx["pending"]["charge"] = true ## v2.8: the Charge may be called here
+				ctx["pending"]["chargeOdds"] = Combat.charge_rate(a, d, fortify)
+				ctx["pending"]["fort"] = fortify
 			return fight
 		else:
-			call = Combat.doctrine(stance, a, d, reserves, refuge != "", fortify)
+			call = Combat.doctrine(stance, a, d, reserves, refuge != "", fortify, charging)
 		if call == Combat.CALL_RESERVES and reserves <= 0:
 			call = Combat.CALL_PRESS
 		if call == Combat.CALL_FALL_BACK and refuge == "":
 			call = Combat.CALL_PRESS
+		if call == Combat.CALL_CHARGE and not charging:
+			call = Combat.CALL_PRESS ## (a charge recorded where none may be called is a press, as an empty reserve is)
 		var entry := {"at": fight.rolls.size(), "call": call}
 		if call == Combat.CALL_RESERVES:
 			used_reserves = true
@@ -321,6 +333,30 @@ static func _invade(w: Types.World, map: Types.MapDef, t: Transit, dest: String,
 			fight.fell_back = true
 			fight.refuge = refuge
 			fight.attacker_left = a
+			break
+		elif call == Combat.CALL_CHARGE:
+			## v2.8: one throw settles the rest: men + two a pip each side, the walls a pip for the defenders;
+			## the winner loses half as many as the loser had. Its luck (won or lost against its odds) is the
+			## dice's, for Fortune's ledger; Fortune can't throw a charge again
+			var throw: Dictionary = Combat.charge_throw(a, d, rng, fortify)
+			var won: bool = str(throw["w"]) == "a"
+			if luck_on:
+				fight.luck += (1.0 if won else 0.0) - Combat.charge_rate(a, d, fortify)
+			fight.attacker_die = int(throw["da"])
+			fight.defender_die = int(throw["db"])
+			fight.attacker_total = a + Combat.CHARGE_PIP * int(throw["da"])
+			fight.defender_total = d + Combat.CHARGE_PIP * (int(throw["db"]) + fortify)
+			entry.merge(throw)
+			entry["by"] = t.owner ## (the report's words: who charged, and whether it carried)
+			entry["carried"] = won
+			fight.calls.append(entry)
+			fight.charge = entry
+			if won:
+				a = int(throw["left"])
+				d = 0
+			else:
+				d = int(throw["left"])
+				a = 0
 			break
 		## a press is the default: not logged, so an order that never calls matches v1.1
 	fight.attacker_won = d <= 0 and a > 0 and not fight.fell_back

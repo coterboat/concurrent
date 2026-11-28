@@ -106,6 +106,7 @@ class MapDef extends RefCounted:
 	## the round; the session copies its match seed here so validation and the AI can read the sky
 	var weather: bool = false
 	var weather_seed: int = 0
+	var charge: bool = false ## v2.8 (rules 25): the attacker may charge at a battle call (engine/combat.gd CALL_CHARGE)
 
 	func territory_ids() -> PackedStringArray:
 		var ids: Array = territories.keys()

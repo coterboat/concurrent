@@ -9,7 +9,7 @@ const MapLib := preload("res://engine/map.gd")
 
 
 func _initialize() -> void:
-	var args := {"map": "known24", "n": "30", "seats": "general,veteran,recruit", "rounds": "0", "seed": "1000", "battle": "volleys", "moves": "1", "wild": "0", "scramble": "1", "deal": "random", "dig": "3", "rules": "25", "victory": "domination", "weather": "0", "first": "0", "line": "5", "supply": "map", "traits": "map", "capitals": "1", "fortune": "1", "levee": "map", "fbar": "0", "ffloor": "0", "frebate": "0"}
+	var args := {"map": "known24", "n": "30", "seats": "general,veteran,recruit", "rounds": "0", "seed": "1000", "battle": "volleys", "moves": "1", "wild": "0", "scramble": "1", "deal": "random", "dig": "3", "rules": "25", "victory": "domination", "weather": "0", "charge": "0", "first": "0", "line": "5", "supply": "map", "traits": "map", "capitals": "1", "fortune": "1", "levee": "map", "fbar": "0", "ffloor": "0", "frebate": "0"}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		if kv.size() == 2:
@@ -29,6 +29,15 @@ func _initialize() -> void:
 				load("res://engine/weather.gd").tune[kv3[0]] = int(kv3[1])
 	var ai_script: GDScript = load("res://engine/ai.gd")
 	ai_script.repairs = 0
+	## v2.8: try another worth for a charge's pip on the same seeds (cp=1: the one-roll battle's men + pips)
+	if args.has("cp"):
+		load("res://engine/combat.gd").CHARGE_PIP = int(args["cp"])
+	var counting: bool = str(args.get("charge", "0")) == "1"
+	if counting:
+		Autoplay.keep_events = true ## (to count the charges)
+	var charges := 0
+	var charges_won := 0
+	var battles := 0
 	## v2.7: try other measures for the ways to win on the same seeds: vt=lands:0.3,road:0.12,hold:0
 	if args.has("vt"):
 		for pair in str(args["vt"]).split(","):
@@ -92,6 +101,7 @@ func _initialize() -> void:
 		map.fortune = str(args["fortune"]) == "1"
 		map.victory = str(args["victory"]) ## v2.7: domination | capitals | orders
 		map.weather = str(args["weather"]) == "1" ## v2.8: storms, mud and snow (rules 25)
+		map.charge = str(args["charge"]) == "1" ## v2.8: the Charge, a battle call (rules 25)
 		if str(args["levee"]) != "map":
 			map.levee = int(args["levee"])
 		if str(args["supply"]) != "map":
@@ -105,6 +115,14 @@ func _initialize() -> void:
 			var b: String = brains[(k + i) % brains.size()]
 			seats.append({"id": Setup.SEAT_IDS[k], "name": b, "ai": b})
 		var r: Dictionary = Autoplay.play(map, seats, int(args["seed"]) + i, int(args["rounds"]), str(args["deal"]) == "draft")
+		if counting:
+			for e in r.get("events", []):
+				if str(e.get("kind", "")) == Types.EVENT_INVASION and not bool(e.get("pending", false)):
+					battles += 1
+					if (e as Dictionary).has("charge"):
+						charges += 1
+						if str(e["charge"].get("w", "")) == "a":
+							charges_won += 1
 		if not r["ok"]:
 			bad += 1
 			print("VIOLATION seed %s: %s" % [int(args["seed"]) + i, " | ".join(r["violations"])])
@@ -186,6 +204,8 @@ func _initialize() -> void:
 	## engine isn't deterministic there (PLAYTEST.md lists the Mac's fingerprints)
 	print("  fingerprint %s" % "\n".join(fp).md5_text().left(12))
 	## v2.8: AI sheets the engine had to repair (an order the rules refused); the weather must add none
+	if counting:
+		print("  charges     %d of %d assaults settled by a charge (%.0f%%), %d of them won by the charger" % [charges, battles, 100.0 * charges / maxf(1.0, battles), charges_won])
 	print("  repairs     %d AI sheets repaired%s" % [ai_script.repairs, (": " + str(ai_script.repair_log.slice(0, 3))) if ai_script.repairs > 0 else ""])
 	print("  wins        %s" % wins)
 	print("  rounds      mean %.1f  median %s  domination %s/%s (before the last round %s)" % [float(rounds_total) / n, lengths[n / 2], early, n, before_last])

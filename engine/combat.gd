@@ -48,11 +48,17 @@ const CALL_RESERVES := "r"
 const CALL_FALL_BACK := "f"
 const CALL_FORTUNE := "F" ## v1.8: throw that exchange again (engine/fortune.gd)
 const CALL_STAND := "n" ## v1.8: let it stand (Fortune declined)
+const CALL_CHARGE := "c" ## v2.8 (rules 25, the table's "charge"): one throw settles the rest of the battle
 const STANCE_HOLD := "hold" ## to the last man (v1.1 behaviour)
 const STANCE_CAREFUL := "careful" ## fall back when it turns
 const STANCE_BOLD := "bold" ## throw in the reserves, never fall back
 const STANCE_JUDGMENT := "judgment" ## reserves when they swing it, fall back when hopeless
 const STANCES := [STANCE_JUDGMENT, STANCE_HOLD, STANCE_BOLD, STANCE_CAREFUL]
+const STANCE_CHARGE := "charge" ## v2.8: fix bayonets: charge at the first call with one chance in three, never fall back
+## v2.8 a CHARGE: each side adds its men to this many men a pip (the walls a pip more for the defenders); an
+## even throw is thrown again; the winner loses half as many as the loser had, as in a one-roll battle.
+## Two: a close fight becomes a real gamble, and a big edge still tells (the arena's cp= tries others)
+static var CHARGE_PIP := 2
 
 const TIE_ATTACKER := "attacker"
 const TIE_REROLL := "reroll"
@@ -85,6 +91,7 @@ class FightResult extends RefCounted:
 	var luck: float = 0.0 ## v1.9: the dice's swing in the attacker's chances, exchange by exchange
 	var luck_kept: bool = false ## v1.9 (rules 18): the event carries it, for Fortune's ledger
 	var rebate: Dictionary = {} ## v2.2 (rules 22): pid -> hundredths of a battle owed for an exchange Fortune threw away from them
+	var charge: Dictionary = {} ## v2.8 (rules 25): the charge that settled it, as its call records it ({} if none)
 
 	func extras(d: Dictionary) -> Dictionary:
 		if not calls.is_empty():
@@ -104,6 +111,8 @@ class FightResult extends RefCounted:
 			d["luck"] = int(round(luck * 100.0))
 		if not rebate.is_empty():
 			d["rebate"] = rebate
+		if not charge.is_empty():
+			d["charge"] = charge
 		return d
 
 	func to_dict() -> Dictionary:
@@ -257,9 +266,12 @@ static func volley_once(a: int, d: int, rng: RefCounted, reroll_ties: bool, d_bo
 	return r
 
 
-static func doctrine(stance: String, a: int, d: int, reserves: int, can_fall_back: bool, d_bonus: int = 0) -> String:
+static func doctrine(stance: String, a: int, d: int, reserves: int, can_fall_back: bool, d_bonus: int = 0, charge: bool = false) -> String:
 	## What an officer does at a battle call with no commander watching.
 	## Pure: the same stance and numbers always give the same call.
+	## v2.8: `charge`, the attacker may charge at this call (the table's rule, and not into mud or snow)
+	if charge and a > 0 and d > 0:
+		return _charge_doctrine(stance, a, d, reserves, can_fall_back, d_bonus)
 	if stance == STANCE_HOLD or stance == "" or (reserves <= 0 and not can_fall_back):
 		return CALL_PRESS
 	return _judge(stance, volley_capture_rate(a, d, true, d_bonus), func(): return volley_capture_rate(a + reserves, d, true, d_bonus), reserves, can_fall_back)
@@ -301,8 +313,95 @@ static func _judge(stance: String, p: float, with_reserves: Callable, reserves: 
 	return CALL_PRESS
 
 
+static func _charge_doctrine(stance: String, a: int, d: int, reserves: int, can_fall_back: bool, d_bonus: int) -> String:
+	## v2.8: the standing orders where a charge may be called. "charge" charges at the first call with one
+	## chance in three (its reserves thrown in while it waits); Bold, once its reserves are in, charges when
+	## the charge is the better chance; Judgment when it is clearly better (ten points, and one in four at
+	## least). Careful and To the last man never charge.
+	match stance:
+		STANCE_CHARGE:
+			if charge_rate(a, d, d_bonus) >= 0.33:
+				return CALL_CHARGE
+			return CALL_RESERVES if reserves > 0 else CALL_PRESS
+		STANCE_BOLD:
+			if reserves > 0 and volley_capture_rate(a, d, true, d_bonus) < 0.8:
+				return CALL_RESERVES
+			return CALL_CHARGE if charge_rate(a, d, d_bonus) > volley_capture_rate(a, d, true, d_bonus) else CALL_PRESS
+		STANCE_JUDGMENT:
+			var p: float = volley_capture_rate(a, d, true, d_bonus)
+			if reserves > 0 and p < 0.65 and volley_capture_rate(a + reserves, d, true, d_bonus) >= p + 0.15:
+				return CALL_RESERVES
+			var c: float = charge_rate(a, d, d_bonus)
+			if c >= p + 0.1 and c >= 0.25:
+				return CALL_CHARGE
+			if can_fall_back and p < 0.2:
+				return CALL_FALL_BACK
+			return CALL_PRESS
+	return doctrine(stance, a, d, reserves, can_fall_back, d_bonus)
+
+
+static func charge_on(map) -> bool:
+	## v2.8 (rules 25): the table plays with charges, in volley battles (a one-roll battle is already one throw)
+	return map != null and bool(map.charge) and int(map.rules) >= 25 and str(map.battle) == MODE_VOLLEYS
+
+
+static func stances_for(map) -> Array:
+	## the standing orders a table offers: the four, and v2.8 the Charge where charges are played
+	return STANCES + [STANCE_CHARGE] if charge_on(map) else STANCES.duplicate()
+
+
+static func charge_rate(a: int, d: int, d_bonus: int = 0) -> float:
+	## v2.8: the attacker's odds in a charge: men + CHARGE_PIP a pip each side, the walls a pip more for the
+	## defenders, an even throw thrown again
+	if a <= 0:
+		return 0.0
+	if d <= 0:
+		return 1.0
+	var win := 0
+	var lose := 0
+	for da in range(1, 7):
+		for db in range(1, 7):
+			var sa: int = a + CHARGE_PIP * da
+			var sb: int = d + CHARGE_PIP * (db + d_bonus)
+			if sa > sb:
+				win += 1
+			elif sa < sb:
+				lose += 1
+	if win + lose == 0:
+		return 0.5
+	return float(win) / float(win + lose)
+
+
+static func charge_throw(a: int, d: int, rng: RefCounted, d_bonus: int = 0) -> Dictionary:
+	## v2.8: the charge's throw: {a, d, da, db, pip, fort, w ("a"/"b"), left (the winner's survivors), rethrown}
+	var rethrown := 0
+	var da := 1
+	var db := 1
+	var sa := 0
+	var sb := 0
+	while true:
+		da = rng.roll_d6()
+		db = rng.roll_d6()
+		sa = a + CHARGE_PIP * da
+		sb = d + CHARGE_PIP * (db + d_bonus)
+		if sa != sb or rethrown >= 64:
+			break
+		rethrown += 1
+	var won: bool = sa > sb
+	return {"a": a, "d": d, "da": da, "db": db, "pip": CHARGE_PIP, "fort": d_bonus, "w": "a" if won else "b",
+		"left": remaining_after_win(a, d) if won else remaining_after_win(d, a), "rethrown": rethrown}
+
+
+static func charge_of(event: Dictionary) -> Dictionary:
+	## v2.8: the charge that settled a battle, from its event ({} if it was fought out)
+	var c: Variant = event.get("charge", {})
+	return c if typeof(c) == TYPE_DICTIONARY else {}
+
+
 static func stance_name(stance: String) -> String:
 	match stance:
+		STANCE_CHARGE:
+			return "Charge"
 		STANCE_HOLD:
 			return "To the last man"
 		STANCE_BOLD:
@@ -314,6 +413,8 @@ static func stance_name(stance: String) -> String:
 
 static func stance_help(stance: String) -> String:
 	match stance:
+		STANCE_CHARGE:
+			return "Fix bayonets: your officers charge at the first call where a charge has one chance in three or better, and never fall back."
 		STANCE_HOLD:
 			return "Never falls back, never calls the reserves."
 		STANCE_BOLD:

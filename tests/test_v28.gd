@@ -19,6 +19,8 @@ const Weather := preload("res://engine/weather.gd")
 const Rules := preload("res://game/core/rules.gd")
 const ViewEvents := preload("res://game/view_events.gd")
 const Session := preload("res://game/core/session.gd")
+const Ai := preload("res://engine/ai.gd")
+const Rng := preload("res://engine/rng.gd")
 
 const BRAINS := ["general", "veteran", "recruit", "hask", "quill"]
 const IDS := ["red", "blue", "green", "gold", "purple"]
@@ -39,6 +41,12 @@ func run(report: Callable, tree: SceneTree) -> void:
 	_whole_wars(report)
 	_session_weather(report, tree)
 	_table_rule(report)
+	_charge_gate(report)
+	_charge_odds(report)
+	_charge_battle(report)
+	_charge_doctrine(report)
+	_charge_wars(report)
+	_charge_session(report, tree)
 	Session.new().clear_save()
 	Session.SAVE_PATH = _save_was
 	Combat.use_rules(null)
@@ -341,14 +349,17 @@ func _event(report: Callable) -> void:
 	var res: Dictionary = H.resolve(w, m, [H.sheet("red"), H.sheet("blue")])
 	var evs: Array = res["events"]
 	var first: Dictionary = evs[0] if not evs.is_empty() else {}
-	report.call(str(first.get("kind", "")) == Types.EVENT_WEATHER and int(first.get("round", 0)) == 3 and str(first.get("weather", [])) == str(Weather.at(m, 3))
+	var sky: Array = Weather.at(m, 3)
+	var told: Array = first.get("weather", [])
+	report.call(str(first.get("kind", "")) == Types.EVENT_WEATHER and int(first.get("round", 0)) == 3 and told.size() == sky.size()
+		and str(told[0]["region"]) == str(sky[0]["region"]) and str(told[0]["kind"]) == str(sky[0]["kind"]) and str(told[0]["line"]) == Weather.line(m, sky[0])
 		and H.all_of(evs, Types.EVENT_WEATHER).size() == 1 and _conserved(w, res) and _view_agrees(w, res),
 		"the round's weather is its first event, once, naming what applied (%s); conserved, the report agreeing" % str(first.get("weather", [])))
 	var off: Types.MapDef = _war_map("known24", 25, false)
 	var res2: Dictionary = H.resolve(w, off, [H.sheet("red"), H.sheet("blue")])
 	report.call(H.index_of_kind(res2["events"], Types.EVENT_WEATHER) < 0 and str(Hash.world_hash(res2["world"])) == str(Hash.world_hash(res["world"])),
 		"without weather there is no weather event, and an idle round's world is the same")
-	report.call(ViewEvents.caption(first).contains("weather"), "the report's caption: %s" % ViewEvents.caption(first))
+	report.call(ViewEvents.caption(first).contains(Weather.line(m, sky[0])), "the report's caption says what the plate says: %s" % ViewEvents.caption(first))
 
 
 # ---------------------------------------------------------------- whole wars
@@ -459,12 +470,273 @@ func _table_rule(report: Callable) -> void:
 	var r: Dictionary = Rules.rule("weather")
 	var presets_fair := true
 	for p in Rules.PRESET_ORDER:
-		presets_fair = presets_fair and (Rules.PRESETS[p] as Dictionary).get("weather", null) == false
+		if p != "foul_weather":
+			presets_fair = presets_fair and (Rules.PRESETS[p] as Dictionary).get("weather", null) == false
+	## Foul Weather is Standard with the weather, nothing else
+	var foul: Dictionary = Rules.values_of("foul_weather")
+	var same := true
+	for k in Rules.values_of("standard").keys():
+		if k != "weather":
+			same = same and foul.get(k) == Rules.values_of("standard")[k]
+	report.call(same and foul.get("weather") == true and Rules.preset_of(foul) == "foul_weather" and Rules.PRESET_NAMES.has("foul_weather"),
+		"Foul Weather is Standard's war with the weather on, and reads as itself (%s)" % str(Rules.PRESET_NAMES.get("foul_weather", "")))
 	var std: Dictionary = Rules.values_of("standard")
 	var kept: Dictionary = std.duplicate()
 	kept.erase("weather") ## rules remembered from before v2.8
 	var wet: Dictionary = std.duplicate()
 	wet["weather"] = true
+	var wet_capitals: Dictionary = Rules.values_of("capital_war")
+	wet_capitals["weather"] = true
 	report.call(not r.is_empty() and presets_fair and Rules.preset_of(std) == "standard" and Rules.preset_of(kept) == "standard"
-		and Rules.preset_of(wet) == "custom" and Rules.summary(wet).contains("weather") and not Rules.summary(std).contains("weather"),
-		"the Weather rule: off in every preset, rules kept from before it still read Standard, on it is Custom (%s)" % Rules.summary(wet))
+		and Rules.preset_of(wet) == "foul_weather" and Rules.preset_of(wet_capitals) == "custom" and Rules.summary(wet).contains("weather") and not Rules.summary(std).contains("weather"),
+		"the Weather rule: off in every other preset, rules kept from before it still read Standard, Standard with it is Foul Weather and a Capital war with it Custom (%s)" % Rules.summary(wet))
+
+
+# ================================================================ v2.8 the Charge (rules 25, the table's "charge")
+
+func _charge_map(id: String = "known24", rules: int = 25, charge: bool = true) -> Types.MapDef:
+	var m: Types.MapDef = _war_map(id, rules, false)
+	m.charge = charge
+	m.fortune = false ## (no Fortune pause in the way of the call)
+	m.capitals = false
+	return m
+
+
+func _pair(m: Types.MapDef) -> Array:
+	## two neighbouring lands on open ground (no fortress, no pass): [from, to]
+	for t in m.territory_ids():
+		if MapLib.has_trait(m, t, "fort") or MapLib.has_trait(m, t, "pass"):
+			continue
+		for n in MapLib.neighbors(m, t):
+			if not MapLib.has_trait(m, str(n), "fort") and not MapLib.has_trait(m, str(n), "pass"):
+				return [str(t), str(n)]
+	return []
+
+
+func _charge_gate(report: Callable) -> void:
+	var on: Types.MapDef = _charge_map()
+	var off: Types.MapDef = _charge_map("known24", 25, false)
+	var old: Types.MapDef = _charge_map("known24", 24, true)
+	var one: Types.MapDef = _charge_map()
+	one.battle = Combat.MODE_DECISIVE
+	report.call(Combat.charge_on(on) and not Combat.charge_on(off) and not Combat.charge_on(old) and not Combat.charge_on(one)
+		and Combat.stances_for(on).size() == 5 and Combat.stances_for(on).has(Combat.STANCE_CHARGE) and Combat.stances_for(off) == Combat.STANCES,
+		"the Charge is the table's rule, from rules 25, in volley battles only; its standing order is offered only where it is played")
+	## the switch does nothing under rules 24, and nothing with the rule off under 25: the same war every round
+	var seats := [{"id": "red", "name": "hask", "ai": "hask"}, {"id": "blue", "name": "oren", "ai": "oren"}, {"id": "green", "name": "general", "ai": "general"}]
+	var r24: Dictionary = Autoplay.play(_charge_map("known24", 24, false), seats, 2851, 0, true)
+	var r24c: Dictionary = Autoplay.play(_charge_map("known24", 24, true), seats, 2851, 0, true)
+	var r25: Dictionary = Autoplay.play(_charge_map("known24", 25, false), seats, 2851, 0, true)
+	report.call(r24["ok"] and str(r24["hashes"]) == str(r24c["hashes"]) and str(r24["hashes"]) == str(r25["hashes"]),
+		"Hask, Oren and a general: the same war, every round, under rules 24 with the switch on or off and under 25 with it off (%d rounds)" % (r24["hashes"] as Array).size())
+
+
+func _charge_odds(report: Callable) -> void:
+	var r57: float = Combat.charge_rate(5, 7)
+	var r84: float = Combat.charge_rate(8, 4)
+	var r67: float = Combat.charge_rate(6, 7)
+	report.call(absf(r57 - 10.0 / 31.0) < 0.0001 and absf(r84 - 26.0 / 32.0) < 0.0001 and absf(r67 - 15.0 / 36.0) < 0.0001
+		and Combat.charge_rate(6, 6, 1) < Combat.charge_rate(6, 6, 0) and absf(Combat.charge_rate(6, 6) - 0.5) < 0.0001
+		and Combat.charge_rate(4, 16) == 0.0 and Combat.charge_rate(16, 4) == 1.0,
+		"a charge's odds: men + two a pip, an even throw thrown again (5 v 7 %.0f%%, 8 v 4 %.0f%%, 6 v 7 %.0f%%); walls a pip for the defenders" % [r57 * 100, r84 * 100, r67 * 100])
+	## the underdog's swing, the favourite's risk, against fighting it out with the firing line
+	Combat.use_rules(_charge_map())
+	var p57: float = Combat.volley_capture_rate(5, 7, true, 0)
+	var p84: float = Combat.volley_capture_rate(8, 4, true, 0)
+	report.call(r57 > p57 and r84 < p84, "the underdog's charge is the better chance (5 v 7: %.0f%% against %.0f%% fought out), the favourite's a risk (8 v 4: %.0f%% against %.0f%%)" % [r57 * 100, p57 * 100, r84 * 100, p84 * 100])
+
+
+func _assault(m: Types.MapDef, a: int, d: int, calls: Array, live: Array = [], round: int = 2) -> Dictionary:
+	var pr: Array = _pair(m)
+	var w: Types.World = H.paint(m, {pr[0]: ["red", a + 1], pr[1]: ["blue", d]})
+	w.round = round
+	var sh: Types.Sheet = H.sheet("red", [H.pkt(pr[0], pr[1], a)])
+	(sh.packets[0] as Types.Packet).stance = Combat.STANCE_HOLD
+	if not calls.is_empty():
+		sh.calls["invasion|%s|%s|%s" % [pr[1], "red", pr[0]]] = calls
+	var res: Dictionary = Resolve.resolve_round(w, m, [sh, H.sheet("blue")], 2861, live)
+	res["before"] = w
+	res["pair"] = pr
+	return res
+
+
+func _charge_battle(report: Callable) -> void:
+	var m: Types.MapDef = _charge_map()
+	var res: Dictionary = _assault(m, 12, 12, [Combat.CALL_CHARGE])
+	var ev: Dictionary = H.first(res["events"], Types.EVENT_INVASION)
+	var c: Dictionary = Combat.charge_of(ev)
+	var pr: Array = res["pair"]
+	var w: Types.World = res["world"]
+	var sums := false
+	var held := false
+	if not c.is_empty():
+		var sa: int = int(c["a"]) + int(c["pip"]) * int(c["da"])
+		var sd: int = int(c["d"]) + int(c["pip"]) * (int(c["db"]) + int(c["fort"]))
+		sums = (sa > sd) == (str(c["w"]) == "a") and sa != sd and bool(c["carried"]) == (str(c["w"]) == "a") and str(c["by"]) == "red"
+		if bool(c["carried"]):
+			held = H.owner_of(w, pr[1]) == "red" and H.armies_of(w, pr[1]) == int(c["left"]) and int(c["left"]) == Combat.remaining_after_win(int(c["a"]), int(c["d"]))
+		else:
+			held = H.owner_of(w, pr[1]) == "blue" and H.armies_of(w, pr[1]) == int(c["left"]) and int(c["left"]) == Combat.remaining_after_win(int(c["d"]), int(c["a"]))
+	report.call(not c.is_empty() and int(c.get("at", 0)) >= 3 and sums and held and bool(ev["attackerWon"]) == bool(c.get("carried", false))
+		and str((ev["calls"] as Array)[-1].get("call", "")) == Combat.CALL_CHARGE and ev.has("luck") and _conserved(res["before"], res) and _view_agrees(res["before"], res),
+		"a recorded charge settles the battle in one throw after the first exchange (%s); the land is the winner's with half the loser's men gone; luck kept; conserved, the report agreeing" % str(c))
+	## the rule off: the same recorded call is a press, the battle fought out as if never called
+	var off: Types.MapDef = _charge_map("known24", 25, false)
+	var r_off: Dictionary = _assault(off, 12, 12, [Combat.CALL_CHARGE])
+	var r_none: Dictionary = _assault(off, 12, 12, [])
+	report.call(Combat.charge_of(H.first(r_off["events"], Types.EVENT_INVASION)).is_empty() and Hash.world_hash(r_off["world"]) == Hash.world_hash(r_none["world"]),
+		"with the rule off a recorded charge is a press: the battle is fought out exactly as with no call")
+	## mud or snow on the land attacked: no charge (the bayonets bog down)
+	var wm: Types.MapDef = _charge_map()
+	wm.weather = true
+	wm.weather_seed = 2801
+	var pr2: Array = _pair(wm)
+	var region: String = Weather.region_of(wm, pr2[1])
+	var muddy := 0
+	var clear := 0
+	for r in range(2, 400):
+		var k: String = Weather.kind_in(wm, r, region)
+		if muddy == 0 and (k == Weather.MUD or k == Weather.SNOW):
+			muddy = r
+		if clear == 0 and k == "" and not Weather.closed(wm, r, pr2[0], pr2[1]):
+			clear = r
+	var r_mud: Dictionary = _assault(wm, 6, 6, [Combat.CALL_CHARGE], [], muddy)
+	var r_clear: Dictionary = _assault(wm, 6, 6, [Combat.CALL_CHARGE], [], clear)
+	report.call(muddy > 0 and Weather.no_charge(wm, muddy, pr2[1]) and r_mud["errors"].is_empty() and Combat.charge_of(H.first(r_mud["events"], Types.EVENT_INVASION)).is_empty()
+		and not Combat.charge_of(H.first(r_clear["events"], Types.EVENT_INVASION)).is_empty(),
+		"no charge into mud or snow (round %d on %s), and the same charge goes in clear weather (round %d)" % [muddy, region, clear])
+	## watched: the plate offers it, with its odds
+	var r_live: Dictionary = _assault(m, 12, 12, [], ["red"])
+	var pend: Dictionary = r_live.get("pending", {})
+	var r_live_off: Dictionary = _assault(off, 12, 12, [], ["red"])
+	report.call(bool(pend.get("charge", false)) and absf(float(pend.get("chargeOdds", 0.0)) - Combat.charge_rate(int(pend.get("a", 0)), int(pend.get("d", 0)), int(pend.get("fort", 0)))) < 0.0001
+		and not bool((r_live_off.get("pending", {}) as Dictionary).get("charge", false)),
+		"a watched battle's call offers the charge with its odds (%d v %d: %.0f%%); not with the rule off" % [int(pend.get("a", 0)), int(pend.get("d", 0)), float(pend.get("chargeOdds", 0.0)) * 100])
+
+
+func _charge_doctrine(report: Callable) -> void:
+	Combat.use_rules(_charge_map())
+	var bold_ok := true
+	var judgment_ok := true
+	var never := true
+	var charge_ok := true
+	for a in range(2, 14):
+		for d in range(2, 14):
+			var c: float = Combat.charge_rate(a, d, 0)
+			var p: float = Combat.volley_capture_rate(a, d, true, 0)
+			bold_ok = bold_ok and (Combat.doctrine(Combat.STANCE_BOLD, a, d, 0, true, 0, true) == Combat.CALL_CHARGE) == (c > p)
+			judgment_ok = judgment_ok and (Combat.doctrine(Combat.STANCE_JUDGMENT, a, d, 0, false, 0, true) == Combat.CALL_CHARGE) == (c >= p + 0.1 and c >= 0.25)
+			charge_ok = charge_ok and (Combat.doctrine(Combat.STANCE_CHARGE, a, d, 0, true, 0, true) == Combat.CALL_CHARGE) == (c >= 0.33)
+			never = never and Combat.doctrine(Combat.STANCE_CAREFUL, a, d, 0, true, 0, true) != Combat.CALL_CHARGE and Combat.doctrine(Combat.STANCE_HOLD, a, d, 3, true, 0, true) != Combat.CALL_CHARGE
+			## and with no charge to call, every order is what it always was
+			for st in Combat.STANCES:
+				never = never and Combat.doctrine(st, a, d, 2, true, 0, false) != Combat.CALL_CHARGE
+	report.call(bold_ok and judgment_ok and charge_ok and never,
+		"the standing orders: the Charge charges at one chance in three, All in when the charge is the better chance, Officer's judgment when it is clearly better; Fall back if it turns and To the last man never")
+	## the commanders' tempers: Hask and Oren fight under the Charge where it is played, Quill never
+	var m: Types.MapDef = _charge_map()
+	var w: Types.World = Autoplay.play(_charge_map(), [{"id": "red", "name": "hask", "ai": "hask"}, {"id": "blue", "name": "quill", "ai": "quill"}], 2871, 2, true)["world"]
+	w = w.clone()
+	w.round = 1
+	var stances := {}
+	for pid in ["red", "blue"]:
+		var prof: Dictionary = Ai.profile_for("hask" if pid == "red" else "quill")
+		var sh: Types.Sheet = Ai.plan(w, m, pid, Rng.derive_stream(1, w.round, pid), prof)
+		var st: Array = []
+		for raw in sh.packets:
+			st.append((raw as Types.Packet).stance)
+		stances[pid] = st
+	var off_sheet: Types.Sheet = Ai.plan(w, _charge_map("known24", 25, false), "red", Rng.derive_stream(1, w.round, "red"), Ai.profile_for("hask"))
+	var off_st: Array = []
+	for raw in off_sheet.packets:
+		off_st.append((raw as Types.Packet).stance)
+	var red_st: Array = stances["red"]
+	var blue_st: Array = stances["blue"]
+	report.call((red_st.is_empty() or (red_st.has(Combat.STANCE_CHARGE) and not red_st.has("bold"))) and not blue_st.has(Combat.STANCE_CHARGE) and not off_st.has(Combat.STANCE_CHARGE)
+		and str(Ai.profile_for("oren").get("charge", "")) == Combat.STANCE_CHARGE and str(Ai.profile_for("hask").get("charge", "")) == Combat.STANCE_CHARGE,
+		"Hask (and Oren) fight under the Charge where it is played (%s), Quill never (%s); with the rule off Hask is All in again (%s)" % [str(red_st), str(blue_st), str(off_st)])
+
+
+func _charge_wars(report: Callable) -> void:
+	var was: bool = Autoplay.keep_events
+	Autoplay.keep_events = true
+	var total := 0
+	var moved := 0
+	for g in [["known24", 2881, 4], ["ring26", 2882, 4], ["world30", 2883, 3]]:
+		var id: String = str(g[0])
+		var seed: int = int(g[1])
+		var seats: Array = [{"id": "red", "name": "hask", "ai": "hask"}, {"id": "blue", "name": "general", "ai": "general"},
+			{"id": "green", "name": "veteran", "ai": "veteran"}, {"id": "gold", "name": "ysolde", "ai": "ysolde"}].slice(0, int(g[2]))
+		var mc: Types.MapDef = _charge_map(id)
+		mc.fortune = true
+		mc.weather = id == "world30" ## (and once with the weather)
+		var r: Dictionary = Autoplay.play(mc, seats, seed, 0, true)
+		var mo: Types.MapDef = _charge_map(id, 25, false)
+		mo.fortune = true
+		mo.weather = mc.weather
+		var plain: Dictionary = Autoplay.play(mo, seats, seed, 0, true)
+		if str(plain["hashes"]) != str(r["hashes"]):
+			moved += 1
+		var charges := 0
+		for e in r.get("events", []):
+			if (e as Dictionary).has("charge"):
+				charges += 1
+		total += charges
+		## replay from the sheets
+		var mr: Types.MapDef = _charge_map(id)
+		mr.fortune = true
+		mr.weather = mc.weather
+		mr.weather_seed = seed
+		var w: Types.World = Types.World.from_dict(r["setup"])
+		var same := true
+		var books := true
+		for k in (r["sheets"] as Array).size():
+			var sheets: Array = []
+			for dd in r["sheets"][k]:
+				sheets.append(Types.Sheet.from_dict(dd))
+			var res: Dictionary = Resolve.resolve_round(w, mr, sheets, seed)
+			books = books and res["errors"].is_empty() and _conserved(w, res) and _view_agrees(w, res)
+			w = res["world"]
+			if k < (r["maneuvers"] as Array).size() and not (r["maneuvers"][k] as Dictionary).is_empty():
+				Maneuver.apply(w, mr, r["maneuvers"][k])
+			same = same and Hash.world_hash(w) == str(r["hashes"][k])
+		report.call(r["ok"] and (r["violations"] as Array).is_empty() and same and books,
+			"%s, %d commanders, with charges%s: %d battles settled by a charge; the war replays from its sheets to the same world every round, conserved, the report agreeing" % [id, int(g[2]), " and weather" if mc.weather else "", charges])
+	Autoplay.keep_events = was
+	report.call(total > 0 and moved >= 2, "the commanders charge (%d charges in three wars), and it changes the war (%d of 3 end differently)" % [total, moved])
+
+
+func _charge_session(report: Callable, tree: SceneTree) -> void:
+	var base := {"map": "res://maps/known24.json", "seed": 2891, "length": "short", "deal": "random", "charge": true, "seats": [
+		{"id": "red", "name": "Hask", "kind": "ai", "ai": "hask"}, {"id": "blue", "name": "Oren", "kind": "ai", "ai": "oren"}]}
+	var s: Node = Session.new()
+	s.instant = true
+	tree.root.add_child(s)
+	s.new_game(base)
+	var on: bool = s.charge_on() and bool(s.config["charge"])
+	s.save()
+	s.queue_free()
+	var again: Node = Session.new()
+	again.instant = true
+	tree.root.add_child(again)
+	var kept: bool = again.load_save() and again.charge_on()
+	again.queue_free()
+	var cfg: Dictionary = base.duplicate(true)
+	cfg.erase("charge")
+	var plain: Node = Session.new()
+	plain.instant = true
+	tree.root.add_child(plain)
+	plain.new_game(cfg)
+	var off: bool = not plain.charge_on()
+	plain.queue_free()
+	var std: Dictionary = Rules.values_of("standard")
+	var with: Dictionary = std.duplicate()
+	with["charge"] = true
+	var kept_rules: Dictionary = std.duplicate()
+	kept_rules.erase("charge")
+	var fair := true
+	for p in Rules.PRESET_ORDER:
+		fair = fair and (Rules.PRESETS[p] as Dictionary).has("charge")
+	report.call(on and kept and off and not Rules.rule("charge").is_empty() and fair and Rules.preset_of(with) == "custom" and Rules.preset_of(kept_rules) == "standard"
+		and Rules.summary(with).contains("charges"),
+		"the Charge rule: saved with the war and loaded with it, off without the switch, in every preset's row, Standard with it is Custom (%s)" % Rules.summary(with))

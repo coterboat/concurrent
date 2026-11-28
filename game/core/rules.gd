@@ -30,29 +30,35 @@ const RULES := [
 		"help": "After the battles, everyone marches troops one land toward the front."},
 	{"id": "cards", "name": "Cards", "choices": [[true, "Capture cards, turn in sets"], [false, "No cards"]],
 		"help": "Capture a land in a round to draw a card; three alike or one of each turn in for fresh troops (on the maps that use cards)."},
+	{"id": "charge", "name": "Charge", "choices": [[false, "Volleys only"], [true, "Bayonet charges"]],
+		"help": "At a battle call the attacker may charge: one throw settles the rest. Each side adds its men to twice its die (walls add a pip); the winner loses half as many as the loser had. Not in a melee, nor into mud or snow."},
 	{"id": "weather", "name": "Weather", "choices": [[false, "Fair skies"], [true, "Storms, mud and snow"]],
 		"help": "Each round one region has weather, shown while you plan, with the next round's forecast. Storm: no crossing by sea touching it. Mud: every border into it holds six, like a pass. Snow (mountains): no surge goes into it."},
 ]
 
 ## v2.7: the two new ways to win are Standard's war with another way to win it (arena tables:
-## docs/v27/rules.md); every preset before them is a war for points
+## docs/v27/rules.md); every preset before them is a war for points. v2.8: Foul Weather is Standard's war
+## with the weather (docs/v28/rules.md); every other preset has fair skies
 const PRESETS := {
 	"standard": {"victory": "domination", "deal": "draft", "capitals": true, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
-		"surges": true, "terrain": true, "maneuvers": true, "cards": true, "weather": false},
+		"surges": true, "terrain": true, "maneuvers": true, "cards": true, "weather": false, "charge": false},
 	"capital_war": {"victory": "capitals", "deal": "draft", "capitals": true, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
-		"surges": true, "terrain": true, "maneuvers": true, "cards": true, "weather": false},
+		"surges": true, "terrain": true, "maneuvers": true, "cards": true, "weather": false, "charge": false},
 	"secret_orders": {"victory": "orders", "deal": "draft", "capitals": true, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
-		"surges": true, "terrain": true, "maneuvers": true, "cards": true, "weather": false},
+		"surges": true, "terrain": true, "maneuvers": true, "cards": true, "weather": false, "charge": false},
+	"foul_weather": {"victory": "domination", "deal": "draft", "capitals": true, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
+		"surges": true, "terrain": true, "maneuvers": true, "cards": true, "weather": true, "charge": false},
 	"recruit": {"victory": "domination", "deal": "random", "capitals": false, "fortune": true, "levee": 3, "firing_line": true, "battle": "volleys",
-		"surges": false, "terrain": false, "maneuvers": true, "cards": true, "weather": false},
+		"surges": false, "terrain": false, "maneuvers": true, "cards": true, "weather": false, "charge": false},
 	"classic": {"victory": "domination", "deal": "random", "capitals": false, "fortune": false, "levee": 0, "firing_line": false, "battle": "volleys",
-		"surges": true, "terrain": false, "maneuvers": true, "cards": true, "weather": false},
+		"surges": true, "terrain": false, "maneuvers": true, "cards": true, "weather": false, "charge": false},
 }
-const PRESET_ORDER := ["standard", "capital_war", "secret_orders", "recruit", "classic"]
+const PRESET_ORDER := ["standard", "capital_war", "secret_orders", "foul_weather", "recruit", "classic"]
 const PRESET_NAMES := {
 	"standard": "Standard — the full war",
 	"capital_war": "Capital War — hold the crowns",
 	"secret_orders": "Secret Orders — a mission each",
+	"foul_weather": "Foul Weather — the full war, in storms, mud and snow",
 	"recruit": "Recruit — a first war, fewer rules",
 	"classic": "Classic — Risk II, every man counts",
 	"custom": "Custom",
@@ -90,7 +96,7 @@ static func _unset(k: String) -> Variant:
 	match k:
 		"victory":
 			return "domination"
-		"weather":
+		"weather", "charge":
 			return false
 	return null
 
@@ -127,6 +133,8 @@ static func summary(values: Dictionary) -> String:
 		bits.append("no regroup")
 	if not values.get("cards", true):
 		bits.append("no cards")
+	if values.get("charge", false):
+		bits.append("charges")
 	if values.get("weather", false):
 		bits.append("weather")
 	return " · ".join(bits)
