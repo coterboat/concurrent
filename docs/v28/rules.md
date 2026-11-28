@@ -186,25 +186,25 @@ against its opening odds (under 30%). Every row: 0 AI sheets repaired, 0 violati
 | map, wars | rules | settled by a charge | the charger won | upsets a war | lead changes | won from behind | margin | within 3 | seats |
 |---|---|---|---|---|---|---|---|---|---|
 | Known World, 120 | Standard | | | 2 | 1.8 | 27% | 7.8 | 35 of 117 | 32 36 22 30 |
-| Known World, 120 | the Charge | 21% of assaults | 56% | 3 | 1.6 | 27% | 8.7 | 27 of 119 | 34 35 20 31 |
+| Known World, 120 | the Charge | 21% of assaults | 56% | 3 | 1.6 | 26% | 8.8 | 28 of 119 | 31 34 22 33 |
 | Known World, 120 | weather | | | 2 | 1.5 | 26% | 8.2 | 33 of 119 | 33 27 27 33 |
-| Known World, 120 | weather and the Charge | 20% | 55% | 2 | 1.6 | 25% | 7.7 | 36 of 120 | 32 32 29 27 |
+| Known World, 120 | weather and the Charge | 20% | 56% | 2 | 1.6 | 25% | 7.9 | 33 of 119 | 27 34 27 32 |
 | Known World, 40 | the Charge at one pip (`cp=1`) | 23% | 80% | 2 | 2.1 | 30% | 9.2 | 9 of 38 | 10 8 7 15 |
 | Wide World, 40 | Standard | | | 2 | 2.0 | 25% | 8.0 | 12 of 36 | 5 13 10 12 |
 | Wide World, 40 | the Charge | 20% | 61% | 3 | 1.8 | 17% | 9.6 | 8 of 38 | 12 8 13 7 |
 | Wide World, 40 | weather and the Charge | 21% | 61% | 3 | 1.6 | 30% | 9.9 | 8 of 37 | 8 10 13 9 |
 
-(The arena prints upsets rounded to a whole number a war.)
+(The arena prints upsets rounded to a whole number a war.) The two Known World 120-war Charge rows are from after the Charge order's All-in fix (0e6925d); before it they read 27 and 36 close finishes, within noise of these.
 
 What it says:
 - **The commanders use it:** about one assault in five is settled by a charge.
-- **It's a gamble, not a free win:** at two men a pip the charger wins 55–61%. At one pip (the one-roll
+- **It's a gamble, not a free win:** at two men a pip the charger wins 56–61%. At one pip (the one-roll
   battle's men + pips) it's 80%, the favourite's sure thing, which is why the pip is worth two.
 - **It makes upsets:** from about 2 a war to 3 on both maps (with the weather too on the Wide World), the underdog's swing that was asked for.
 - **The length doesn't move.**
 - **The seats stay even.**
-- **War-level drama, on its own:** lead changes dip and the Known World's close finishes fall (35 → 27
-  of ~118). With the weather it's back to Standard's (36 of 120).
+- **War-level drama, on its own:** lead changes dip and the Known World's close finishes fall (35 → 28
+  of ~118). With the weather they're level with the weather alone (33 of 119) and near Standard's (35 of 117).
 
 ### The preset answer
 
