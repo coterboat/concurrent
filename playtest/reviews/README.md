@@ -2,6 +2,7 @@
 
 one line per review, newest first. each file is play critic's verdict, verbatim.
 
+- [2026-11-28-b2a5766-foul-weather.md](2026-11-28-b2a5766-foul-weather.md): v2.8 foul weather @ b2a5766 (2026-11-28)
 - [2026-10-03-e5764ba-v114-polish.md](2026-10-03-e5764ba-v114-polish.md): v1.14 polish pass @ e5764ba (2026-10-03)
 - [2026-09-29-cd3b208-v1132-map-trims.md](2026-09-29-cd3b208-v1132-map-trims.md): v1.13.2 map trims @ cd3b208 (2026-09-29)
 - [2026-09-28-0b2fe07-v113-reading-the-map.md](2026-09-28-0b2fe07-v113-reading-the-map.md): v1.13 reading the map @ 0b2fe07 (2026-09-28)
