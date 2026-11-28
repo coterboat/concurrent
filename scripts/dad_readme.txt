@@ -15,8 +15,8 @@ STARTING IT
    a big company). Click "More info", then "Run anyway". It only asks once.
 
 4. On the title screen, click "First time? Play the Tutorial". It's a short war of five
-   rounds against Captain Oren, the same every time. The advisor teaches one idea a round,
-   and stops you before you leave a land open to him.
+   rounds against Captain Oren, the same every time. The advisor teaches one idea a round
+   and stops you leaving a land open. Win it, and it counts as the Road's first posting.
 
 5. Then "New War". The Known World against Captain Oren and Governor Quill is a good
    first war (8 rounds). It opens with everyone claiming lands in turn: the first land you
@@ -26,9 +26,16 @@ STARTING IT
 AFTER YOUR FIRST WAR
 
   The Marshal's Road (on the title) ... ten wars, each with its own task and three medals.
+                                        Win five, and five Far Postings open past the tenth.
+  The Globe ........................... the world of 1812: 48 lands, islands across the
+                                        oceans, two to five players.
+  Foul Weather (on the Rules row) ..... a storm, mud or snow somewhere each round,
+                                        forecast a round ahead.
+  The Charge (Rules, Customize...) .... a battle settled in one throw with the bayonet.
   Capital War and Secret Orders ....... other ways to win: Rules, on the New War screen.
   Breckenridge and Vail ............... a mountain map of places you know, best for two.
-  Service Record (on the title) ....... your rank, medals, and score against each rival.
+  Service Record (on the title) ....... the rank worn before your name, its ranks and
+                                        honours, your medals and your score with each rival.
 
   Knocked out early? The game asks: watch the rest, see how it ends, or start a new war.
 
