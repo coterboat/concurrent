@@ -97,7 +97,11 @@ func _forecast(report: Callable, tree: SceneTree) -> void:
 	var src: String = FileAccess.get_file_as_string("res://game/ui/game_screen.gd")
 	var hook: int = src.find("elif not talk.planning() and not talk.forecast():")
 	var claim: int = src.find("if talk.claim_at_hand():")
-	report.call(hook > claim and claim > 0 and src.find("_standing_remark()", hook) - hook < 200,
+	var after: int = src.find("
+", hook) ## (the line after the hook's, whatever its comment says)
+	var next_line: String = src.substr(after + 1, maxi(0, src.find("
+", after + 1) - after - 1)).strip_edges() if hook > 0 and after > 0 else ""
+	report.call(hook > claim and claim > 0 and next_line == "_standing_remark()",
 		"the forecast is asked at the reinforcement phase after a claim and the last stand, before the remark on the standings")
 
 
