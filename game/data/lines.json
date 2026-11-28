@@ -281,7 +281,12 @@
    "forecast_snow": [
     "Snow on the high ground by next round, Commander. Whoever goes in there goes in one wave.",
     "The passes will be white by next round. No breakthrough carries on up there... One wave, and that is all."
-   ]
+   ],
+   "charge": [
+    "Charge!",
+    "At them, lads!"
+   ],
+   "charge_offer": "The bayonet, Commander. One throw settles it... win or lose, all of it."
   },
   "varek": {
    "greet": "Grand Marshal Varek. I have buried a hundred generals. You will be a hundred and one.",
@@ -383,7 +388,8 @@
    "claim_orders": "My orders are done. Now you know them... One round too late.",
    "claim_lost": "One round from the war. Noted... It will not happen twice.",
    "claim_breaker": "Your claim is broken, Commander. You were never going to keep it.",
-   "weather_snow": "Snow. It will bury someone's army... Not mine."
+   "weather_snow": "Snow. It will bury someone's army... Not mine.",
+   "charge": "Forward."
   },
   "ysolde": {
    "greet": "Viceroy Ysolde. Every land at this table will fly my banner. Guard your doors.",
@@ -687,7 +693,8 @@
    "claim_orders": "Orders done! Every bit of them! Now nobody spoil it!",
    "claim_lost": "No! I nearly had it! That's not fair... Right. Again!",
    "claim_breaker": "Ha! Not today! I broke your claim! Did everybody see that?",
-   "weather_mud": "Mud! My horse is in it up to the knees! This is not fair!"
+   "weather_mud": "Mud! My horse is in it up to the knees! This is not fair!",
+   "charge": "Tally-ho!"
   },
   "hask": {
    "greet": "Commodore Hask, the Old Bear! Bring me your best, little general, and I will sink it!",
@@ -789,7 +796,8 @@
    "claim_orders": "Ha! The Bear's orders are done! Now you know them, little generals! Too late!",
    "claim_lost": "Argh! One round! One round from the war! Bah!",
    "claim_breaker": "Ha! There goes your claim, little general! Smashed like a barrel!",
-   "weather_storm": "Bah! A storm, and the Bear's ships sit in harbour like ducks in a bath!"
+   "weather_storm": "Bah! A storm, and the Bear's ships sit in harbour like ducks in a bath!",
+   "charge": "Over the rail!"
   },
   "imre": {
    "greet": "Admiral Imre. I have already read your plan.",

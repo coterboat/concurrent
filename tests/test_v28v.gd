@@ -17,6 +17,84 @@ func run(report: Callable, tree: SceneTree) -> void:
 	_words(report)
 	_forecast(report, tree)
 	_rivals(report, tree)
+	_charge_words(report)
+	_charge_report(report, tree)
+
+
+func _charge_report(report: Callable, tree: SceneTree) -> void:
+	## the round report's line for a battle the attacker settled with the bayonet (the Invasion event's "charge"):
+	## who charged, how many against how many, carried or broke, just before how the battle ended; its colour what it
+	## was to the table
+	var s := _table(tree)
+	var Recap: Script = load("res://game/ui/recap.gd")
+	var rc: Control = Recap.new()
+	rc.session = s
+	var bad: Color = Style.CRIMSON.lightened(0.35)
+	var ch := func(a: int, d: int, w: String) -> Dictionary:
+		return {"at": 1, "a": a, "d": d, "da": 4, "db": 2, "pip": 2, "fort": 0, "w": w, "left": 3, "rethrown": 0}
+	s.events = [
+		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "attackerSize": 8, "defenderSize": 4, "attackerWon": true, "winnerRemaining": 4, "to": "vale", "from": "keep", "charge": ch.call(6, 3, "a")},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": "vale", "playerId": "red", "previousOwner": "blue", "armies": 4},
+		{"kind": Types.EVENT_INVASION, "attackerId": "blue", "defenderId": "red", "attackerSize": 6, "defenderSize": 5, "attackerWon": false, "winnerRemaining": 3, "to": "throne", "from": "strait", "charge": ch.call(4, 5, "b")},
+		{"kind": Types.EVENT_INVASION, "attackerId": "green", "defenderId": "blue", "attackerSize": 5, "defenderSize": 3, "attackerWon": true, "winnerRemaining": 2, "to": "strait", "from": "shoal", "charge": ch.call(5, 3, "a")},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": "strait", "playerId": "green", "previousOwner": "blue", "armies": 2},
+		{"kind": Types.EVENT_INVASION, "attackerId": "blue", "defenderId": "red", "attackerSize": 4, "defenderSize": 2, "attackerWon": false, "winnerRemaining": 1, "to": "peak", "from": "crest"}]
+	var lines: Array = rc.lines_of_round()
+	var texts: Array = lines.map(func(l): return str(l["text"]))
+	var by := {}
+	for l in lines:
+		by[str(l["text"])] = l
+	var mine: Dictionary = by.get("Dad charged with the bayonet at %s, 6 men left against 3, and carried it." % s.hex_name("vale"), {})
+	var theirs: Dictionary = by.get("Grand Marshal Varek charged with the bayonet at %s, 4 men left against 5, and the charge broke." % s.hex_name("throne"), {})
+	var others: Dictionary = by.get("Commodore Hask charged with the bayonet at %s, 5 men left against 3, and carried it." % s.hex_name("strait"), {})
+	var took: int = texts.find("Dad took %s from Grand Marshal Varek, 8 against 4." % s.hex_name("vale"))
+	report.call(not mine.is_empty() and (mine["color"] as Color).is_equal_approx(Style.GOOD) and int(mine["rank"]) == Recap.HIS and took > texts.find(mine["text"]),
+		"Dad's charge that carried: who, how many against how many, carried; a gain, his line, just before the land taken (%s)" % str(texts))
+	report.call(not theirs.is_empty() and (theirs["color"] as Color).is_equal_approx(Style.GOOD) and int(theirs["rank"]) == Recap.HIS,
+		"a rival's charge that broke on Dad's land: his gain")
+	report.call(not others.is_empty() and (others["color"] as Color).is_equal_approx(Style.PARCH) and int(others["rank"]) == Recap.OTHERS,
+		"a charge between rivals: the others' parchment, among the others' lines")
+	report.call(texts.filter(func(t): return str(t).contains("bayonet")).size() == 3, "a battle fought by volleys alone says no charge")
+	s.events = [{"kind": Types.EVENT_INVASION, "attackerId": "blue", "defenderId": "red", "attackerSize": 6, "defenderSize": 5, "attackerWon": true, "winnerRemaining": 3, "to": "throne", "from": "strait", "charge": ch.call(6, 5, "a")},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": "throne", "playerId": "blue", "previousOwner": "red", "armies": 3}]
+	var lost: Array = rc.lines_of_round().filter(func(l): return str(l["text"]).contains("bayonet"))
+	report.call(lost.size() == 1 and (lost[0]["color"] as Color).is_equal_approx(bad), "a rival's charge that carried Dad's land: his loss (%s)" % str(lost.map(func(l): return str(l["text"]))))
+	rc.free()
+	s.queue_free()
+
+
+func _charge_words(report: Callable) -> void:
+	## v2.8 wave 2, the Charge: the officers' shout (the advisor's, on the player's click), a rival's own only where it
+	## sounds like him (Hask, Oren, Varek; never Quill), and the advisor's word the first time the call is offered.
+	## A bark plays over the charge's run-in, 1.3 s of drum before its one throw (the first-hour lane's cap): every
+	## voiced take fits it.
+	var bad: Array = []
+	var longest := 0.0
+	for who in ["advisor", "hask", "oren", "varek"]:
+		if not Lines.has(who, "charge"):
+			bad.append("%s.charge missing" % who)
+			continue
+		var takes: Array = Lines.takes(who, "charge")
+		for i in takes.size():
+			var t: String = str(takes[i])
+			if t.contains("<") or t.contains("[") or t.ends_with("..."):
+				bad.append("%s.charge: %s" % [who, t])
+			var path: String = Lines._voice_of(who, "charge", i)
+			var st: AudioStream = load(path) if path != "" else null
+			if st == null:
+				bad.append("%s.charge take %d has no voice" % [who, i + 1])
+			else:
+				longest = maxf(longest, st.get_length())
+				if st.get_length() > 1.301:
+					bad.append("%s.charge take %d runs %.2f s" % [who, i + 1, st.get_length()])
+	for who in ["quill", "ysolde", "imre"]:
+		if Lines.has(who, "charge"):
+			bad.append("%s has a charge: it doesn't sound like him" % who)
+	report.call(bad.is_empty() and Lines.takes("advisor", "charge").size() == 2,
+		"the Charge's barks: ours in two wordings, Hask's, Oren's and Varek's, none for Quill, Ysolde or Imre; every take voiced and under the run-in's 1.3 s (the longest %.2f s) %s" % [longest, str(bad)])
+	var offer: Array = Lines.takes("advisor", "charge_offer")
+	report.call(offer.size() == 1 and not Lines.unvoiced("advisor", "charge_offer") and not str(offer[0]).ends_with("...") and str(offer[0]).contains("Commander"),
+		"the advisor's word the first time the Charge is offered: voiced, by the playbook (%s)" % str(offer))
 
 
 func _rivals(report: Callable, tree: SceneTree) -> void:

@@ -2,7 +2,10 @@
 ## - the round report says the round's weather in a sentence, naming the region, in the others' parchment, and
 ##   where it touched Dad's round (his ships kept in harbour) it is his line, after his own fights;
 ## - a round with nothing but the weather in it is still a quiet round;
-## - at Large text (1252×783) the weather's line wraps inside the report.
+## - at Large text (1252×783) the weather's line wraps inside the report;
+## - (wave 2) a battle settled by the bayonet: who charged, the men left, carried or broke, in what it was to the table;
+## - in a real war with weather (rules 25) each round's report says the engine's sky, opening on the war lane's plate's
+##   headline, and the advisor forecasts next round's sky (the plate's NEXT ROUND row) exactly when it touches Dad.
 ## The round is set on a live war by hand (its events) and the report is shown as the recap shows it.
 ##   SHOT_DIR=/dir ./scripts/shot.sh v28v
 extends RefCounted
@@ -35,6 +38,7 @@ func run(probe) -> void:
 	await p.frames(3)
 	await _to_planning()
 	await _report()
+	await _charge_report()
 	await _quiet_round()
 	await _on([Vector2i(1440, 900), 1.15, "large"])
 	await _large()
@@ -76,6 +80,9 @@ func _weather_war() -> void:
 	var untouched := 0
 	var heard := ""
 	var snapped := false
+	var plate_rows := 0 ## reports with a weather line and the plate's THIS ROUND row up
+	var plate_agrees := 0 ## ...whose line opens on the plate's headline
+	var plate_next := "" ## at the forecast, the plate's NEXT ROUND row, and whether it is the sky the advisor named
 	var spent := {} ## kind -> forecasts of it given this war (each kind's words twice at most: Banter.can_say)
 	var capped := 0 ## rounds it touched Dad with that kind's words spent, and he rightly said nothing
 	for i in 5:
@@ -98,6 +105,13 @@ func _weather_war() -> void:
 			named = named and k < said.size() and str(said[k]["weather"]) == str(sky[k]["kind"]) and str(said[k]["text"]).contains(str(sky[k]["name"]))
 		if named:
 			reports_ok += 1
+		## the war lane's plate, at the report, shows the round fought: its THIS ROUND row is the report line's headline
+		var plate: Node = gs.get("forecast")
+		var row_now: Array = (plate.words as Array).filter(func(r): return str(r[0]) == "THIS ROUND") if plate != null else []
+		if not said.is_empty() and not row_now.is_empty():
+			plate_rows += 1
+			if str(said[0]["text"]).begins_with(str(row_now[0][1]) + ":"):
+				plate_agrees += 1
 		if not snapped and not said.is_empty():
 			await p.secs(0.5)
 			await _snap("03_real_report")
@@ -128,6 +142,9 @@ func _weather_war() -> void:
 				var up: bool = await _until(func(): return gs.bar.advisor.heard.has(key), 600)
 				if up and heard == "":
 					heard = "%s (round %d, %s): %s" % [key, s.world.round, str(nx[0]["name"]), gs.bar.advisor.said]
+					var pl: Node = gs.get("forecast")
+					var row_next: Array = (pl.words as Array).filter(func(r): return str(r[0]) == "NEXT ROUND") if pl != null else []
+					plate_next = ("%s|%s" % [str(row_next[0][1]), "same" if str(row_next[0][1]) == Weather.line(s.map, nx[0]) else "other"]) if not row_next.is_empty() else "no plate"
 					await _snap("04_forecast")
 		else:
 			untouched += 1
@@ -137,6 +154,8 @@ func _weather_war() -> void:
 	p.ok(reports > 0 and reports_ok == reports, "every round's report says the sky that was over it, from the engine's event, naming the region (%d of %d)" % [reports_ok, reports])
 	p.ok(touched > 0 and told == touched and heard != "", "as the orders open, the advisor gives next round's forecast exactly when it touches Dad (%d of %d rounds; %d more with that kind's two wordings spent, and nothing said), heard in his own voice: %s" % [told, touched, capped, heard])
 	p.ok(silent_ok == untouched, "...and says nothing of a sky that touches nothing of his (%d of %d rounds)" % [silent_ok, untouched])
+	p.ok(plate_rows > 0 and plate_agrees == plate_rows, "the war lane's plate and the report say one sky: each report's weather line opens on the plate's THIS ROUND headline (%d of %d)" % [plate_agrees, plate_rows])
+	p.ok(plate_next.ends_with("|same"), "...and as the advisor gives his forecast, the plate's NEXT ROUND row names the sky he means (%s)" % plate_next)
 
 
 func _to_planning() -> void:
@@ -225,6 +244,45 @@ func _report() -> void:
 		"the report says the round's weather, naming the region and the ships of Dad's it kept in harbour, in parchment: %s" % (texts[wi] if wi >= 0 else str(texts)))
 	p.ok(fi >= 0 and wi > fi, "...after his own fights (his fight at line %d, the weather at %d)" % [fi + 1, wi + 1])
 	await _snap("01_weather_report")
+	gs.recap.visible = false
+	s.world = was
+	s.pre_world = was.clone()
+	s.events = []
+
+
+func _charge_report() -> void:
+	## v2.8 wave 2: the report's line for a battle the attacker settled with the bayonet (the Invasion event's "charge"):
+	## Dad's that carried in the gain colour, just before the land taken; a rival's that broke on him in the gain colour
+	Audio.skip_voice()
+	var was: Types.World = s.world
+	var pre: Types.World = was.clone()
+	pre.round = 4
+	s.world = pre.clone()
+	s.pre_world = pre
+	var vr: Array = _border("red", "blue")
+	var br: Array = _border("blue", "red")
+	var ch := func(a: int, d: int, w: String) -> Dictionary:
+		return {"at": 1, "a": a, "d": d, "da": 4, "db": 2, "pip": 2, "fort": 0, "w": w, "left": 3, "rethrown": 0}
+	s.events = [
+		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "attackerSize": 8, "defenderSize": 4, "attackerWon": true, "winnerRemaining": 4, "to": vr[1], "from": vr[0], "charge": ch.call(6, 3, "a")},
+		{"kind": Types.EVENT_OCCUPIED, "terrId": vr[1], "playerId": "red", "previousOwner": "blue", "armies": 4},
+		{"kind": Types.EVENT_INVASION, "attackerId": "blue", "defenderId": "red", "attackerSize": 6, "defenderSize": 5, "attackerWon": false, "winnerRemaining": 3, "to": br[1], "from": br[0], "charge": ch.call(4, 5, "b")}]
+	_hist(3)
+	gs.recap.show_round()
+	gs.recap.visible = true
+	await p.secs(0.5)
+	var shown: Array = []
+	_shown_lines(gs.recap, shown)
+	var texts: Array = shown.map(func(x): return str(x[0]))
+	var mine: String = "Dad charged with the bayonet at %s, 6 men left against 3, and carried it." % s.hex_name(vr[1])
+	var theirs: String = "Grand Marshal Varek charged with the bayonet at %s, 4 men left against 5, and the charge broke." % s.hex_name(br[1])
+	var mi: int = texts.find(mine)
+	var ti: int = texts.find(theirs)
+	var took: int = texts.find("Dad took %s from Grand Marshal Varek, 8 against 4." % s.hex_name(vr[1]))
+	p.ok(mi >= 0 and (shown[mi][1] as Color).is_equal_approx(Style.GOOD) and took == mi + 1,
+		"the report says Dad's bayonet charge: who, the men left, carried, in the gain colour, just before the land it took: %s" % (texts[mi] if mi >= 0 else str(texts)))
+	p.ok(ti >= 0 and (shown[ti][1] as Color).is_equal_approx(Style.GOOD), "...and a rival's charge that broke on him, his gain: %s" % (texts[ti] if ti >= 0 else "none"))
+	await _snap("05_charge_report")
 	gs.recap.visible = false
 	s.world = was
 	s.pre_world = was.clone()

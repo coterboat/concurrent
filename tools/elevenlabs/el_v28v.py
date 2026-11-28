@@ -45,7 +45,8 @@ WORKERS = 4
 ORDER = ["varek", "ysolde", "quill", "oren", "hask", "imre", "advisor"]
 
 ## the weather's keys (v2.8): only these are made here (v2.7's own waiting lines stay with el_v27v.py)
-WEATHER_KEYS = ["forecast_storm", "forecast_mud", "forecast_snow", "weather_storm", "weather_mud", "weather_snow"]
+WEATHER_KEYS = ["forecast_storm", "forecast_mud", "forecast_snow", "weather_storm", "weather_mud", "weather_snow",
+                "charge", "charge_offer"]  ## (v2.8 wave 2: the Charge's barks, and the advisor's word when the call is first offered)
 
 ## when each line is heard, for the table (and for the redo that reads a note)
 CONTEXT = {
@@ -55,6 +56,8 @@ CONTEXT = {
     "weather_storm": "a rival, as a storm closes the crossings he wanted",
     "weather_mud": "a rival, as mud holds his columns to six",
     "weather_snow": "a rival, as snow falls on his lands",
+    "charge": "the battle's last call: a charge with bayonets goes in, one throw to settle the battle (ours: the officers' shout, on the player's click; a rival's: as his front charges). Short: the throw waits for it",
+    "charge_offer": "the first time in a war the Charge is offered on the battlefield: what it stakes",
 }
 
 

@@ -100,6 +100,60 @@ The rivals' words, the same way (6 more takes, 348 characters, about $0.03; each
 All nine speak; none was left as words. **Spend in all:** 18 takes, 1,526 characters, about **$0.12**. To overturn one, open `v28v_voices` in the review table (copy the folder into
 the reviewing checkout's `review/`), change the verdict, and press Install: `--pick` never touches a verdict given.
 
+## The Charge (wave 2)
+
+The Charge is the rules lane's new call on the battlefield (rules 25, off in Standard): one decisive throw with
+bayonets settles what is left of a battle. The first-hour lane builds the call and its moment: a run-in of about 1.3 s
+(the drum rolls up, the line goes in with the bayonet, the throw comes at the drum's peak). The words and voices are
+this lane's.
+
+**The report's line** (`recap.gd` `charge_said`): the rules lane's Invasion event carries `"charge"` only when a charge
+settled the battle (`{at, a, d, da, db, pip, fort, w, left, rethrown}`; only the attacker charges, in a single-column
+assault, so a melee never has one). Just before the battle's own line, it says who charged, the men left on each side
+as the charge went in, and whether it carried or broke:
+- "Dad charged with the bayonet at Vale, 6 men left against 3, and carried it." (then "Dad took Vale from Grand
+  Marshal Varek, 8 against 4.": the battle's numbers from its start, the charge's after the volleys, hence "men left")
+- "Grand Marshal Varek charged with the bayonet at Throne, 4 men left against 5, and the charge broke."
+
+Its colour is what it was to the table: his charge that carried, or a rival's that broke on him, the gain colour; his
+that broke, or a rival's that carried his land, the loss colour; between rivals, parchment among the others' lines.
+
+**The barks**, agreed with the first-hour lane (its `docs/v28/first.md`): a bark plays at the start of the run-in, over
+the drum, on the voice path (subtitles show), and the throw is timed by the run-in, not by the line, so no battle gets
+longer. Hard cap 1.3 s. Every take is trimmed to 0.12 s after its last word (a 40 ms fade) and measured:
+
+| key | words | heard when | length |
+|---|---|---|---|
+| `advisor.charge` | Charge! / At them, lads! | the player's own click of Charge (urgent, cutting in) | 0.82 s / 1.24 s |
+| `hask.charge` | Over the rail! | his front charges | 1.30 s |
+| `oren.charge` | Tally-ho! | his front charges | 0.98 s |
+| `varek.charge` | Forward. | his front charges | 0.88 s |
+| `advisor.charge_offer` | The bayonet, Commander. One throw settles it... win or lose, all of it. | once a war, as the call's buttons first offer Charge (the battle is waiting on the player: it holds nothing; never under auto-roll) | 6.08 s |
+
+Only the commanders it sounds like have a bark: Hask (a boarding party, "over the rail"), Oren (the cavalryman's
+"Tally-ho!"), Varek (one stoic word). Quill would never; Ysolde and Imre go in to the drum alone. The first wordings
+ran long ("Fix bayonets! Charge!" 2.4 s, Varek's "Bayonets. Forward... and do not stop." 3.8 s) and were cut to fit.
+The advisor's shout sits higher than his measured lines (+5 to +8 st): it's a shout, the one place the cast table's
+"dry, measured" gives way.
+
+**Spend:** 30 takes in all (the long first wordings, the short ones, 3 takes each for the barks), 633 characters,
+about $0.05. Picks by the same measures, plus the cap: Hask's best reading (t2, level close) ran 1.32 s and was
+trimmed 0.02 s more to 1.30 s, over his t1 (rising, its pitch swinging 13.6 st).
+
+## For the other lanes
+
+- **The tour lane's five Far Postings briefings** (its LEG2 in `game/tour/tour.gd`): read against PROMPTING.md and
+  voiced into `review/v28t_far_briefings` (`tools/ludo/v28t_content.py`, the tour lane's `v27t_content.py` limited to
+  LEG2, the tour lane's to keep), in the advisor's own ElevenLabs clone, 3 takes each, 15 takes, 2,670 characters,
+  about **$0.21**. **Generated only, nothing installed, no verdict given**: the Road's spoken briefings wait on Alex's
+  own word. Claude's picks are advice in the chips (`claude_picks.json`): quarrel t3, treaty t1, crown_retaken t1,
+  long_retreat t2, ocean_road t3. No words need to change. Two optional notes went to the tour lane: treaty's "Not one
+  of his lands" has no verb for the ear, and "every ocean a door" was heard as "adore" in 2 of 3 takes (t3 is clean).
+  `speak` gives quarrel and long_retreat an ellipsis before their closing verdict (the words on screen unchanged).
+- **The first-hour lane** wanted no barks: a voiced line holds an auto-rolled battle for up to 3 s
+  (`battle_theater.gd` waits on `Audio.voice_playing`), and the night's rule was that no battle gets longer. Barks
+  later would have to play on the sfx path or come with a length budget (its `docs/v28/first.md`).
+
 ## Evidence
 
 On the director's v28 engine (4c1d74c: `engine/`, `session.gd`, `rules.gd`, `view_events.gd` checked out into this

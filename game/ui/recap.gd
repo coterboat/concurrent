@@ -228,6 +228,29 @@ static func weather_touched(s: Node, before: Types.World, kind: String, region: 
 	return "%s %s on %s had no second wave behind %s." % [Style.owns(nm, true), "attack" if lands.size() == 1 else "attacks", _lands_said(s, lands), "it" if lands.size() == 1 else "them"]
 
 
+static func charge_said(s: Node, e: Dictionary) -> Dictionary:
+	## v2.8 (rules 25, a table's rule): an assault the attacker settled with one throw of the bayonet (the Invasion
+	## event's "charge", written only when there was one; the attacker alone charges): who charged, how many against
+	## how many as the charge went in, and whether it carried or broke. Its colour is what it was to the table: his
+	## charge that carried, or a rival's that broke on him, a gain; the other way round, his loss; the others', parchment.
+	var c: Variant = e.get("charge", null)
+	if not (c is Dictionary) or (c as Dictionary).is_empty():
+		return {}
+	var att: String = str(e.get("attackerId", ""))
+	var def: String = str(e.get("defenderId", ""))
+	var carried: bool = bool(e.get("attackerWon", false))
+	var text: String = "%s charged with the bayonet at %s, %d men left against %d, %s" % [s.name_of(att), s.hex_name(str(e.get("to", ""))),
+		int((c as Dictionary).get("a", 0)), int((c as Dictionary).get("d", 0)), "and carried it." if carried else "and the charge broke."]
+	var col: Color = Style.PARCH
+	if s.is_human(att):
+		col = Style.GOOD if carried else Style.CRIMSON.lightened(0.35)
+	elif s.is_human(def):
+		col = Style.CRIMSON.lightened(0.35) if carried else Style.GOOD
+	var l: Dictionary = _l("attack", text, col, HIS if s.is_human(att) or s.is_human(def) else OTHERS)
+	l["charge"] = carried
+	return l
+
+
 static func _lands_said(s: Node, lands: Array) -> String:
 	## "Sable Bay", "Sable Bay and Vane", "three lands"
 	var names: Array = lands.map(func(t): return s.hex_name(str(t)))
@@ -414,6 +437,9 @@ func _lines(evs: Array) -> Array:
 			Types.EVENT_INVASION:
 				var att: String = str(e["attackerId"])
 				var def: String = str(e["defenderId"])
+				var ch: Dictionary = charge_said(s, e) ## v2.8: a battle the attacker settled with the bayonet, told just before how it ended
+				if not ch.is_empty():
+					out.append(ch)
 				if bool(e["attackerWon"]):
 					_fought(won_at, e)
 				else:
