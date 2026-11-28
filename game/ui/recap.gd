@@ -11,6 +11,7 @@ const Moments := preload("res://game/ui/moments.gd")
 const Banter := preload("res://game/core/banter.gd")
 const Session := preload("res://game/core/session.gd")
 const Victory := preload("res://engine/victory.gd")
+const Weather := preload("res://engine/weather.gd")
 
 signal continue_pressed
 
@@ -141,6 +142,102 @@ static func broken_said(s: Node, e: Dictionary, facts: Array) -> Dictionary:
 	return _l("shield", text + ". The war goes on.", Style.GOOD, LEAD, true)
 
 
+static func weather_said(s: Node, e: Dictionary) -> Array:
+	## v2.8 (rules 25, engine/weather.gd): the round's weather as lines of the report, one a region: what it did,
+	## naming the region, and where it touched the round of a commander at the table (his ships kept in harbour,
+	## his columns into the mud held to six, no second wave behind his attack into the snow). The sky was known
+	## a round ahead and the orders were given under it (the order card refuses what it forbids), so it never
+	## undoes an order: the line says what it cost him. His, after his fights; else among the round's moments.
+	var out: Array = []
+	var map = s.map
+	if map == null:
+		return out
+	var before: Types.World = s.pre_world if s.pre_world != null else s.world
+	for w in e.get("weather", []):
+		var kind: String = str((w as Dictionary).get("kind", ""))
+		var region: String = str((w as Dictionary).get("region", ""))
+		var name: String = str(map.region_names.get(region, region.capitalize()))
+		var text := ""
+		var icon := ""
+		match kind:
+			Weather.STORM:
+				text = "A storm over %s closed its crossings by sea." % name
+				icon = "port"
+			Weather.MUD:
+				text = "Mud in %s held every road into it to six men, like a pass." % name
+				icon = "pass"
+			Weather.SNOW:
+				text = "Snow on %s: no surge went into its lands." % name
+				icon = "pass"
+			_:
+				continue
+		var touched: Array = []
+		for st in s.seats:
+			var pid: String = str(st["id"])
+			if s.is_human(pid):
+				var said: String = weather_touched(s, before, kind, region, pid)
+				if said != "":
+					touched.append(said)
+		if not touched.is_empty():
+			text += " " + " ".join(touched)
+		var l: Dictionary = _l(icon, text, Style.PARCH, HIS if not touched.is_empty() else MOMENT)
+		l["weather"] = kind
+		out.append(l)
+	return out
+
+
+static func weather_touched(s: Node, before: Types.World, kind: String, region: String, pid: String) -> String:
+	## the sentence for where this sky touched pid's round, "" where it didn't
+	var map = s.map
+	var nm: String = s.name_of(pid)
+	var lands: Array = []
+	if kind == Weather.STORM:
+		## his lands at an end of a crossing the storm closed: his ships stayed in harbour there
+		for k in Weather.lanes_of(map).keys():
+			var pair: PackedStringArray = str(k).split("|")
+			if pair.size() != 2 or not map.is_adjacent(pair[0], pair[1]):
+				continue
+			if Weather.region_of(map, pair[0]) != region and Weather.region_of(map, pair[1]) != region:
+				continue
+			for t in pair:
+				var ts: Types.TerritoryState = before.get_territory(str(t))
+				if ts != null and ts.owner == pid and not lands.has(str(t)):
+					lands.append(str(t))
+		if lands.is_empty():
+			return ""
+		if lands.size() > 2:
+			return "%s ships stayed in harbour in %d lands." % [Style.owns(nm, true), lands.size()]
+		return "%s ships at %s stayed in harbour." % [Style.owns(nm, true), _lands_said(s, lands)]
+	## mud and snow: his attacks into its lands this round
+	for e in s.events:
+		var to: String = str(e.get("to", ""))
+		if to == "" or Weather.region_of(map, to) != region or lands.has(to):
+			continue
+		match str(e.get("kind", "")):
+			Types.EVENT_INVASION:
+				if str(e.get("attackerId", "")) == pid:
+					lands.append(to)
+			Types.EVENT_MELEE:
+				for f in e.get("fronts", []):
+					if str((f as Dictionary).get("attackerId", "")) == pid and not lands.has(to):
+						lands.append(to)
+	if lands.is_empty():
+		return ""
+	if kind == Weather.MUD:
+		return "%s columns into %s were held to six from each land." % [Style.owns(nm, true), _lands_said(s, lands)]
+	return "%s %s on %s had no second wave behind %s." % [Style.owns(nm, true), "attack" if lands.size() == 1 else "attacks", _lands_said(s, lands), "it" if lands.size() == 1 else "them"]
+
+
+static func _lands_said(s: Node, lands: Array) -> String:
+	## "Sable Bay", "Sable Bay and Vane", "three lands"
+	var names: Array = lands.map(func(t): return s.hex_name(str(t)))
+	if names.size() == 1:
+		return str(names[0])
+	if names.size() == 2:
+		return "%s and %s" % [names[0], names[1]]
+	return "%d lands" % names.size()
+
+
 static func quote(s: Node, since_ms: int) -> Dictionary:
 	## v2.7: the round's best quip, under the report: “Ha! A whole capital! With a palace!”  — Captain Oren
 	var q: Dictionary = Banter.best_quip(since_ms)
@@ -198,6 +295,10 @@ func lines_of_round() -> Array:
 	## v2.7: and the turns the report used to pass over: a region won or broken, a commander's last lands
 	for m in moments_said(s):
 		lines.append(_l(str(m[0]), str(m[1]), m[2], (TRIUMPH if bool(m[4]) else HIS) if bool(m[3]) else MOMENT, bool(m[4])))
+	## v2.8: the round's weather, after his fights where it touched them
+	for e in s.events:
+		if str(e.get("kind", "")) == Types.EVENT_WEATHER:
+			lines.append_array(weather_said(s, e))
 	var lc: Dictionary = Moments.lead_change(s.history)
 	if not lc.is_empty() and s.winner == "":
 		var from: String = str(lc.get("from", ""))
@@ -220,7 +321,7 @@ func show_round() -> void:
 		title = "The final reckoning"
 	_box.add_child(_center(Style.label(title, 34, Style.CREAM, "display")))
 	var lines: Array = lines_of_round()
-	if lines.is_empty():
+	if lines.all(func(l): return l.has("weather")): ## (v2.8: the weather alone is still a quiet round)
 		lines.append(_l("scroll", "A quiet round. Nobody lost an inch.", Style.MUTED, OTHERS))
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 4)

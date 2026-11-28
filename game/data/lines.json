@@ -269,7 +269,19 @@
     "The claim is broken, Commander... and the war goes on.",
     "That claim is finished. I believe I can breathe again, Commander."
    ],
-   "claim_broken_us": "Our claim is broken, Commander. One round from it... We take it back."
+   "claim_broken_us": "Our claim is broken, Commander. One round from it... We take it back.",
+   "forecast_storm": [
+    "The glass is falling, Commander. Next round, a storm closes the crossings there... Sail now, or wait it out.",
+    "A storm is coming in off the sea. Anything that needs a boat had better sail this round."
+   ],
+   "forecast_mud": [
+    "Rain on the roads, Commander. Next round that country turns to mud... six men to a column, and no more.",
+    "Mud by next round, Commander. Every road in there will take six at a time, like a mountain pass."
+   ],
+   "forecast_snow": [
+    "Snow on the high ground by next round, Commander. Whoever goes in there goes in one wave.",
+    "The passes will be white by next round. No breakthrough carries on up there... One wave, and that is all."
+   ]
   },
   "varek": {
    "greet": "Grand Marshal Varek. I have buried a hundred generals. You will be a hundred and one.",
@@ -882,6 +894,11 @@
   "ysolde": [
    "grudge_walkin",
    "region"
+  ],
+  "advisor": [
+   "forecast_storm",
+   "forecast_mud",
+   "forecast_snow"
   ]
  }
 }

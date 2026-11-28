@@ -18,6 +18,7 @@ const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
 const Victory := preload("res://engine/victory.gd")
 const Recap := preload("res://game/ui/recap.gd")
+const WeatherSaid := preload("res://game/ui/weather_said.gd")
 
 const AFTER_ADVISOR := 3.4 ## seconds after the orders open: the advisor's own word comes first (as a taunt's does)
 const AFTER_FALL := 3.6 ## ...after a commander's last words
@@ -30,6 +31,7 @@ var _came_back := {} ## pid -> true: the comeback is told once
 var _stand := {} ## pid -> the lands a commander at the table is down to: the advisor says so as the next round opens
 var _stood := {} ## pid -> true: the last stand is called once a war
 var _warned_region := false ## the advisor has said what a rival's whole region means
+var _forecast_round := -1 ## v2.8: the round whose forecast the advisor gave (once a round, whoever plans it)
 var _claims_told: Dictionary: ## (kept for a reader of the old name: ask told_claim() instead)
 	get:
 		return banter.claims_told
@@ -350,6 +352,22 @@ func planning() -> bool:
 	gs.phase_banner("LAST STAND", "Round %d · %s left · place %d fresh recruits" % [session.world.round, Style.plural(n, "land"), session.income_total()], true)
 	Audio.sfx("drum_boom", -3.0)
 	return _advisor("last_lands", "alarm")
+
+
+func forecast() -> bool:
+	## v2.8 (rules 25): the reinforcement phase has opened in a war with weather. When next round's sky will
+	## touch a commander at the table (a storm on a crossing of his, mud or snow on his lands or at his border),
+	## the advisor says what it will do: the forecast plate names where, his voice says what. Once a round, and
+	## each kind's words no more often than he has them (two a kind, so twice a war at most). True when he
+	## spoke (his remark on the standings then waits).
+	if session == null or session.world == null or session.map == null or _forecast_round == session.world.round:
+		return false
+	for w in WeatherSaid.skies(session.weather_next() if session.has_method("weather_next") else null):
+		var key: String = "forecast_" + str(w["kind"])
+		if Lines.has("advisor", key) and WeatherSaid.touches_table(session, str(w["kind"]), str(w.get("region", ""))) and _advisor(key, "neutral"):
+			_forecast_round = session.world.round
+			return true
+	return false
 
 
 func _answer(asker: Control, n0: int, pick: Dictionary, left: float) -> void:
