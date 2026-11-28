@@ -71,6 +71,8 @@ func run(probe) -> void:
 	var view0 = th.view
 	var live: Dictionary = await _watch(true, "0")
 	p.ok(not bool(live.get("charge_seen", false)), "a war without the Charge never offers it at a call")
+	p.ok(not bool(live.get("sky_seen", false)) and th.feel.sky_kind == "" and th.feel.drops() == 0 and th.feel._sky_tint.color.a == 0.0,
+		"a war without weather fights under a clear sky: no rain, no snow, no tint, as before")
 	var beats: Array = th._beats.duplicate(true) ## (at its end: a battle paused for a call is extended as it resolves on)
 	_live_facts(live)
 	## the round resolves on; the map comes back
@@ -245,8 +247,10 @@ func _charge_war(main: Control) -> void:
 		elif th._state == "done":
 			th.press()
 		await p.frames(1)
-	p.ok(th._state == "call" and th._btn_charge.visible and th._btn_charge.text.contains("%") and th._odds.text.contains("charge:"),
-		"at the call the plate offers the Charge at its odds (\"%s\"; %s)" % [th._btn_charge.text, th._odds.text])
+	var co: float = float(s.pending.get("chargeOdds", -1.0))
+	var said_as: String = "%s %d%%" % [load("res://game/ui/odds_said.gd").word(co), load("res://game/ui/odds_said.gd").pct(co)]
+	p.ok(th._state == "call" and th._btn_charge.visible and th._btn_charge.text.contains(said_as) and th._odds.text.contains("charge:"),
+		"at the call the plate offers the Charge at its odds, in the order card's word and number (\"%s\"; %s)" % [th._btn_charge.text, th._odds.text])
 	if th._state != "call" or not th._btn_charge.visible:
 		return
 	await p.frames(10)
@@ -393,6 +397,7 @@ func _watch(shots: bool, tag := "") -> Dictionary:
 		await p.frames(1)
 		if th._state == "call":
 			out["charge_seen"] = bool(out.get("charge_seen", false)) or th._btn_charge.visible
+		out["sky_seen"] = bool(out.get("sky_seen", false)) or th.feel.drops() > 0 or th.feel._sky_tint.color.a > 0.0
 		if th._state == "call" and (bool(th._fortune_ask) or (th.manual and not bool(th._quiet))):
 			th._answer("p") ## a call that waits for the commander (Fortune's offer waits even on auto-roll): press on
 		out["secs"] = float(out["secs"]) + p.get_process_delta_time()

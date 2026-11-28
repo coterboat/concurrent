@@ -1971,9 +1971,9 @@ func _ask() -> void:
 	_btn_charge.visible = can_charge
 	if can_charge:
 		var co: float = float(p.get("chargeOdds", Combat.charge_rate(a, d, mini(1, _fort_bonus()))))
-		_btn_charge.text = "⚔ Charge: %d%%   (C)" % OddsSaid.pct(co)
+		_btn_charge.text = "⚔ Charge · %s %d%%   (C)" % [OddsSaid.word(co), OddsSaid.pct(co)] ## (the order card's word and number)
 		_btn_charge.tooltip_text = "Fix bayonets: one throw settles the rest of this battle. Each side adds its men to twice its die%s; the winner loses half as many men as the loser had. Pressing on instead: %d%%." % [", and the walls add a pip to theirs" if _fort_bonus() > 0 else "", OddsSaid.pct(pr)]
-		_odds.text += "   ·   charge: %d%%" % OddsSaid.pct(co)
+		_odds.text += "   ·   charge: %s, %d%%" % [OddsSaid.word(co), OddsSaid.pct(co)]
 	if (manual and not _quiet) or _fortune_ask:
 		var seen: int = int(Settings.get_value("calls_seen", 0))
 		_hint.visible = seen < 4 or fortune ## v2.7: what Fortune is, every time it's offered
@@ -2133,7 +2133,7 @@ func _charge(_c: Dictionary) -> void:
 	_dial.set_label("…", "")
 	var a: int = int(ch.get("a", _a_left))
 	var d: int = int(ch.get("d", _b_left))
-	var s: float = FeelRules.stakes(_start_a, _start_b, true, _capital_here)
+	var s := 1.0 ## the biggest beat a battle has: the top of the feel's scale, whatever the men
 	_shout_text("CHARGE!", Style.GOLD)
 	## the rule under the bar is the charge's now (it read the volleys' through the charge)
 	_score.text = "One throw settles it: each side's men and twice its die%s. The higher takes the field." % (", the walls a pip more" if int(ch.get("fort", 0)) > 0 else "")
@@ -2144,7 +2144,7 @@ func _charge(_c: Dictionary) -> void:
 			Audio.sfx("hurrah", -6.0)
 		_:
 			Audio.sfx("hurrah", -4.0)
-	feel.anticipate(maxf(s, 0.5))
+	feel.anticipate(s)
 	if session.is_human(_a_pid):
 		if _advisor.visible and Lines.has("advisor", "charge"):
 			_advisor.react("happy", "charge", RUN_IN)

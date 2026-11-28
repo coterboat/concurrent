@@ -107,13 +107,13 @@ func _rebuild_surge() -> void:
 	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(nl)
 	_box.add_child(row)
-	var into_pass: bool = s.map.rules >= 17 and MapLib.column_cap(s.map, to_id) > 0
+	var into_pass: bool = s.map.rules >= 17 and MapLib.column_cap(s.map, to_id, s.world.round) > 0 ## (v2.8: this round's, mud too)
 	if n0 > 0:
 		_box.add_child(Style.label("Up to %d push on (fewer if the battle costs more); the rest hold %s." % [shown, s.hex_name(from_id)], 14, Style.PARCH))
 	elif WeatherFacts.surge_line(s, from_id, to_id) != "":
 		_box.add_child(Style.label(WeatherFacts.surge_line(s, from_id, to_id), 14, Style.PARCH)) ## v2.8: mud holds the surge's column too
 	elif into_pass:
-		_box.add_child(Style.label("%s is a pass: no more than %d push on; the rest hold %s." % [s.hex_name(to_id), MapLib.column_cap(s.map, to_id), s.hex_name(from_id)], 14, Style.PARCH))
+		_box.add_child(Style.label("%s is a pass: no more than %d push on; the rest hold %s." % [s.hex_name(to_id), MapLib.column_cap(s.map, to_id, s.world.round), s.hex_name(from_id)], 14, Style.PARCH))
 	else:
 		_box.add_child(Style.label("Everyone who survives pushes on but the one who stays to hold %s." % s.hex_name(from_id), 14, Style.PARCH))
 	var act := HBoxContainer.new()

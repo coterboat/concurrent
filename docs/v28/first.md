@@ -104,7 +104,8 @@ out, back to the fallback).
   engine borrowed for wave 2, it is green with v28's `test_v27` (109/109); main's `test_v27` expects rules 24 for a new
   game, and v28 starts them on 25.
 - Probes `v23` ok, 69 facts, and `calls` ok, 7, with the feel in.
-- Probe `v28f`: ok. The first green run was 22 facts; with the land and the Charge it was 36. What it checked:
+- Probe `v28f`: ok, **37 facts**, on v28's own engine and voice lines (3bade3a). The first green run was 22 facts.
+  What it checked:
   - **Live battle** (Dad's 15 at the Gate's 9):
     - 21 hits;
     - the drum before the deciding throw (`roll_deciding` heard);
@@ -128,13 +129,15 @@ out, back to the fallback).
   - **Escape mid-fight:** closed in 16 frames (the fade), the field at rest.
   - **The sky:** storm 140 drops, snow 90 flakes, each with its colour; under Still paintings, colour only; cleared
     with the battle; a war without weather asks none.
+  - **A war without weather** fights under a clear sky: no rain, no snow, no tint, as before.
   - **On the land** (the players' default): every hit that shakes reaches the land's own camera (21 of 21), and the
     flash lies over the land.
   - **The Charge** (wave 2):
     - a war without it never offers it, and a war with it is on rules 25;
     - the standing orders list "Charge";
-    - at the call, the plate reads "⚔ Charge: 19% (C)" beside "long shot, 11% · with the reserves: 39% · charge:
-      19%", and C calls it: CHARGE! across the field, the rule under the bar the charge's;
+    - at the call, the plate reads "⚔ Charge · unlikely 19% (C)", the order card's word and number, beside "long shot,
+      11% · with the reserves: 39% · charge: unlikely, 19%", and C calls it: CHARGE! across the field, the rule
+      under the bar the charge's;
     - the drum comes before the throw, which lands 3.04 s in (the run-in 1.3 s);
     - one throw settles it as the engine recorded: 6 + 2×1 against 10 + 2×5, so the Gate holds with 7 left;
     - the round replays to the same world with `["c"]` on Dad's sheet;
@@ -147,16 +150,17 @@ This is decision 1 below, taken up by the director for wave 2. The engine is the
 voices lane's, the How to Play page and the setup row the shell's. This lane has the call and the moment.
 
 - **The call.**
-  - The battle plate offers **⚔ Charge: N% (C)** beside Reserves and Fall back, whenever the engine says this side
-    may charge (`pending["charge"]`). N comes from `pending["chargeOdds"]`.
-  - The odds line adds "charge: N%" to pressing on's.
+  - The battle plate offers **⚔ Charge · unlikely 19% (C)** beside Reserves and Fall back, whenever the engine says
+    this side may charge (`pending["charge"]`). The word and number are the order card's (`OddsSaid`), from
+    `pending["chargeOdds"]`.
+  - The odds line adds "charge: unlikely, 19%" to pressing on's.
   - The tooltip says the rule: men + twice the die, the walls a pip, the winner short half as many as the loser had,
     and pressing on's odds for comparison.
   - The advisor offers it once a war (`advisor.charge_offer`) the first time it is the player's to call. The battle
     is already waiting on him, so the line holds nothing.
 - **The moment.** A charge is the battle's last word: told after any other call at its index, it settles the battle.
   - **Run-in.** 1.3 s (`RUN_IN`): CHARGE! across the field, the line goes in (the field's charge, its hoofs or
-    hurrah), and the feel's drum rolls up.
+    hurrah), and the feel's drum rolls up. A charge is always the top of the feel's scale (stakes 1).
   - **The bark.** Our side's is `advisor.charge` (urgent: his own click cuts in). A rival's is its own `<voice>.charge`
     (Hask, Oren, Varek). The others go in to the drum alone.
   - **The throw.** One pair of dice at the drum's peak.
@@ -174,7 +178,10 @@ voices lane's, the How to Play page and the setup row the shell's. This lane has
 
 **Files.**
 - Mine: `game/ui/battle_theater.gd` (`_btn_charge`, the C key, the plate's lines, `_charge`, `_charge_throw`,
-  `_charge_land`, the charge's place in `_show_calls`) and `game/ui/order_card.gd` (`stances_for`).
+  `_charge_land`, the charge's place in `_show_calls`) and `game/ui/order_card.gd`.
+  - The card is built on v28's copy at 3bade3a, which has the war lane's weather lines.
+  - Its hunks are the stance loop on `Combat.stances_for` and `s.world.round` on the pass note's two `column_cap`
+    calls (the rules lane's flag).
 - Built against copies of the rules lane's engine; not mine, never to carry: `engine/ai.gd`, `autoplay.gd`,
   `combat.gd`, `maneuver.gd`, `map.gd`, `resolve.gd`, `types.gd`, `validate.gd`, `weather.gd`, `game/core/rules.gd`,
   `game/core/session.gd`, `game/view_events.gd`, and v28's `tests/test_v27.gd` (main's expects rules 24 for a new game).
