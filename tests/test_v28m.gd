@@ -1,4 +1,4 @@
-## v2.8 (map lane): the Globe, the eighth map: the world as it stood in 1812, 47 lands in seven regions, its
+## v2.8 (map lane): the Globe, the eighth map: the world as it stood in 1812, 48 lands in seven regions, its
 ## oceans opened by islands (the Sandwich Islands, Iceland, St Helena, Mauritius, New Zealand) and its Pacific
 ## wrapping round. Its graph is sound, no region is a shell with one or two gates, its names stand where they
 ## are on the globe, its art agrees with its rules (the crossings over the seam drawn as two halves off opposite
@@ -21,7 +21,7 @@ const MapArt := preload("res://game/board/map_art.gd")
 
 const ID := "globe47"
 const PATH := "res://maps/globe47.json"
-const LANDS := 47
+const LANDS := 48 ## (the id, globe47, was named before Prussia joined)
 ## the islands that make the oceans doors, and where each one leads
 const DOORS := {
 	"sandwich": ["japan", "newspain", "oregon", "philippines"],
@@ -113,7 +113,7 @@ func _names(report: Callable, map: Types.MapDef, art: RefCounted) -> void:
 	## Africa, Japan east of China, the Sandwich Islands by America on the west edge, New Zealand south-east)
 	var want := {"sandwich": "Sandwich Islands", "newspain": "New Spain", "rupertsland": "Rupert's Land", "porte": "",
 		"cape": "Cape Colony", "newholland": "New Holland", "newsouthwales": "New South Wales", "hindostan": "Hindostan",
-		"laplata": "Río de la Plata", "russianamerica": "Russian America", "sthelena": "St Helena"}
+		"laplata": "Río de la Plata", "russianamerica": "Russian America", "sthelena": "St Helena", "prussia": "Prussia"}
 	var off: Array = []
 	for t in want.keys():
 		if want[t] != "" and (map.get_territory(t) == null or map.get_territory(t).display_name != want[t]):
@@ -125,6 +125,7 @@ func _names(report: Callable, map: Types.MapDef, art: RefCounted) -> void:
 	order = order and at.call("sandwich").x < at.call("oregon").x and at.call("rupertsland").y < at.call("newspain").y
 	order = order and at.call("newspain").y < at.call("brazil").y and at.call("newholland").x < at.call("newsouthwales").x
 	order = order and at.call("siberia").y < at.call("hindostan").y and at.call("egypt").x > at.call("barbary").x
+	order = order and at.call("france").x < at.call("prussia").x and at.call("prussia").x < at.call("russia").x and at.call("prussia").y < at.call("austria").y
 	report.call(order, "every land lies where it is on the globe: the Americas west, Japan east of China, Africa south of the Porte, New South Wales east of New Holland")
 
 
@@ -206,10 +207,10 @@ func _deal(report: Callable, map: Types.MapDef) -> void:
 	for t in map.territory_ids():
 		if w.get_territory(t).owner == Income.NEUTRAL_ID:
 			neutral += 1
-	report.call(MapLib.player_territory_ids(w, "red").size() == 14 and MapLib.player_territory_ids(w, "blue").size() == 14 and neutral == 19,
-		"a duel's deal: fourteen lands each, nineteen neutral")
-	report.call(Setup.draft_quota(map, 2) == 14 and Setup.draft_quota(map, 3) == 15 and Setup.draft_quota(map, 4) == 11
-		and Setup.draft_quota(map, 5) == 9 and Setup.draft_quota(map, 6) == 7, "lands claimed in turn: 14 each at 2 seats, 15 at 3, 11 at 4, 9 at 5, 7 at 6")
+	report.call(MapLib.player_territory_ids(w, "red").size() == 14 and MapLib.player_territory_ids(w, "blue").size() == 14 and neutral == 20,
+		"a duel's deal: fourteen lands each, twenty neutral")
+	report.call(Setup.draft_quota(map, 2) == 14 and Setup.draft_quota(map, 3) == 16 and Setup.draft_quota(map, 4) == 12
+		and Setup.draft_quota(map, 5) == 9 and Setup.draft_quota(map, 6) == 8, "lands claimed in turn: 14 each at 2 seats, 16 at 3, 12 at 4, 9 at 5, 8 at 6")
 
 
 func _wars(report: Callable) -> void:

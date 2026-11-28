@@ -12,7 +12,7 @@ extends RefCounted
 
 const Types := preload("res://engine/types.gd")
 const MAP := "res://maps/globe47.json"
-const LANDS := 47
+const LANDS := 48 ## (the id, globe47, was named before Prussia joined)
 
 var p
 

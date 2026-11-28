@@ -177,13 +177,16 @@ function generate(id) {
   const coastAmp = geo.coast?.amp ?? 0.35, coastScale = geo.coast?.scale ?? 0.006;
   const gap = geo.gap ?? 9;
   const defR = geo.radius ?? 200;
-  const pts = [], rad = new Float32Array(T), wt = new Float32Array(T);
+  const pts = [], rad = new Float32Array(T), wt = new Float32Array(T), own = [];
   for (const t of ids) {
     const g = geo.territories[t];
     if (!g) throw new Error(`${id}: geo missing territory ${t}`);
     const arr = Array.isArray(g) ? g : g.pts;
     const i = index[t];
     pts[i] = Array.isArray(arr[0]) ? arr : [arr];
+    // v2.8: a seed point may carry its own reach ([x, y, r]: the Globe draws its coastlines as chains of discs);
+    // a land whose points carry none reaches rad all round, exactly as before
+    own[i] = pts[i].some((p) => p.length > 2);
     rad[i] = (Array.isArray(g) ? null : g.r) ?? defR;
     wt[i] = (Array.isArray(g) ? null : g.w) ?? 1;
   }
@@ -195,23 +198,24 @@ function generate(id) {
     for (let x = 0; x < W; x++) {
       const qx = x + warpAmp * fbm(x * warpScale, y * warpScale, 4);
       const qy = y + warpAmp * fbm(x * warpScale + 91.7, y * warpScale + 33.1, 4);
-      let b1 = 1e9, t1 = 0, raw1 = 0;
+      let b1 = 1e9, t1 = 0, raw1 = 0, sc1 = 0;
       for (let i = 0; i < T; i++) {
-        let best = 1e9;
+        let best = 1e9, sc = 1e9;
         for (const p of pts[i]) {
           const dx = qx - p[0], dy = qy - p[1];
           const d = dx * dx + dy * dy;
           if (d < best) best = d;
+          if (own[i]) { const s = Math.sqrt(d) / (p.length > 2 ? p[2] : rad[i]); if (s < sc) sc = s; }
         }
         const raw = Math.sqrt(best);
         const d = raw / wt[i];
         dist[i] = d;
-        if (d < b1) { b1 = d; t1 = i; raw1 = raw; }
+        if (d < b1) { b1 = d; t1 = i; raw1 = raw; sc1 = sc; }
       }
       const k = y * W + x;
       nearest[k] = t1;
-      const r = rad[t1] * (1 + coastAmp * fbm(x * coastScale + 17.3, y * coastScale - 5.1, 5) * 2);
-      if (raw1 > r) continue;
+      const nz = 1 + coastAmp * fbm(x * coastScale + 17.3, y * coastScale - 5.1, 5) * 2;
+      if (own[t1] ? sc1 > nz : raw1 > rad[t1] * nz) continue;
       let carve = false;
       for (let i = 0; i < T; i++) {
         if (i !== t1 && !adj[t1][i] && (dist[i] - b1) * Math.min(wt[t1], wt[i]) < gap) { carve = true; break; }

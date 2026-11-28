@@ -4,10 +4,10 @@
  "cards": true,
  "pools": {
   "2": 30,
-  "3": 31,
-  "4": 26,
-  "5": 23,
-  "6": 20
+  "3": 32,
+  "4": 27,
+  "5": 24,
+  "6": 21
  },
  "minPlayers": 2,
  "maxPlayers": 5,
@@ -28,12 +28,12 @@
   "southseas": "Oceania"
  },
  "regionBonus": {
-  "america": 4,
+  "america": 3,
   "southamerica": 2,
   "europe": 5,
-  "porte": 3,
+  "porte": 4,
   "africa": 3,
-  "asia": 4,
+  "asia": 5,
   "southseas": 2
  },
  "regionTerrain": {
@@ -89,6 +89,7 @@
    "adjacent": [
     "france",
     "italy",
+    "prussia",
     "rumelia",
     "russia"
    ]
@@ -119,6 +120,7 @@
    "adjacent": [
     "france",
     "iceland",
+    "newengland",
     "spain",
     "sweden"
    ]
@@ -188,6 +190,7 @@
     "austria",
     "britain",
     "italy",
+    "prussia",
     "spain"
    ]
   },
@@ -297,6 +300,7 @@
    "name": "New England",
    "region": "america",
    "adjacent": [
+    "britain",
     "canada",
     "virginia"
    ]
@@ -387,6 +391,16 @@
     "sandwich"
    ]
   },
+  "prussia": {
+   "name": "Prussia",
+   "region": "europe",
+   "adjacent": [
+    "austria",
+    "france",
+    "russia",
+    "sweden"
+   ]
+  },
   "rumelia": {
    "name": "Rumelia",
    "region": "porte",
@@ -414,6 +428,7 @@
    "adjacent": [
     "austria",
     "persia",
+    "prussia",
     "rumelia",
     "siberia",
     "sweden"
@@ -480,6 +495,7 @@
    "adjacent": [
     "britain",
     "iceland",
+    "prussia",
     "russia"
    ]
   },

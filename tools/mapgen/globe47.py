@@ -2,7 +2,8 @@
 
     python tools/mapgen/globe47.py && node tools/mapgen/mapgen.mjs globe47
 
-The world as it stood in 1812, cut into 47 lands of our own: the empires and colonies of that year
+The world as it stood in 1812, cut into 48 lands of our own (the id says 47: it was named before Prussia joined,
+and it stays, as the setup list and the Road know it): the empires and colonies of that year
 (New Spain, Rupert's Land, the Sublime Porte (the Porte), the Cape Colony, New Holland, New South Wales, Hindostan,
 the Sandwich Islands), not another game's board. What makes it the Globe is its islands. Each one is a
 door through an ocean, so no region is a shell with one or two gates:
@@ -33,13 +34,16 @@ MAP_ID = "globe47"
 NAME = "The Globe"
 BLURB = "The world of 1812: islands make every ocean a door, and the Pacific wraps."
 MAX_PLAYERS = 5  # 6 once the game has a sixth seat (engine/setup.gd SEAT_IDS, style.gd SEATS)
-REGIONS = {  # id: (name, worth, terrain, chart colour)
-    "america": ("North America", 4, "forest", "#6f8f5a"),
+# id: (name, worth, terrain, chart colour). The worths are set from tools/study/alps.gd (docs/v28/map.md): North
+# America 4 made it a fortress (its holder's capital won 46 of 60 four-seat wars), the middle three are worth more
+# for being open on every side
+REGIONS = {
+    "america": ("North America", 3, "forest", "#6f8f5a"),
     "southamerica": ("South America", 2, "coast", "#c98f4a"),
     "europe": ("Europe", 5, "moor", "#5a7aa8"),
-    "porte": ("The Porte", 3, "desert", "#b5544a"),  # the Sublime Porte: 1812 English said "the Porte"
+    "porte": ("The Porte", 4, "desert", "#b5544a"),  # the Sublime Porte: 1812 English said "the Porte"
     "africa": ("Africa", 3, "grass", "#cdb05a"),
-    "asia": ("Asia", 4, "mountain", "#8a6fa8"),
+    "asia": ("Asia", 5, "mountain", "#8a6fa8"),
     "southseas": ("Oceania", 2, "coast", "#4f9a96"),  # Malte-Brun named it Océanie in 1812
 }
 # id: (name, region, seed points in map pixels, reach); the ids are fixed, whatever the names
@@ -66,8 +70,9 @@ LANDS = {
     "spain": ("Spain", "europe", [[1480, 790]], 140),
     "france": ("France", "europe", [[1740, 600]], 145),
     "italy": ("Italy", "europe", [[1860, 740], [1915, 870]], 95),
-    "austria": ("Austria", "europe", [[1990, 580]], 140),
-    "russia": ("Russia", "europe", [[2170, 380], [2380, 330], [2300, 560], [2480, 620]], 170),
+    "prussia": ("Prussia", "europe", [[2000, 420]], 130),
+    "austria": ("Austria", "europe", [[2010, 640]], 140),
+    "russia": ("Russia", "europe", [[2230, 360], [2380, 330], [2300, 560], [2480, 620]], 170),
     # The Sublime Porte: the Ottoman Sultan's lands and those that owe him tribute
     "rumelia": ("Rumelia", "porte", [[2120, 770]], 125),
     "anatolia": ("Anatolia", "porte", [[2330, 800]], 130),
@@ -99,13 +104,57 @@ LANDS = {
     "newzealand": ("New Zealand", "southseas", [[3290, 1440], [3315, 1540]], 52),
     "sandwich": ("Sandwich Islands", "southseas", [[85, 820]], 60),
 }
+# the coastlines a player knows, drawn as chains of discs ([x, y, reach] each; mapgen.mjs): North America's Hudson Bay,
+# Florida and the Gulf, Mexico narrowing to the isthmus; South America's bulge and taper to the Horn, Chile a strip;
+# Africa's western bulge, the Horn and the taper to the Cape, Madagascar off it; the Mediterranean between; India's
+# wedge; New Holland's block; Scandinavia round the Baltic, Italy's boot, the Black Sea between Russia and Anatolia,
+# Japan's arc. A land here is drawn from these, not from its points above (which stay its rough place)
+OUTLINE = {
+    "russianamerica": [[230, 200, 95], [340, 190, 110], [450, 230, 100], [180, 290, 55], [120, 330, 35]],
+    "rupertsland": [[590, 210, 115], [720, 160, 100], [860, 150, 100], [990, 200, 95], [1050, 320, 80], [620, 330, 85]],
+    "canada": [[870, 500, 95], [980, 470, 95], [1060, 430, 70], [1080, 530, 70], [800, 560, 80]],
+    "oregon": [[400, 410, 100], [430, 540, 105], [440, 680, 95]],
+    "louisiana": [[640, 500, 105], [690, 620, 115], [720, 750, 105], [770, 860, 60]],
+    "virginia": [[1010, 700, 95], [970, 810, 100], [860, 760, 80], [1010, 900, 60], [1040, 960, 42], [1050, 1010, 30]],
+    "newengland": [[1110, 570, 85], [1170, 510, 60]],
+    "newspain": [[470, 860, 95], [600, 850, 80], [560, 940, 100], [640, 1020, 90], [720, 1080, 65], [780, 1120, 45], [420, 940, 45]],
+    "newgranada": [[800, 1170, 85], [880, 1160, 95], [970, 1190, 85], [860, 1240, 80]],
+    "brazil": [[1040, 1250, 110], [1130, 1300, 100], [1060, 1380, 120], [1010, 1490, 100], [950, 1380, 90]],
+    "peru": [[760, 1320, 95], [790, 1430, 100], [860, 1350, 80]],
+    "laplata": [[920, 1560, 100], [900, 1650, 85], [860, 1730, 55], [830, 1780, 30]],
+    "chile": [[760, 1520, 60], [780, 1610, 55], [790, 1690, 45], [800, 1750, 30]],
+    "sweden": [[1800, 260, 70], [1850, 170, 75], [1920, 110, 70], [2000, 140, 60], [1890, 320, 62], [1860, 245, 80]],
+    "italy": [[1840, 720, 62], [1880, 800, 55], [1920, 875, 48], [1950, 935, 34]],
+    "russia": [[2230, 360, 170], [2390, 330, 185], [2100, 220, 80], [2260, 520, 110], [2180, 620, 90], [2460, 600, 110]],
+    "anatolia": [[2280, 820, 90], [2380, 830, 95], [2470, 800, 70]],
+    "japan": [[3205, 520, 46], [3240, 600, 52], [3265, 680, 46], [3240, 755, 36]],
+    "spain": [[1440, 760, 105], [1540, 780, 105], [1500, 860, 75]],
+    "france": [[1700, 560, 105], [1790, 610, 105], [1730, 690, 75], [1640, 700, 70], [1820, 520, 80]],
+    "rumelia": [[2090, 740, 100], [2150, 800, 85], [2130, 870, 50]],
+    "barbary": [[1540, 1040, 80], [1640, 1010, 95], [1760, 1000, 100], [1880, 1020, 95]],
+    "egypt": [[2010, 1030, 95], [2110, 1020, 100], [2150, 1110, 85]],
+    "arabia": [[2370, 1120, 95], [2460, 1180, 110], [2520, 1250, 70]],
+    "guinea": [[1560, 1150, 95], [1660, 1170, 115], [1720, 1290, 120], [1820, 1270, 100], [1590, 1240, 70], [1820, 1160, 75]],
+    "congo": [[1900, 1420, 105], [2000, 1460, 120], [2120, 1490, 100], [1980, 1550, 90], [1990, 1320, 95], [1940, 1200, 80]],
+    "abyssinia": [[2130, 1210, 100], [2230, 1270, 105], [2330, 1320, 75], [2420, 1335, 45], [2190, 1380, 90]],
+    "cape": [[2030, 1660, 105], [2100, 1600, 85], [2010, 1740, 60]],
+    "madagascar": [[2280, 1590, 55], [2300, 1680, 50]],
+    "hindostan": [[2700, 1060, 100], [2790, 1090, 105], [2760, 1190, 90], [2770, 1280, 60], [2780, 1350, 32]],
+    "siam": [[2990, 1060, 90], [2900, 1020, 70], [3010, 1160, 80], [3020, 1250, 45]],
+    "java": [[2980, 1350, 70], [3070, 1370, 60]],
+    "newholland": [[2800, 1580, 110], [2850, 1680, 105], [2930, 1590, 100], [2960, 1690, 90]],
+    "newsouthwales": [[3060, 1580, 100], [3100, 1690, 95], [3050, 1500, 50]],
+}
+
+GROW = {"america": 1.3, "southamerica": 1.22, "africa": 1.12, "porte": 1.1, "europe": 1.12, "asia": 1.08, "southseas": 1.1}  # so neighbours meet
+
 # where each region's name is written (the board writes them big on a map this wide: placed by hand so no two meet
 # and none runs over another region)
 ## (at Large text the names stand a sixth bigger against the chart: North America's then reaches x 1470 and the top
 ## row must sit below the bar; the chart's ships keep off the five that run out over the water, atSea)
-LABELS = {"america": [650, 200], "europe": [1890, 200], "asia": [2870, 200], "porte": [2010, 1150],
-          "africa": [2040, 1660], "southamerica": [850, 1470], "southseas": [2960, 1480]}
-AT_SEA = ["america", "europe", "asia", "southamerica", "southseas"]
+LABELS = {"america": [650, 200], "europe": [1890, 200], "asia": [2870, 200], "porte": [2000, 965],
+          "africa": [2090, 1560], "southamerica": [850, 1470], "southseas": [2960, 1480]}
+AT_SEA = ["america", "europe", "asia", "porte", "africa", "southamerica", "southseas"]  # (the Porte's on the Mediterranean)
 REACH = 1.3  # every land but the islands reaches this much further than its figure above, so a continent's lands meet
 
 # the roads, land and sea (mapgen makes a border where two lands touch, a dashed sea lane where they don't)
@@ -120,7 +169,7 @@ ROADS = [
     # Europe
     ("iceland", "britain"), ("iceland", "sweden"), ("britain", "sweden"), ("britain", "france"), ("britain", "spain"),
     ("spain", "france"), ("france", "italy"), ("france", "austria"), ("italy", "austria"), ("austria", "russia"),
-    ("sweden", "russia"),
+    ("sweden", "russia"), ("prussia", "france"), ("prussia", "austria"), ("prussia", "russia"), ("prussia", "sweden"),
     # the Porte, and its edges with Europe, Africa and Asia
     ("spain", "barbary"), ("italy", "barbary"), ("italy", "rumelia"), ("austria", "rumelia"), ("russia", "rumelia"),
     ("rumelia", "anatolia"), ("anatolia", "syria"), ("syria", "egypt"), ("syria", "arabia"), ("egypt", "arabia"),
@@ -136,6 +185,7 @@ ROADS = [
     ("newholland", "newsouthwales"), ("newsouthwales", "newzealand"),
     # the island doors (each gives an ocean a way through)
     ("rupertsland", "iceland"),                                         # the North Atlantic
+    ("newengland", "britain"),                                          # the Atlantic: the Royal Navy's road to Boston
     ("brazil", "sthelena"), ("sthelena", "guinea"), ("sthelena", "cape"),  # the South Atlantic
     ("madagascar", "mauritius"), ("mauritius", "hindostan"), ("mauritius", "newholland"),  # the Indian Ocean
     ("oregon", "sandwich"), ("newspain", "sandwich"),                   # the Pacific's American side...
@@ -168,7 +218,7 @@ def build():
 
     n = len(terr)
     out = {"id": MAP_ID, "name": NAME, "cards": True,
-           "pools": {"2": 30, "3": 31, "4": 26, "5": 23, "6": 20}, "minPlayers": 2, "maxPlayers": MAX_PLAYERS,
+           "pools": {"2": 30, "3": 32, "4": 27, "5": 24, "6": 21}, "minPlayers": 2, "maxPlayers": MAX_PLAYERS,
            "blurb": BLURB, "rounds": 12, "startingPool": 30, "dealEach": 14, "pinNeutral": "",
            "neutralLeftover": True, "neutralLeftoverArmies": 2,
            "regionNames": {r: v[0] for r, v in REGIONS.items()},
@@ -188,7 +238,8 @@ def build():
            "regionLabels": {r: dict({"x": xy[0], "y": xy[1], "room": 200}, **({"atSea": True} if r in AT_SEA else {}))
                             for r, xy in LABELS.items()}}
     for t, v in LANDS.items():
-        geo["territories"][t] = {"pts": v[2], "r": round(v[3] * (REACH if v[3] >= 100 else 1.0))}
+        pts = [[x, y, round(r * GROW.get(v[1], 1.0))] for x, y, r in OUTLINE[t]] if t in OUTLINE else v[2]
+        geo["territories"][t] = {"pts": pts, "r": round(v[3] * (REACH if v[3] >= 100 else 1.0))}
     with open(os.path.join(ROOT, "tools", "mapgen", MAP_ID + ".geo.json"), "w", newline="\n") as f:
         f.write(json.dumps(geo, indent=1) + "\n")
     edges = sum(len(d["adjacent"]) for d in terr.values()) // 2
