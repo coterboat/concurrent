@@ -9,6 +9,8 @@
 ##   land    the region wears it on the 3D land too, and the land's frame rate at its lowest quality holds
 ##   why     an order the weather blocks or caps says why where it's given
 ##   off     weather off: no plate, no flag, nothing drawn (the screen is v2.7's)
+##   charge  the Charge (a table's rule): the order card's standing orders offer it, read whole and stay in the window at
+##           Large text and on the laptop, its list opened too
 ##   SHOT_DIR=/dir ./scripts/shot.sh v28w            PROBE_ARGS=--only=plate,storm to run some of them
 extends RefCounted
 
@@ -19,6 +21,7 @@ const Weather := preload("res://engine/weather.gd")
 const Facts := preload("res://game/ui/weather_facts.gd")
 const WeatherMarks := preload("res://game/board/weather_marks.gd")
 const Style := preload("res://game/core/style.gd")
+const Combat := preload("res://engine/combat.gd")
 
 const SCREENS := [
 	[Vector2i(1440, 900), 1.0, "1440"],
@@ -60,6 +63,8 @@ func run(probe) -> void:
 		await _why()
 	if _wants("off"):
 		await _off()
+	if _wants("charge"):
+		await _charge()
 	await _on(SCREENS[0])
 	p.log("v28w probe done")
 
@@ -318,6 +323,72 @@ func _off() -> void:
 	p.ok(not gs.forecast.panel.visible and not _label_with(gs, "THIS ROUND"), "weather off: no weather plate")
 	p.ok(gs.board.weather.is_empty() and gs.board.weather_closed.is_empty() and gs.board.drawn_weather.is_empty() and flagged == 0, "...no land wears any, none is flagged, nothing is drawn")
 	await _snap("off")
+
+
+func _charge() -> void:
+	await _war(28001, {"charge": true})
+	var from := ""
+	var into := ""
+	for id in s.world.territories.keys():
+		if from != "" or s.world.get_territory(str(id)).owner != "red":
+			continue
+		for nb in MapLib.neighbors(s.map, str(id)):
+			var o: String = s.world.get_territory(str(nb)).owner
+			if from == "" and o != "red" and o != Types.UNOCCUPIED and s.map.is_adjacent(str(id), str(nb)):
+				from = str(id)
+				into = str(nb)
+	_give("red", from, 12)
+	await _to_orders()
+	var want: Array = Combat.stances_for(s.map).map(func(st): return Combat.stance_name(st))
+	p.ok(Combat.charge_on(s.map) and want.has("Charge"), "the Charge on: the table's standing orders are %s" % ", ".join(want))
+	for sc in [SCREENS[1], SCREENS[2]]:
+		await _on(sc)
+		if s.packet_index(from, into) < 0:
+			gs.order_attack(from, into)
+		else:
+			gs.edit_order(from, into)
+		gs.order_card.more_open = true
+		gs.order_card.rebuild()
+		await p.frames(8)
+		var pick: OptionButton = _picker()
+		var names: Array = []
+		if pick != null:
+			for i in pick.item_count:
+				names.append(pick.get_item_text(i))
+		p.ok(pick != null and names == want, "%s: the order card's standing orders offer the Charge (%s)" % [sc[2], ", ".join(names)])
+		if pick == null:
+			continue
+		var at: int = names.find("Charge")
+		pick.select(at)
+		pick.item_selected.emit(at)
+		await p.frames(8)
+		pick = _picker()
+		var idx: int = s.packet_index(from, into)
+		var card: Rect2 = gs.order_card.get_global_rect()
+		var f: Font = pick.get_theme_font("font")
+		var fs: int = pick.get_theme_font_size("font_size")
+		var widest := 0.0
+		for n in names:
+			widest = maxf(widest, f.get_string_size(str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+		var shown: float = f.get_string_size(pick.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		p.ok(idx >= 0 and (s.sheet().packets[idx] as Types.Packet).stance == "charge" and pick.text == "Charge", "%s: picked, the attack stands under \"Charge\" and the picker says so" % sc[2])
+		p.ok(Rect2(Vector2.ZERO, gs.size).encloses(card) and card.encloses(pick.get_global_rect()) and shown + 24.0 <= pick.size.x, "%s: the card stays in the window, and the picker holds its word whole (%.0f of %.0f px)" % [sc[2], shown, pick.size.x])
+		pick.show_popup()
+		await p.frames(6)
+		var pop: PopupMenu = pick.get_popup()
+		var pr := Rect2(Vector2(pop.position), Vector2(pop.size))
+		var win := Rect2(Vector2.ZERO, Vector2(p.get_window().size))
+		p.ok(pop.visible and win.encloses(pr) and pr.size.x >= widest, "%s: its list opened stands in the window, wide enough for the longest order (%s)" % [sc[2], str(pr)])
+		await _snap("charge_%s" % _tag(sc))
+		pop.hide()
+		await p.frames(2)
+
+
+func _picker() -> OptionButton:
+	for c in gs.order_card.find_children("*", "OptionButton", true, false):
+		if (c as OptionButton).is_visible_in_tree():
+			return c
+	return null
 
 
 # ------------------------------------------------------------------ the war

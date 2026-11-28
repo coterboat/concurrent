@@ -15,6 +15,7 @@ const Weather := preload("res://engine/weather.gd")
 const Facts := preload("res://game/ui/weather_facts.gd")
 const WeatherMarks := preload("res://game/board/weather_marks.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
+const Combat := preload("res://engine/combat.gd")
 
 
 func run(report: Callable, _tree: SceneTree = null) -> void:
@@ -25,6 +26,7 @@ func run(report: Callable, _tree: SceneTree = null) -> void:
 	_round_shown(report)
 	_flags(report)
 	_threats(report)
+	_charge(report)
 
 
 func _session(weather: bool) -> Node:
@@ -190,3 +192,29 @@ func _threats(report: Callable) -> void:
 		said.append([on, off])
 	report.call(not storm.is_empty() and said[0][0].is_empty() and int(said[0][1].get("max", 0)) > 6, "a storm: nothing could come at %s over the crossing it closes from %s (with the rule off: %d)" % [storm[2], storm[1], int(said[0][1].get("max", 0))])
 	report.call(not mud.is_empty() and int(said[1][0].get("max", 0)) == 6 and int(said[1][1].get("max", 0)) > 6, "mud: six at most could come at %s from %s (with the rule off: %d)" % [mud[2], mud[1], int(said[1][1].get("max", 0))])
+
+
+func _charge(report: Callable) -> void:
+	## v2.8 the Charge (the rules lane's table rule): the sword plates and the seal's warning count men, and say nothing
+	## of a rival's standing orders. Pinned here so a retune of the charge flags the decision (docs/v28/war.md): where
+	## the threat line warns, a charging rival takes the land LESS often than one who fights it out; where the charge
+	## lifts his odds, he is behind and stays under even odds
+	var raised := 0
+	var warned := 0
+	var ok_raised := true
+	var ok_warned := true
+	var worst := 0.0
+	for held in range(1, 16):
+		for a in range(1, held + 10):
+			var v: float = Combat.volley_capture_rate(a, held, true, 0)
+			var c: float = Combat.charge_rate(a, held, 0)
+			if c > v:
+				raised += 1
+				worst = maxf(worst, c)
+				ok_raised = ok_raised and a < held and c < 0.5
+			for cap in [false, true]:
+				if BoardFacts.in_danger(a, held, cap):
+					warned += 1
+					ok_warned = ok_warned and c <= v
+	report.call(ok_warned and warned > 0, "the charge: wherever the threat line warns (%d cases, capitals too), a charging rival takes the land no more often than one who fights it out" % warned)
+	report.call(ok_raised and raised > 0, "...and wherever it lifts a rival's odds (%d cases) he is behind and stays under even odds (at most %d%%): the plates count men and say nothing of it" % [raised, int(round(worst * 100))])

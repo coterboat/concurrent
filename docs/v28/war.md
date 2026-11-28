@@ -113,7 +113,7 @@ Hunks in shared files:
 
 ## Evidence
 
-- `test_v28w`: 16 passed, against the rules lane's engine (4c1d74c).
+- `test_v28w`: 18 passed, on v28 (7939f06, the Charge's engine in).
   - The rule off reads nothing.
   - The plate's answers are the session's, rounds 1 to 12, and an off-contract answer is dropped.
   - The words are the engine's, on every region.
@@ -137,12 +137,49 @@ Hunks in shared files:
   - **land:** on the 3D land the board still wears it. At the land's lowest quality the frame rate held with the
     weather falling: 53.4 frames a second against 52.0 without on one run, 60.0 against 60.0 on v28, on this PC.
   - **signs:** the three are installed, and each row of the plate shows its own.
+  - **charge:** 9 facts at 1440 Large and on the laptop, against the stand-in of the first-hour lane's picker: the
+    five orders offered, "Charge" picked and held, its word whole (42 of 238 px), the card and its opened list in the
+    window.
   - **why:** Cape's land card says "Storm: no crossing" on Sound's Attack, disabled, with the session's refusal in its
     tooltip. An attack given anyway is refused with the toast "A storm closes the sea between Cape and Sound this
     round." Under mud, Lagoon's Attack on Reef has the tooltip "Mud: six at a time: 6 go from Lagoon, against 5 now:
     66%", and the order card reads "Mud in Midsea: no more than 6 may go from Lagoon at a time. Attack from another land
     too to bring more.", with no "A pass:".
   - **off:** no plate, no land flagged, nothing drawn.
+
+## The Charge on the war's screen (the second table rule, rules 25)
+
+The rules lane's Charge (`Combat.stances_for(map)` adds "charge" when the table plays it, in volley battles) asked two
+things of this screen.
+
+1. **The standing orders' list.** No screen of mine lists them: not the orders panel, the land tip, the bar, the plates
+   or the seal's warning. The only list is the order card's "If it turns:" picker, the first-hour lane's, which takes
+   `stances_for` in its change. Probe `v28w` part `charge` checks that picker at Large text (1440×900) and on the
+   laptop:
+   - it offers the table's five orders, the Charge last;
+   - picked, the attack stands under "charge" and the picker says "Charge", its word whole;
+   - the card stays in the window, and so does its opened list, wide enough for the longest order ("Fall back if it
+     turns").
+   (I probe against a local stand-in of the first-hour lane's three-line change. I don't hand it back.)
+2. **The threat reading: nothing changes, on purpose.** The sword plates, the seal's walk-in warning and the order
+   card's danger line count men: how many could come, against how many hold. The charge doesn't change that count,
+   and the odds don't call for a word:
+
+   | | fought out | charged |
+   |---|---|---|
+   | where the line warns (6 held, 9 to 11 come) | 91% to 98% | 72% to 83% |
+   | a rival behind (6 held, 4 or 5 come) | 20%, 36% | 32%, 42% |
+
+   - **Where the line warns** (a punch clearly over the land; for a capital, any punch over it), a charging rival
+     takes the land *less* often than one who fights it out. The warning stays true, and it doesn't understate.
+   - **Where the charge lifts a rival's odds,** he is behind, and he stays under even odds (42% at most, over every
+     case from 1 to 15 held).
+   - Marking those lands would put a plate beside every land of Hask's and Oren's, and teach that a smaller column is
+     a danger, which the line exists to say it isn't.
+   - A rival's standing orders aren't on the table before a battle, either.
+
+   `test_v28w` pins this, so a retune of the charge (`CHARGE_PIP`) flags the decision: in all 215 cases where the line
+   warns, the charge never beats fighting it out, and wherever it lifts a rival's odds he is behind and under 50%.
 
 ## Words for the director to carry
 
