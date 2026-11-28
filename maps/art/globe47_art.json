@@ -1,0 +1,1201 @@
+{
+ "id": "globe47",
+ "width": 3400,
+ "height": 1800,
+ "order": [
+  "abyssinia",
+  "anatolia",
+  "arabia",
+  "austria",
+  "barbary",
+  "brazil",
+  "britain",
+  "canada",
+  "cape",
+  "chile",
+  "china",
+  "congo",
+  "egypt",
+  "france",
+  "guinea",
+  "hindostan",
+  "iceland",
+  "italy",
+  "japan",
+  "java",
+  "kamchatka",
+  "laplata",
+  "louisiana",
+  "madagascar",
+  "mauritius",
+  "newengland",
+  "newgranada",
+  "newholland",
+  "newsouthwales",
+  "newspain",
+  "newzealand",
+  "oregon",
+  "persia",
+  "peru",
+  "philippines",
+  "rumelia",
+  "rupertsland",
+  "russia",
+  "russianamerica",
+  "sandwich",
+  "siam",
+  "siberia",
+  "spain",
+  "sthelena",
+  "sweden",
+  "syria",
+  "virginia"
+ ],
+ "anchors": {
+  "abyssinia": {
+   "x": 2196,
+   "y": 1302,
+   "depth": 138.9,
+   "area": 79615,
+   "bbox": [
+    2015,
+    1137,
+    2384,
+    1470
+   ]
+  },
+  "anatolia": {
+   "x": 2342,
+   "y": 808,
+   "depth": 78.2,
+   "area": 42727,
+   "bbox": [
+    2213,
+    701,
+    2484,
+    902
+   ]
+  },
+  "arabia": {
+   "x": 2462,
+   "y": 1230,
+   "depth": 125.2,
+   "area": 70806,
+   "bbox": [
+    2292,
+    1043,
+    2608,
+    1399
+   ]
+  },
+  "austria": {
+   "x": 1996,
+   "y": 568,
+   "depth": 108.2,
+   "area": 50096,
+   "bbox": [
+    1859,
+    435,
+    2137,
+    711
+   ]
+  },
+  "barbary": {
+   "x": 1730,
+   "y": 1054,
+   "depth": 101.1,
+   "area": 129634,
+   "bbox": [
+    1465,
+    863,
+    2003,
+    1232
+   ]
+  },
+  "brazil": {
+   "x": 1082,
+   "y": 1268,
+   "depth": 145.9,
+   "area": 152581,
+   "bbox": [
+    905,
+    996,
+    1268,
+    1567
+   ]
+  },
+  "britain": {
+   "x": 1524,
+   "y": 406,
+   "depth": 60.4,
+   "area": 34660,
+   "bbox": [
+    1437,
+    239,
+    1614,
+    521
+   ]
+  },
+  "canada": {
+   "x": 904,
+   "y": 502,
+   "depth": 118.9,
+   "area": 62764,
+   "bbox": [
+    771,
+    375,
+    1057,
+    653
+   ]
+  },
+  "cape": {
+   "x": 2000,
+   "y": 1682,
+   "depth": 117.9,
+   "area": 75003,
+   "bbox": [
+    1814,
+    1540,
+    2166,
+    1799
+   ]
+  },
+  "chile": {
+   "x": 666,
+   "y": 1632,
+   "depth": 108.1,
+   "area": 83416,
+   "bbox": [
+    529,
+    1438,
+    823,
+    1799
+   ]
+  },
+  "china": {
+   "x": 2942,
+   "y": 724,
+   "depth": 92.9,
+   "area": 194744,
+   "bbox": [
+    2705,
+    398,
+    3171,
+    1082
+   ]
+  },
+  "congo": {
+   "x": 1946,
+   "y": 1430,
+   "depth": 131.6,
+   "area": 85028,
+   "bbox": [
+    1764,
+    1229,
+    2129,
+    1597
+   ]
+  },
+  "egypt": {
+   "x": 2106,
+   "y": 1054,
+   "depth": 111.6,
+   "area": 56625,
+   "bbox": [
+    1970,
+    919,
+    2235,
+    1204
+   ]
+  },
+  "france": {
+   "x": 1722,
+   "y": 590,
+   "depth": 112.2,
+   "area": 66102,
+   "bbox": [
+    1556,
+    413,
+    1866,
+    782
+   ]
+  },
+  "guinea": {
+   "x": 1688,
+   "y": 1322,
+   "depth": 144.9,
+   "area": 96424,
+   "bbox": [
+    1500,
+    1153,
+    1905,
+    1509
+   ]
+  },
+  "hindostan": {
+   "x": 2748,
+   "y": 1208,
+   "depth": 123.4,
+   "area": 109172,
+   "bbox": [
+    2574,
+    981,
+    2923,
+    1423
+   ]
+  },
+  "iceland": {
+   "x": 1336,
+   "y": 214,
+   "depth": 63.5,
+   "area": 17320,
+   "bbox": [
+    1264,
+    135,
+    1416,
+    288
+   ]
+  },
+  "italy": {
+   "x": 1914,
+   "y": 820,
+   "depth": 60.4,
+   "area": 42163,
+   "bbox": [
+    1783,
+    651,
+    2014,
+    948
+   ]
+  },
+  "japan": {
+   "x": 3240,
+   "y": 572,
+   "depth": 60.4,
+   "area": 23725,
+   "bbox": [
+    3175,
+    505,
+    3355,
+    737
+   ]
+  },
+  "java": {
+   "x": 3038,
+   "y": 1360,
+   "depth": 87.6,
+   "area": 28494,
+   "bbox": [
+    2936,
+    1268,
+    3139,
+    1456
+   ]
+  },
+  "kamchatka": {
+   "x": 3180,
+   "y": 228,
+   "depth": 143.9,
+   "area": 82528,
+   "bbox": [
+    3017,
+    60,
+    3354,
+    390
+   ]
+  },
+  "laplata": {
+   "x": 948,
+   "y": 1620,
+   "depth": 134.1,
+   "area": 84689,
+   "bbox": [
+    790,
+    1434,
+    1139,
+    1799
+   ]
+  },
+  "louisiana": {
+   "x": 672,
+   "y": 644,
+   "depth": 99.8,
+   "area": 130618,
+   "bbox": [
+    505,
+    367,
+    822,
+    907
+   ]
+  },
+  "madagascar": {
+   "x": 2296,
+   "y": 1576,
+   "depth": 59.9,
+   "area": 24916,
+   "bbox": [
+    2232,
+    1507,
+    2384,
+    1742
+   ]
+  },
+  "mauritius": {
+   "x": 2546,
+   "y": 1566,
+   "depth": 50,
+   "area": 9803,
+   "bbox": [
+    2496,
+    1500,
+    2608,
+    1619
+   ]
+  },
+  "newengland": {
+   "x": 1152,
+   "y": 556,
+   "depth": 131.2,
+   "area": 79443,
+   "bbox": [
+    996,
+    381,
+    1326,
+    727
+   ]
+  },
+  "newgranada": {
+   "x": 830,
+   "y": 1178,
+   "depth": 90.1,
+   "area": 55828,
+   "bbox": [
+    664,
+    998,
+    940,
+    1343
+   ]
+  },
+  "newholland": {
+   "x": 2832,
+   "y": 1624,
+   "depth": 128,
+   "area": 88681,
+   "bbox": [
+    2687,
+    1423,
+    2966,
+    1799
+   ]
+  },
+  "newsouthwales": {
+   "x": 3080,
+   "y": 1648,
+   "depth": 110.1,
+   "area": 66719,
+   "bbox": [
+    2958,
+    1489,
+    3229,
+    1799
+   ]
+  },
+  "newspain": {
+   "x": 546,
+   "y": 998,
+   "depth": 128.7,
+   "area": 159266,
+   "bbox": [
+    274,
+    773,
+    835,
+    1237
+   ]
+  },
+  "newzealand": {
+   "x": 3290,
+   "y": 1434,
+   "depth": 43.8,
+   "area": 7551,
+   "bbox": [
+    3241,
+    1386,
+    3338,
+    1490
+   ]
+  },
+  "oregon": {
+   "x": 400,
+   "y": 566,
+   "depth": 122.9,
+   "area": 126148,
+   "bbox": [
+    238,
+    332,
+    579,
+    810
+   ]
+  },
+  "persia": {
+   "x": 2658,
+   "y": 828,
+   "depth": 122,
+   "area": 119834,
+   "bbox": [
+    2463,
+    547,
+    2849,
+    1079
+   ]
+  },
+  "peru": {
+   "x": 742,
+   "y": 1388,
+   "depth": 92.7,
+   "area": 62093,
+   "bbox": [
+    555,
+    1251,
+    929,
+    1524
+   ]
+  },
+  "philippines": {
+   "x": 3246,
+   "y": 1018,
+   "depth": 55,
+   "area": 20120,
+   "bbox": [
+    3189,
+    962,
+    3321,
+    1169
+   ]
+  },
+  "rumelia": {
+   "x": 2114,
+   "y": 766,
+   "depth": 112.9,
+   "area": 54385,
+   "bbox": [
+    1977,
+    609,
+    2232,
+    903
+   ]
+  },
+  "rupertsland": {
+   "x": 838,
+   "y": 200,
+   "depth": 163.1,
+   "area": 193840,
+   "bbox": [
+    560,
+    0,
+    1142,
+    394
+   ]
+  },
+  "russia": {
+   "x": 2336,
+   "y": 426,
+   "depth": 180.3,
+   "area": 273557,
+   "bbox": [
+    2019,
+    96,
+    2682,
+    782
+   ]
+  },
+  "russianamerica": {
+   "x": 356,
+   "y": 206,
+   "depth": 125.6,
+   "area": 128232,
+   "bbox": [
+    120,
+    28,
+    580,
+    383
+   ]
+  },
+  "sandwich": {
+   "x": 82,
+   "y": 818,
+   "depth": 47.5,
+   "area": 9696,
+   "bbox": [
+    30,
+    768,
+    155,
+    867
+   ]
+  },
+  "siam": {
+   "x": 3000,
+   "y": 1126,
+   "depth": 96.2,
+   "area": 46185,
+   "bbox": [
+    2870,
+    991,
+    3116,
+    1246
+   ]
+  },
+  "siberia": {
+   "x": 2762,
+   "y": 266,
+   "depth": 174.2,
+   "area": 198892,
+   "bbox": [
+    2513,
+    26,
+    3053,
+    525
+   ]
+  },
+  "spain": {
+   "x": 1468,
+   "y": 790,
+   "depth": 156.5,
+   "area": 103466,
+   "bbox": [
+    1277,
+    608,
+    1666,
+    967
+   ]
+  },
+  "sthelena": {
+   "x": 1426,
+   "y": 1604,
+   "depth": 50,
+   "area": 10259,
+   "bbox": [
+    1367,
+    1553,
+    1493,
+    1653
+   ]
+  },
+  "sweden": {
+   "x": 1864,
+   "y": 254,
+   "depth": 142.1,
+   "area": 111014,
+   "bbox": [
+    1663,
+    50,
+    2052,
+    465
+   ]
+  },
+  "syria": {
+   "x": 2336,
+   "y": 1012,
+   "depth": 106.9,
+   "area": 53684,
+   "bbox": [
+    2205,
+    886,
+    2477,
+    1155
+   ]
+  },
+  "virginia": {
+   "x": 986,
+   "y": 822,
+   "depth": 150.8,
+   "area": 98860,
+   "bbox": [
+    802,
+    648,
+    1178,
+    991
+   ]
+  }
+ },
+ "lanes": [
+  {
+   "a": "anatolia",
+   "b": "persia",
+   "ax": 2482,
+   "ay": 840,
+   "bx": 2492,
+   "by": 844,
+   "length": 11
+  },
+  {
+   "a": "arabia",
+   "b": "egypt",
+   "ax": 2292,
+   "ay": 1162,
+   "bx": 2234,
+   "by": 1126,
+   "length": 68
+  },
+  {
+   "a": "austria",
+   "b": "italy",
+   "ax": 1922,
+   "ay": 662,
+   "bx": 1920,
+   "by": 668,
+   "length": 6
+  },
+  {
+   "a": "barbary",
+   "b": "italy",
+   "ax": 1912,
+   "ay": 970,
+   "bx": 1920,
+   "by": 944,
+   "length": 27
+  },
+  {
+   "a": "brazil",
+   "b": "sthelena",
+   "ax": 1230,
+   "ay": 1488,
+   "bx": 1372,
+   "by": 1574,
+   "length": 166
+  },
+  {
+   "a": "britain",
+   "b": "france",
+   "ax": 1600,
+   "ay": 484,
+   "bx": 1636,
+   "by": 516,
+   "length": 48
+  },
+  {
+   "a": "britain",
+   "b": "iceland",
+   "ax": 1444,
+   "ay": 294,
+   "bx": 1400,
+   "by": 258,
+   "length": 57
+  },
+  {
+   "a": "britain",
+   "b": "spain",
+   "ax": 1522,
+   "ay": 516,
+   "bx": 1490,
+   "by": 612,
+   "length": 101
+  },
+  {
+   "a": "britain",
+   "b": "sweden",
+   "ax": 1582,
+   "ay": 292,
+   "bx": 1668,
+   "by": 240,
+   "length": 100
+  },
+  {
+   "a": "cape",
+   "b": "madagascar",
+   "ax": 2148,
+   "ay": 1620,
+   "bx": 2238,
+   "by": 1596,
+   "length": 93
+  },
+  {
+   "a": "cape",
+   "b": "sthelena",
+   "ax": 1818,
+   "ay": 1664,
+   "bx": 1492,
+   "by": 1618,
+   "length": 329
+  },
+  {
+   "a": "china",
+   "b": "japan",
+   "ax": 3114,
+   "ay": 674,
+   "bx": 3188,
+   "by": 606,
+   "length": 100
+  },
+  {
+   "a": "china",
+   "b": "philippines",
+   "ax": 3090,
+   "ay": 968,
+   "bx": 3194,
+   "by": 1000,
+   "length": 109
+  },
+  {
+   "a": "guinea",
+   "b": "sthelena",
+   "ax": 1572,
+   "ay": 1462,
+   "bx": 1474,
+   "by": 1574,
+   "length": 149
+  },
+  {
+   "a": "hindostan",
+   "b": "mauritius",
+   "ax": 2634,
+   "ay": 1380,
+   "bx": 2554,
+   "by": 1506,
+   "length": 149
+  },
+  {
+   "a": "iceland",
+   "b": "rupertsland",
+   "ax": 1264,
+   "ay": 218,
+   "bx": 1142,
+   "by": 200,
+   "length": 123
+  },
+  {
+   "a": "iceland",
+   "b": "sweden",
+   "ax": 1416,
+   "ay": 218,
+   "bx": 1664,
+   "by": 220,
+   "length": 248
+  },
+  {
+   "a": "italy",
+   "b": "rumelia",
+   "ax": 1996,
+   "ay": 806,
+   "bx": 2002,
+   "by": 804,
+   "length": 6
+  },
+  {
+   "a": "japan",
+   "b": "kamchatka",
+   "ax": 3216,
+   "ay": 506,
+   "bx": 3208,
+   "by": 386,
+   "length": 120
+  },
+  {
+   "a": "java",
+   "b": "newholland",
+   "ax": 2992,
+   "ay": 1446,
+   "bx": 2958,
+   "by": 1494,
+   "length": 59
+  },
+  {
+   "a": "java",
+   "b": "philippines",
+   "ax": 3106,
+   "ay": 1288,
+   "bx": 3226,
+   "by": 1166,
+   "length": 171
+  },
+  {
+   "a": "java",
+   "b": "siam",
+   "ax": 3002,
+   "ay": 1278,
+   "bx": 2990,
+   "by": 1240,
+   "length": 40
+  },
+  {
+   "a": "madagascar",
+   "b": "mauritius",
+   "ax": 2366,
+   "ay": 1560,
+   "bx": 2496,
+   "by": 1566,
+   "length": 130
+  },
+  {
+   "a": "mauritius",
+   "b": "newholland",
+   "ax": 2606,
+   "ay": 1584,
+   "bx": 2692,
+   "by": 1612,
+   "length": 90
+  },
+  {
+   "a": "newsouthwales",
+   "b": "newzealand",
+   "ax": 3154,
+   "ay": 1518,
+   "bx": 3246,
+   "by": 1458,
+   "length": 110
+  },
+  {
+   "a": "newspain",
+   "b": "sandwich",
+   "ax": 294,
+   "ay": 852,
+   "bx": 154,
+   "by": 824,
+   "length": 143
+  },
+  {
+   "a": "oregon",
+   "b": "sandwich",
+   "ax": 266,
+   "ay": 760,
+   "bx": 154,
+   "by": 810,
+   "length": 123
+  },
+  {
+   "a": "persia",
+   "b": "syria",
+   "ax": 2488,
+   "ay": 996,
+   "bx": 2468,
+   "by": 1002,
+   "length": 21
+  },
+  {
+   "a": "chile",
+   "b": "newzealand",
+   "ax": 534,
+   "ay": 1524,
+   "bx": 0,
+   "by": 1443,
+   "length": 603,
+   "wrap": true
+  },
+  {
+   "a": "chile",
+   "b": "newzealand",
+   "ax": 3400,
+   "ay": 1443,
+   "bx": 3338,
+   "by": 1434,
+   "length": 603,
+   "wrap": true
+  },
+  {
+   "a": "japan",
+   "b": "sandwich",
+   "ax": 3348,
+   "ay": 706,
+   "bx": 3400,
+   "by": 754,
+   "length": 117,
+   "wrap": true
+  },
+  {
+   "a": "japan",
+   "b": "sandwich",
+   "ax": 0,
+   "ay": 754,
+   "bx": 34,
+   "by": 786,
+   "length": 117,
+   "wrap": true
+  },
+  {
+   "a": "kamchatka",
+   "b": "russianamerica",
+   "ax": 3354,
+   "ay": 192,
+   "bx": 3400,
+   "by": 176,
+   "length": 175,
+   "wrap": true
+  },
+  {
+   "a": "kamchatka",
+   "b": "russianamerica",
+   "ax": 0,
+   "ay": 176,
+   "bx": 120,
+   "by": 136,
+   "length": 175,
+   "wrap": true
+  },
+  {
+   "a": "philippines",
+   "b": "sandwich",
+   "ax": 3284,
+   "ay": 974,
+   "bx": 3400,
+   "by": 876,
+   "length": 204,
+   "wrap": true
+  },
+  {
+   "a": "philippines",
+   "b": "sandwich",
+   "ax": 0,
+   "ay": 876,
+   "bx": 40,
+   "by": 842,
+   "length": 204,
+   "wrap": true
+  }
+ ],
+ "regions": {
+  "africa": {
+   "x": 2040,
+   "y": 1660,
+   "room": 200
+  },
+  "america": {
+   "x": 650,
+   "y": 200,
+   "room": 200,
+   "atSea": true
+  },
+  "asia": {
+   "x": 2870,
+   "y": 200,
+   "room": 200,
+   "atSea": true
+  },
+  "europe": {
+   "x": 1890,
+   "y": 200,
+   "room": 200,
+   "atSea": true
+  },
+  "porte": {
+   "x": 2010,
+   "y": 1150,
+   "room": 200
+  },
+  "southamerica": {
+   "x": 850,
+   "y": 1470,
+   "room": 200,
+   "atSea": true
+  },
+  "southseas": {
+   "x": 2960,
+   "y": 1480,
+   "room": 200,
+   "atSea": true
+  }
+ },
+ "landAdjacency": [
+  [
+   "abyssinia",
+   "egypt"
+  ],
+  [
+   "abyssinia",
+   "arabia"
+  ],
+  [
+   "abyssinia",
+   "congo"
+  ],
+  [
+   "anatolia",
+   "rumelia"
+  ],
+  [
+   "anatolia",
+   "syria"
+  ],
+  [
+   "arabia",
+   "persia"
+  ],
+  [
+   "arabia",
+   "syria"
+  ],
+  [
+   "austria",
+   "russia"
+  ],
+  [
+   "austria",
+   "france"
+  ],
+  [
+   "austria",
+   "rumelia"
+  ],
+  [
+   "barbary",
+   "spain"
+  ],
+  [
+   "barbary",
+   "egypt"
+  ],
+  [
+   "barbary",
+   "guinea"
+  ],
+  [
+   "brazil",
+   "newgranada"
+  ],
+  [
+   "brazil",
+   "peru"
+  ],
+  [
+   "brazil",
+   "laplata"
+  ],
+  [
+   "canada",
+   "rupertsland"
+  ],
+  [
+   "canada",
+   "louisiana"
+  ],
+  [
+   "canada",
+   "newengland"
+  ],
+  [
+   "cape",
+   "congo"
+  ],
+  [
+   "chile",
+   "peru"
+  ],
+  [
+   "chile",
+   "laplata"
+  ],
+  [
+   "china",
+   "siberia"
+  ],
+  [
+   "china",
+   "persia"
+  ],
+  [
+   "china",
+   "hindostan"
+  ],
+  [
+   "china",
+   "siam"
+  ],
+  [
+   "congo",
+   "guinea"
+  ],
+  [
+   "egypt",
+   "syria"
+  ],
+  [
+   "france",
+   "spain"
+  ],
+  [
+   "france",
+   "italy"
+  ],
+  [
+   "hindostan",
+   "persia"
+  ],
+  [
+   "hindostan",
+   "siam"
+  ],
+  [
+   "kamchatka",
+   "siberia"
+  ],
+  [
+   "laplata",
+   "peru"
+  ],
+  [
+   "louisiana",
+   "rupertsland"
+  ],
+  [
+   "louisiana",
+   "oregon"
+  ],
+  [
+   "louisiana",
+   "virginia"
+  ],
+  [
+   "louisiana",
+   "newspain"
+  ],
+  [
+   "newengland",
+   "virginia"
+  ],
+  [
+   "newgranada",
+   "newspain"
+  ],
+  [
+   "newgranada",
+   "peru"
+  ],
+  [
+   "newholland",
+   "newsouthwales"
+  ],
+  [
+   "newspain",
+   "oregon"
+  ],
+  [
+   "oregon",
+   "russianamerica"
+  ],
+  [
+   "oregon",
+   "rupertsland"
+  ],
+  [
+   "persia",
+   "russia"
+  ],
+  [
+   "rumelia",
+   "russia"
+  ],
+  [
+   "rupertsland",
+   "russianamerica"
+  ],
+  [
+   "russia",
+   "siberia"
+  ],
+  [
+   "russia",
+   "sweden"
+  ]
+ ],
+ "look": {
+  "step": 4
+ }
+}

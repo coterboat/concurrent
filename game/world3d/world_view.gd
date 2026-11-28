@@ -56,7 +56,7 @@ var paint := 0.0: ## the chart's colours on the lit land (the board in 3D)
 func setup(p_art: RefCounted, p_map: RefCounted, state_tex: Texture2D, p_terrain: RefCounted = null) -> void:
 	art = p_art
 	map = p_map
-	terrain = p_terrain if p_terrain != null else Terrain.build(art, map, 3)
+	terrain = p_terrain if p_terrain != null else Terrain.build(art, map, Terrain.step_for(art))
 	var ms: Vector2 = art.size
 	## the ground: a vertex for every cell of the heights, raised in the shader
 	gmat = ShaderMaterial.new()

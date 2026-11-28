@@ -363,6 +363,40 @@ function generate(id) {
     const k = y * W + x, o = owner[k];
     if (o >= 0 && dSea[k] <= 2.5) coastPts[o].push([x, y]);
   }
+  // v2.8: a crossing that leaves one edge and arrives on the other (geo.wrap: the Globe's Pacific) is the
+  // shortest way round, drawn as two halves: one from a's coast to the edge, one from the far edge to b's
+  const wrapSet = new Set((geo.wrap || []).map(([a, b]) => (a < b ? a + "|" + b : b + "|" + a)));
+  const crossesLand = (a, b, p, q) => {
+    const steps = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1])) || 1;
+    for (let s = 1; s < steps; s++) {
+      const x = Math.min(W - 1, Math.max(0, Math.round(p[0] + (q[0] - p[0]) * s / steps)));
+      const y = Math.min(H - 1, Math.max(0, Math.round(p[1] + (q[1] - p[1]) * s / steps)));
+      const o = owner[y * W + x];
+      if (o >= 0 && o !== index[a] && o !== index[b]) return ids[o];
+    }
+    return "";
+  };
+  const wrapGeo = [];
+  for (const [a, b] of lanes) {
+    if (!wrapSet.has(a + "|" + b)) continue;
+    let bd = 1e18, pa = null, pb = null, shift = 0;
+    for (const s of [-W, W]) for (const p of coastPts[index[a]]) for (const q of coastPts[index[b]]) {
+      const d = (p[0] - q[0] - s) ** 2 + (p[1] - q[1]) ** 2;
+      if (d < bd) { bd = d; pa = p; pb = q; shift = s; }
+    }
+    const t = ((shift > 0 ? W : 0) - pa[0]) / (pb[0] + shift - pa[0]);
+    const y = Math.round(pa[1] + (pb[1] - pa[1]) * t);
+    const out = shift > 0 ? W : 0, back = shift > 0 ? 0 : W;
+    for (const [p, q] of [[pa, [out, y]], [[back, y], pb]]) {
+      const c = crossesLand(a, b, p, q);
+      if (c) problems.push(`lane ${a}-${b} crosses ${c} (across the edge)`);
+    }
+    const len = Math.round(Math.sqrt(bd));
+    wrapGeo.push({ a, b, ax: pa[0], ay: pa[1], bx: out, by: y, length: len, wrap: true },
+      { a, b, ax: back, ay: y, bx: pb[0], by: pb[1], length: len, wrap: true });
+  }
+  lanes = lanes.filter(([a, b]) => !wrapSet.has(a + "|" + b));
+  for (const k of wrapSet) if (!wrapGeo.some((l) => l.a + "|" + l.b === k)) problems.push(`wrap ${k} is not a sea lane`);
   const laneGeo = lanes.map(([a, b]) => {
     let bd = 1e18, pa = null, pb = null;
     for (const p of coastPts[index[a]]) for (const q of coastPts[index[b]]) {
@@ -380,7 +414,7 @@ function generate(id) {
     }
     if (crosses) problems.push(`lane ${a}-${b} crosses ${crosses}`);
     return { a, b, ax: pa[0], ay: pa[1], bx: pb[0], by: pb[1], length: Math.round(Math.sqrt(bd)) };
-  });
+  }).concat(wrapGeo);
 
   // region label spots: inside the region, clear of every token and name plate,
   // away from the region's edge, with horizontal room for the name

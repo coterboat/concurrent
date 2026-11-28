@@ -56,7 +56,7 @@ func _initialize() -> void:
 		var seats: Array = []
 		for k in seat_n:
 			var b: String = brains[(k + i) % brains.size()]
-			seats.append({"id": Setup.SEAT_IDS[k], "name": b, "ai": b})
+			seats.append({"id": Setup.SEAT_IDS[k] if k < Setup.SEAT_IDS.size() else "white", "name": b, "ai": b}) ## (v2.8: a sixth chair for the Globe; the engine takes any id)
 		held = {}
 		last_owner = {}
 		var sd: int = int(args["seed"]) + i

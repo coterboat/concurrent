@@ -114,14 +114,15 @@ func _raise(key: String, from: String, to: String, owner: String, n: int) -> voi
 	if x != null:
 		pts = PackedVector2Array([a, x, b])
 	else:
-		var lane: Variant = null
-		for l in art.lanes:
-			if l["a"] == from and l["b"] == to:
-				lane = [l["pa"], l["pb"]]
-			elif l["b"] == from and l["a"] == to:
-				lane = [l["pb"], l["pa"]]
+		var lane: Variant = art.lane_ends(from, to)
 		if lane == null:
 			pts = PackedVector2Array([a, b])
+		elif art.wraps_round(from, to):
+			## v2.8: across the Globe's seam the column sails off the edge it leaves by, towards its land a map's
+			## width over (map_art.gd toward), not back across the whole map
+			var shift: Vector2 = art.toward(from, to) - b
+			pts = PackedVector2Array([a, lane[0], (lane[1] as Vector2) + shift, b + shift])
+			sea = Vector2i(1, 2)
 		else:
 			pts = PackedVector2Array([a, lane[0], lane[1], b])
 			sea = Vector2i(1, 2)

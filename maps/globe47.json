@@ -1,0 +1,505 @@
+{
+ "id": "globe47",
+ "name": "The Globe",
+ "cards": true,
+ "pools": {
+  "2": 30,
+  "3": 31,
+  "4": 26,
+  "5": 23,
+  "6": 20
+ },
+ "minPlayers": 2,
+ "maxPlayers": 5,
+ "blurb": "The world of 1812: islands make every ocean a door, and the Pacific wraps.",
+ "rounds": 12,
+ "startingPool": 30,
+ "dealEach": 14,
+ "pinNeutral": "",
+ "neutralLeftover": true,
+ "neutralLeftoverArmies": 2,
+ "regionNames": {
+  "america": "North America",
+  "southamerica": "South America",
+  "europe": "Europe",
+  "porte": "The Porte",
+  "africa": "Africa",
+  "asia": "Asia",
+  "southseas": "Oceania"
+ },
+ "regionBonus": {
+  "america": 4,
+  "southamerica": 2,
+  "europe": 5,
+  "porte": 3,
+  "africa": 3,
+  "asia": 4,
+  "southseas": 2
+ },
+ "regionTerrain": {
+  "america": "forest",
+  "southamerica": "coast",
+  "europe": "moor",
+  "porte": "desert",
+  "africa": "grass",
+  "asia": "mountain",
+  "southseas": "coast"
+ },
+ "regionColors": {
+  "america": "#6f8f5a",
+  "southamerica": "#c98f4a",
+  "europe": "#5a7aa8",
+  "porte": "#b5544a",
+  "africa": "#cdb05a",
+  "asia": "#8a6fa8",
+  "southseas": "#4f9a96"
+ },
+ "territories": {
+  "abyssinia": {
+   "name": "Abyssinia",
+   "region": "africa",
+   "adjacent": [
+    "arabia",
+    "congo",
+    "egypt"
+   ]
+  },
+  "anatolia": {
+   "name": "Anatolia",
+   "region": "porte",
+   "adjacent": [
+    "persia",
+    "rumelia",
+    "syria"
+   ]
+  },
+  "arabia": {
+   "name": "Arabia",
+   "region": "porte",
+   "adjacent": [
+    "abyssinia",
+    "egypt",
+    "persia",
+    "syria"
+   ]
+  },
+  "austria": {
+   "name": "Austria",
+   "region": "europe",
+   "adjacent": [
+    "france",
+    "italy",
+    "rumelia",
+    "russia"
+   ]
+  },
+  "barbary": {
+   "name": "Barbary",
+   "region": "porte",
+   "adjacent": [
+    "egypt",
+    "guinea",
+    "italy",
+    "spain"
+   ]
+  },
+  "brazil": {
+   "name": "Brazil",
+   "region": "southamerica",
+   "adjacent": [
+    "laplata",
+    "newgranada",
+    "peru",
+    "sthelena"
+   ]
+  },
+  "britain": {
+   "name": "Great Britain",
+   "region": "europe",
+   "adjacent": [
+    "france",
+    "iceland",
+    "spain",
+    "sweden"
+   ]
+  },
+  "canada": {
+   "name": "Canada",
+   "region": "america",
+   "adjacent": [
+    "louisiana",
+    "newengland",
+    "rupertsland"
+   ]
+  },
+  "cape": {
+   "name": "Cape Colony",
+   "region": "africa",
+   "adjacent": [
+    "congo",
+    "madagascar",
+    "sthelena"
+   ]
+  },
+  "chile": {
+   "name": "Chile",
+   "region": "southamerica",
+   "adjacent": [
+    "laplata",
+    "newzealand",
+    "peru"
+   ]
+  },
+  "china": {
+   "name": "China",
+   "region": "asia",
+   "adjacent": [
+    "hindostan",
+    "japan",
+    "persia",
+    "philippines",
+    "siam",
+    "siberia"
+   ]
+  },
+  "congo": {
+   "name": "Congo",
+   "region": "africa",
+   "adjacent": [
+    "abyssinia",
+    "cape",
+    "guinea"
+   ]
+  },
+  "egypt": {
+   "name": "Egypt",
+   "region": "porte",
+   "adjacent": [
+    "abyssinia",
+    "arabia",
+    "barbary",
+    "syria"
+   ]
+  },
+  "france": {
+   "name": "France",
+   "region": "europe",
+   "adjacent": [
+    "austria",
+    "britain",
+    "italy",
+    "spain"
+   ]
+  },
+  "guinea": {
+   "name": "Guinea",
+   "region": "africa",
+   "adjacent": [
+    "barbary",
+    "congo",
+    "sthelena"
+   ]
+  },
+  "hindostan": {
+   "name": "Hindostan",
+   "region": "asia",
+   "adjacent": [
+    "china",
+    "mauritius",
+    "persia",
+    "siam"
+   ]
+  },
+  "iceland": {
+   "name": "Iceland",
+   "region": "europe",
+   "adjacent": [
+    "britain",
+    "rupertsland",
+    "sweden"
+   ]
+  },
+  "italy": {
+   "name": "Italy",
+   "region": "europe",
+   "adjacent": [
+    "austria",
+    "barbary",
+    "france",
+    "rumelia"
+   ]
+  },
+  "japan": {
+   "name": "Japan",
+   "region": "asia",
+   "adjacent": [
+    "china",
+    "kamchatka",
+    "sandwich"
+   ]
+  },
+  "java": {
+   "name": "Java",
+   "region": "southseas",
+   "adjacent": [
+    "newholland",
+    "philippines",
+    "siam"
+   ]
+  },
+  "kamchatka": {
+   "name": "Kamchatka",
+   "region": "asia",
+   "adjacent": [
+    "japan",
+    "russianamerica",
+    "siberia"
+   ]
+  },
+  "laplata": {
+   "name": "Río de la Plata",
+   "region": "southamerica",
+   "adjacent": [
+    "brazil",
+    "chile",
+    "peru"
+   ]
+  },
+  "louisiana": {
+   "name": "Louisiana",
+   "region": "america",
+   "adjacent": [
+    "canada",
+    "newspain",
+    "oregon",
+    "rupertsland",
+    "virginia"
+   ]
+  },
+  "madagascar": {
+   "name": "Madagascar",
+   "region": "africa",
+   "adjacent": [
+    "cape",
+    "mauritius"
+   ]
+  },
+  "mauritius": {
+   "name": "Mauritius",
+   "region": "africa",
+   "adjacent": [
+    "hindostan",
+    "madagascar",
+    "newholland"
+   ]
+  },
+  "newengland": {
+   "name": "New England",
+   "region": "america",
+   "adjacent": [
+    "canada",
+    "virginia"
+   ]
+  },
+  "newgranada": {
+   "name": "New Granada",
+   "region": "southamerica",
+   "adjacent": [
+    "brazil",
+    "newspain",
+    "peru"
+   ]
+  },
+  "newholland": {
+   "name": "New Holland",
+   "region": "southseas",
+   "adjacent": [
+    "java",
+    "mauritius",
+    "newsouthwales"
+   ]
+  },
+  "newsouthwales": {
+   "name": "New South Wales",
+   "region": "southseas",
+   "adjacent": [
+    "newholland",
+    "newzealand"
+   ]
+  },
+  "newspain": {
+   "name": "New Spain",
+   "region": "america",
+   "adjacent": [
+    "louisiana",
+    "newgranada",
+    "oregon",
+    "sandwich"
+   ]
+  },
+  "newzealand": {
+   "name": "New Zealand",
+   "region": "southseas",
+   "adjacent": [
+    "chile",
+    "newsouthwales"
+   ]
+  },
+  "oregon": {
+   "name": "Oregon Country",
+   "region": "america",
+   "adjacent": [
+    "louisiana",
+    "newspain",
+    "rupertsland",
+    "russianamerica",
+    "sandwich"
+   ]
+  },
+  "persia": {
+   "name": "Persia",
+   "region": "asia",
+   "adjacent": [
+    "anatolia",
+    "arabia",
+    "china",
+    "hindostan",
+    "russia",
+    "syria"
+   ]
+  },
+  "peru": {
+   "name": "Peru",
+   "region": "southamerica",
+   "adjacent": [
+    "brazil",
+    "chile",
+    "laplata",
+    "newgranada"
+   ]
+  },
+  "philippines": {
+   "name": "Philippines",
+   "region": "southseas",
+   "adjacent": [
+    "china",
+    "java",
+    "sandwich"
+   ]
+  },
+  "rumelia": {
+   "name": "Rumelia",
+   "region": "porte",
+   "adjacent": [
+    "anatolia",
+    "austria",
+    "italy",
+    "russia"
+   ]
+  },
+  "rupertsland": {
+   "name": "Rupert's Land",
+   "region": "america",
+   "adjacent": [
+    "canada",
+    "iceland",
+    "louisiana",
+    "oregon",
+    "russianamerica"
+   ]
+  },
+  "russia": {
+   "name": "Russia",
+   "region": "europe",
+   "adjacent": [
+    "austria",
+    "persia",
+    "rumelia",
+    "siberia",
+    "sweden"
+   ]
+  },
+  "russianamerica": {
+   "name": "Russian America",
+   "region": "america",
+   "adjacent": [
+    "kamchatka",
+    "oregon",
+    "rupertsland"
+   ]
+  },
+  "sandwich": {
+   "name": "Sandwich Islands",
+   "region": "southseas",
+   "adjacent": [
+    "japan",
+    "newspain",
+    "oregon",
+    "philippines"
+   ]
+  },
+  "siam": {
+   "name": "Siam",
+   "region": "asia",
+   "adjacent": [
+    "china",
+    "hindostan",
+    "java"
+   ]
+  },
+  "siberia": {
+   "name": "Siberia",
+   "region": "asia",
+   "adjacent": [
+    "china",
+    "kamchatka",
+    "russia"
+   ]
+  },
+  "spain": {
+   "name": "Spain",
+   "region": "europe",
+   "adjacent": [
+    "barbary",
+    "britain",
+    "france"
+   ]
+  },
+  "sthelena": {
+   "name": "St Helena",
+   "region": "africa",
+   "adjacent": [
+    "brazil",
+    "cape",
+    "guinea"
+   ]
+  },
+  "sweden": {
+   "name": "Sweden",
+   "region": "europe",
+   "adjacent": [
+    "britain",
+    "iceland",
+    "russia"
+   ]
+  },
+  "syria": {
+   "name": "Syria",
+   "region": "porte",
+   "adjacent": [
+    "anatolia",
+    "arabia",
+    "egypt",
+    "persia"
+   ]
+  },
+  "virginia": {
+   "name": "Virginia",
+   "region": "america",
+   "adjacent": [
+    "louisiana",
+    "newengland"
+   ]
+  }
+ }
+}

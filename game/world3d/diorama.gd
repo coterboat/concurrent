@@ -116,13 +116,9 @@ func crossing(to: String, from: String) -> Vector2:
 
 
 func sea_lane(to: String, from: String) -> Variant:
-	## [the origin's beach, the target's beach] when `from` reaches `to` over the sea
-	for l in wv.art.lanes:
-		if l["a"] == to and l["b"] == from:
-			return [l["pb"], l["pa"]]
-		if l["b"] == to and l["a"] == from:
-			return [l["pa"], l["pb"]]
-	return null
+	## [the origin's beach, the target's beach] when `from` reaches `to` over the sea (v2.8: across the Globe's
+	## seam too, where each half of the crossing has one beach and one end on the edge: map_art.gd lane_ends)
+	return wv.art.lane_ends(from, to)
 
 
 func front_group(to: String, from: String, n: int) -> Dictionary:

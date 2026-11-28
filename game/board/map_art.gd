@@ -15,6 +15,9 @@ var data_texture: ImageTexture
 var ornaments: Array = [] ## [{kind: rose|ship|cartouche, pos, r}] chart decorations in open water
 var look := {} ## v2.7: how the land should look, when the map asks ({alpine, snowLine, treeLine, glacier}); empty for the rest
 var names_at_sea: Array = [] ## v2.7: the label spots of region names written on the water (Vector2), kept clear of ornaments
+## v2.8: the crossings that leave one edge of the map and arrive on the other ("a|b" both ways: the Globe's Pacific).
+## Each is two lanes, its halves, flagged "wrap": one from a's coast to the edge, one from the far edge to b's
+var wraps := {}
 
 
 static func load_for(map_id: String) -> RefCounted:
@@ -45,6 +48,10 @@ func _load(map_id: String) -> bool:
 			"pa": Vector2(float(l["ax"]), float(l["ay"])),
 			"pb": Vector2(float(l["bx"]), float(l["by"])),
 		})
+		if bool(l.get("wrap", false)):
+			lanes[-1]["wrap"] = true
+			wraps["%s|%s" % [l["a"], l["b"]]] = true
+			wraps["%s|%s" % [l["b"], l["a"]]] = true
 	var lk: Variant = meta.get("look", {})
 	if typeof(lk) == TYPE_DICTIONARY:
 		look = lk
@@ -61,6 +68,40 @@ func _load(map_id: String) -> bool:
 	data_texture = ImageTexture.create_from_image(data_image)
 	_place_ornaments()
 	return true
+
+
+func wraps_round(a: String, b: String) -> bool:
+	## v2.8: the way from a to b leaves one edge of the map and comes in at the other
+	return wraps.has("%s|%s" % [a, b])
+
+
+func lane_ends(from: String, to: String) -> Variant:
+	## [from's beach, to's beach] where `from` reaches `to` over a sea lane, null where it doesn't. Across the seam
+	## the beaches are the two halves' coastal ends (their other ends are on the edges)
+	var fb: Variant = null
+	var tb: Variant = null
+	for l in lanes:
+		if not ((l["a"] == from and l["b"] == to) or (l["a"] == to and l["b"] == from)):
+			continue
+		for e in [["a", "pa"], ["b", "pb"]]:
+			var pt: Vector2 = l[e[1]]
+			if bool(l.get("wrap", false)) and (pt.x <= 0.5 or pt.x >= size.x - 0.5):
+				continue
+			if l[e[0]] == from:
+				fb = pt
+			else:
+				tb = pt
+	return [fb, tb] if fb != null and tb != null else null
+
+
+func toward(from: String, to: String) -> Vector2:
+	## v2.8: where to aim from `from` to reach `to`: its anchor, or across a wrapping crossing the anchor a map's
+	## width over, beyond the edge the crossing leaves by (the way a march or an arrow goes, off the edge)
+	var p: Vector2 = anchors[to]
+	if not wraps_round(from, to):
+		return p
+	var q: Vector2 = anchors[from]
+	return p + Vector2(size.x if q.x > p.x else -size.x, 0.0)
 
 
 func _deep(x: int, y: int) -> bool:

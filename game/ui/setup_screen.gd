@@ -21,7 +21,7 @@ const FACE_NAMES := {
 }
 
 const MAPS := ["res://maps/knife7.json", "res://maps/alps23.json", "res://maps/marches18.json", "res://maps/known24.json",
-	"res://maps/ring26.json", "res://maps/world30.json", "res://maps/isles24.json"]
+	"res://maps/ring26.json", "res://maps/world30.json", "res://maps/isles24.json", "res://maps/globe47.json"]
 const AI_ORDER := ["oren", "hask", "quill", "varek", "imre", "ysolde"]
 const LEVEL_WORD := {"recruit": "Easy", "veteran": "Medium", "general": "Hard"}
 ## v2.7: how this war is won, said in a line under the Rules row (the `victory` rule: game/core/rules.gd).
@@ -58,6 +58,8 @@ const PRESET_WORDS := {
 	"recruit": "A gentler first war: the lands dealt at random, no capitals, no surges, plain ground.",
 	"classic": "Risk II's way: every man in a battle counts, no capitals and no Fortune.",
 }
+## v2.8: a preset with the weather on (the rules lane's `weather` rule), after its sentence
+const WEATHER_WORDS := "And the weather: a storm, mud or snow somewhere each round, forecast a round ahead."
 var _custom: Control
 var _root: Control ## v2.7: the screen's margins, measured against its height (_fit_column)
 var _column: VBoxContainer ## the commanders' and options' column
@@ -608,7 +610,22 @@ static func rules_words(values: Dictionary) -> String:
 	## v2.7: the line under the Rules row in words a first-time player can read. A preset is said in a
 	## sentence; only Custom lists its rules ("lands claimed in turn · capitals · Fortune…": the setup
 	## screen was the first place Dad would have met those words, before the tutorial had taught one)
+	## (v2.8: a preset with the weather turned on is still said in its sentence, the weather after it, rather than as
+	## a list of every rule: "Standard" and the weather is what that table chose)
 	var pk: String = Rules.preset_of(values)
+	if pk == "custom" and bool(values.get("weather", false)):
+		var fair: Dictionary = values.duplicate()
+		fair["weather"] = false
+		var base: String = Rules.preset_of(fair)
+		if base != "custom" and preset_words(base) != "":
+			return preset_words(base) + " " + WEATHER_WORDS
+	if preset_words(pk) != "":
+		return preset_words(pk)
+	return "Your own mix: " + Rules.summary(values) + "."
+
+
+static func preset_words(pk: String) -> String:
+	## a preset in a sentence ("" for Custom, or a preset with no sentence and no dash in its name)
 	if PRESET_WORDS.has(pk):
 		return str(PRESET_WORDS[pk])
 	if pk != "custom":
@@ -617,7 +634,7 @@ static func rules_words(values: Dictionary) -> String:
 		if nm.contains("—"):
 			var said: String = nm.get_slice("—", 1).strip_edges()
 			return said.left(1).to_upper() + said.substr(1) + "."
-	return "Your own mix: " + Rules.summary(values) + "."
+	return ""
 
 
 static func win_words(values: Dictionary, game_length: String = "standard", seat_count: int = 0) -> String:

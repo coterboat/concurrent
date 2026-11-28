@@ -106,7 +106,7 @@ func prepare(p_board: Control) -> void:
 	var out := {}
 	_out = out
 	_task = WorkerThreadPool.add_task(func():
-		var t: RefCounted = Terrain.build(art, map, 3)
+		var t: RefCounted = Terrain.build(art, map, Terrain.step_for(art))
 		t.scenery = Scenery.plan(art, map, t)
 		for spec in t.scenery:
 			if str(spec["kind"]) == "starfort":

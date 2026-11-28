@@ -1128,6 +1128,12 @@ func _draw_clash(ci: CanvasItem) -> void:
 	var r := token_radius()
 	var pa: Vector2 = anchor(a_id)
 	var pb: Vector2 = anchor(b_id)
+	if art.wraps_round(a_id, b_id):
+		## v2.8: a clash across the Globe's seam is drawn on the side with the more sea, off that edge
+		if _seam_room(a_id, b_id):
+			pb = map_to_screen(art.toward(a_id, b_id))
+		else:
+			pa = map_to_screen(art.toward(b_id, a_id))
 	var d: Vector2 = (pb - pa).normalized()
 	var road: PackedVector2Array = _curve(pa + d * (r + 2.0), pb - d * (r + 2.0), 0.14 if a_id < b_id else -0.14)
 	var nr: float = float(road.size() - 1)
@@ -1772,9 +1778,16 @@ func _draw_arrow(ci: CanvasItem, from_id: String, to_id: String, strength: int, 
 	## there); returns where the drawn arrow ends (Vector2.INF when it isn't drawn)
 	if not art.anchors.has(from_id) or not art.anchors.has(to_id):
 		return Vector2.INF
+	if _seam_side == 0 and art.wraps_round(from_id, to_id):
+		return _draw_seam_arrow(ci, from_id, to_id, strength, owner, surge, kind, alpha, labeled, grow, surge_n, cut)
 	var r := token_radius()
 	var a: Vector2 = anchor(from_id)
 	var b: Vector2 = anchor(to_id)
+	if _seam_side == 1:
+		b = map_to_screen(art.toward(from_id, to_id)) ## v2.8: the half leaving the Globe's edge
+	elif _seam_side == 2:
+		a = map_to_screen(art.toward(to_id, from_id)) ## ...and the half coming in at the far edge
+	_seam_side = 0 ## (a surge drawn on from here is an arrow of its own)
 	if behind(a) or behind(b) or a.distance_to(b) < 1.0:
 		return Vector2.INF ## v2.0.2: an end behind the land's camera (a battle's low camera): nothing to draw
 	var dir: Vector2 = (b - a).normalized()
@@ -1844,6 +1857,33 @@ func _draw_arrow(ci: CanvasItem, from_id: String, to_id: String, strength: int, 
 		ci.draw_circle(m, rad, Color(0.96, 0.92, 0.82, alpha))
 		ci.draw_string(f, m + Vector2(-tw * 0.5, 6), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.1, 0.08, 0.06, alpha))
 	return tip ## the head's base: at a land's edge, just outside its token
+
+
+## v2.8: which half of an arrow across the Globe's seam _draw_arrow is drawing (0: an arrow that doesn't cross it)
+var _seam_side := 0
+
+
+func _draw_seam_arrow(ci: CanvasItem, from_id: String, to_id: String, strength: int, owner: String, surge: String, kind: String, alpha: float, labeled: bool, grow: float, surge_n: int, cut: float) -> Vector2:
+	## v2.8: an order across the Globe's seam (the Pacific wraps) is two arrows: one leaving off the edge it goes out
+	## by, one coming in at the far edge to its land, never one across the whole world. The strength is written on
+	## the half with the more sea; a column that never got there (cut) draws only the leaving half
+	var leave_label: bool = _seam_room(from_id, to_id)
+	_seam_side = 1
+	var tip: Vector2 = _draw_arrow(ci, from_id, to_id, strength, owner, "", kind, alpha, labeled and leave_label, grow, surge_n, cut)
+	if cut >= 1.0:
+		_seam_side = 2
+		tip = _draw_arrow(ci, from_id, to_id, strength, owner, surge, kind, alpha, labeled and not leave_label, grow, surge_n, cut)
+	_seam_side = 0
+	return tip
+
+
+func _seam_room(from_id: String, to_id: String) -> bool:
+	## across the seam: has the half leaving `from` more of the chart to run over than the half coming in to `to`?
+	var fx: float = (art.anchors[from_id] as Vector2).x
+	var tx: float = (art.anchors[to_id] as Vector2).x
+	if art.toward(from_id, to_id).x < 0.0:
+		return fx >= art.size.x - tx ## it leaves by the west edge and comes in at the east
+	return art.size.x - fx >= tx
 
 
 func _draw_drag(ci: CanvasItem) -> void:

@@ -63,9 +63,11 @@ static func plan(art: RefCounted, map: RefCounted, t: RefCounted) -> Array:
 			if pr[0] == id or pr[1] == id:
 				avoid.append(((t.crossings[k] as Vector2) - a).normalized())
 		for l in art.lanes:
-			if l["a"] == id:
+			## (v2.8: a half of a crossing over the Globe's seam has one end on the edge, which is no land's beach)
+			var on_edge := func(pt: Vector2) -> bool: return bool(l.get("wrap", false)) and (pt.x <= 0.5 or pt.x >= art.size.x - 0.5)
+			if l["a"] == id and not on_edge.call(l["pa"]):
 				avoid.append(((l["pa"] as Vector2) - a).normalized())
-			elif l["b"] == id:
+			elif l["b"] == id and not on_edge.call(l["pb"]):
 				avoid.append(((l["pb"] as Vector2) - a).normalized())
 		var used: Array = [] ## [at, radius]
 		var village: String = "village_" + (terr if terr in VILLAGES else "grass")

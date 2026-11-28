@@ -50,6 +50,12 @@ var millis := 0
 var alpine := 0.0 ## v2.7: the map asks to be the Alps (art.look): every land a valley under its own peaks
 
 
+static func step_for(art: RefCounted) -> int:
+	## map pixels to a cell of the land: 3, or what the map's art asks (v2.8: the Globe, a third bigger than the Wide
+	## World, asks for 4 so its land costs what the Wide World's does to draw; no other map asks)
+	return int((art.look as Dictionary).get("step", 3)) if art != null and art.look is Dictionary else 3
+
+
 static func build(art: RefCounted, map: RefCounted, p_step: int = 3) -> RefCounted:
 	var t = load("res://game/world3d/terrain.gd").new()
 	t._build(art, map, p_step)
