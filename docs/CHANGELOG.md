@@ -452,21 +452,21 @@ finding, medium, in two halves; each was checked here before it was believed.
 - **The arc is closed with no confirmed high.** RV-011 F1, deferred from v2.7, is fixed (16075ce; the career, above).
   The verdicts are in `docs/reviews/findings.jsonl` (24bd9e2).
 
-### Evidence (the gate, 27 Nov, on v28 at 5d23853)
+### Evidence (the gate, 27 Nov, on v28 at e4ca933)
 
-- **The full suite:** `CONCURRENT ok passed=1530 failed=0`, no SCRIPT ERROR (v2.7: 1,308), run at 02c5eed. One commit followed it (5d23853, the Globe's name anchors: art data only), and test_v28m (23) and probes v28m and v27m were run again on it
+- **The full suite:** `CONCURRENT ok passed=1530 failed=0`, no SCRIPT ERROR (v2.7: 1,308). The gate ran whole twice: at 02c5eed, and again at e4ca933, the tree that ships, after the Globe's name anchors (5d23853, art data only) and the title's corner saying v2.8 (e4ca933); the same count both times
   (an earlier run on v28 at 94cd7fc, before the Charge: 1,501 passed, 0 failed).
 - **Every probe, as facts:** 52 of 52, 1,598 facts, none failed (`scripts/probes.sh`, one at a time, silent; the sweep ran at bbd2674 and took 71 minutes, part of it waiting behind the lanes' own runs).
-  One probe failed in the sweep, on its own stale count: v17 still asked for seven maps on the shelf (fixed in 02c5eed; 11 facts). v28m ran again after the name anchors: 35 facts.
+  One probe failed in the sweep, on its own stale count: v17 still asked for seven maps on the shelf (fixed in 02c5eed; 11 facts). After the name anchors v28m (35 facts) and v27m (31) ran again, and after the version in the corner v27s (137) and v28s (104).
   The new ones: v28s 104, v28r 62, v28f 43, v28w 36, v28m 35, v28t 29, v28v 13. Older ones today's work touched: v27s 137, v27w 134, v27r 119, v26 73, v23 69, v27v 65, v24m 59, v25 45, v113 36, v27t 35, v27f 34, v27m 31, v114 23, v18 19, v17 11.
 - **The tests, run on v28's tree by the director at the carry:** test_v28 51, test_v28w 18, test_v28v 21, test_v28f 24,
   test_v28m 23, test_v28t 48, test_v28r 36; and the older files rerun there: test_v27 109, test_v27w 25, test_v27v 93,
   test_v27f 30, test_v27m 41, test_v27t 76, test_v27r 104, test_v17 72.
 - **A war for points hasn't moved:** the same 16 AI wars give `c8eb04e0cf68` on v2.6.1, v2.7 and v2.8 (an export of
-  v28 at 7939f06, 0 repairs, 0 violations; again after the RV-012 fix). On the final tree, at the gate: `c8eb04e0cf68`.
+  v28 at 7939f06, 0 repairs, 0 violations; again after the RV-012 fix). On the final tree, at both runs of the gate: `c8eb04e0cf68`.
 - **The export smoke:** 16 of 16, 0 failed, no SCRIPT ERROR (a war started on 8 of 8 maps inside a pack, the Globe among them)
 - **The export:** the Windows build, 611,972,728 bytes
-- **The first-time walk:** `tools/first_war.gd` inside the exported game on a fresh user folder, 0 failed (135 s, then 363 s; both launches)
+- **The first-time walk:** `tools/first_war.gd` inside the exported game on a fresh user folder, both launches, 0 failed at both runs of the gate (133 s, then 215 s, on the build that ships)
 - **The exe boots and quits clean:** exit 0, no SCRIPT ERROR, no other error
 - **The Ludo balance:** 3,966.7 credits available, 28 used this period (read from the account at the gate)
 
