@@ -140,6 +140,11 @@ static func _mark(b: Control, ci: CanvasItem, r: String, kind: String, scale: fl
 	ci.draw_rect(rect, Color(Facts.colour(kind), 0.7), false, 1.0)
 	var g: Vector2 = rect.position + Vector2(12.0, 11.0)
 	var col: Color = Facts.colour(kind)
+	var pic: Texture2D = Style.tex("res://assets/hud/weather_%s.png" % kind) ## (its picture when one is installed)
+	if pic != null:
+		ci.draw_texture_rect(pic, Rect2(g - Vector2(9, 9), Vector2(18, 18)), false)
+		ci.draw_string(f, rect.position + Vector2(22.0, 16.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
+		return rect
 	match kind:
 		"storm":
 			ci.draw_circle(g + Vector2(-2, -2), 4.0, Color(0.72, 0.76, 0.86))

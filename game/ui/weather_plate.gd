@@ -3,7 +3,8 @@
 ## the sealed order, when the war has one):
 ##   WEATHER      THIS ROUND  Storm over the Westreach / No crossing by sea touches it.
 ##                NEXT ROUND  Mud in the Heartland / Every border into it holds six at a time.
-## readable at a glance while the orders are written, each row with its mark (a cloud and rain, mud, a flake). A
+## readable at a glance while the orders are written, each row with its sign (assets/hud/weather_<kind>.png, or drawn: a
+## cloud and rain, mud, a flake). A
 ## forecast that changes flashes its row as the orders open, silently: the advisor's forecast line is the voices
 ## lane's (table_talk.gd forecast()), and the plate only names the land his voice can't.
 ## It also dresses the map: this round's region wears its weather (game/board/weather_marks.gd), and the crossings
@@ -179,12 +180,18 @@ func _wear(s: Node, on: bool) -> void:
 ## the row's mark: a cloud and its rain, a churned rut of mud, a flake; an empty sky for fair
 class Glyph extends Control:
 	const Facts := preload("res://game/ui/weather_facts.gd")
+	const Style := preload("res://game/core/style.gd")
 	var kind := ""
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
+		## its picture when one is installed (tools/ludo/v28w_content.py), else drawn here
+		var pic: Texture2D = Style.tex("res://assets/hud/weather_%s.png" % kind) if kind != "" else null
+		if pic != null:
+			draw_texture_rect(pic, Rect2(Vector2.ZERO, size), false)
+			return
 		var c: Vector2 = size * 0.5
 		var r: float = minf(size.x, size.y) * 0.5
 		draw_circle(c, r, Color(0, 0, 0, 0.35))

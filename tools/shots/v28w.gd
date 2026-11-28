@@ -2,7 +2,8 @@
 ## 1366×768 laptop. The weather is the rules lane's (engine/weather.gd): every war here takes a seed the engine says
 ## opens with the weather the fact needs, so the facts hold whatever the engine deals.
 ##   plate   the forecast: this round's and next round's weather on a plate under the round's, readable, in the
-##           window, clear of the roster; the region wears it on the chart (its lands' flags, its mark)
+##           window, clear of the roster, each row with its sign; the region wears it on the chart (its lands' flags,
+##           its mark)
 ##   storm   a storm: the crossings it closes drawn closed, the rest of the lanes as ever
 ##   round   the forecast comes true: round 2's THIS ROUND is what round 1's NEXT ROUND said, and the row flashed
 ##   land    the region wears it on the 3D land too, and the land's frame rate at its lowest quality holds
@@ -17,6 +18,7 @@ const MapLib := preload("res://engine/map.gd")
 const Weather := preload("res://engine/weather.gd")
 const Facts := preload("res://game/ui/weather_facts.gd")
 const WeatherMarks := preload("res://game/board/weather_marks.gd")
+const Style := preload("res://game/core/style.gd")
 
 const SCREENS := [
 	[Vector2i(1440, 900), 1.0, "1440"],
@@ -116,6 +118,9 @@ func _plate() -> void:
 		await _snap("plate_%s" % _tag(sc))
 	await _on(SCREENS[0])
 	await p.frames(6)
+	var glyphs: Array = gs.forecast.panel.find_children("*", "Control", true, false).filter(func(c): return c.get("kind") != null)
+	var signed: bool = ["storm", "mud", "snow"].all(func(k): return Style.tex("res://assets/hud/weather_%s.png" % k) != null)
+	p.ok(signed and glyphs.size() == 2 and glyphs.all(func(g): return str(g.kind) == "" or Style.tex("res://assets/hud/weather_%s.png" % g.kind) != null), "the weather's three signs are installed, and each row of the plate shows its own (%s)" % ", ".join(glyphs.map(func(g): return str(g.kind))))
 	## the region wears it on the chart
 	var lands: Dictionary = Facts.lands(s, nw)
 	p.ok(gs.board.weather == lands and lands.size() > 0, "the chart wears this round's weather on its %d lands (%s)" % [lands.size(), _said(nw)])

@@ -23939,6 +23939,186 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/62477d0b8ee439b98e1d916ad4e05b91.webp",
   "v": 1
  },
+ "v28w_weather_mud_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "2b360264-e9b4-4481-b1f3-dbb13062f50e"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "8e0c8de1-705f-4385-be0b-2714c8ea7fa0"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28w_signs/raw/mud_a.png",
+  "id": "v28w_weather_mud_a",
+  "job": "2b360264-e9b4-4481-b1f3-dbb13062f50e",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "a small round campaign medallion with a polished gilded brass rim, its face in deep enamel, a deep cart rut churned in thick brown mud with a wagon wheel sunk to its hub, on an earth brown enamel face, bold simple shapes that read clearly at a tiny size, front view, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/24305859dc180818b107363f7856d274.png",
+  "v": 1
+ },
+ "v28w_weather_mud_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "6cf0a9aa-6a18-489b-9ba6-aca9e4649538"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "15965b73-749e-4a67-9cc4-0027b27917dc"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28w_signs/raw/mud_b.png",
+  "id": "v28w_weather_mud_b",
+  "job": "6cf0a9aa-6a18-489b-9ba6-aca9e4649538",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "a small round campaign medallion with a polished gilded brass rim, its face in deep enamel, a deep cart rut churned in thick brown mud with a wagon wheel sunk to its hub, on an earth brown enamel face, bold simple shapes that read clearly at a tiny size, front view, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/542c895eebe929dcf9162cd712b33928.png",
+  "v": 1
+ },
+ "v28w_weather_snow_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "e919840e-b1a6-42d8-ab32-e759645b1321"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "bc6b9049-b56f-4f49-ad37-75c3636bac3d"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28w_signs/raw/snow_a.png",
+  "id": "v28w_weather_snow_a",
+  "job": "e919840e-b1a6-42d8-ab32-e759645b1321",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "a small round campaign medallion with a polished gilded brass rim, its face in deep enamel, a single large white six-armed snowflake crystal, on an icy pale blue enamel face, bold simple shapes that read clearly at a tiny size, front view, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/aab10d625cfb10c7ca940ac889d7ba0b.png",
+  "v": 1
+ },
+ "v28w_weather_snow_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "f37ea808-3504-4061-90b1-460879d8d267"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "d8407903-93b1-4bd2-820f-e6062293085e"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28w_signs/raw/snow_b.png",
+  "id": "v28w_weather_snow_b",
+  "job": "f37ea808-3504-4061-90b1-460879d8d267",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "a small round campaign medallion with a polished gilded brass rim, its face in deep enamel, a single large white six-armed snowflake crystal, on an icy pale blue enamel face, bold simple shapes that read clearly at a tiny size, front view, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/e8b4a7e27f501a33f031f9688fe50271.png",
+  "v": 1
+ },
+ "v28w_weather_storm_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "fe55968c-9284-444d-a31c-46798a2e91af"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "0c62e8d5-3228-47ba-be51-85ab0b8df0cb"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28w_signs/raw/storm_a.png",
+  "id": "v28w_weather_storm_a",
+  "job": "fe55968c-9284-444d-a31c-46798a2e91af",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "a small round campaign medallion with a polished gilded brass rim, its face in deep enamel, a dark slate-blue storm cloud with slanting silver rain falling from it and a single gold bolt of lightning, on a midnight blue enamel face, bold simple shapes that read clearly at a tiny size, front view, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/d0a6d55887dc938c25e353eea310ffde.png",
+  "v": 1
+ },
+ "v28w_weather_storm_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "40456e90-d0b1-4f0d-803a-b2db1d94b238"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "7d64bba9-1327-4075-a7a0-11f8846f9fd1"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28w_signs/raw/storm_b.png",
+  "id": "v28w_weather_storm_b",
+  "job": "40456e90-d0b1-4f0d-803a-b2db1d94b238",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "a small round campaign medallion with a polished gilded brass rim, its face in deep enamel, a dark slate-blue storm cloud with slanting silver rain falling from it and a single gold bolt of lightning, on a midnight blue enamel face, bold simple shapes that read clearly at a tiny size, front view, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/43abec22680ec613d94e5271908ed92c.png",
+  "v": 1
+ },
  "voice2_hask": {
   "credits": 1,
   "endpoint": "/audio/voice",
