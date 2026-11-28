@@ -19,12 +19,14 @@ const Career := preload("res://game/core/career.gd")
 const ServiceRecord := preload("res://game/ui/service_record.gd")
 const Medal := preload("res://game/ui/medal.gd")
 const RankBadge := preload("res://game/ui/rank_badge.gd")
+const Tour := preload("res://game/tour/tour.gd")
 
 const SCREENS := [
 	[Vector2i(1440, 900), 1.0, "1440"],
 	[Vector2i(1440, 900), 1.15, "large"], ## Large text: 1252×783 of the game's own pixels
 ]
 const PROBE_CAREER := "user://probe_career_v28r.json"
+const PROBE_TOUR := "user://probe_tour_v28r.json" ## the Road's file for the Far Postings' facts: never the player's
 
 var p
 var main: Control
@@ -39,6 +41,8 @@ func run(probe) -> void:
 	Settings.data["roll_yourself"] = false
 	var had: bool = FileAccess.file_exists(Career.DEFAULT_PATH)
 	var stamp: int = FileAccess.get_modified_time(Career.DEFAULT_PATH) if had else 0
+	var had_road: bool = FileAccess.file_exists(Tour.DEFAULT_PATH)
+	var road_stamp: int = FileAccess.get_modified_time(Tour.DEFAULT_PATH) if had_road else 0
 	_rm(PROBE_CAREER)
 	Career.PATH = PROBE_CAREER
 	Career._write(_colonel())
@@ -55,12 +59,15 @@ func run(probe) -> void:
 		return
 	await _ending()
 	await _record()
+	await _far_leg()
 	await _fresh()
 	await _on(SCREENS[0])
 	_rm(PROBE_CAREER)
 	Career.PATH = Career.DEFAULT_PATH
 	p.ok(FileAccess.file_exists(Career.DEFAULT_PATH) == had and (not had or FileAccess.get_modified_time(Career.DEFAULT_PATH) == stamp),
 		"the player's own service record is exactly as it was (%s)" % ("there, untouched" if had else "none, and none made"))
+	p.ok(FileAccess.file_exists(Tour.DEFAULT_PATH) == had_road and (not had_road or FileAccess.get_modified_time(Tour.DEFAULT_PATH) == road_stamp),
+		"and the player's own Road too (%s)" % ("there, untouched" if had_road else "none, and none made"))
 	p.log("v28r probe done")
 
 
@@ -357,6 +364,82 @@ func _sub(root: Control, id: String) -> String:
 	var card: Node = root.find_child("Honour_" + id, true, false)
 	var v: Label = card.find_child("Sub", true, false) if card != null else null
 	return v.text if v != null else ""
+
+
+func _far_leg() -> void:
+	## the Far Postings against the tour lane's real second leg (Tour.leg2_progress, Tour.leg2_done): a Road of the
+	## probe's own with five of the ten won and every Far Posting won. Their medals count as merit, the baton still
+	## waits on the ten, and a war's end pins The Far Postings, which the record then shows
+	var postings := {}
+	for i in 5:
+		postings[str(Tour.POSTINGS[i]["id"])] = {"medal": "gold", "rounds": 6, "tries": 1, "wins": 1}
+	var far: Array = Tour.leg2()
+	for fp in far:
+		postings[str(fp["id"])] = {"medal": "silver", "rounds": 8, "tries": 1, "wins": 1}
+	_rm(PROBE_TOUR)
+	var f := FileAccess.open(PROBE_TOUR, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": 1, "postings": postings}))
+	f.close()
+	Tour.PATH = PROBE_TOUR
+	var rd: Dictionary = Career.road()
+	var fr: Dictionary = rd.get("far", {})
+	p.ok(not far.is_empty() and bool(fr.get("known", false)) and int(fr.get("won", 0)) == far.size() and int(fr.get("merit", 0)) == 2 * far.size() and bool(fr.get("done", false)),
+		"the real second leg read: %d Far Postings won, %d merit, the leg done" % [int(fr.get("won", 0)), int(fr.get("merit", 0))])
+	p.ok(int(rd["done"]) == 5 and int(rd["postings"]) == 10 and not bool(rd["finished"]) and int(rd["merit"]) == 15 + 2 * far.size(),
+		"the Road's own count unmoved (5 of 10, no baton), the Far Postings' merit beside it (%d in all)" % int(rd["merit"]))
+	## a war's end against it: The Far Postings pinned on
+	var w: Node = Session.new()
+	w.instant = true
+	p.get_tree().root.add_child(w)
+	w.new_game({"map": "res://maps/knife7.json", "seed": 2811, "length": "short", "deal": "random", "seats": [
+		{"id": "red", "name": "Dad", "kind": "ai", "ai": "varek", "portrait": "player"},
+		{"id": "blue", "name": "Captain Oren", "kind": "ai", "ai": "oren", "portrait": "oren"}]})
+	## (the commanders play it out; Dad's chair handed back for the ending)
+	var guard := 0
+	while w.phase != Session.Phase.GAME_OVER and guard < 400:
+		guard += 1
+		if w.phase == Session.Phase.CINEMA:
+			w.cinema_done()
+		elif w.phase == Session.Phase.RECAP:
+			w.next_round()
+		else:
+			break
+	for seat in w.seats:
+		if str(seat["id"]) == "red":
+			seat["kind"] = "human"
+	var got: Dictionary = Career.war_ended(w) if w.phase == Session.Phase.GAME_OVER else {}
+	p.ok((got.get("medals", []) as Array).has("far_postings") and (got.get("new", []) as Array).has("far_postings"),
+		"a war's end with every Far Posting won pins The Far Postings on (%s)" % str(got.get("medals", [])))
+	w.queue_free()
+	main.show_record()
+	await p.frames(20)
+	var rec: Control = main.current
+	var cell: Control = rec.find_child("Cell_far_postings", true, false) if rec != null else null
+	var md: Control = null
+	for c in (cell.get_children() if cell != null else []):
+		if c.get_script() == Medal:
+			md = c
+	p.ok(md != null and bool(md.get("earned")) and md.pictured() == ResourceLoader.exists(Medal.ART % "far_postings"),
+		"the record's case: The Far Postings won and lit, %s" % ("painted" if md != null and md.pictured() else "drawn"))
+	rec.show_page("honours")
+	await p.frames(6)
+	var hon: Control = rec.find_child("HonoursPage", true, false)
+	p.ok(_sub(hon, "decorations").contains("and %d of the Far Postings" % far.size()) and _value(hon, "decorations") == "%d of %d" % [(Career.read()["medals"] as Dictionary).size(), Career.MEDALS.size()],
+		"honours of war: \"%s\", \"%s\"" % [_value(hon, "decorations"), _sub(hon, "decorations")])
+	for sc in SCREENS:
+		await _on(sc)
+		await p.frames(8)
+		await _snap("09_far_honours_" + sc[2])
+		_whole(hon, "honours with the Far Postings at %s" % sc[2])
+	await _on(SCREENS[0])
+	rec.show_page("record")
+	rec.pick("far_postings")
+	await p.frames(4)
+	await _snap("10_far_case")
+	Tour.PATH = Tour.DEFAULT_PATH
+	_rm(PROBE_TOUR)
+	main.show_title()
+	await p.frames(10)
 
 
 func _fresh() -> void:

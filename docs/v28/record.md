@@ -190,7 +190,8 @@ methods exist):
   decoration's condition among the ones tested).
 - `./scripts/check.sh`: green (tool tests, compile, test_match, test_properties, test_v27, test_v27r, test_v28r,
   test_view_events).
-- Probe `v28r` (`./scripts/probes.sh v28r`): **54 facts, 0 failed**, 15 shots, at 1440 and Large. Probe `v27r` still
+- Probe `v28r` (`./scripts/probes.sh v28r`), **on v28's own tree at 80a72b0** (the tour lane's second leg carried):
+  **62 facts, 0 failed**, 18 shots, at 1440 and Large. Probe `v27r` still
   **119 facts, 0 failed** with the plate's board on the ending's shelf, the Road painted and the 30th decoration in the case. The facts cover:
   - the setup card's board, whole on the screen;
   - the roll call's board, over the face's frame;
@@ -204,8 +205,11 @@ methods exist):
   - honours: every card against `Career.honours()`, the Road on the decorations card, the nemesis's face, the
     since-note, every word whole;
   - the arrows;
+  - the Far Postings against the tour lane's real leg (a Road file of the probe's own, five of the ten and all five Far
+    Postings won): `Career.road()` reads 5 won, 10 merit, the leg done, the Road's own count unmoved and no baton; a
+    war's end pins The Far Postings on; the case shows it lit and painted; honours says "and 5 of the Far Postings";
   - a fresh record wearing nothing;
-  - the player's own career untouched.
+  - the player's own career untouched, and the player's own Road.
 - Shots in `docs/v28/record_shots/`.
 
 ## Files
