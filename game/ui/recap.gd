@@ -156,18 +156,18 @@ static func weather_said(s: Node, e: Dictionary) -> Array:
 	for w in e.get("weather", []):
 		var kind: String = str((w as Dictionary).get("kind", ""))
 		var region: String = str((w as Dictionary).get("region", ""))
-		var name: String = str(map.region_names.get(region, region.capitalize()))
-		var text := ""
+		## the engine's own headline ("Storm over the Midsea", as the forecast plate says it), then what it did
+		var text: String = Weather.line(map, w as Dictionary)
 		var icon := ""
 		match kind:
 			Weather.STORM:
-				text = "A storm over %s closed its crossings by sea." % name
+				text += ": its crossings by sea were closed."
 				icon = "port"
 			Weather.MUD:
-				text = "Mud in %s held every road into it to six men, like a pass." % name
+				text += ": every road into it held six at a time, like a pass."
 				icon = "pass"
 			Weather.SNOW:
-				text = "Snow on %s: no surge went into its lands." % name
+				text += ": no surge went into its lands."
 				icon = "pass"
 			_:
 				continue

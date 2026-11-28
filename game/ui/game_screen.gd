@@ -459,7 +459,7 @@ func _on_phase(ph: int) -> void:
 					_say_once("final", "alarm")
 				elif session.world.round == 1 and not bool(session.config.get("tutorial", false)):
 					_say_once("reinforce")
-				elif not talk.planning() and not talk.forecast(): ## v2.7: down to our last lands, the advisor says that first; v2.8: then next round's weather, where it touches us (the voices lane's table_talk.forecast)
+				elif not talk.planning() and not talk.forecast(): ## v2.7: down to our last lands, the advisor says that first (v2.8: then next round's weather, when it touches us)
 					_standing_remark()
 		Session.Phase.PASS:
 			_show_pass()

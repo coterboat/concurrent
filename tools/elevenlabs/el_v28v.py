@@ -63,11 +63,11 @@ def doc():
 
 
 def plan():
-    """[(who, name, key, text)]: every take of every line still waiting on its voice, in ORDER"""
+    """[(who, name, key, text)]: every take of every weather line, voiced or not (generate makes only the missing takes), in ORDER"""
     d = doc()
     out = []
     for who in ORDER:
-        for key in [k for k in d.get("unvoiced", {}).get(who, []) if k in WEATHER_KEYS]:
+        for key in [k for k in WEATHER_KEYS if k in d["lines"].get(who, {})]:  ## (every weather line, voiced or not: the batch keeps the kept ones for review)
             v = d["lines"].get(who, {}).get(key, "")
             for i, t in enumerate(v if isinstance(v, list) else [v]):
                 out.append((who, key if i == 0 else "%s_v%d" % (key, i + 1), key, str(t)))

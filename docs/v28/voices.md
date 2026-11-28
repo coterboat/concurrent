@@ -19,10 +19,11 @@ round of a commander at the table:
 ## The round report (`game/ui/recap.gd`)
 
 One line for each region under weather, from the round's `Weather` event (`Types.EVENT_WEATHER`, the round's first
-event, `{"weather": [{region, kind}]}`):
-- "A storm over Midsea closed its crossings by sea."
-- "Mud in Crownlands held every road into it to six men, like a pass."
-- "Snow on The Spine: no surge went into its lands."
+event, `{"weather": [{region, kind}]}`). Each opens on the engine's own headline, `Weather.line(map, w)` (the forecast
+plate's words too), and says what it did, `Weather.rule_text` in the past tense:
+- "Storm over Midsea: its crossings by sea were closed."
+- "Mud in Crownlands: every road into it held six at a time, like a pass."
+- "Snow on the Spine: no surge went into its lands."
 
 Where it touched a commander at the table, his sentence follows and the line is his (rank HIS, after his own fights,
 since the weather lines are added after the events' lines). Otherwise it is one of the round's moments. Either
@@ -53,6 +54,21 @@ By `docs/PROMPTING.md`: an ellipsis where two sentences need air; full stops and
 shout a forecast); no trailing "..."; "Commander"; "breakthrough", the advisor's own word for a surge ("A clean
 breakthrough!"); "the glass is falling", the barometer, of the period.
 
+## A rival's word on the weather (`game/core/banter.gd` `weather()`, `table_talk.gd` `reveal()`)
+
+As the orders open, when no rival has a grudge to speak (and it isn't the war's last round), the rival whose voice
+the weather sounds like, and who held land under it as the round began, says his word, once a war. One rival a kind,
+only where it sounds like him (`Banter.WEATHER_VOICE`):
+
+| kind | who | words |
+|---|---|---|
+| storm | Hask (the sailor: "salty, loud") | Bah! A storm, and the Bear's ships sit in harbour like ducks in a bath! |
+| mud | Oren (the cavalryman and his horse) | Mud! My horse is in it up to the knees! This is not fair! |
+| snow | Varek (the old marshal: "stoic, final, downward") | Snow. It will bury someone's army... Not mine. |
+
+Hask and Oren shout, so they keep their "!" (PROMPTING.md rule 2). Varek's falls, with an ellipsis before the
+verdict. A war without that rival at the table has no word for that kind; the advisor's forecast still comes.
+
 ## Voices
 
 `tools/elevenlabs/el_v28v.py` (batch `review/v28v_voices`): v2.7's `el_v27v.py`, limited to the weather's keys
@@ -60,11 +76,45 @@ breakthrough!"); "the glass is falling", the barometer, of the period.
 advisor's existing clone (`vPRs4GMamXRxBrbvA41J`), never a new voice. Claude's picks go in and the owner reviews
 after (the owner's call on v2.7, carried over by the director for tonight).
 
+**Made (11-27):** 12 takes (6 lines, 2 takes each), 1,178 ElevenLabs characters, about **$0.09**. The key can't
+read the account (`user_read`), so no balance was checked. The words heard back (ElevenLabs speech-to-text, `scribe_v1`)
+cost a few more credits.
+
+**The kept takes** (Claude's picks, installed by the batch's own Install; each an accept marked `"by": "claude"` in
+`review/v28v_voices/review.json`, the reasons in its `claude_picks.json`). They were chosen the way v2.7's were: by
+measures standing in for ears. Every take kept every word as heard back. Then the close (the last 350 ms against the
+line, in semitones; lower wins for the advisor, whose kept lines end below +1.6 st nine times in ten), the air at
+each `...`, and the pitch against the advisor's own kept lines.
+- `forecast_storm`: t2, lower, nearer the voice's own lines (+1.8 st against +3.1)
+- `forecast_storm_v2`: t1, ends lower (-1.5 st against +0.6)
+- `forecast_mud`: t1, a near tie on every measure
+- `forecast_mud_v2`: t1, ends lower (-1.2 st against -0.3)
+- `forecast_snow`: t1, ends lower (-1.5 st against -0.9)
+- `forecast_snow_v2`: t2, ends lower (-3.1 st against -1.9)
+
+The rivals' words, the same way (6 more takes, 348 characters, about $0.03; each in that commander's cast voice):
+- `varek.weather_snow`: t2, ends lower (-4.4 st against -1.8)
+- `oren.weather_mud`: t1, ends lower (-1.3 st against -0.3)
+- `hask.weather_storm`: t1, no stray pause (the other stops 0.22 s between "a" and "storm")
+
+All nine speak; none was left as words. **Spend in all:** 18 takes, 1,526 characters, about **$0.12**. To overturn one, open `v28v_voices` in the review table (copy the folder into
+the reviewing checkout's `review/`), change the verdict, and press Install: `--pick` never touches a verdict given.
+
 ## Evidence
 
-- `tests/test_v28v.gd` (`tools/test_one.gd`): **10 passed, 0 failed**: the three kinds' lines and the player's part
-  in each, the line's rank after his fights, the seat called You, no line without the event, the advisor's words
-  by the playbook, and when he forecasts.
-- Probe `v28v` (`./scripts/probes.sh v28v`): **ok, 5 facts, 2 shots**: on the real war table, the storm's line
-  naming Midsea and Dad's harbour, in parchment, after his fight; a weather-only round still a quiet round; at
-  Large text the line wraps inside the report.
+On the director's v28 engine (4c1d74c: `engine/`, `session.gd`, `rules.gd`, `view_events.gd` checked out into this
+worktree):
+- `tests/test_v28v.gd` (`tools/test_one.gd`): **14 passed, 0 failed**: the three kinds' lines (each on
+  `Weather.line`) and the player's part in each, the line after his fights, the seat called You, no line without the
+  event; the advisor's words by the playbook and voiced; when he forecasts (a storm on his crossing, mud or snow on or
+  beside his lands, not one far off); the hook's place in the reinforcement chain; each kind's rival word, over land
+  he held, once a war.
+- Probe `v28v` (`./scripts/probes.sh v28v`): **ok, 9 facts, 4 shots**, looked at:
+  - on the real war table, the storm's line naming Midsea and Dad's harbour, in parchment, after his fight; a
+    weather-only round still a quiet round; at Large text the line wraps inside the report;
+  - a real five-round war with weather (rules 25): every round's report says the sky the engine's event put over it,
+    naming the region (5 of 5); as the orders open the advisor gives next round's forecast exactly when it touches Dad
+    (2 of 2 rounds, and 2 more where that kind's two wordings were spent and he rightly said nothing), heard in his
+    own voice ("A storm is coming in off the sea..."); and nothing of a sky that touches nothing of his (1 of 1).
+- `./scripts/check.sh`: ok (tool tests, compile 143 scripts, test_match, test_properties, test_v27, test_v28,
+  test_view_events).

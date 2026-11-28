@@ -31,6 +31,10 @@ const HEAT := {"capital": 4.0, "walkin": 1.5, "took": 1.0}
 const HEAT_REGION := 1.0
 const COOL := 0.8
 ## a record this lopsided is worth a word of its own at the greeting
+## v2.8 (rules 25): a rival's word on the weather over his own lands as the orders open, one rival a kind, the one
+## it sounds like: the storm the sailor's, the mud the cavalryman's (his horse), the snow the old marshal's
+const WEATHER_VOICE := {"storm": "hask", "mud": "oren", "snow": "varek"}
+
 const SERIES_WARS := 3
 const SERIES_LEAD := 2
 
@@ -464,6 +468,33 @@ func last_round(s: Node) -> Dictionary:
 	if best == "":
 		return {}
 	return {"pid": best, "voice": voice_of(s, best), "key": "last_round", "mood": "alarm"}
+
+
+# ---------------------------------------------------------------- the weather (v2.8)
+
+func weather(s: Node) -> Dictionary:
+	## The orders have opened under weather (the round's Weather event): the rival whose voice has this kind's word
+	## (WEATHER_VOICE) and who held land in the region under it as the round began says it, once a war.
+	var w0: Types.World = s.pre_world if s.pre_world != null else s.world
+	if w0 == null or s.map == null:
+		return {}
+	for e in s.events:
+		if str(e.get("kind", "")) != Types.EVENT_WEATHER:
+			continue
+		for w in e.get("weather", []):
+			var kind: String = str((w as Dictionary).get("kind", ""))
+			var region: String = str((w as Dictionary).get("region", ""))
+			var key: String = "weather_" + kind
+			for st in s.seats:
+				var pid: String = str(st["id"])
+				var voice: String = voice_of(s, pid)
+				if voice != str(WEATHER_VOICE.get(kind, "")) or not rival(s, pid) or not can_say(voice, key):
+					continue
+				for t in s.map.territory_ids():
+					var td: Types.TerritoryDef = s.map.get_territory(t)
+					if td != null and td.region == region and w0.get_territory(t).owner == pid:
+						return {"pid": pid, "voice": voice, "key": key, "mood": "alarm"}
+	return {}
 
 
 # ---------------------------------------------------------------- a greeting that knows the last war

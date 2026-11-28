@@ -16,6 +16,40 @@ func run(report: Callable, tree: SceneTree) -> void:
 	_report(report, tree)
 	_words(report)
 	_forecast(report, tree)
+	_rivals(report, tree)
+
+
+func _rivals(report: Callable, tree: SceneTree) -> void:
+	## a rival's word on the weather over his own lands as the orders open: one rival a kind, the one it sounds like
+	## (the storm Hask's, the mud Oren's, the snow Varek's), once a war, and only over land he held
+	var Banter: Script = load("res://game/core/banter.gd")
+	var bad: Array = []
+	for kind in Banter.WEATHER_VOICE:
+		var who: String = str(Banter.WEATHER_VOICE[kind])
+		var key: String = "weather_" + str(kind)
+		if not Lines.has(who, key):
+			bad.append("%s.%s missing" % [who, key])
+		for t in Lines.takes(who, key):
+			if str(t).contains("<") or str(t).contains("[") or str(t).ends_with("..."):
+				bad.append("%s.%s: %s" % [who, key, t])
+	report.call(bad.is_empty() and Banter.WEATHER_VOICE.size() == Weather.KINDS.size(), "each kind of weather has one rival's word, by the playbook %s" % str(bad))
+	var s := _table(tree) ## (Varek blue, Hask green: Hask holds Shoal, in the Midsea)
+	var b: RefCounted = Banter.new()
+	s.events = [_sky("midsea", Weather.STORM)]
+	var hask: Dictionary = b.weather(s)
+	s.events = [_sky("spine", Weather.SNOW)]
+	var none_held: Dictionary = b.weather(s) ## (Varek holds nothing on the Spine)
+	s.pre_world.set_hex("crest", "blue", 3)
+	var varek: Dictionary = b.weather(s)
+	s.events = [_sky("crownlands", Weather.MUD)]
+	var no_oren: Dictionary = b.weather(s) ## (no Oren at this table)
+	report.call(str(hask.get("pid", "")) == "green" and str(hask.get("key", "")) == "weather_storm" and none_held.is_empty()
+		and str(varek.get("pid", "")) == "blue" and str(varek.get("key", "")) == "weather_snow" and no_oren.is_empty(),
+		"the storm is Hask's word over his harbour, the snow Varek's once he holds land under it; no word for a rival not at the table (%s)" % str([hask, none_held, varek, no_oren]))
+	b.spoke(hask, 4)
+	s.events = [_sky("midsea", Weather.STORM)]
+	report.call(b.weather(s).is_empty(), "...and once a war")
+	s.queue_free()
 
 
 func _words(report: Callable) -> void:
@@ -58,6 +92,13 @@ func _forecast(report: Callable, tree: SceneTree) -> void:
 		"the advisor forecasts a sky that touches the table: a storm on his crossing, mud or snow on or beside his lands; not one far off (%s)"
 		% str([storm_his, mud_his, snow_his, storm_not, mud_border, far]))
 	s.queue_free()
+	## where he says it: the reinforcement phase's chain, after a claim, the last round, round 1 and the last stand,
+	## before his remark on the standings (the line in game_screen.gd is the voices lane's: docs/v28/war.md)
+	var src: String = FileAccess.get_file_as_string("res://game/ui/game_screen.gd")
+	var hook: int = src.find("elif not talk.planning() and not talk.forecast():")
+	var claim: int = src.find("if talk.claim_at_hand():")
+	report.call(hook > claim and claim > 0 and src.find("_standing_remark()", hook) - hook < 200,
+		"the forecast is asked at the reinforcement phase after a claim and the last stand, before the remark on the standings")
 
 
 func _table(tree: SceneTree, dad := "Dad") -> Node:
@@ -100,7 +141,7 @@ func _report(report: Callable, tree: SceneTree) -> void:
 	var lines: Array = rc.lines_of_round()
 	var texts: Array = lines.map(func(l): return str(l["text"]))
 	var storm: Array = lines.filter(func(l): return l.has("weather"))
-	var want: String = "A storm over Midsea closed its crossings by sea. Dad's ships at %s stayed in harbour." % throne
+	var want: String = "Storm over Midsea: its crossings by sea were closed. Dad's ships at %s stayed in harbour." % throne
 	report.call(storm.size() == 1 and str(storm[0]["text"]) == want and int(storm[0]["rank"]) == Recap.HIS and (storm[0]["color"] as Color).is_equal_approx(Style.PARCH),
 		"a storm: one sentence naming the region, and the ships of his it kept in harbour, his line in parchment (%s)" % str(texts))
 	var fought := -1
@@ -113,7 +154,7 @@ func _report(report: Callable, tree: SceneTree) -> void:
 	s.pre_world.set_hex("throne", "blue", 5)
 	s.events = [_sky("midsea", Weather.STORM)]
 	lines = rc.lines_of_round()
-	report.call(lines.size() == 1 and str(lines[0]["text"]) == "A storm over Midsea closed its crossings by sea." and int(lines[0]["rank"]) == Recap.MOMENT,
+	report.call(lines.size() == 1 and str(lines[0]["text"]) == "Storm over Midsea: its crossings by sea were closed." and int(lines[0]["rank"]) == Recap.MOMENT,
 		"a storm that touched nothing of his is the round's moment, no more (%s)" % str(lines.map(func(l): return str(l["text"]))))
 	s.pre_world.set_hex("throne", "red", 5)
 
@@ -122,14 +163,14 @@ func _report(report: Callable, tree: SceneTree) -> void:
 		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "attackerSize": 6, "defenderSize": 3, "attackerWon": true, "winnerRemaining": 4, "to": "vale", "from": "keep"},
 		{"kind": Types.EVENT_OCCUPIED, "terrId": "vale", "playerId": "red", "previousOwner": "blue", "armies": 4}]
 	lines = rc.lines_of_round().filter(func(l): return l.has("weather"))
-	report.call(lines.size() == 1 and str(lines[0]["text"]) == "Mud in Crownlands held every road into it to six men, like a pass. Dad's columns into %s were held to six from each land." % vale
+	report.call(lines.size() == 1 and str(lines[0]["text"]) == "Mud in Crownlands: every road into it held six at a time, like a pass. Dad's columns into %s were held to six from each land." % vale
 		and int(lines[0]["rank"]) == Recap.HIS, "mud: the region named, and his columns into it held to six (%s)" % str(lines.map(func(l): return str(l["text"]))))
 
 	## snow on the Spine: no second wave behind his attack on the Pass (a melee he was a front of)
 	s.events = [_sky("spine", Weather.SNOW),
 		{"kind": Types.EVENT_MELEE, "to": "pass", "defenderId": "green", "defenderSize": 3, "defenderLeft": 1, "fronts": [{"attackerId": "red", "size": 5, "left": 0}, {"attackerId": "blue", "size": 2, "left": 0}]}]
 	lines = rc.lines_of_round().filter(func(l): return l.has("weather"))
-	report.call(lines.size() == 1 and str(lines[0]["text"]) == "Snow on The Spine: no surge went into its lands. Dad's attack on %s had no second wave behind it." % pass_name,
+	report.call(lines.size() == 1 and str(lines[0]["text"]) == "Snow on the Spine: no surge went into its lands. Dad's attack on %s had no second wave behind it." % pass_name,
 		"snow: the region named, and no second wave behind his attack (%s)" % str(lines.map(func(l): return str(l["text"]))))
 
 	## a round with no weather event (every war before rules 25, and a war without the rule) says none

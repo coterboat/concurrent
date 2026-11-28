@@ -124,6 +124,8 @@ func reveal() -> bool:
 		pick = banter.last_round(session)
 	if pick.is_empty():
 		pick = banter.grudge(session)
+	if pick.is_empty():
+		pick = banter.weather(session) ## v2.8: a rival's word on the weather over his lands
 	if not _take(pick, AFTER_ADVISOR):
 		return false
 	if pick.has("reply"):

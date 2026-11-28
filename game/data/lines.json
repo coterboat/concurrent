@@ -382,7 +382,8 @@
    "claim_crowns": "The crowns are mine. One more round... and so is the war.",
    "claim_orders": "My orders are done. Now you know them... One round too late.",
    "claim_lost": "One round from the war. Noted... It will not happen twice.",
-   "claim_breaker": "Your claim is broken, Commander. You were never going to keep it."
+   "claim_breaker": "Your claim is broken, Commander. You were never going to keep it.",
+   "weather_snow": "Snow. It will bury someone's army... Not mine."
   },
   "ysolde": {
    "greet": "Viceroy Ysolde. Every land at this table will fly my banner. Guard your doors.",
@@ -685,7 +686,8 @@
    "claim_crowns": "I've got the crowns! Enough of them, anyway! Nobody touch anything for one round!",
    "claim_orders": "Orders done! Every bit of them! Now nobody spoil it!",
    "claim_lost": "No! I nearly had it! That's not fair... Right. Again!",
-   "claim_breaker": "Ha! Not today! I broke your claim! Did everybody see that?"
+   "claim_breaker": "Ha! Not today! I broke your claim! Did everybody see that?",
+   "weather_mud": "Mud! My horse is in it up to the knees! This is not fair!"
   },
   "hask": {
    "greet": "Commodore Hask, the Old Bear! Bring me your best, little general, and I will sink it!",
@@ -786,7 +788,8 @@
    "claim_crowns": "Ha! The Bear wears the crowns! Come and knock them off my head, if you can!",
    "claim_orders": "Ha! The Bear's orders are done! Now you know them, little generals! Too late!",
    "claim_lost": "Argh! One round! One round from the war! Bah!",
-   "claim_breaker": "Ha! There goes your claim, little general! Smashed like a barrel!"
+   "claim_breaker": "Ha! There goes your claim, little general! Smashed like a barrel!",
+   "weather_storm": "Bah! A storm, and the Bear's ships sit in harbour like ducks in a bath!"
   },
   "imre": {
    "greet": "Admiral Imre. I have already read your plan.",
@@ -894,11 +897,6 @@
   "ysolde": [
    "grudge_walkin",
    "region"
-  ],
-  "advisor": [
-   "forecast_storm",
-   "forecast_mud",
-   "forecast_snow"
   ]
  }
 }
