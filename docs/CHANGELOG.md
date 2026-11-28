@@ -2,6 +2,510 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.8 — 27 Nov 2026: weather, the Charge and the Globe (rules 25)
+
+Alex walked v2.7's rc2 and asked for five things, each by name: weather ("what optional things could we add in to
+spice up gameplay such as weather?"), combat that feels more engaging, the real world as a map, a tutorial that counts
+on the Marshal's Road, and more to the Road and to a career. Eight lanes built them at once (each lane's notes, with
+every table: `docs/v28/`). New games are stamped **rules 25**. Both of its new rules are a table's choice, off in
+Standard, and with both off a war is exactly rules 24's: the same 16 AI wars on the Known World give the arena's
+fingerprint `c8eb04e0cf68` on v2.6.1, on v2.7 and on v2.8 (`arena.gd -- map=known24 n=16
+seats=general,veteran,recruit,hask deal=draft levee=3 seed=500`, run on an export of v28 at 7939f06 with every other
+lane's work beside the engine: 0 repairs, 0 violations), and `tests/test_v28.gd` plays the Known World and the Ring
+under 24 and 25 to the same world every round. Every save replays by its own rules: under rules 24 neither switch does
+anything, and a save from before v2.8 loads with fair skies. Rules 25 also refuses one sheet no screen or AI writes:
+two columns ordered across one border that holds six (the outside review, RV-012, below).
+
+### Weather (rules 25, a table's rule; `engine/weather.gd`)
+
+Off in Standard and every older preset; on through Custom (Rules → Weather: "Fair skies" or "Storms, mud and snow"),
+or with the new preset below.
+
+- **One region a round has weather,** shown while the round is planned with the next round's forecast beside it, so
+  it is never a surprise. It reuses what a player already knows; there is no new arithmetic.
+  - **Storm** over a region: every sea crossing touching it is closed this round, both ways (no attack, no surge, no
+    regroup march across it). A storm falls only where a drawn sea lane touches the region.
+  - **Mud** in a region: every border into its lands holds six, like a pass (a column of six from each land, reserves
+    and surges included). Open ground only: grass, forest, moor, coast and ash.
+  - **Snow** on a region: no surge (no second wave) goes into its lands this round. Mountains and snowfields only, and
+    only in a war with surges.
+  - Which kinds a region can have comes from its `regionTerrain`, and the region and the kind are drawn evenly among
+    those that fit (a desert gets only storms, where the sea touches it).
+  - The regroup phase comes after the round's battles, when the world is already on the next round, so it marches
+    under the coming round's sky.
+- **Nothing new is saved.** The weather is `Rng.derive_stream(match_seed, round, "weather")`, the seed riding on the map
+  (`MapDef.weather_seed`); `config["weather"]` is saved with the war. The round's first event is `Weather` (it changes no
+  state; `view_events.gd` passes it through). The weather never stops an order at resolve: an order it forbids can't
+  be sealed (`Validate.validate_sheet` refuses it, and the session's `set_attack`, `set_surge` and `add_move` say why in
+  words).
+- **The AI never orders what it forbids** (`engine/ai.gd`, `engine/maneuver.gd`): no attack or threat counted across a
+  stormy sea, columns into mud held to six, no surge into snow, no regroup across a storm. The advisor's plan is the
+  AI's, so it obeys too: 0 AI sheets repaired by the engine in every weather war.
+- **Foul Weather, a sixth preset:** "the full war, in storms, mud and snow": Standard's war with the weather, nothing
+  else.
+- **The arena** (`docs/v28/rules.md`; four seats, general, veteran, recruit and Hask, lands claimed in turn, levée 3,
+  seed 1000, the same seeds off and on; every weather row 0 repairs, 0 violations). The Known World's 120 off are v2.7's
+  own fingerprint, `9f7f539724eb`, unchanged:
+
+  | map, wars | weather | median length | seats | lead changes | won from behind | within 3 |
+  |---|---|---|---|---|---|---|
+  | Known World, 120 | off | 8 | 32 36 22 30 | 1.8 | 27% | 35 of 117 |
+  | Known World, 120 | on | 8 | 33 27 27 33 | 1.5 | 26% | 33 of 119 |
+  | Known World, 120 | on, a clear round in three | 8 | 31 32 21 36 | 1.7 | 27% | 38 of 117 |
+  | Wide World, 40 | off | 10 | 5 13 10 12 | 2.0 | 25% | 12 of 36 |
+  | Wide World, 40 | on | 10 | 9 8 10 13 | 1.6 | 35% | 9 of 38 |
+  | The Ring, 40 | off | 10 | 8 10 10 12 | 2.4 | 27% | 11 of 39 |
+  | The Ring, 40 | on | 10 | 9 10 10 11 | 2.1 | 32% | 16 of 40 |
+  | The Globe (first cut), 40 | off | 12 | 14 9 10 7 | 1.9 | 12% | 2 of 39 |
+  | The Globe (first cut), 40 | on | 12 | 9 13 10 8 | 2.2 | 12% | 8 of 35 |
+
+  Weather is fair (the seats as even or more so), it doesn't change a war's length, and on drama it is close to
+  neutral: the Known World's lead changes dip within reach of noise while its wins from behind and close finishes hold;
+  the Ring and the Globe finish closer with it; the Wide World is mixed. A clear round in three softened it to almost
+  nothing measurable, and two regions a round read no better on the Wide World or the Globe, so it is one region,
+  every round. (The Globe rows were measured on its first cut, be0f139's 47 lands, not the final map.)
+
+### The Charge (rules 25, a table's rule)
+
+Alex: "how can we make combat feel more engaging". The first-hour lane named what was missing: every exchange is three
+steady volleys, so a battle's only decision was whether to keep paying. The Charge is a call, not a system. Off in
+every preset, Foul Weather included; on through Custom (Rules → Charge: "Volleys only" or "Bayonet charges").
+
+- **Who and when:** the attacker, at a battle call, after an exchange (never before the first), the moment Press on,
+  Reserves and Fall back are offered.
+- **The throw:** each side adds its men to **twice its die** (a pip is worth two men). Walls (a fortress or a capital)
+  add a pip to the defenders; every defender counts, the dug-in garrison too; an even throw is thrown again. The
+  winner loses half as many men as the loser had (rounded down) and keeps at least one, and the battle is over. It is
+  recorded in the sheet's calls (`Combat.CALL_CHARGE`, `"c"`) and replayed like the other calls.
+- **Fortune** can't throw a charge again, but its luck goes into the battle's, so Fortune's ledger counts it like any
+  fight's.
+- **Not offered** in a melee of fronts, a border clash, the spoils or a scramble; in a war of one-roll battles; or into
+  a land under mud or snow. Into a pass it is.
+- **Why twice the die:** at one pip a man (the one-roll battle's throw) a charge is the favourite's free win and the
+  underdog's hopeless one. At two, 5 against 7 charges at 32% (fought out, 22%) and 8 against 4 at 81% (fought out,
+  95%, but keeping two or three more men).
+- **The standing orders:** a new one, **Charge** ("Fix bayonets: your officers charge at the first call where a charge
+  has one chance in three or better, and never fall back"). With the rule on, All in charges once its reserves are in
+  when the charge is the better chance, Officer's judgment when it is clearly better (ten points, and one in four at
+  least), and Fall back if it turns and To the last man never. With the rule off every order calls exactly what it
+  always did (`test_v28` checks every order on 144 pairs).
+- **Where no charge can be called** (a melee, mud or snow), the Charge order fights All in (0e6925d). As first built it
+  fell through to To the last man with no reserves there; the rules lane found it on its own hostile reread after the
+  first handover. Only commanders under the Charge are touched, and that order exists only with the rule on.
+- **The commanders' tempers:** Hask and Oren fight under the Charge where it's played, Ysolde's All in charges on the
+  odds, Quill never.
+- **On the battlefield** (`battle_theater.gd`, 940c7d8 and the lane's final at af59f38). Whenever the engine says this
+  side may charge, the battle plate offers **⚔ Charge · unlikely 19% (C)** beside Reserves and Fall back: the order
+  card's word and number (`OddsSaid`), and the odds line adds "charge: unlikely, 19%" to pressing on's. C calls it.
+  Its tooltip says the rule. Then the moment: a 1.3 s run-in (CHARGE! across the field, the line goes in, the feel's
+  drum rolls up, the charger's bark), one pair of dice at the drum's peak, the plaque (each side's men plus twice its
+  die, the walls as pips), the loser's men all fall and the winner's share with them, and the battle ends as any battle
+  does. The throw is the one the engine recorded. A charge is always the top of the feel's scale. A charge made by the
+  officers or a rival plays the same moment from the log. A charge settles every exchange after it in one throw (about
+  3 s), so it can only shorten a battle. The order card's standing orders list the Charge where the table plays it
+  (`Combat.stances_for`).
+- **How to Play's Charge page,** after Weather, in the book when the rule is (bbd2674): who may charge (the attacker,
+  one column, into a pass too; never a melee, a clash, the spoils or a scramble, nor into mud or snow, nor in a war of
+  one-roll battles), the throw, what it costs, Fortune's part, and the standing orders in the engine's own names and
+  words (`Combat.stance_name`, `stance_help`). Like the weather's page, it says how to turn its rule on from `rules.gd`
+  itself: the Custom card's row and choice, and any preset that has it on. Its painting is `howto_charge.webp`.
+- **The arena** (the weather's four seats and seeds; Hask under the Charge, the general and the veteran under
+  Officer's judgment, the recruit To the last man; an upset is an assault won against opening odds under 30%; every
+  row 0 repairs, 0 violations, the same length). The Known World's two 120-war Charge rows were run again after the
+  All-in fix (6a317f8):
+
+  | map, wars | rules | settled by a charge | the charger won | upsets a war | lead changes | won from behind | within 3 | seats |
+  |---|---|---|---|---|---|---|---|---|
+  | Known World, 120 | Standard | | | 2 | 1.8 | 27% | 35 of 117 | 32 36 22 30 |
+  | Known World, 120 | the Charge | 21% of assaults | 56% | 3 | 1.6 | 26% | 28 of 119 | 31 34 22 33 |
+  | Known World, 120 | weather | | | 2 | 1.5 | 26% | 33 of 119 | 33 27 27 33 |
+  | Known World, 120 | weather and the Charge | 20% | 56% | 2 | 1.6 | 25% | 33 of 119 | 27 34 27 32 |
+  | Known World, 40 | the Charge at one pip (`cp=1`) | 23% | 80% | 2 | 2.1 | 30% | 9 of 38 | 10 8 7 15 |
+  | Wide World, 40 | Standard | | | 2 | 2.0 | 25% | 12 of 36 | 5 13 10 12 |
+  | Wide World, 40 | the Charge | 20% | 61% | 3 | 1.8 | 17% | 8 of 38 | 12 8 13 7 |
+  | Wide World, 40 | weather and the Charge | 21% | 61% | 3 | 1.6 | 30% | 8 of 37 | 8 10 13 9 |
+
+  The commanders use it (about one assault in five is settled by a charge); it's a gamble, not a free win (the charger
+  wins 56 to 61%, where at one pip it was 80%); upsets rise from about 2 a war to 3; the length and the seats don't
+  move. On its own it costs the Known World some close finishes (35 to 28 of about 118); with the weather they're level
+  with the weather alone (33 of 119) and near Standard's (35 of 117). Before the All-in fix the two rows read 27 and 36
+  close finishes, within noise of these. (The arena prints upsets rounded to a whole number a war.) The rules lane's
+  notes have the same rows with the margins.
+- **No preset takes it yet** (the rules lane's answer): its battles are livelier, the war-level numbers don't argue for
+  it, a preset picked by name should do what the name says, and it has had a night of life and no human hand on it.
+  When Alex has played it, the question is whether Foul Weather (or Standard) takes it, measured the same way.
+- Evidence: `tests/test_v28.gd` 51 checks and `tests/test_v27.gd` 109, run on v28's tree by the director at the carry
+  (the weather and the Charge, both sides of the gate, whole wars replayed, the RV-012 fix below). Probe `v28f`'s
+  Charge facts are under the feel of a battle.
+
+### The weather on the war's screen (`docs/v28/war.md`)
+
+Display only: what the weather does, and the words it's said in, are the engine's (`Weather.line`, `Weather.rule_text`,
+`session.storm_text`). With the rule off nothing here shows, no land is flagged and nothing is drawn: the screen is
+v2.7's.
+
+- **The forecast plate** (`weather_plate.gd`), top left under the round's plate (and under the crowns or the sealed
+  order when the war has one): THIS ROUND and NEXT ROUND, each with its sign, its line ("Storm over Midsea") and what it
+  does ("No crossing by sea touching it this round."), or "Fair skies". It stands from the deployment through every
+  planning phase and the round's report, where THIS ROUND is the round fought. A forecast that changes flashes its row
+  once as the orders open, silently.
+- **The region wears it** (`weather_marks.gd`, on the chart and the 3D land alike): the ground turns slate under a storm,
+  brown under mud, white under snow; rain slants and snow drifts down the screen over its lands; its sign and word
+  (STORM, MUD, SNOW) stand by the region's name in the first of ten spots nothing else stands on. A crossing the storm
+  closes is drawn in dull red, struck through, in place of the gold dashes: exactly the crossings `Weather.closed`
+  closes. Over the Globe's seam a closed crossing is both its halves in red, the strike on the longer.
+- **Where an order is given, the reason** (`weather_facts.gd`): the land card's and the orders panel's Attack chip
+  reads "Storm: no crossing", disabled, with the session's refusal in its tooltip; under mud the tooltip leads with
+  "Mud: six at a time: 6 go from Firth, against 4 now", and the order card reads "Mud in the Spine: no more than 6 may
+  go from Firth at a time. Attack from another land too to bring more." where it would have called the mud a pass. An
+  attack given anyway (a drag, a click) is refused with the session's words as a toast; a surge into snow likewise.
+- **What could come at a land holds to the weather** (`board_facts.gd` `threat_on`): the sword plates, the seal's
+  walk-in warning and the order card's danger line count no man who can't cross a stormy sea this round, and no more
+  than the mud's column from each land.
+- **The signs:** three enamel medallions (`assets/hud/weather_<kind>.png`, 28 px on the plate, 18 px on the map); each
+  is drawn in code when no picture is installed.
+- **The threat reading says nothing of a charging rival, on purpose** (ce79a3f; no game file changed). The plates
+  count men, and a charge doesn't change the count. Where the line warns (6 held, 9 to 11 come), a charging rival takes
+  the land less often than one who fights it out (72 to 83% against 91 to 98%); where a charge lifts a rival's odds, he
+  is behind and stays under even (42% at most, over every case from 1 to 15 held). `test_v28w` pins it, so a retune of
+  `CHARGE_PIP` flags the decision: in all 215 cases where the line warns, the charge never beats fighting it out.
+- Evidence: `tests/test_v28w.gd` 18 checks, run on v28's tree by the director at the carry (over 40 rounds every crossing the engine closes, every mud cap and
+  every surge into snow says its words, 160 closed, 228 capped, 36 snowed, and nothing else says a word; under a storm
+  nothing comes at Throne over the closed crossing, where with the rule off it would be 20); `test_v27w` 25 and
+  `test_v113` 33 unchanged. Probe `v28w`, 27 facts, all green on v28, at 1440×900, at Large text and on the laptop (the
+  plate under the round's on all three screens, the four crossings a storm over the Southern Rim closes drawn closed,
+  round 2's THIS ROUND what round 1's NEXT ROUND said, the toast, the mud's words, nothing drawn with the rule off),
+  and its `charge` part, 9 facts at Large and on the laptop against a stand-in of the order card's picker (the five
+  orders, the Charge last, its word whole, the opened list in the window). At
+  the land's lowest quality the frame rate held with the weather falling: 60.0 frames a second against 60.0 without, on
+  v28 on this PC (53.4 against 52.0 on an earlier run).
+
+### The words and the voices (`docs/v28/voices.md`)
+
+- **The round's report** (`recap.gd`) gives a line for each region under weather, opening on the engine's headline and
+  saying what it did ("Storm over Midsea: its crossings by sea were closed."), and where it touched a commander at the
+  table, what it did to him ("Dad's ships at Throne stayed in harbour."; "Dad's columns into Vale were held to six from
+  each land."; "Dad's attack on Pass had no second wave behind it."), in the others' parchment: a hindrance, not a
+  loss. A round with nothing but the weather in it is still "A quiet round. Nobody lost an inch."
+- **The advisor's forecast** (`table_talk.gd` `forecast()`, `weather_said.gd`): as the reinforcement phase opens, when
+  next round's sky touches a living commander at the table, he says what it will do (the plate names where; his lines
+  are fixed audio). Once a round, two wordings a kind, so twice a war a kind at most; after a claim, the last round,
+  round 1's "reinforce" and the last stand, before the usual remark on the standings.
+- **A rival's word on the weather,** once a war, when he held land under it and has no grudge to speak: Hask's storm
+  ("Bah! A storm, and the Bear's ships sit in harbour like ducks in a bath!"), Oren's mud, Varek's snow ("Snow. It will
+  bury someone's army... Not mine.").
+- **The Charge in the report:** just before the battle's own line, who charged, the men left on each side as it went
+  in, and whether it carried ("Dad charged with the bayonet at Vale, 6 men left against 3, and carried it.") or broke;
+  coloured by what it was to the player.
+- **The barks,** each 1.3 s or less, trimmed to 0.12 s after the last word: the advisor's "Charge!" (0.82 s) or "At
+  them, lads!" (1.24 s) on the player's own click, Hask's "Over the rail!" (1.30 s), Oren's "Tally-ho!" (0.98 s),
+  Varek's "Forward." (0.88 s) as his front charges; and once a war, as the call's buttons first offer the Charge, the
+  advisor: "The bayonet, Commander. One throw settles it... win or lose, all of it." (6.08 s; the battle is waiting on
+  the player then, and it never plays under auto-roll). A bark plays inside the run-in over the drum, and the throw is
+  timed by the run-in, not the line, so a bark holds nothing (`docs/v28/first.md`). Quill would never; Ysolde and Imre
+  go in to the drum alone. The ordinary exchange has no barks: a voiced line would hold an auto-rolled battle up to
+  three seconds.
+- Evidence: `tests/test_v28v.gd` 21 checks and `test_v27v` 93, run on v28's tree by the director at the carry. Probe `v28v`, 9 facts, 4 shots, in the
+  voices lane's tree on v28's engine at 4c1d74c, before the Charge's words (every round of a five-round weather war
+  reports the sky the engine's event put over it, 5 of 5; the forecast exactly when it touches Dad, 2 of 2, heard in
+  his own voice; nothing of a sky that touches nothing of his).
+
+### The feel of a battle (`docs/v28/first.md`; every war)
+
+Picture and sound only, scaled by the stakes. No battle is longer: every beat rides a timer the battle already had, so
+Space and Escape are as instant as they were. No outcome moves: `feel_rules.gd` and `battle_feel.gd` name no session,
+world, engine or dice stream, and the shake and smoke throw their own dice (the tests check both).
+
+- **The stakes** (`FeelRules.stakes`): the men at risk (the smaller side, twice over), +0.3 when the throw can end the
+  battle, +0.25 when a capital hangs on it. A capital's deciding throw is 1, the full treatment; under 0.12 a throw
+  neither shakes nor flashes (three against two's deciding throw shakes about 3 px at most).
+- **Anticipation:** a throw that can end the battle dims the field a touch while the dice are in the air, over a new
+  drum (`roll_deciding`).
+- **Impact:** each man who falls shakes the field with a warm flash and smoke; the volley is layered by the men in it
+  (a skirmish its muskets alone, up to the big gun and the drum for an army); the loser's count pops and its "−1" is
+  written bigger; the killing blow hits hardest.
+- **Aftermath:** the end is heard from the player's side: his men cheer when they win, and when they lose they groan
+  (`groan`, new) while the enemy's cheer carries from across the field. A capital taken on the field has its sting
+  (`capital_sting`, new). **A line nearly spent wavers:** its count trembles and goes pale, and its painted men sway.
+- **Films:** *Cutscenes and living paintings* shakes in full (16 px at most), *Living paintings only* at 60%, *Still
+  paintings* not at all (no flash, dim or drift; the sounds and the numbers' colour stay).
+- **The sky over a battle:** a battle fought under the round's weather wears it: a storm's slanting rain under a dark
+  blue-grey sky with lightning now and then and a far rumble, mud's steady rain under a brown sky, snow drifting under a
+  pale one. Still paintings keeps the colour and nothing falls; the sky clears with the battle. A war without weather
+  never asks.
+- **The Charge's moment** is this lane's too: under the Charge, above.
+- Evidence: `tests/test_v28f.gd` 24 checks (among them that the feel waits on nothing: no await, no touch of the
+  battle's state or clock) and `test_v27f` 30, run on v28's tree by the director at the carry. Probe `v28f`, 43 facts,
+  on v28's own tree (940c7d8 with the lane's final four files over it; e5067dc, af59f38):
+  - a live battle, Dad's 15 at the Gate's 9: 21 hits, the drum before the deciding throw, the killing blow at stakes
+    0.88, the field shaking 5.8 px of the 9.6 allowed under Living paintings, counts popped on 18 of 21 hits, the cheer;
+  - the length: the medians of four runs each over the night, 15 or more a side, 28.95 s with the feel against 28.88 s
+    without (a battle off its own log is never the same length twice: the dice's flights and frame-timed waits);
+  - a capital's deciding throw at stakes 1.00 with its sting, shaking 9.1 px; Still paintings 0.0 px, no flash, no dim;
+    Escape mid-fight closed in 16 frames;
+  - the sky (a storm's 140 drops, snow's 90 flakes, colour only under Still paintings, cleared with the battle), and a
+    war without weather under a clear sky; on the land, 21 of 21 shaking hits reach the land's camera;
+  - the Charge: never offered without the rule; "Charge" among the standing orders; the plate's "⚔ Charge · unlikely
+    19% (C)", called by C; the throw landing 3.04 s in after the 1.3 s run-in; one throw as the engine recorded (6 +
+    2×1 against 10 + 2×5, the Gate holding with 7); the round replaying to the same world with `["c"]` on Dad's sheet;
+    a charge off the log playing the same moment;
+  - a Foul Weather war with the Charge on (seed 40, mud in Southshore): the forecast plate, the battle under the mud's
+    rain as `engine/weather.gd` says it, no Charge offered into mud, the sky closing with the battle.
+  Probes `v23` (69) and `calls` (7) passed in the lane's tree with the feel in.
+
+### The Globe (`maps/globe47.json`; `docs/v28/map.md`)
+
+An eighth map: the world as it stood in 1812, in 48 lands and seven regions, for two to five commanders. Alex asked for
+"the real world map" with island crossings such as Hawaii to jump from North America to Japan. It is our own cut of
+the real world with our own names, not a copy of any other game's board: we took the idea, not a board. Eighth in the
+map list: "The world of 1812: islands make every ocean a door, and the Pacific wraps."
+
+- **The regions and their worth:** North America 3 (8 lands), South America 2 (5), Europe 5 (9, Prussia among them),
+  the Porte 4 (6), Africa 3 (7), Asia 5 (7), Oceania 2 (6). The names are 1812's (Hindostan, Rupert's Land, Barbary,
+  New Holland, the Porte), spelt as now for the ground itself (Kamchatka, Madagascar). Prussia joined as the 48th land
+  on 27 Nov at the director's ask (a Napoleonic game without Prussia is missing something), and the id stayed
+  `globe47`.
+- **The islands make the oceans doors,** so no region has fewer than three gates: the Sandwich Islands join America's
+  Pacific coast to Japan and the Philippines (the one Alex named); Iceland joins Rupert's Land to Great Britain and
+  Sweden; St Helena joins Brazil to Guinea and the Cape Colony; Mauritius joins Madagascar to Hindostan and New
+  Holland; New Zealand joins New South Wales to Chile. And two crossings without an island, both set from the fairness
+  numbers below: New England to Great Britain (without it North America was a fortress at four seats), and Brazil to
+  Guinea across the Atlantic's narrows, bulge to bulge (without it South America was one at five, a961818).
+- **The Pacific wraps:** the map's west edge is its east edge. Four crossings go over the seam (the Sandwich Islands to
+  Japan and to the Philippines, Russian America to Kamchatka, Chile to New Zealand). The chart draws each as two dashed
+  halves; on the 3D land a frigate sails each half and a column sails off the edge it leaves by; an order across it is
+  two arrows, one off the edge and one in at the far edge, with no arrow across the middle of the map.
+- **The picture:** a land's seed points may carry their own reach (`mapgen.mjs`; only the Globe gives one, and every
+  other map's art regenerates as before), so the Globe traces shapes a player knows: Hudson Bay, Florida and the Gulf,
+  the taper to the Horn, Africa's bulge and the Cape, India's wedge, Italy's boot, a Black Sea. The region names are
+  placed by hand. Its 3D land is built a cell to 4 map pixels (it cost 8.3 ms a frame at 3, against the Wide World's
+  4.5; about 6.2 against 5.3 at 4).
+- **A region's bonus sits by its own name, on every map** (`map_board.gd` `_bonus_spot`, a961818). The search took the
+  first clear spot near a region's name and never asked whose name was nearest: on the Globe's land the Porte's "+4"
+  sat at the end of SOUTH AMERICA, Africa's "+3" by OCEANIA, Europe's by THE PORTE. Now a spot nearer another region's
+  name than its own isn't clear. Probe `v28m` holds it for every map, on the chart and the land at the fit: before the
+  change it failed on six maps of the eight (the Known World's land had four bonuses astray), after it on one, the
+  Ring's land, where the Crown's "+7" has no clear spot at all and stays on its own name as `v114` allows. Bonuses moved
+  on the Known World, the Wide World and the Thousand Isles' land as well.
+- **Fairness** (`tools/study/alps.gd`, the veteran in every chair, Standard as New War has it, 60 wars a row, seeds
+  2700 on, the final map with Brazil to Guinea unless marked):
+
+  | seats | by chair | by draft order (1st chooser first) | lead changes · won from behind |
+  |---|---|---|---|
+  | 2 | 30 · 30 | 33 · 27 | 1.2 · 6% (conquest 30 of 60) |
+  | 2, the hard AI against the veteran (before Brazil–Guinea) | 26 · 34 | 27 · 33 | 1.2 · 8% (general 32, veteran 28) |
+  | 3 | 18 · 20 · 22 | 17 · 18 · 25 | 2.7 · 21% |
+  | 4 | 14 · 19 · 14 · 13 | 3 · 5 · 18 · 34 | 3.2 · 18% |
+  | 4, dealt at random | 16 · 13 · 18 · 13 | (no draft) | 2.9 · 26% |
+  | 5 | 13 · 15 · 11 · 5 · 16 | 2 · 5 · 5 · 23 · 25 | 3.0 · 35% |
+
+  Fair by chair at every size (the chair is what the game hands out; who drafts first is rolled), and by draft order at
+  2 and 3 seats. At 4 and more the veteran AIs' first claims all walk into the middle (a capital stood in Europe, Asia
+  and the Porte in 60 wars of 60), wear one another down, and whoever claims last gets the edges: the AI's draft habit
+  v2.7's study found on every map, whose fix is in `engine/ai.gd`, not the map (dealt at random a capital region wins
+  18 to 32% of its wars, where 25% is even). Worth 4, North America was a fortress (its capital won 46 of 60 four-seat
+  wars), so it is worth 3 and New England reaches Great Britain; at five seats South America was one (a capital there
+  won 28 of 33, from behind 10%), so Brazil reaches Guinea (20 of 37, from behind 35%). Tried on the same seeds and not
+  kept: richer middles, fortresses at Constantinople and Cairo, fewer borders for the Porte and Asia (the skew flipped),
+  a Caribbean crossing (better at six seats, worse at four, and at five South America still won 25 of 35).
+- Evidence: `tests/test_v28m.gd` 23 checks and `test_v27m` 41, run on v28's tree by the director at the carry (the
+  graph, every region three gates or more, the islands' doors, the 1812 names where they lie, the art against the
+  rules, the wrap's halves, the deal and claim quotas at 2 to 6 seats, wars at 2, 4 and 6 seats replayed to their
+  hashes, a session that boots on it). Probes, by the director's count: `v28m` 33 facts (every map's bonuses on the
+  chart and the land; an order from the Sandwich Islands to Japan draws no arrow across the middle of the map), `v114`
+  23, `v27m` 31.
+
+### The Marshal's Road (`docs/v28/tour.md`)
+
+- **A tutorial won counts as First Command.** Alex: "if the player chooses the tutorial, have that count as progress
+  towards The Marshall's Road so they don't have to repeat the same map they just beat." The tutorial is First
+  Command's ground and rival, so it is scored by the posting's own terms (bronze the win, silver adds Oren's capital,
+  gold adds a walk-in), marked as earned in the tutorial. A tutorial lost writes nothing; a tutorial after the
+  posting's own war can raise the medal, never lower it; the posting fought after a tutorial medal, at the same medal or
+  better, becomes the record. A tutorial won before v2.8 is credited once, as bronze, when the Road next opens (the
+  career's log says it was won, not how). The tutorial's ending offers **On to the Road** first when it earned a medal.
+- **The Far Postings, a second leg of five** (XI to XV), each teaching what the first ten don't. It opens once five of
+  the Road's ten are won (any five), two open at a time; a tab on the Road turns the sheet to its own shorter road,
+  ending at a gold star, "The far frontier". The Road's own ten, its baton and the record's count are unchanged. A
+  posting whose map or rule isn't in the build isn't on the leg.
+
+  | | Posting | Ground | Rivals | Bronze · Silver · Gold |
+  |---|---|---|---|---|
+  | XI | The Quarrel | The Known World, a Capital war, round 1 staged (each strikes the other) | Hask, Imre | Win · take no land of theirs before round 4 · win before the last round |
+  | XII | The Treaty | The Known World, a treaty with Quill | Quill, Ysolde | Win · take not one of Quill's lands · take the Viceroy's capital too |
+  | XIII | The Crown Retaken | The Marches, Queensholt his, +2 recruits a round for us | Varek | Hold Queensholt at the end · never lose Southhaven · win too |
+  | XIV | The Long Retreat | The Wide World, 6 rounds, Varek and Hask sworn together | Varek, Hask | Still hold Highcourt · keep a whole region · thirteen lands or more |
+  | XV | The Ocean Road | The Globe, weather on | Imre, Quill, Hask | Win · lands in five of the seven regions · hold the Sandwich Islands from round 8 to the end |
+
+- **The bench** (`game/tour/trial.gd`, an AI in our seat, n=30 unless marked): the Quarrel won 63% / 53% (veteran /
+  general); the Treaty 33% / 40%; the Crown Retaken won 30% / 60% (n=20; first drawn at 3% and 17%, re-armed with +2
+  recruits a round); the Long Retreat Highcourt kept 40% / 47%, thirteen lands 27% / 27%; the Ocean Road on the final
+  Globe won 45% / 20% (n=20, ±20 points), its gold in 22% of the veteran's wins and half the general's. The medals that
+  ask for restraint (the Quarrel's patience, the Treaty's promise) read 0%: no brain on the bench holds back.
+- Evidence: `tests/test_v28t.gd` 48 checks, run on v28's tree by the director at the carry (the tutorial played headless, lost, bronze, silver and
+  gold, the posting taking the record over, the credit found once; every far posting played to its end and judged as
+  itself, the seals, the four new conditions, the record's `road()` still the ten), watched failing first on v2.7's
+  `tour.gd`; `test_v27t` 76. Probe `v28t`, 29 facts, and `v27t` 35, in the tour lane's tree on v28's weather engine
+  with the Globe's first cut copied in (the real tutorial won through the game screen on the advisor's plan, 6 to 5,
+  First Command: Bronze on its ending, On to the Road first; the far sheet sealed and open at four screens; the Quarrel
+  begun as a Capital war with its staged round).
+
+### The career (`docs/v28/record.md`)
+
+Nothing here touches `engine/`: the career is outside the war.
+
+- **A rank is worn,** once the record holds a war: the board on the player's face in the roll call and on the setup
+  card, "Colonel Dad" on the war's ribbon when it fits, on the ending's standings and a victory's headline (the rank the
+  war was fought at; the promotion stays the rank plate's beat, which now steps the board through each rank passed),
+  and in the service record. At a table of two people nobody wears one.
+- **The ranks page:** eight boards, each held rank with what it took ("Held · 22 merit · in your 10th war, 19 Nov";
+  ranks reached before v2.8 read back from the war list), what the next asks, and how merit comes.
+- **The honours of war:** wars, battles won, lands taken (and walked into), capitals taken and lost, the longest odds
+  won ("1 in 9: 2 against 6 at Vail, Breckenridge and Vail, 21 Nov"), the map most fought on, the nemesis and the one
+  beaten most. The lifetime counts are kept from v2.8 on, never invented for older wars, and an older record's page says
+  from which war they count.
+- **The Road's medal painted** on the ending's shelf, bronze, silver and gold (the round medal, a road climbing to a
+  flag), the empty place the bronze in shadow.
+- **The Far Postings** add merit at the Road's rates, and every one won is **a 30th decoration, The Far Postings**,
+  pinned on the war that wins the last of them. The last rank still asks for the Road's first ten.
+- **RV-011 F1 fixed** (the outside review's medium, deferred in v2.7): an ending shown again after the Road's write had
+  failed now shows the promotion the medal brings, and the record keeps it (watched failing first: "General to General",
+  now General to Marshal, the war counted once).
+- Evidence: `tests/test_v28r.gd` 36 checks and `test_v27r` 104, run on v28's tree by the director at the carry. Probe `v28r`, 62 facts, 0 failed, 18
+  shots, and `v27r` 119, on v28's own tree at 80a72b0 with the tour lane's second leg carried (the ribbon "Colonel Dad"
+  whole, a real war's ending, the ranks and honours pages against `Career.honours()`, The Far Postings pinned on and
+  painted, a fresh record wearing nothing, the player's own career and Road untouched).
+
+### The shell (`docs/v28/shell.md`)
+
+- **Eight maps on New War:** the names are measured at their full 26 px, and where the longest won't fit a card every
+  name is drawn smaller, all alike, never under 18 px, each whole on one line.
+- **The weather on the setup screen:** the rules card's Weather row comes from `Rules.RULES` by itself. A preset with
+  the weather turned on is said in the preset's sentence and then "And the weather: a storm, mud or snow somewhere each
+  round, forecast a round ahead." "To win" never reads the weather.
+- **How to Play's Weather page,** after Supply, in the book when the rule is: what a storm, mud and snow do in the
+  engine's own words (`Weather.word`, `Weather.rule_text`, filled in as the page is shown), the forecast, and the regroup
+  marching under the next round's sky, with its own painting (`howto_weather.webp`). It says how to turn the weather
+  on from `rules.gd` itself: Customize… → Weather, "or choose Foul Weather. Every other preset leaves it at Fair skies."
+  (It had said every preset keeps fair skies, which the sixth preset made wrong; bbd2674.)
+- **The Charge on the setup screen** (bbd2674): its row on the rules card, which now has thirteen rows and stands whole
+  at all three sizes without giving way (if a card ever runs past the screen it gives way a step at a time, then
+  scrolls); a preset with the Charge on is said in the preset's sentence and then "and the Charge: an attacker may
+  settle a battle in one throw with the bayonet." Foul Weather has its own sentence: "The full war, every rule on,
+  fought through storms, mud and snow."
+- **The Rules picker, shut, shows the preset's name alone** ("Foul Weather"); open, every preset in full. Sized to Foul
+  Weather's full name (395 px) it had widened the column and narrowed every map card by 42 px.
+- **The title's lit door follows the tutorial and the Road.** The tutorial had been lit only until it was begun: a
+  first-timer who left it halfway or lost it came back to nothing lit. Now it is lit until it is won ("Finish the
+  Tutorial" once opened), and then the Road's card is the lit door, first in the column with its first medal ("1 of 10
+  won. Next: ..."), New War under it. A saved war still comes first; with every posting won nothing is lit.
+- **The rank badge** on the title, top right, only once a rank is worn; a click opens the service record.
+- **The readme in Dad's zip** (`scripts/dad_readme.txt`, 6efe3a1) lists the Globe, Foul Weather, the Charge, the Far
+  Postings and the rank.
+- Evidence: probe `v28s`, 104 facts, 33 shots, with `v27s` 137 and `v18` 19, on v28 at b19301f with the record lane's
+  and the map lane's files (`docs/v28/shell.md`, wave 2: eight cards whole at all three sizes; the Weather and Charge
+  pages after Supply, each in the book exactly when its rule is, with its own picture, its words whole and the engine's;
+  the thirteen-row card whole with Done on screen; the six presets and Custom whole in a 300 px picker, the map list
+  keeping its width; the lit door in six cases; the badge reading "Colonel" clear of the doors). Earlier, `v25` 45 (all
+  24 How to Play pages fit, before the Charge's page).
+
+### New art, sound and voices
+
+Installed as Claude's picks, chosen by measure, for Alex to accept or reject afterwards in the review table (a
+rejected picture or sound comes out, and the drawing in code or the fallback sound comes back):
+
+- **Ludo,** each batch with the credits its lane's notes give:
+  - `v28f_sounds`: `groan`, `roll_deciding` and `capital_sting`, take A of each, 18 credits (`docs/v28/first.md`);
+  - `v28s_weather`: `howto_weather.webp`, take A of three, 1.5 (`docs/v28/shell.md`);
+  - `v28s_charge`: `howto_charge.webp`, take A of three (the line going in at defenders behind a stone wall), 1.5
+    (`docs/v28/shell.md`);
+  - `v28r_road`: the three Road medals, take B (the round medal), 6.0 (`docs/v28/record.md`);
+  - `v27r_medals`: `far_postings.webp`, 1.0 (`docs/v28/record.md`);
+  - `v28w_signs`: storm B, mud A, snow A, 6.0 (`docs/v28/war.md`).
+
+  The balance read at the gate: 3,966.7 credits, and the account counts 28 used this period. The lanes' figures above
+  add to 34.0, so two of them overlap; the account's count is the one to trust.
+- **ElevenLabs:** `v28v_voices`, the nine weather lines (the advisor's six forecasts in his own clone; Hask, Oren and
+  Varek in their cast voices), 18 takes, 1,526 characters, about $0.12, every take keeping every word as heard back; the
+  Charge's six (the advisor's two barks and his offer, Hask's, Oren's and Varek's barks), from 30 takes, 633
+  characters, about $0.05, made with `tools/elevenlabs/el_v28v.py` and installed as Claude's picks.
+- **Made, not installed:** `v28t_far_briefings`, the five Far Postings' briefings in the advisor's clone, 15 takes,
+  2,670 characters, about $0.21, with the voices lane's picks as advice only.
+
+### The outside review (27 Nov)
+
+One round, RV-012, Codex, on the engine slice at ce79a3f (`docs/v28/rules.md`, "The outside review, RV-012"). One
+finding, medium, in two halves; each was checked here before it was believed.
+
+- **"Reserves refill a muddy border's column past six": rejected, by design.** Mud is six at a time, like a pass, and a
+  pass has held six at a time since v1.7: reserves top a thinned column back up to six, never past it.
+  `tests/test_v17.gd` pins it ("reserves storming a pass top the column up to six, never past it", 60 battles), and
+  `test_v28`'s mud test pins mud's own.
+- **"Two packets of six from one land into one pass or muddy land both validate": real, older than v2.8, fixed behind
+  rules 25** (cbdfeb9). Each packet was checked against the column alone, so a hand-made sheet could send twelve across
+  a border that holds six; under rules 21 to 24 it resolves as a melee of two fronts. Now the men ordered across one
+  border, all packets together, may not exceed its column; rules 24 and under validate exactly as before. Nobody but a
+  hand-made sheet writes one: the session keeps one order a border, the AI one packet per target and land, and its
+  scripted sheets now keep the first of a border named twice (`Ai.staged`). No saved war changes. The director watched
+  the new test fail on the old `validate.gd` (49 passed, 2 failed) and pass with the fix (51). Standard's 16-war check
+  is still `c8eb04e0cf68`.
+- **The arc is closed with no confirmed high.** RV-011 F1, deferred from v2.7, is fixed (16075ce; the career, above).
+  The verdicts are in `docs/reviews/findings.jsonl` (24bd9e2).
+
+### Evidence (the gate, 27 Nov, on v28 at 5d23853)
+
+- **The full suite:** `CONCURRENT ok passed=1530 failed=0`, no SCRIPT ERROR (v2.7: 1,308), run at 02c5eed. One commit followed it (5d23853, the Globe's name anchors: art data only), and test_v28m (23) and probes v28m and v27m were run again on it
+  (an earlier run on v28 at 94cd7fc, before the Charge: 1,501 passed, 0 failed).
+- **Every probe, as facts:** 52 of 52, 1,598 facts, none failed (`scripts/probes.sh`, one at a time, silent; the sweep ran at bbd2674 and took 71 minutes, part of it waiting behind the lanes' own runs).
+  One probe failed in the sweep, on its own stale count: v17 still asked for seven maps on the shelf (fixed in 02c5eed; 11 facts). v28m ran again after the name anchors: 35 facts.
+  The new ones: v28s 104, v28r 62, v28f 43, v28w 36, v28m 35, v28t 29, v28v 13. Older ones today's work touched: v27s 137, v27w 134, v27r 119, v26 73, v23 69, v27v 65, v24m 59, v25 45, v113 36, v27t 35, v27f 34, v27m 31, v114 23, v18 19, v17 11.
+- **The tests, run on v28's tree by the director at the carry:** test_v28 51, test_v28w 18, test_v28v 21, test_v28f 24,
+  test_v28m 23, test_v28t 48, test_v28r 36; and the older files rerun there: test_v27 109, test_v27w 25, test_v27v 93,
+  test_v27f 30, test_v27m 41, test_v27t 76, test_v27r 104, test_v17 72.
+- **A war for points hasn't moved:** the same 16 AI wars give `c8eb04e0cf68` on v2.6.1, v2.7 and v2.8 (an export of
+  v28 at 7939f06, 0 repairs, 0 violations; again after the RV-012 fix). On the final tree, at the gate: `c8eb04e0cf68`.
+- **The export smoke:** 16 of 16, 0 failed, no SCRIPT ERROR (a war started on 8 of 8 maps inside a pack, the Globe among them)
+- **The export:** the Windows build, 611,972,728 bytes
+- **The first-time walk:** `tools/first_war.gd` inside the exported game on a fresh user folder, 0 failed (135 s, then 363 s; both launches)
+- **The exe boots and quits clean:** exit 0, no SCRIPT ERROR, no other error
+- **The Ludo balance:** 3,966.7 credits available, 28 used this period (read from the account at the gate)
+
+### Open at the time of writing
+
+- **Six seats on the Globe.** The map is ready for six (its pools have a 6, the test plays a six-seat war, the fairness
+  is measured at six), but the game has five seats; a sixth is the roster, the bar's chips, the colours and the setup
+  rows at 1440×900 (`docs/v28/map.md`, needs 1).
+- **The draft's last chooser at four seats and up.** On the Globe, with the AI drafting, the last of four choosers
+  wins most (3 · 5 · 18 · 34 of 60 by place in the draft, `tools/study/alps.gd`); dealt at random it is near even. It is
+  v2.7's known draft fault, in how a war opens, not in the map. A first reading on the final Globe (the arena's four
+  seats, Standard, seed 1000, 60 wars each): straight 2 8 16 34, snake 5 6 13 36, so **a snake draft doesn't fix it**.
+  In Standard the first claim is the capital, so the last chooser founds his after seeing everyone's. What the rules
+  lane would try first, each an arena switch on the same seeds before any rule (rules 26): capitals named at deployment
+  in every war (what fixed the Ring's Capital war in v2.7), then the AI's draft variety with the closeness measured
+  beside it (`docs/v28/rules.md`, "For the trip"; `docs/v28/map.md`, Fairness).
+- **The medals that ask for restraint** (the Quarrel's patience, the Treaty's promise) can't be measured on the bench,
+  where no brain holds back: judgment calls for Alex's walk (`docs/v28/tour.md`).
+- **Nobody has heard the new voices and sounds or looked at the new pictures.** Fifteen voiced lines and three sounds
+  are installed as Claude's picks, chosen by measurement, and so are the weather's three signs, the two How to Play
+  paintings and four medal pictures (`v28v_voices`, `v28f_sounds`, `v28w_signs`, `v28s_weather`, `v28s_charge`,
+  `v28r_road`, `v27r_medals`; the lanes' notes in `docs/v28/`).
+- **The Road's spoken briefings wait on Alex's own word:** v2.7's nine picks (`v27t_briefings`) and the five Far
+  Postings' (`v28t_far_briefings`), made and not installed (`docs/v28/tour.md`, Open; `docs/v28/voices.md`).
+- **Two combat decisions not built.** Of the first-hour lane's three, the Charge is built; the defender's withdrawal
+  (*Give ground*) and pursuit or hold when a column falls back are for Alex to choose (`docs/v28/first.md`).
+- **Whether a preset takes the Charge,** once Alex has played it (`docs/v28/rules.md`, the preset answer).
+- **The tutorial's ending changed from what Alex walked:** On to the Road now comes before Now a real war when the
+  tutorial earned a medal (`docs/v28/tour.md`, The ending and the Road).
+- **CLAUDE.md's rules table has no rows for 24 or 25.** It is Alex's file, and it stops at rules 23.
+- **The Globe's weather arena rows were measured on its first cut** (be0f139's 47 lands), not the final map
+  (`docs/v28/rules.md`, Evidence).
+- **The Globe's coastlines are a first cut** in places: Siberia and China big blocks, Arabia, the British Isles, and the
+  islands drawn as two discs (`docs/v28/map.md`, The picture). On the 3D land at the fit, New Zealand's name sits partly
+  under the view buttons.
+- **LAN play** is not started (v2.7's Open).
+- **The Mac's VoiceStudio batch `vs_lines`** (the commanders' lines in the chosen voices; v1.13.2, "Voices: every line
+  in the chosen voices") was never installed and can only be reviewed there.
+
 ## v2.7 — 25 Nov 2026: the war around the war (rules 24)
 
 v2.6's wars were the best thing in the game, and nothing stood around them: an ending that was a table and "Play

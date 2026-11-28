@@ -66,7 +66,97 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
-## v2.7: the war around the war (this push)
+## v2.8: weather, the Charge and the Globe (this push)
+
+**Rules 25** for new games. Its two new rules are a table's choice, off in Standard, and with both off a war is exactly
+rules 24's: the same 16 AI wars give the arena's fingerprint `c8eb04e0cf68` on v2.6.1, v2.7 and v2.8 (the table's
+`arena.gd` line with `n=16 deal=draft levee=3 seed=500`). Every save replays by its own rules. What's new: **weather**
+(one region a round under a storm, mud or snow, forecast a round ahead) and a sixth preset, **Foul Weather**; **the
+Charge** (a call at a battle settling the rest of it in one throw); an eighth map, **the Globe** (the world of 1812,
+48 lands); a battle that lands in picture and sound, no longer; the tutorial counting as the Road's first posting, and
+a second leg of five, **the Far Postings**; a rank worn, a ranks page and the honours of war. Each lane's notes are in
+`docs/v28/`, and `docs/CHANGELOG.md` (v2.8) has the evidence.
+
+**By design:**
+- **Weather and the Charge are off in Standard.** Foul Weather is Standard plus weather; the Charge is in no preset
+  (Custom only). Under rules 24, or in a save from before v2.8, neither does anything.
+- **The weather never stops an order in the battles.** An order it forbids can't be sealed (the card says why), so the
+  report has no "stopped by the storm" line: it says where the weather touched a commander's round.
+- **The regroup phase marches under the next round's sky** (it comes after the round's battles).
+- **No charge in a melee of fronts, a border clash, the spoils or a scramble,** nor into mud or snow, nor in a war of
+  one-roll battles. Fortune can't throw a charge again. Under the Charge order where no charge can be called, the
+  officers fight All in.
+- **The threat plates say nothing of a charging rival.** They count men, and where they warn a charge takes the land
+  less often than fighting it out.
+- **A hand-made sheet with two columns across one border that holds six is refused** under rules 25 (the outside
+  review, RV-012); under rules 24 it validates as before. No screen or AI writes one.
+- **The Globe seats five at most;** the map is built for six, the game has five seats. An order over the Pacific is
+  drawn as two arrows, off one edge and in at the other.
+- **A tutorial lost writes nothing on the Road.** A tutorial won before v2.8 is credited as bronze, once, when the Road
+  next opens. The Far Postings open at five of the Road's ten won, not at the baton; the Marshal still asks for the ten.
+- **No rank is worn before the record holds a war,** nor at a table of two people, nor in a test or probe. The honours'
+  battles, lands, capitals and odds count from the first war played on v2.8.
+- **New voices, sounds and pictures are Claude's picks,** chosen by measure, for Alex to review: 15 lines, 3 sounds,
+  the weather's three signs, two How to Play paintings, four medal pictures.
+
+- **Weather** (`engine/weather.gd`, `weather_plate.gd`, `weather_marks.gd`, `weather_facts.gd`). A storm closes the sea
+  crossings touching its region, mud holds every border into it to six like a pass, snow lets no surge in. The forecast
+  plate under the round's, the region wearing it on the chart and the 3D land (rain, mud, snow; closed crossings struck
+  through in red), the cards saying why, the report's line, the advisor's forecasts. **Poke:** start a war with Foul
+  Weather (or Custom → Weather) and read the plate in round 1: does the region it names wear it, in 2D and in 3D? Try an
+  attack across a crossing struck through in red, from the land card and by dragging; attack into mud with more than
+  six; try a surge into snow; play into round 2 and see whether the forecast came true. Then
+  `godot --headless --path . --script res://tools/arena.gd -- map=known24 n=6 seats=general,veteran,recruit,hask deal=draft levee=3 weather=1`:
+  no `VIOLATION` or `SCRIPT ERROR`, and send its `fingerprint` and `repairs` lines (repairs should be 0). And
+  `./scripts/probes.sh v28w` (27 facts): set the land's quality to its lowest and send its two frame-rate lines (with
+  the weather falling and without): on software GL the ratio matters, not the numbers.
+- **The Charge** (`engine/combat.gd`, `battle_theater.gd`, `order_card.gd`). At a battle call the plate offers "⚔ Charge
+  · unlikely 19% (C)", the order card's word and number, and C calls it: a 1.3 s run-in (CHARGE!, the drum, the bark),
+  one throw as the engine recorded (men plus twice the die each side, the walls a pip; the winner loses half as many as
+  the loser had), and the battle ends. A charge off the log plays the same moment. A standing order of its own; All in
+  and Officer's judgment learn it; Hask and Oren love it, Quill never. How to Play has its page. **Poke:**
+  `./scripts/probes.sh v28f` (43 facts, a Foul Weather war with the Charge on among them: no charge offered into mud):
+  send its length lines (the medians with the feel and without) and the charge's "throw lands N s in". The arena line
+  above with `charge=1` (and with `weather=1 charge=1`): send its `charges` line. In a war with Custom → Charge on,
+  charge at a fortress (the walls' pip), set "If it turns: Charge" on an order and watch an unwatched battle show its
+  charge, and save mid-war with weather and charges, load and play on.
+- **The words and voices** (`recap.gd`, `table_talk.gd`, `weather_said.gd`, `banter.gd`). The report's weather line and
+  charge line; the advisor's forecast once a round when next round's sky touches you; Hask's storm, Oren's mud, Varek's
+  snow; the charge barks, each 1.3 s or less. **Poke:** `./scripts/probes.sh v28v` (9 facts; it waits on the voice
+  queue, so if a fact fails send the lines around it). And `tests/test_v28v.gd` under `tools/test_one.gd` (21 checks).
+- **The feel of a battle** (`feel_rules.gd`, `battle_feel.gd`, every war). Shake, flash and smoke on each man who falls,
+  scaled by the stakes; a drum under a throw that can end it; a spent line wavering; the end heard from the player's
+  side; a sting for a capital; a battle under weather wears its sky. No battle is longer and no outcome moves.
+  **Poke:** `tests/test_v28f.gd` (24 checks) and probe `v28f` (above). Time a few battles with Space and Escape: they
+  should end as instantly as on v2.7. Under Films → Still paintings nothing should shake, flash or fall from the sky.
+  On your box the shake rides on frames: it should shake less smoothly, never longer.
+- **The Globe** (`maps/globe47.json`, eighth in the map list). Islands make the oceans doors; the Pacific wraps. A
+  region's bonus now sits by its own name on every map (it had strayed on six of eight). **Poke:**
+  `./scripts/probes.sh v28m` (33 facts) and `v114`, and `tests/test_v28m.gd` (23 checks, wars at 2, 4 and 6 seats replayed to their hashes).
+  Order a march from the Sandwich Islands to Japan: no arrow should cross the middle of the map. Send the probe's frame
+  costs against the Wide World's. Then
+  `godot --headless --path . --script res://tools/arena.gd -- map=globe47 n=6 seats=general,veteran,recruit,hask deal=draft levee=3`
+  and its fingerprint.
+- **The Marshal's Road** (`game/tour/tour.gd`, `tour_road.gd`, `tour_screen.gd`). A tutorial won is First Command,
+  scored by its terms; the tutorial's ending offers On to the Road first; the Far Postings tab, sealed until five are
+  won. **Poke:** `./scripts/probes.sh v28t` (29 facts: the real tutorial played and won through the game screen, the
+  far sheet sealed and open at four screens). Then
+  `godot --headless --path . --script res://game/tour/trial.gd -- posting=quarrel n=10 brains=veteran` and send its
+  medals.
+- **The career** (`career.gd`, `service_record.gd`, `rank_badge.gd`, `game_over.gd`). The rank worn at the table, on
+  the setup card, the ending and the record; the ranks and honours pages; the Road's medal painted; The Far Postings,
+  the 30th decoration; RV-011 F1 fixed. **Poke:** `./scripts/probes.sh v28r` (62 facts) and `v27r` (119). If
+  `user://career.json` or `user://tour.json` appears on your box after any test or probe, that is a bug.
+- **The shell** (`setup_screen.gd`, `howto_screen.gd`, `title_screen.gd`). Eight map cards, every name whole; the
+  rules card at thirteen rows (Charge and Weather last); the Rules picker, shut, showing the preset's name alone; How to
+  Play's Weather and Charge pages, each saying how to turn its rule on (the weather's: Customize… or Foul Weather,
+  every other preset at Fair skies); the title's lit door following the tutorial and the Road; the rank badge top
+  right. **Poke:** `./scripts/probes.sh v28s` (104 facts), `v27s` (137) and `v25`. Say if any of the thirteen rows,
+  Done or Begin the War is off the screen on yours.
+- **New tests:** `test_v28`, `test_v28w`, `test_v28v`, `test_v28f`, `test_v28m`, `test_v28t`, `test_v28r` (the full
+  suite here: 1,530 passed, 0 failed). **New probes:** `v28w`, `v28v`, `v28f`, `v28m`, `v28t`, `v28r`, `v28s`.
+
+## v2.7: the war around the war
 
 **Rules 24** for new games. A Standard war resolves exactly as v2.6's did (three wars recorded before any change
 replay round for round to the same hashes under rules 23 and 24), and every save replays by its own rules. In a
