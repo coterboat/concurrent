@@ -93,6 +93,20 @@ America to Kamchatka (the Bering Strait), and Chile to New Zealand. How each pie
 - **The land (3D)** is built a cell to 4 map pixels, not 3 (`look.step`, `terrain.gd` `step_for`; no other map
   asks). The Globe is a third bigger than the Wide World, and at 3 its land cost 8.3 ms a frame against the Wide
   World's 4.5 (probe v28m); at 4 it costs about the same (6.2 against 5.3).
+- **Every land's name whole on the chart at the fit** (the director's nit from the gate's sweep, 11-27). A land's
+  token, with its name under it, stands where `mapgen.mjs` finds the land's deep middle. New Holland's middle (x
+  2858) and New South Wales's (3090) were 82 px apart at the fit, and the two names ran into each other ("New
+  Hollandlew South Wales"). New Holland's token is set by hand at (2760, 1630) (`ANCHOR_AT` in `globe47.py`, written
+  as `geo.anchorAt`, which `mapgen.mjs` takes for a point on the land's own ground; no other map sets it). Probe
+  v28m now checks that no two land names meet on the chart at the fit, at 1440 and at Large. Its first run found a
+  second pair, "Chile" touching "Río de la Plata", so those two tokens are set apart too: Chile's at (750, 1600),
+  Río de la Plata's at (976, 1580), both still well inside their lands (38 and 41 map px from a border or the sea,
+  about New Zealand's 44). The closest pair of names now clears by 17 px at Large. No land, road or bonus changed:
+  only those three anchors and the preview (the data png is byte for byte the same).
+- **Left for the trip:** on the 3D land at the fit, "New Zealand" stands under the view buttons at the right edge
+  (as does the end of "New South Wales"). Nudging the anchor can't clear it: the island is about 100 map px wide,
+  and the name would have to move about 150 px west, into New South Wales and Java. The fix is the land's fit
+  leaving the buttons' strip clear, or the island drawn further west, and both are more than a nudge.
 - **A region's bonus sits by its own name** (v2.8, the director's call; `game/board/map_board.gd` `_bonus_spot`, the
   only map_board change in slice 3). The board's search took the first clear spot near a region's name, on its own
   land or else in the water, and never asked whose name was nearest. On the Globe's 3D land the Porte's "+4" sat at
@@ -153,12 +167,15 @@ What it says:
 - `tests/test_v28m.gd`: 23 checks (48 lands). The graph, the gates, the islands' doors, the 1812 names where they lie on the
   globe, the art against the rules, the wrap's halves on opposite edges and `toward`, the deal and the claim
   quotas at 2 to 6 seats, wars at 2, 4 and 6 seats replayed to their hashes, and a session that boots on it.
-- `tools/shots/v28m.gd` (`./scripts/probes.sh v28m`): (to fill)
+- `tools/shots/v28m.gd` (`./scripts/probes.sh v28m`): 35 facts. The list, the chart at 1440 and at Large (every
+  token, every land name whole, the region names clear of each other, the bars and the ships, the four crossings
+  over the seam level, an order across the seam drawn at the edges), the land (every crossing sailed, its cost
+  against the Wide World), and every map's bonuses nearer their own names, on the chart and the land.
 
 ## Files (all this lane's)
 
-- `tools/mapgen/globe47.py`, `tools/mapgen/globe47.geo.json` (new); `tools/mapgen/mapgen.mjs` (`geo.wrap`, and a
-  seed point's own reach)
+- `tools/mapgen/globe47.py`, `tools/mapgen/globe47.geo.json` (new); `tools/mapgen/mapgen.mjs` (`geo.wrap`, a
+  seed point's own reach, and `geo.anchorAt`)
 - `maps/globe47.json`, `maps/art/globe47_art.json`, `maps/art/globe47_data.png` (+ `.import`, Keep File),
   `maps/art/globe47_preview.png` (new)
 - `game/board/map_art.gd` (`wraps`, `wraps_round`, `toward`, `lane_ends`)

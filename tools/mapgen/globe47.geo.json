@@ -1070,6 +1070,20 @@
  "look": {
   "step": 4
  },
+ "anchorAt": {
+  "newholland": [
+   2760,
+   1630
+  ],
+  "chile": [
+   750,
+   1600
+  ],
+  "laplata": [
+   976,
+   1580
+  ]
+ },
  "regionLabels": {
   "america": {
    "x": 650,

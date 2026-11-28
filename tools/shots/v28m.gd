@@ -1,6 +1,6 @@
 ## v2.8 (map lane): the Globe, the eighth map, on the setup screen, on the chart and on the land. As facts:
 ## - it is in the New War list, and choosing it seats two to its most;
-## - on the chart every land has its token at the fit, the seven regions' names meet neither one another nor the
+## - on the chart every land has its token at the fit and no two land names meet, the seven regions' names meet neither one another nor the
 ##   bars nor the chart's ships, and the Pacific's four crossings over the seam are drawn as two halves each, one
 ##   running off the chart's left edge and one coming in at its right, level with each other; an order across the
 ##   seam (the Sandwich Islands to Japan) draws no arrow across the middle of the map;
@@ -149,6 +149,15 @@ func _chart(tag: String = "") -> void:
 	var at := " at Large text" if tag != "" else ""
 	_names(b, "the chart" + at)
 	p.ok(art.id == "globe47" and on_chart == LANDS, "the chart%s: all %d lands' tokens at the fit (%d)" % [at, LANDS, on_chart])
+	## every land's name whole: no two names meet (token_boxes' name rects, less their 2 px of padding; the fit once
+	## read "New Hollandlew South Wales")
+	var plates: Array = b.token_boxes(true, false)
+	var met: Array = []
+	for i in plates.size():
+		for j in range(i + 1, plates.size()):
+			if (plates[i] as Rect2).grow(-2.0).intersects((plates[j] as Rect2).grow(-2.0)):
+				met.append("%s / %s" % [map_name(b, art.order[i]), map_name(b, art.order[j])])
+	p.ok(plates.size() == LANDS and met.is_empty(), "the chart%s: no two land names meet at the fit, every name whole (%s)" % [at, ", ".join(met) if met else "all %d" % plates.size()])
 	## the crossings over the seam: each pair's two halves end on opposite edges of the drawn chart, level
 	var left: float = b.map_to_screen(Vector2(0, 0)).x
 	var right: float = b.map_to_screen(Vector2(art.size.x, 0)).x
@@ -357,3 +366,7 @@ func snap(name: String) -> void:
 	var img: Image = p.get_viewport().get_texture().get_image()
 	img.save_png(OS.get_environment("SHOT_DIR") + "/" + name + ".png")
 	p.log("shot " + name)
+
+
+func map_name(b: Control, id) -> String:
+	return b.map.get_territory(str(id)).display_name

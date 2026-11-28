@@ -196,6 +196,10 @@ ROADS = [
 ]
 # the crossings that leave one edge of the map and arrive on the other (the Pacific wraps)
 WRAP = [("sandwich", "japan"), ("sandwich", "philippines"), ("russianamerica", "kamchatka"), ("chile", "newzealand")]
+# tokens set by hand (mapgen's geo.anchorAt), so every land's name is whole on the chart at the fit (probe v28m):
+# New Holland's west of the land's middle (x 2858 ran its name into New South Wales's), and Chile's and Río de la
+# Plata's apart (912 and 772 ran theirs together)
+ANCHOR_AT = {"newholland": [2760, 1630], "chile": [750, 1600], "laplata": [976, 1580]}
 
 
 def build():
@@ -236,6 +240,7 @@ def build():
     geo = {"width": W, "height": H, "seed": 1812, "radius": 160, "gap": 24, "warp": {"amp": 44, "scale": 0.0036},
            "coast": {"amp": 0.24, "scale": 0.005}, "minLake": 1500, "territories": {},
            "wrap": [list(p) for p in WRAP], "look": {"step": 4},  # the land a cell to 4 map px (terrain.gd step_for)
+           "anchorAt": ANCHOR_AT,
            "regionLabels": {r: dict({"x": xy[0], "y": xy[1], "room": 200}, **({"atSea": True} if r in AT_SEA else {}))
                             for r, xy in LABELS.items()}}
     for t, v in LANDS.items():

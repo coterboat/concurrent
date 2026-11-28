@@ -360,6 +360,13 @@ function generate(id) {
     const px = bestK % W, py = (bestK - px) / W;
     anchors[ids[i]] = { x: px, y: py, depth: +inside[bestK].toFixed(1), area: area[i], bbox: bbox[i] };
   }
+  // v2.8: a land whose name would run into a neighbour's on the chart takes its token where the geo says
+  // (geo.anchorAt: {id: [x, y]}, a point on its own land; the Globe's New Holland, Chile and Río de la Plata). No other map sets it.
+  for (const [t, [ax, ay]] of Object.entries(geo.anchorAt || {})) {
+    const i = ids.indexOf(t), k = ay * W + ax;
+    if (i < 0 || owner[k] !== i) throw new Error("anchorAt " + t + ": [" + ax + ", " + ay + "] isn't on its own land");
+    anchors[t] = { ...anchors[t], x: ax, y: ay, depth: +inside[k].toFixed(1) };
+  }
 
   // sea lane endpoints: nearest coast pixels between the two territories
   const coastPts = Array.from({ length: T }, () => []);
