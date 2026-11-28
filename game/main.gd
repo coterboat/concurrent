@@ -15,7 +15,7 @@ const Confirm := preload("res://game/ui/confirm.gd")
 ## when its screen's file is in the build, so a branch without one still runs
 const TOUR_SCREEN := "res://game/ui/tour_screen.gd"
 const RECORD_SCREEN := "res://game/ui/service_record.gd"
-const VERSION := "v2.7"
+const VERSION := "v2.8"
 ## v2.7: screens arrive. The screen being left stays a moment as a picture over the one arriving, and
 ## fades (drifting the way the player is going); the new screen is whole and live under it from its
 ## first frame, so the picture is never in the way of a click
