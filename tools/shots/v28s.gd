@@ -261,20 +261,21 @@ func _weather_page() -> void:
 	var has_rule: bool = not Rules.rule("weather").is_empty()
 	p.ok(at >= 0 and at == titles.find("Supply") + 1 and here.has("Weather") == has_rule,
 		"How to Play has its Weather page, after Supply, in the book %s" % ("(rules.gd has the rule)" if has_rule else "only when rules.gd has the rule: left out here"))
-	var words: String = str(HowToScreen.PAGES[at][2]) if at >= 0 else ""
+	var words: String = HowToScreen.worded(str(HowToScreen.PAGES[at][2])) if at >= 0 else ""
 	var art: Texture2D = Style.tex("res://assets/art/%s.webp" % str(HowToScreen.PAGES[at][1])) if at >= 0 else null
 	p.ok(at >= 0 and str(HowToScreen.PAGES[at][1]) == "howto_weather" and art != null and art.get_width() == 1344 and art.get_height() == 768,
 		"the page has its own picture, howto_weather (%s)" % (("%dx%d, as every page's" % [art.get_width(), art.get_height()]) if art else "MISSING"))
 	## its words, as the rule and the engine have it (engine/weather.gd, the rules lane's)
-	p.ok(words.contains("STORM") and words.contains("closed this round") and words.contains("MUD") and words.contains("holds six, like a pass")
-		and words.contains("SNOW") and words.contains("no surge goes into its lands") and words.contains("forecast for the next") and words.contains("Every preset keeps fair skies")
-		and words.contains("regroup by the forecast"),
+	p.ok(words.contains("STORM") and words.contains("MUD") and words.contains("SNOW") and words.contains("forecast for the next") and words.contains("Every preset keeps fair skies")
+		and words.contains("regroup by the forecast") and not words.contains("{"),
 		"the page says what a storm, mud and snow do, that the forecast is a round ahead, and that every preset keeps fair skies")
 	if ResourceLoader.exists("res://engine/weather.gd"):
+		## (the names and the one-line effects are the engine's, put in as the page is shown: the table's words)
 		var w: GDScript = load("res://engine/weather.gd")
-		p.ok(str(w.call("rule_text", "mud")).contains("holds six, like a pass") and str(w.call("rule_text", "snow")).to_lower().contains("no surge goes into its lands")
-			and str(w.call("rule_text", "storm")).contains("crossing by sea"),
-			"the page's words are the engine's own (Weather.rule_text: \"%s\" / \"%s\" / \"%s\")" % [w.call("rule_text", "storm"), w.call("rule_text", "mud"), w.call("rule_text", "snow")])
+		var theirs := true
+		for k in ["storm", "mud", "snow"]:
+			theirs = theirs and words.contains("%s — " % str(w.call("word", k)).to_upper()) and words.contains(str(w.call("rule_text", k)))
+		p.ok(theirs, "the page's names and effects are the engine's own (Weather.word / rule_text: \"%s\" / \"%s\" / \"%s\")" % [w.call("rule_text", "storm"), w.call("rule_text", "mud"), w.call("rule_text", "snow")])
 	if not has_rule:
 		return
 	HowToScreen.every_page = true
@@ -343,8 +344,15 @@ func _lit_door() -> void:
 	p.ok(t.primary != null and t.primary.text.begins_with("Continue") and _column(t)[0] == t.primary and not t.road_button.has_theme_stylebox_override("normal"),
 		"a war saved: Continue first and lit, the Road unlit (%s)" % ", ".join(_words(t)))
 	_no_save()
-	## the rank badge: in the build, in the top-right corner, inside the screen and clear of the doors, at every size
+	## the rank badge: a fresh player has none (the title unchanged); with a war in the record it's in the top-right
+	## corner, inside the screen and clear of the doors, at every size (the record lane's, for a Colonel: twelve wars,
+	## 23 merit, the Road left out; a stand-in of this probe's own when that file isn't in the build)
 	var real: bool = ResourceLoader.exists(TitleScreen.RANK_BADGE)
+	if real:
+		t = await _title(ROAD_FIRST, true)
+		p.ok(t.rank_badge == null, "a fresh player (no war in the record) wears no rank: the title has no badge")
+		_career({"wars": 12, "merit": 23})
+		career.set("road_stub", {})
 	for sc in SCREENS:
 		var tag: String = str(sc[2])
 		p.get_window().size = sc[0]
@@ -361,13 +369,48 @@ func _lit_door() -> void:
 		var where: String = "not there"
 		if b != null:
 			where = "hidden" if not b.visible else "%s, clear of the doors (they end at x=%.0f)" % [str(Rect2i(r)), right_of]
-		p.ok(b != null and (not b.visible or (vis.encloses(r) and r.position.x > right_of + 16.0 and r.end.x > vis.size.x - 60.0 and r.position.y < 60.0)),
-			"%s: the rank badge (%s) in the top-right corner: %s" % [tag, "the record lane's" if real else "a stand-in", where])
+		var says: Array = b.find_children("*", "Label", true, false).map(func(l): return (l as Label).text) if b != null else []
+		p.ok(b != null and b.visible and vis.encloses(r) and r.position.x > right_of + 16.0 and r.end.x > vis.size.x - 60.0 and r.position.y < 60.0
+			and (not real or says.has("Colonel")),
+			"%s: the rank badge (%s, \"%s\") in the top-right corner: %s" % [tag, "the record lane's" if real else "a stand-in", ", ".join(says), where])
 		await _on_screen("%s: the title with its rank badge" % tag, "v28s_%s_title_badge" % tag)
 	Settings.data["ui_scale"] = 1.0
 	Settings.apply()
 	p.get_window().size = Vector2i(1440, 900)
 	await p.frames(6)
+	if real:
+		t = await _title(ROAD_FIRST, true)
+		t.rank_badge.emit_signal("pressed")
+		await p.frames(8)
+		p.ok(main.current.get_script() == load(main.RECORD_SCREEN), "a click on the badge opens the service record")
+		main.show_title()
+		await p.frames(6)
+		## and on the New War screen (the record lane's, v2.8): the one player's seat wears it, its board on the face,
+		## inside the row and clear of the name, at every size
+		for sc in SCREENS:
+			var tag: String = str(sc[2])
+			p.get_window().size = sc[0]
+			Settings.data["ui_scale"] = float(sc[1])
+			Settings.apply()
+			await p.frames(8)
+			Settings.data["last_setup"] = {"map": "res://maps/known24.json", "length": "standard", "timer": 0, "rules": Rules.values_of("standard"), "seats": [
+				{"kind": "human", "name": "Dad", "ai": ""}, {"kind": "ai", "name": "Captain Oren", "ai": "oren"}, {"kind": "ai", "name": "Governor Quill", "ai": "quill"}]}
+			var st: Control = await _show_setup()
+			var worn: Array = st._seat_box.find_children("RankBadge", "", true, false)
+			var rb: Control = worn[0] if worn.size() == 1 else null
+			var row: Control = rb.get_parent().get_parent() if rb != null else null
+			var edits: Array = row.find_children("*", "LineEdit", false, false) if row != null else []
+			var rr: Rect2 = rb.get_global_rect() if rb != null else Rect2()
+			p.ok(rb != null and rb.is_visible_in_tree() and row.get_global_rect().grow(2.0).encloses(rr) and edits.size() == 1 and rr.end.x <= (edits[0] as Control).get_global_rect().position.x + 1.0,
+				"%s: the player's seat wears the rank (one badge, on the face%s), inside its row and clear of the name" % [tag, (", %s" % str(Rect2i(rr))) if rb != null else ": NONE"])
+			await _on_screen("%s: the New War screen with a rank worn" % tag, "v28s_%s_setup_rank" % tag)
+		Settings.data["last_setup"] = {}
+		Settings.data["ui_scale"] = 1.0
+		Settings.apply()
+		p.get_window().size = Vector2i(1440, 900)
+		await p.frames(6)
+	career.set("road_stub", null)
+	_no_career()
 	career.set("PATH", _career_was)
 
 

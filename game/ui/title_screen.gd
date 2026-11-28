@@ -21,6 +21,7 @@ var record_button: Button
 ## Control: it reads the career itself, sizes itself, and hides itself or shows the first rank before any war)
 const RANK_BADGE := "res://game/ui/rank_badge.gd"
 var rank_path := RANK_BADGE ## (a var, so a probe can stand one in)
+const BADGE_PX := 19 ## (its words at the small doors' size; the insignia scales with them)
 var rank_badge: Control
 var _art: Control
 var _t := 0.0
@@ -169,13 +170,18 @@ static func wars_seen_through() -> int:
 
 
 func _badge() -> void:
-	## the rank badge (docs/v28/shell.md, the seam agreed with the record lane): made with new(), handed main if it
-	## has one, anchored top-right 28 px in, growing left and down from its own size
+	## the rank badge (docs/v28/shell.md, the seam agreed with the record lane: game/ui/rank_badge.gd, theirs): only
+	## when there's a rank to wear (its static worn(): the player's own record, a war in it), at the title's size, its
+	## name beside it; a click opens the service record. Anchored top-right 28 px in, growing left and down from its
+	## own size
 	if not ResourceLoader.exists(rank_path):
 		return
 	var sc: Script = load(rank_path)
 	if sc == null or not sc.can_instantiate():
 		return
+	for m in sc.get_script_method_list():
+		if str(m.get("name", "")) == "worn" and not bool(sc.call("worn")):
+			return
 	var badge: Variant = sc.new()
 	if not badge is Control:
 		if badge is Node:
@@ -183,8 +189,13 @@ func _badge() -> void:
 		return
 	var c: Control = badge
 	for pr in c.get_property_list():
-		if str(pr.get("name", "")) == "main":
-			c.set("main", main)
+		match str(pr.get("name", "")):
+			"font_size":
+				c.set("font_size", BADGE_PX)
+			"words":
+				c.set("words", true)
+	if c.has_signal("pressed") and main != null and main.has_record():
+		c.connect("pressed", func(): main.show_record())
 	c.name = "RankBadge"
 	c.set_anchors_preset(PRESET_TOP_RIGHT)
 	c.grow_horizontal = Control.GROW_DIRECTION_BEGIN

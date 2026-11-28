@@ -56,8 +56,10 @@ against): `{"id": "weather", "name": "Weather", "choices": [[false, "Fair skies"
 ## Slice 3: How to Play's Weather page (done)
 
 - `game/ui/howto_screen.gd`: a page "Weather" after Supply, gated `"weather"` (in the book only when rules.gd has
-  the rule, as the ways to win are). Its facts come from the rules lane's `engine/weather.gd` header and the rule's
-  help:
+  the rule, as the ways to win are). Its facts come from the rules lane's `docs/v28/rules.md` ("The rule") and
+  `engine/weather.gd`. Each weather's name and its one-line effect are the engine's own, put in as the page is shown
+  (`HowToScreen.worded()`: `{STORM}` is `Weather.word("storm")` in capitals, `{storm}` is `Weather.rule_text("storm")`),
+  so the page says what the table says, and follows if the rules lane rewords them. The page says:
   - Storm closes every sea crossing touching the region, both ways (no attack, surge or regroup march).
   - Mud makes every border into the region hold six, like a pass (reserves and surges too), on open lowland.
   - Snow stops surges into mountain lands, in a war with surges; the first wave still attacks.
@@ -77,7 +79,7 @@ against): `{"id": "weather", "name": "Weather", "choices": [[false, "Fair skies"
   - The page is after Supply, and in the book exactly when the rule is.
   - It has its own picture, 1344x768.
   - Its words say what a storm, mud and snow do, the forecast, and fair skies in every preset.
-  - Where `engine/weather.gd` is in the build, its `rule_text` agrees with the page's words.
+  - Each weather's name and effect on the page are `Weather.word` / `Weather.rule_text`'s, and no `{` is left.
   - It opens whole at all three sizes, nothing off the screen.
 
 ## Slice 4: the title's lit door, the Road's mark, the rank badge (done; the badge awaits the record lane)
@@ -99,9 +101,7 @@ Now (`game/ui/title_screen.gd`):
   its line says "1 of 10 won. Next: ...". That is the v2.7 card, reading the Road's progress.
 - `tutorial_won(road, seen, wars)` and `wars_seen_through()` are static (they soft-load career.gd, as `road_state`
   soft-loads the Road).
-- The rank badge: `_badge()` makes `rank_path` (`res://game/ui/rank_badge.gd`) with `new()`, hands it `main` if it
-  has one, and anchors it top-right 28 px in, growing left and down. It shows nothing until the record lane's file
-  is in the build.
+- The rank badge: `_badge()`, by the seam agreed with the record lane (below).
 - `tools/shots/v27s.gd`: its stand-in Road had First Command earned, which now counts as the tutorial won. It gets a
   fresh Road (`STUB_FRESH`) for the first launch, the saved war and the fullest title. Its returning-player fact is
   now "the Road is first and lit" (it was "nothing lit").
@@ -113,18 +113,29 @@ Now (`game/ui/title_screen.gd`):
   - Opened, with two wars seen through: the Road lit.
   - Every posting won: nothing lit.
   - A saved war: Continue first and lit, the Road unlit.
-  - The badge in the top-right corner, inside the screen and clear of the doors, at all three sizes (a 380x120
-    stand-in until the record lane's is in).
-- Evidence: v28s ok, 64 facts, 21 shots. v27s ok, 136 facts, 49 shots.
+  - A fresh player (no war in the record) has no badge.
+  - With a war in the record (a career file of the probe's own: 12 wars, 23 merit, the Road left out), the record
+    lane's badge reads "Colonel" in the top-right corner, inside the screen and clear of the doors, at all three sizes.
+  - A click on it opens the service record.
+- Evidence: v28s ok, 64 facts, 21 shots. v27s ok, 136 facts, 49 shots. Then with the rules lane's engine (v28 at 4c1d74c) and the
+  record lane's badge: v28s ok, 67 facts; v27s ok, 136; v25 ok, 45 (all 24 How to Play pages fit; its OpenGL timing
+  fact failed once beside another session's probe and passed alone); check.sh ok (test_v27, test_v28).
 
-## The rank badge's seam (proposed to the record lane, 11-27 ~18:50)
+## The rank badge's seam (agreed with the record lane, 11-27 ~19:30)
 
-1. `res://game/ui/rank_badge.gd` (theirs): `extends Control`, made with `new()`, reads `Career.rank()` itself.
-2. The title puts it top-right, 28 px in from the right and the top, growing left and down from its own size, clear
-   of the doors (they end at x=510 to 620).
-3. At most 380x120 design px.
-4. With no rank to show yet, it hides itself or shows Ensign: their call, to be told.
-5. The title sets `main` on it if it has the property; clicking it, if they make it clickable, calls
-   `main.show_record()`.
-6. Under a test it reads the `Career.PATH` the test points at, and writes nothing.
-(Their answer goes here.)
+Theirs: `res://game/ui/rank_badge.gd`, `extends Control`, no class_name, made with `new()`. A shoulder board drawn in
+code, with the rank's name beside it, about 44 px tall and up to about 180 wide. Its tooltip is the rank's line and
+what the next rank asks. It reads `Career.rank()` itself. `signal pressed`, and `var font_size` (16), `words` (true)
+and `rank_id`, set before `add_child` (afterwards, `refresh()`). Its static `worn()` says whether there's a rank to
+wear (`Career.wears()`: the player's own record, or a test's file of its own, with a war in it); when there isn't,
+it hides itself. It needs the record lane's `game/core/career.gd` (`wears()`).
+
+Mine (`game/ui/title_screen.gd` `_badge()`, called in `_ready` before the credit line):
+1. Soft-loads `rank_path` (`RANK_BADGE`), so the title stands without it.
+2. Returns early unless `worn()`, so a fresh player's title has no badge node at all.
+3. Sets `font_size = BADGE_PX` (19, the small doors' size) and `words = true`, and connects `pressed` to
+   `main.show_record()` when the record's door is on the title.
+4. Names it "RankBadge" and anchors it top-right, 28 px in from the right and the top, growing left and down from its
+   own size, clear of the doors (they end at x=510).
+5. The corner rather than beside Service Record (their suggestion): the small doors stand two to a row, with no third
+   place, and the corner reads as what the player wears.

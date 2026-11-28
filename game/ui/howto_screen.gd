@@ -12,6 +12,7 @@ var pages: Array = [] ## v2.7: the pages this build has (pages_here)
 ## (probe v27s: every page, whatever the build holds, to see that each one fits)
 static var every_page := false
 ## the end of "Cards and winning": true only when the ways to win are in the build (pages_here)
+const WEATHER := "res://engine/weather.gd" ## (v2.8: the weather page's words, the engine's own: worded)
 const OTHER_WAYS := "\n\nThat is a war for domination, the usual one. A table can choose another way to win on the setup screen, under Rules: the next two pages."
 var _art: TextureRect
 var _title: Label
@@ -70,7 +71,7 @@ const PAGES := [
 	"On some maps an army needs a road home.\n\nYour empire's main body — the lands joined to your capital (with no capital, the largest run of your own lands), by land borders or by your own ports — is IN SUPPLY. Any land of yours cut off from it is not: it pays no income and takes no recruits. The map says CUT OFF across it.\n\nIt still fights. It still holds its ground, and its garrison still digs in. It simply feeds nobody until you join it up again.\n\nSo a conquest that reaches too far is worth nothing until the road behind it is yours, and cutting a neighbour's chain in the middle can strand half their empire without fighting for a single one of those lands."],
 	## v2.8: the weather (the rules lane's engine/weather.gd and its help in rules.gd), in the book when the rule is
 	["Weather", "howto_weather",
-	"A table can turn the weather on: on the setup screen, under Rules, choose Customize… and set Weather to storms, mud and snow. Every preset keeps fair skies.\n\nEach round one region has weather, and it is never a surprise: while you plan, you see this round's weather and the forecast for the next.\n\n•  STORM — over a region the sea lanes touch: every crossing by sea that touches it is closed this round, both ways. No attack, no surge and no regroup march goes over that water.\n•  MUD — in a region of open lowland: every border into its lands holds six, like a pass. At most six men in a column from any one land, reserves and surges too.\n•  SNOW — on the mountains, in a war with surges: no surge goes into its lands. The first wave still attacks; it just can't push on.\n\nThe regroup phase comes after the round's battles, so it marches under the next round's sky: regroup by the forecast. Everywhere else the war goes on as it always does.",
+	"A table can turn the weather on: on the setup screen, under Rules, choose Customize… and set Weather to storms, mud and snow. Every preset keeps fair skies.\n\nEach round one region has weather, and it is never a surprise: while you plan, you see this round's weather and the forecast for the next.\n\n•  {STORM} — over a region the sea lanes touch. {storm} It holds both ways: no attack, no surge and no regroup march goes over that water.\n•  {MUD} — in a region of open lowland. {mud} At most six men in a column from any one land, reserves and surges too.\n•  {SNOW} — on the mountains, in a war with surges. {snow} The first wave still attacks; it just can't push on.\n\nThe regroup phase comes after the round's battles, so it marches under the next round's sky: regroup by the forecast. Everywhere else the war goes on as it always does.",
 	"weather"],
 	["Reading the map", "howto_draft",
 	"While you plan, the map says what it knows. Hover any land to read it in words.\n\n•  LAST ROUND'S COLUMNS stay on the map, faint. One that failed ends in a mark where it was stopped: a red cross, thrown back; a pale chevron, fell back (it points the way they went); a broken banner, beaten in a scramble. One beaten in a border clash stops halfway, where the columns met.\n•  A SWORD PLATE on a land of yours: the most one enemy could bring against it next round, when that could clearly outnumber you, and only where it matters: on your capital before the first battles; while you place recruits, on the two lands in the worst danger and your capital; while you give orders, on the lands your orders march out of. Your capital rings crimson as soon as it could be outnumbered at all. Place recruits or keep men home, and it updates.\n•  ≤N on an enemy land that borders yours: the most it could hold once its commander places recruits. Hover any other enemy land to see its ceiling too.
@@ -164,6 +165,20 @@ static func pages_here(host: Node = null) -> Array:
 	return out
 
 
+static func worded(text: String) -> String:
+	## v2.8: a page's words with the weather's names and effects in the engine's own words (engine/weather.gd
+	## Weather.word, Weather.rule_text), so the page says what the table says: {STORM} is the name, {storm} the
+	## effect in a line
+	if not text.contains("{"):
+		return text
+	var w: Script = load(WEATHER) if ResourceLoader.exists(WEATHER) else null
+	for k in ["storm", "mud", "snow"]:
+		var nm: String = str(w.call("word", k)) if w != null else k.capitalize()
+		var effect: String = str(w.call("rule_text", k)) if w != null else ""
+		text = text.replace("{%s}" % k.to_upper(), nm.to_upper()).replace("{%s}" % k, effect)
+	return text
+
+
 static func _here(what: String, host: Node) -> bool:
 	match what:
 		"victory":
@@ -210,7 +225,7 @@ func _show() -> void:
 	var p: Array = pages[page]
 	_title.text = p[0]
 	_art.texture = Style.tex("res://assets/art/%s.webp" % p[1])
-	_body.text = p[2]
+	_body.text = worded(str(p[2]))
 	_count.text = "%d / %d" % [page + 1, pages.size()]
 	_prev.disabled = page == 0
 	_next.text = "Done" if page == pages.size() - 1 else "Next  ▶"
