@@ -18,6 +18,7 @@ const MapLib := preload("res://engine/map.gd")
 const Rules := preload("res://game/core/rules.gd")
 const Ai := preload("res://engine/ai.gd")
 const Setup := preload("res://engine/setup.gd")
+const Career := preload("res://game/core/career.gd")
 
 static var _places := {} ## a map -> its name
 const DEFAULT_PATH := "user://tour.json"
@@ -29,6 +30,10 @@ const MEDALS := ["bronze", "silver", "gold"]
 const RANK := {"": 0, "bronze": 1, "silver": 2, "gold": 3}
 const MEDAL_NAMES := {"": "No medal", "bronze": "Bronze", "silver": "Silver", "gold": "Gold"}
 const OPEN_AHEAD := 2 ## postings not yet won that stand open at a time: nobody is walled in by one war
+## v2.8 (Alex: "if the player chooses the tutorial, have that count as progress towards The Marshal's Road so they
+## don't have to repeat the same map they just beat"): the tutorial is First Command's ground and rival, so a
+## tutorial won is First Command won, its medal scored by the posting's own terms (a war lost counts nothing)
+const TUTORIAL_POSTING := "first_command"
 
 
 ## The ladder, in order. Each posting:
@@ -209,25 +214,175 @@ const POSTINGS := [
 ]
 
 
+## v2.8 the Far Postings: the Road's second leg (docs/v28/tour.md). Its seals break once LEG2_OPENS postings of the
+## first ten are won, and then two at a time, as on the Road. It teaches what the first ten don't: two rivals who hate
+## each other more than they hate us, a treaty that ties one hand, a capital lost before the war begins, and a
+## retreat against the clock. Kept apart from POSTINGS so the Road's own count (the baton, the record's last rank)
+## is the first ten, as it was. A posting whose map or rule isn't in the build (`present`) isn't on the leg at all.
+const LEG2_OPENS := 5
+const LEG2_NAME := "The Far Postings"
+const LEG2 := [
+	{
+		"id": "quarrel", "name": "The Quarrel", "place": "The Known World",
+		"map": "res://maps/known24.json", "rivals": ["hask", "imre"], "length": "standard", "rules": "standard",
+		"victory": "capitals", "needs": "capitals", "icon": "skull",
+		## the Commodore and the Admiral meet along the Midsea and the Spine, and each strikes the other in round 1
+		## (the script): in a Capital war a commander's planning leans on his grudges (rules 24), so the feud is lit
+		## before we have struck anyone
+		"scenario": {
+			"hold": {
+				"you": {"firth": [3, 2], "cairn": [2, 1], "moor": [2, 1], "wold": [4, 1], "vale": [3, 1], "keep": [4, 1], "marsh": [4, 1], "throne": [3, 1]},
+				"hask": {"pass": [3, 1], "peak": [2, 1], "rift": [2, 1], "crest": [2, 1], "haven": [2, 1], "silk": [2, 1], "steppe": [6, 1], "lantern": [3, 2]},
+				"imre": {"shoal": [3, 1], "strait": [3, 1], "sound": [6, 1], "reef": [2, 1], "dune": [2, 1], "oasis": [2, 1], "cape": [2, 1], "lagoon": [3, 2]},
+			},
+			"capitals": {"you": "firth", "hask": "lantern", "imre": "lagoon"},
+			"script": {
+				"1": {
+					"hask": {"place": {"steppe": 2, "pass": 1}, "attacks": [{"from": "steppe", "to": "reef", "n": 99}]},
+					"imre": {"place": {"sound": 2, "shoal": 1}, "attacks": [{"from": "sound", "to": "rift", "n": 99}]},
+				},
+			},
+		},
+		"brief": "The Commodore and the Admiral have hated each other since before either had a ship, and both want the crowns. Let them go at each other first, Commander: the crowns will keep.",
+		"task": "Let two rivals bleed each other.",
+		"terms": [
+			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},
+			{"medal": "silver", "text": "Take no land of theirs before the fourth round.", "all": [["patient", 4]]},
+			{"medal": "gold", "text": "And win it before the last round: wait, then strike.", "all": [["early"]]},
+		],
+	},
+	{
+		"id": "treaty", "name": "The Treaty", "place": "The Known World",
+		"map": "res://maps/known24.json", "rivals": ["quill", "ysolde"], "length": "standard", "rules": "standard",
+		"icon": "book",
+		"brief": "The Emperor has signed a treaty with Governor Quill, and the ink is not yet dry. Not one of his lands, Commander, whatever he does to ours: it is the Viceroy we are here to beat.",
+		"task": "Win with one hand tied.",
+		"terms": [
+			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},
+			{"medal": "silver", "text": "Take not one of Governor Quill's lands.", "all": [["spared", "quill"]]},
+			{"medal": "gold", "text": "Take the Viceroy's capital as well.", "all": [["capitals", 1]]},
+		],
+	},
+	{
+		"id": "crown_retaken", "name": "The Crown Retaken", "place": "The Marches",
+		"map": "res://maps/marches18.json", "rivals": ["varek"], "length": "standard", "rules": "standard",
+		"needs": "start", "icon": "reinforce",
+		## Queensholt (the south's crown) is the Grand Marshal's when the war opens, and the court has fled to Southhaven
+		"scenario": {
+			"hold": {
+				"you": {"southhaven": [4, 2], "boarfield": [3, 1], "highford": [3, 1], "briargate": [3, 1], "warmwater": [3, 1], "sunreach": [2, 1]},
+				"varek": {"queensholt": [5, 2], "olivespire": [3, 1], "blackford": [3, 1], "redgate": [2, 1], "ironford": [2, 1], "thornreach": [2, 1],
+					"lowmeadow": [2, 1], "coldwater": [1, 0], "elmspire": [1, 0], "kingsholt": [3, 1], "northhaven": [1, 0], "stagfield": [1, 0]},
+			},
+			"capitals": {"you": "southhaven", "varek": "kingsholt"},
+			"income": {"you": 2},
+		},
+		"brief": "The Grand Marshal took Queensholt while we slept, and the court has fled to Southhaven with the colours. Take the crown back, Commander, and do not let him find the court.",
+		"task": "Come back from a fallen capital.",
+		"terms": [
+			{"medal": "bronze", "text": "Hold Queensholt when the war ends.", "all": [["land", "queensholt"]]},
+			{"medal": "silver", "text": "Never lose Southhaven, where the court has fled.", "all": [["kept", "southhaven"]]},
+			{"medal": "gold", "text": "Win the war as well.", "all": [["win"]]},
+		],
+	},
+	{
+		"id": "long_retreat", "name": "The Long Retreat", "place": "The Wide World",
+		"map": "res://maps/world30.json", "rivals": ["varek", "hask"], "length": "standard", "rules": "standard",
+		"needs": "start", "icon": "hourglass",
+		## half the world thinly held, the Grand Marshal and the Commodore sworn to take it, and six rounds to the end of
+		## the campaign season: a medal for what is kept, not for the war
+		"scenario": {
+			"hold": {
+				"you": {"millbrook": [1, 0], "kingsreach": [2, 1], "stonebridge": [1, 0], "highcourt": [3, 1], "redfield": [2, 1], "ambergate": [1, 0],
+					"hollowmere": [1, 0], "fenwick": [2, 1], "briarhold": [1, 0], "oakhaven": [1, 0],
+					"mirage": [1, 0], "kelwell": [1, 0], "scorchpass": [2, 1], "glasswaste": [1, 0], "sunspire": [2, 1]},
+				"varek": {"frosthelm": [3, 1], "skaldmoor": [3, 1], "wolfsgate": [6, 1], "icewater": [3, 2], "greyharbor": [2, 1],
+					"cinderplain": [3, 1], "khartor": [2, 1], "emberwatch": [2, 1], "saltmarsh": [5, 1], "farwatch": [3, 1], "dustmere": [4, 1]},
+				"hask": {"coralreach": [4, 1], "pearlbay": [3, 1], "tidewatch": [4, 1], "lanternfall": [3, 2]},
+			},
+			"capitals": {"you": "highcourt", "varek": "icewater", "hask": "lanternfall"},
+			"pact": [["varek", "hask"]],
+			"rounds": 6,
+		},
+		"brief": "The army is spread across half the world, and the Grand Marshal is coming for all of it. We cannot hold everything, Commander: choose what matters, and keep it until the season ends.",
+		"task": "Give ground, and keep what matters.",
+		"terms": [
+			{"medal": "bronze", "text": "Still hold Highcourt when the war ends.", "all": [["land", "highcourt"]]},
+			{"medal": "silver", "text": "Keep a whole region to the end.", "all": [["regions", 1]]},
+			{"medal": "gold", "text": "And keep ten lands or more.", "all": [["lands", 10]]},
+		],
+	},
+]
+const NUMERALS := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"]
+
+
 # ================================================================ the ladder
 
 static func posting(id: String) -> Dictionary:
 	for p in POSTINGS:
 		if str(p["id"]) == id:
 			return p
+	for p in LEG2:
+		if str(p["id"]) == id:
+			return p
 	return {}
 
 
+static func leg_of(id: String) -> int:
+	## 1: the Road's ten; 2: the Far Postings; 0: no such posting
+	for p in POSTINGS:
+		if str(p["id"]) == id:
+			return 1
+	for p in leg2():
+		if str(p["id"]) == id:
+			return 2
+	return 0
+
+
+static func leg2() -> Array:
+	## the Far Postings this build has (a posting whose map or rule is missing isn't on the leg)
+	return LEG2.filter(func(p): return present(p))
+
+
+static func present(p: Dictionary) -> bool:
+	## the posting's ground is in this build: its map, and its rule when it asks one (the table's `needs_rule`)
+	if not FileAccess.file_exists(map_of(p)):
+		return false
+	var rule: String = str(p.get("needs_rule", ""))
+	return rule == "" or Rules.values_of("standard").has(rule) or _rule_known(rule)
+
+
+static func _rule_known(id: String) -> bool:
+	for r in Rules.RULES:
+		if str((r as Dictionary).get("id", "")) == id:
+			return true
+	return false
+
+
+static func postings_of(leg: int) -> Array:
+	return POSTINGS if leg == 1 else leg2()
+
+
 static func index_of(id: String) -> int:
+	## where the posting stands on its own leg (0 is its first)
 	for i in POSTINGS.size():
 		if str(POSTINGS[i]["id"]) == id:
+			return i
+	var far: Array = leg2()
+	for i in far.size():
+		if str(far[i]["id"]) == id:
 			return i
 	return -1
 
 
+static func number_of(id: String) -> String:
+	## the posting's number: I to X on the Road, XI on along the Far Postings
+	return numeral(index_of(id) + (POSTINGS.size() if leg_of(id) == 2 else 0))
+
+
 static func numeral(i: int) -> String:
-	## the posting's number on the Road, I to X
-	return ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][clampi(i, 0, 9)]
+	## a posting's number, I to XV
+	return NUMERALS[clampi(i, 0, NUMERALS.size() - 1)]
 
 
 static func map_of(p: Dictionary) -> String:
@@ -344,7 +499,16 @@ static func scenario_of(p: Dictionary, seats: Array) -> Dictionary:
 		for side in sc["pact"]:
 			pacts.append((side as Array).map(func(who): return str(seat_of.get(str(who), str(who)))))
 		out["pact"] = pacts
-	for k in ["rounds", "orders", "script"]:
+	if sc.has("script"):
+		## v2.8: a staged round's sheets written by who stages them ("hask"), as the holdings are
+		var script := {}
+		for rd in (sc["script"] as Dictionary).keys():
+			var sheets := {}
+			for who in (sc["script"][rd] as Dictionary).keys():
+				sheets[str(seat_of.get(who, who))] = (sc["script"][rd][who] as Dictionary).duplicate(true)
+			script[str(rd)] = sheets
+		out["script"] = script
+	for k in ["rounds", "orders"]:
 		if sc.has(k):
 			out[k] = (sc[k] as Variant)
 	return out
@@ -396,22 +560,29 @@ static func _write(data: Dictionary) -> int:
 	return 1 if DirAccess.rename_absolute(ProjectSettings.globalize_path(part), ProjectSettings.globalize_path(PATH)) == OK else -1
 
 
-static func _progress_in(data: Dictionary) -> Dictionary:
+static func _progress_in(data: Dictionary, list: Array = POSTINGS) -> Dictionary:
 	var kept: Variant = data.get("postings", {})
 	var out := {}
-	for p in POSTINGS:
+	for p in list:
 		var id: String = str(p["id"])
 		var e: Dictionary = (kept as Dictionary).get(id, {}) if typeof(kept) == TYPE_DICTIONARY and typeof((kept as Dictionary).get(id)) == TYPE_DICTIONARY else {}
 		var medal: String = str(e.get("medal", ""))
-		out[id] = {"medal": medal if RANK.has(medal) else "", "rounds": int(e.get("rounds", 0)), "tries": int(e.get("tries", 0)), "wins": int(e.get("wins", 0))}
+		out[id] = {"medal": medal if RANK.has(medal) else "", "rounds": int(e.get("rounds", 0)), "tries": int(e.get("tries", 0)), "wins": int(e.get("wins", 0)),
+			"tutorial": medal != "" and bool(e.get("tutorial", false))}
 	return out
 
 
 static func progress() -> Dictionary:
-	## {posting id: {"medal": "" | "bronze" | "silver" | "gold", "rounds": n, "tries": n, "wins": n}}, every
-	## posting present. `rounds` is the fewest rounds the medal held was earned in (0: none yet); `tries` the
-	## wars fought there, `wins` the wars won (a medal can come without a win: Highford, the Crown)
+	## {posting id: {"medal": "" | "bronze" | "silver" | "gold", "rounds": n, "tries": n, "wins": n, "tutorial": bool}},
+	## every posting present. `rounds` is the fewest rounds the medal held was earned in (0: none yet); `tries` the
+	## wars fought there, `wins` the wars won (a medal can come without a win: Highford, the Crown); `tutorial`: the
+	## medal held was earned in the tutorial (First Command's, v2.8)
 	return _progress_in(_read())
+
+
+static func leg2_progress() -> Dictionary:
+	## the Far Postings' progress, as progress() is the Road's (the same shape, keyed by their ids)
+	return _progress_in(_read(), leg2())
 
 
 static func won(prog: Dictionary, id: String) -> bool:
@@ -420,9 +591,33 @@ static func won(prog: Dictionary, id: String) -> bool:
 
 static func open_ids(prog: Dictionary) -> Array:
 	## the postings whose seals are broken: every one won, and the first two not yet won
+	return _open_in(POSTINGS, prog)
+
+
+static func leg2_open(prog: Dictionary) -> bool:
+	## the Far Postings stand open once LEG2_OPENS of the Road's postings are won (prog: the Road's progress)
+	return int(medals(prog)["won"]) >= LEG2_OPENS and not leg2().is_empty()
+
+
+static func leg2_open_ids(prog: Dictionary, prog2: Dictionary) -> Array:
+	## the Far Postings whose seals are broken (none until the leg itself is open)
+	return _open_in(leg2(), prog2) if leg2_open(prog) else []
+
+
+static func leg2_next(prog: Dictionary, prog2: Dictionary, after: String = "") -> String:
+	return _next_in(leg2(), leg2_open_ids(prog, prog2), prog2, after)
+
+
+static func leg2_done(prog2: Dictionary) -> bool:
+	## every one of the Far Postings won
+	var far: Array = leg2()
+	return not far.is_empty() and int(medals_in(far, prog2)["won"]) == far.size()
+
+
+static func _open_in(list: Array, prog: Dictionary) -> Array:
 	var out: Array = []
 	var ahead := 0
-	for p in POSTINGS:
+	for p in list:
 		var id: String = str(p["id"])
 		if won(prog, id):
 			out.append(id)
@@ -439,11 +634,17 @@ static func is_open(prog: Dictionary, id: String) -> bool:
 static func next_id(prog: Dictionary, after: String = "") -> String:
 	## the posting that invites a click: the first open one not yet won after `after` (the one just
 	## fought), else the first of them all; "" when every posting is won
-	var open: Array = open_ids(prog)
-	var from: int = index_of(after)
+	return _next_in(POSTINGS, open_ids(prog), prog, after)
+
+
+static func _next_in(list: Array, open: Array, prog: Dictionary, after: String) -> String:
+	var from := -1
+	for i in list.size():
+		if str(list[i]["id"]) == after:
+			from = i
 	var first := ""
-	for i in POSTINGS.size():
-		var id: String = str(POSTINGS[i]["id"])
+	for i in list.size():
+		var id: String = str(list[i]["id"])
 		if not open.has(id) or won(prog, id):
 			continue
 		if i > from:
@@ -455,8 +656,12 @@ static func next_id(prog: Dictionary, after: String = "") -> String:
 
 static func medals(prog: Dictionary) -> Dictionary:
 	## {"won": postings won, "bronze": n, "silver": n, "gold": n} (each posting counts once, at its best)
+	return medals_in(POSTINGS, prog)
+
+
+static func medals_in(list: Array, prog: Dictionary) -> Dictionary:
 	var out := {"won": 0, "bronze": 0, "silver": 0, "gold": 0}
-	for p in POSTINGS:
+	for p in list:
 		var m: String = str((prog.get(str(p["id"]), {}) as Dictionary).get("medal", ""))
 		if m != "":
 			out["won"] += 1
@@ -471,13 +676,26 @@ static func baton(prog: Dictionary) -> bool:
 
 # ================================================================ the medal
 
+static func posting_of(config: Dictionary) -> String:
+	## the posting a war counts as on the Road: the one it was started as, or First Command for the tutorial
+	## (fought on its map against its rival, v2.8); "" for any other war
+	var t: Variant = config.get("tour")
+	if typeof(t) == TYPE_DICTIONARY:
+		return str((t as Dictionary).get("posting", ""))
+	if tutorial(config):
+		return TUTORIAL_POSTING
+	return ""
+
+
+static func tutorial(config: Dictionary) -> bool:
+	## the tutorial's war, on First Command's ground (a tutorial saved before v2.7 was dealt at random on it too)
+	return bool(config.get("tutorial", false)) and typeof(config.get("tour")) != TYPE_DICTIONARY 		and str(config.get("map", "")) == map_of(posting(TUTORIAL_POSTING))
+
+
 static func judge(session: Node) -> Dictionary:
 	## what a war that has ended earned on its posting: {"posting", "medal", "rounds", "met": {medal: bool}}.
 	## Empty when the war wasn't a posting
-	var t: Variant = session.config.get("tour", {})
-	if typeof(t) != TYPE_DICTIONARY:
-		return {}
-	var p: Dictionary = posting(str((t as Dictionary).get("posting", "")))
+	var p: Dictionary = posting(posting_of(session.config))
 	if p.is_empty():
 		return {}
 	var medal := ""
@@ -568,6 +786,22 @@ static func _holds(c: Array, s: Node) -> bool:
 					if typeof(f) == TYPE_DICTIONARY and str(f.get("kind", "")) == "out" and str(f.get("by", "")) == YOU and str(f.get("from", "")) not in ["", YOU]:
 						ours[str(f["from"])] = true
 			return ours.size() >= int(c[1])
+		"patient": ## v2.8: no land taken from a rival commander before round n (the story's "took", "walkin" and "capital"
+			## facts by us; a neutral land is fair game). A war without the story can't say, so it holds
+			for snap in s.history:
+				if int((snap as Dictionary).get("round", 0)) >= int(c[1]):
+					continue
+				if _struck(snap, YOU, ""):
+					return false
+			return true
+		"spared": ## v2.8: never a land taken from this commander (by AI id), the whole war through
+			var them: String = _seat_of(s, str(c[1]))
+			if them == "":
+				return true
+			for snap in s.history:
+				if _struck(snap, YOU, them):
+					return false
+			return true
 		"how": ## won this way: "capitals" (by the crowns), "orders" (by the sealed orders), "domination", "conquest", "points" (the seam's outcome)
 			if str(s.winner) != YOU or not s.has_method("outcome"):
 				return false
@@ -576,6 +810,22 @@ static func _holds(c: Array, s: Node) -> bool:
 			## build before Secret orders), and an order is done when done == of with of > 0
 			return _order_done(s.call("orders_of", YOU) if s.has_method("orders_of") else {})
 	push_warning("tour: no such condition '%s'" % str(c[0]))
+	return false
+
+
+static func _struck(snap: Variant, by: String, from: String) -> bool:
+	## whether `by` took a land this round (snap: a history entry) from `from`, or from any rival commander when ""
+	var story: Variant = (snap as Dictionary).get("story") if typeof(snap) == TYPE_DICTIONARY else null
+	if typeof(story) != TYPE_ARRAY:
+		return false
+	for f in story:
+		if typeof(f) != TYPE_DICTIONARY or not (str(f.get("kind", "")) in ["took", "walkin", "capital"]) or str(f.get("by", "")) != by:
+			continue
+		var whose: String = str(f.get("from", ""))
+		if from != "" and whose == from:
+			return true
+		if from == "" and whose != by and whose != "" and whose != "neutral" and not whose.begins_with("__"):
+			return true
 	return false
 
 
@@ -612,21 +862,29 @@ static func war_ended(session: Node) -> Dictionary:
 	##    "best" (held now), "won" (the war itself: a medal can be earned in a war lost, holding a pass),
 	##    "rounds", "opened": [ids whose seals this broke], "baton" (the Road
 	##    finished by this war), "terms": [{"medal", "text", "met"}], "counted" (written to the Road),
-	##    "unsaved" (only when the write was tried and failed: the ending can say the medal wasn't kept)}
-	## Empty when the war wasn't a posting. Asked again for the same war, it answers the same and
+	##    "unsaved" (only when the write was tried and failed: the ending can say the medal wasn't kept),
+	##    "tutorial" (only when the war was the tutorial, won: First Command's, v2.8)}
+	## Empty when the war wasn't a posting, or was the tutorial lost. Asked again for the same war, it answers the same and
 	## counts nothing twice.
 	var j: Dictionary = judge(session)
 	if j.is_empty():
 		return {}
+	## v2.8: the tutorial counts as First Command when it's won. A tutorial lost moves nothing on the Road (it isn't
+	## a try at the posting: the player chose to learn, not to take it)
+	var from_tutorial: bool = tutorial(session.config)
+	if from_tutorial and str(j["medal"]) == "":
+		return {}
 	var id: String = str(j["posting"])
 	var p: Dictionary = posting(id)
+	var leg: int = maxi(1, leg_of(id))
 	var data: Dictionary = _read()
 	var last: Variant = data.get("last", {})
 	var war: String = str(session.war_id)
 	if war != "" and typeof(last) == TYPE_DICTIONARY and str((last as Dictionary).get("war", "")) == war and typeof((last as Dictionary).get("result")) == TYPE_DICTIONARY:
 		return _result((last as Dictionary)["result"])
-	var before: Dictionary = _progress_in(data)
-	var open_before: Array = open_ids(before)
+	var road_before: Dictionary = _progress_in(data)
+	var before: Dictionary = _progress_in(data, postings_of(leg))
+	var open_before: Array = open_ids(before) if leg == 1 else leg2_open_ids(road_before, before)
 	var was: String = str(before[id]["medal"])
 	var medal: String = str(j["medal"])
 	var rounds: int = int(j["rounds"])
@@ -639,22 +897,39 @@ static func war_ended(session: Node) -> Dictionary:
 		if int(RANK[medal]) > int(RANK[was]):
 			entry["medal"] = medal
 			entry["rounds"] = rounds
-		elif medal == was and (int(entry["rounds"]) == 0 or rounds < int(entry["rounds"])):
+			if from_tutorial:
+				entry["tutorial"] = true
+			else:
+				entry.erase("tutorial")
+		elif medal == was and not from_tutorial and (int(entry["rounds"]) == 0 or rounds < int(entry["rounds"]) or bool(entry.get("tutorial", false))):
+			## (the tutorial only ever raises the medal: its five staged rounds never stand for the posting's own war,
+			## and the posting's own war at the medal the tutorial gave becomes the record)
 			entry["rounds"] = rounds
+			entry.erase("tutorial")
 	var kept: Dictionary = data.get("postings", {}) if typeof(data.get("postings")) == TYPE_DICTIONARY else {}
 	kept[id] = entry
 	data["postings"] = kept
-	var after: Dictionary = _progress_in(data)
+	var after: Dictionary = _progress_in(data, postings_of(leg))
+	var road_after: Dictionary = _progress_in(data)
 	var opened: Array = []
-	for o in open_ids(after):
+	for o in (open_ids(after) if leg == 1 else leg2_open_ids(road_after, after)):
 		if not open_before.has(o):
 			opened.append(o)
 	var terms: Array = []
 	for term in p["terms"]:
 		terms.append({"medal": str(term["medal"]), "text": str(term["text"]), "met": bool((j["met"] as Dictionary).get(str(term["medal"]), false))})
-	var result := {"posting": id, "name": str(p["name"]), "medal": medal, "was": was, "next": next_id(after, id),
+	var result := {"posting": id, "name": str(p["name"]), "medal": medal, "was": was,
+		"next": next_id(after, id) if leg == 1 else leg2_next(road_after, after, id),
 		"best": str(entry["medal"]), "won": won_war, "rounds": rounds, "opened": opened,
-		"baton": baton(after) and not baton(before), "terms": terms}
+		"baton": leg == 1 and baton(after) and not baton(before), "terms": terms}
+	if leg == 2:
+		result["leg"] = 2 ## (the Road shows its second sheet)
+		if leg2_done(after) and not leg2_done(before):
+			result["leg2_done"] = true
+	elif leg2_open(road_after) and not leg2_open(road_before):
+		result["leg2_opened"] = true ## (the Far Postings' seals break with this war)
+	if from_tutorial:
+		result["tutorial"] = true ## (the ending offers the Road; the Road says where the medal was won)
 	data["last"] = {"war": war, "result": result}
 	data["fresh"] = result ## what the Road hasn't shown yet: the medal set in its place, the seal broken
 	## RV-009 F2: the ending is told whether the medal was kept. "counted": written to the Road; "unsaved": the
@@ -666,6 +941,56 @@ static func war_ended(session: Node) -> Dictionary:
 		out["unsaved"] = true
 		push_warning("tour: the Road couldn't be written to %s; this war's result isn't kept" % PATH)
 	return out
+
+
+static func credit_tutorial() -> Dictionary:
+	## v2.8: a tutorial won before the Road counted it is First Command's, the first time the Road opens after. The
+	## career's log (game/core/career.gd, the last 80 wars) says a war was the tutorial, on First Command's map, and
+	## won; it doesn't say what was done in it, so the credit is bronze and silver and gold are left to earn. Looked
+	## for once. Returns the result it set for the Road to show (as `fresh`), or {} when there was nothing to credit.
+	## Only a player's own Road: a test, probe or trial writes none, and so credits none
+	if not writes():
+		return {}
+	var data: Dictionary = _read()
+	if data.has("tutorial_credit"):
+		return {}
+	var ground: String = map_of(posting(TUTORIAL_POSTING)).get_file().get_basename()
+	var won_one: Dictionary = {}
+	var wars: Variant = Career.read().get("log", [])
+	if typeof(wars) == TYPE_ARRAY:
+		for e in wars:
+			if typeof(e) == TYPE_DICTIONARY and bool(e.get("tutorial", false)) and bool(e.get("won", false)) and str(e.get("map", "")) == ground:
+				if won_one.is_empty() or int(e.get("rounds", 0)) < int(won_one.get("rounds", 0)):
+					won_one = e
+	var before: Dictionary = _progress_in(data)
+	data["tutorial_credit"] = str(won_one.get("id", "")) ## (looked: never again)
+	if won_one.is_empty() or won(before, TUTORIAL_POSTING):
+		_write(data)
+		return {}
+	var id := TUTORIAL_POSTING
+	var p: Dictionary = posting(id)
+	var entry: Dictionary = (before[id] as Dictionary).duplicate()
+	entry["medal"] = "bronze"
+	entry["rounds"] = maxi(1, int(won_one.get("rounds", 0)))
+	entry["tries"] = int(entry["tries"]) + 1
+	entry["wins"] = int(entry["wins"]) + 1
+	entry["tutorial"] = true
+	var kept: Dictionary = data.get("postings", {}) if typeof(data.get("postings")) == TYPE_DICTIONARY else {}
+	kept[id] = entry
+	data["postings"] = kept
+	var after: Dictionary = _progress_in(data)
+	var opened: Array = []
+	for o in open_ids(after):
+		if not open_ids(before).has(o):
+			opened.append(o)
+	var terms: Array = []
+	for term in p["terms"]:
+		terms.append({"medal": str(term["medal"]), "text": str(term["text"]), "met": str(term["medal"]) == "bronze"})
+	var result := {"posting": id, "name": str(p["name"]), "medal": "bronze", "was": "", "next": next_id(after, id), "best": "bronze",
+		"won": true, "rounds": int(entry["rounds"]), "opened": opened, "baton": baton(after), "terms": terms, "tutorial": true, "credited": true}
+	if typeof(data.get("fresh")) != TYPE_DICTIONARY or (data["fresh"] as Dictionary).is_empty():
+		data["fresh"] = result ## (the Road shows it as it would a war's, unless a war's result is still waiting there)
+	return result if _write(data) == 1 else {}
 
 
 static func fresh() -> Dictionary:
@@ -704,4 +1029,4 @@ static func brief(config: Dictionary) -> Dictionary:
 	var terms: Array = []
 	for term in p["terms"]:
 		terms.append({"medal": str(term["medal"]), "text": str(term["text"])})
-	return {"posting": str(p["id"]), "number": numeral(index_of(str(p["id"]))), "name": str(p["name"]), "place": place_of(p), "task": str(p["task"]), "brief": str(p["brief"]), "terms": terms}
+	return {"posting": str(p["id"]), "number": number_of(str(p["id"])), "name": str(p["name"]), "place": place_of(p), "task": str(p["task"]), "brief": str(p["brief"]), "terms": terms}

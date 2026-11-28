@@ -4,6 +4,8 @@
 ## Coming back from a posting's war it shows what the war earned: the medal struck into its place,
 ## the seal broken on the posting that opens, and the next one inviting.
 ## Reached from the title (`main.show_tour()`, the shell's door); it leaves by `main.show_title()`.
+## v2.8: a second sheet, the Far Postings (the Road's second leg, game/tour/tour.gd LEG2), behind a tab beside Back:
+## under seal until five of the Road are won, then two at a time; a war fought there comes back to that sheet.
 extends Control
 
 const Style := preload("res://game/core/style.gd")
@@ -22,7 +24,10 @@ var main: Control
 var road: Control
 var take_button: Button
 var selected := ""
-var prog := {}
+var leg := 1 ## the sheet shown: 1 the Road, 2 the Far Postings
+var prog := {} ## the shown leg's progress
+var road_prog := {} ## the Road's own (the Far Postings' seals hang on it)
+var leg_button: Button ## the tab to the other sheet
 var result := {} ## the war just come back from, shown once
 var news: Label ## the line under the title: what the last war earned, or what waits
 var dispatch: VBoxContainer ## the chosen posting's page (the probe reads it)
@@ -34,10 +39,14 @@ var _spoken := {} ## briefings already heard on this visit
 
 
 func _ready() -> void:
-	prog = Tour.progress()
+	Tour.credit_tutorial() ## v2.8: a tutorial won before the Road counted it, credited the once (and shown as a war's result is)
+	road_prog = Tour.progress()
 	result = Tour.fresh()
 	if not result.is_empty() and Tour.posting(str(result.get("posting", ""))).is_empty():
 		result = {}
+	if not result.is_empty() and Tour.leg_of(str(result.get("posting", ""))) == 2:
+		leg = 2 ## (back from a war on the Far Postings: their sheet)
+	prog = road_prog if leg == 1 else Tour.leg2_progress()
 	var bg := TextureRect.new()
 	bg.texture = Style.tex("res://assets/tex/wood.webp")
 	bg.stretch_mode = TextureRect.STRETCH_TILE
@@ -73,6 +82,10 @@ func _ready() -> void:
 	news = Style.label("", 19, Style.PARCH, "italic")
 	news.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	titles.add_child(news)
+	if not Tour.leg2().is_empty():
+		leg_button = Style.button("", func(): show_leg(2 if leg == 1 else 1), 0)
+		leg_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head.add_child(leg_button)
 	var back := Style.button("Back", func(): main.show_title(), 140)
 	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(back)
@@ -81,13 +94,8 @@ func _ready() -> void:
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cols.add_theme_constant_override("separation", 22)
 	v.add_child(cols)
-	road = Road.new()
-	road.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	road.size_flags_stretch_ratio = 1.62
-	cols.add_child(road)
-	road.picked.connect(func(id):
-		_touched = true
-		choose(id, true))
+	_sheet = cols
+	_new_road()
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", Style.panel_box(16))
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -97,16 +105,78 @@ func _ready() -> void:
 	dispatch.add_theme_constant_override("separation", 8)
 	panel.add_child(dispatch)
 
+	cols.move_child(panel, -1)
 	_fill_tally()
+	_leg_words()
 	if result.is_empty():
-		var next: String = Tour.next_id(prog)
-		road.show_progress(prog, "", next)
-		choose(next if next != "" else str(Tour.POSTINGS[-1]["id"]))
-		news.text = _standing_line()
+		_rest()
 	else:
 		_ceremony()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.45)
+
+
+var _sheet: HBoxContainer
+
+
+func _new_road() -> void:
+	## the sheet for the leg shown, in its place left of the dispatch
+	if road != null:
+		road.queue_free()
+	road = Road.new()
+	road.leg = leg
+	road.road_prog = road_prog
+	road.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	road.size_flags_stretch_ratio = 1.62
+	_sheet.add_child(road)
+	_sheet.move_child(road, 0)
+	road.picked.connect(func(id):
+		_touched = true
+		choose(id, true))
+
+
+func _rest() -> void:
+	## the sheet at rest: the next posting inviting, its page open
+	var next: String = _next()
+	road.show_progress(prog, "", next, road_prog)
+	var list: Array = Tour.postings_of(leg)
+	choose(next if next != "" else (str(list[0]["id"]) if leg == 2 and not Tour.leg2_open(road_prog) else str(list[-1]["id"])))
+	news.text = _standing_line()
+
+
+func show_leg(n: int) -> void:
+	## v2.8: turn to the other sheet (the Road, or the Far Postings)
+	if n == leg or (n == 2 and Tour.leg2().is_empty()):
+		return
+	leg = n
+	prog = road_prog if leg == 1 else Tour.leg2_progress()
+	_new_road()
+	_fill_tally()
+	_leg_words()
+	_rest()
+
+
+func _leg_words() -> void:
+	if leg_button == null:
+		return
+	if leg == 1:
+		leg_button.text = Tour.LEG2_NAME + "  ›"
+		leg_button.tooltip_text = "The Road's second leg: %s" % ("open" if Tour.leg2_open(road_prog) else "under seal until %d postings of the Road are won" % Tour.LEG2_OPENS)
+	else:
+		leg_button.text = "‹  The Road"
+		leg_button.tooltip_text = "The ten postings to the marshal's baton"
+
+
+func _open_ids() -> Array:
+	return Tour.open_ids(prog) if leg == 1 else Tour.leg2_open_ids(road_prog, prog)
+
+
+func _is_open(id: String) -> bool:
+	return _open_ids().has(id)
+
+
+func _next(after: String = "") -> String:
+	return Tour.next_id(prog, after) if leg == 1 else Tour.leg2_next(road_prog, prog, after)
 
 
 # ------------------------------------------------------------------ coming back from a war
@@ -126,7 +196,7 @@ func _ceremony() -> void:
 		before[id]["rounds"] = 0
 	prog = before ## (the page and the tally as they stood, until the medal is struck)
 	_fill_tally()
-	road.show_progress(before, id, "")
+	road.show_progress(before, id, "", road_prog)
 	choose(id)
 	news.text = _result_line()
 	Tour.seen()
@@ -135,7 +205,7 @@ func _ceremony() -> void:
 	tw.tween_callback(func():
 		prog = after
 		var next: String = str(result.get("next", ""))
-		road.show_progress(prog, selected, next)
+		road.show_progress(prog, selected, next, road_prog)
 		if raised:
 			road.strike(id, was)
 			Audio.sfx("fortune_gained", -4.0)
@@ -167,6 +237,12 @@ func _result_line() -> String:
 	var best: String = str(result.get("best", was))
 	if medal == "":
 		out = "No medal on %s this time. It stays open: fight it again when you are ready." % name_text
+	elif bool(result.get("credited", false)):
+		## v2.8: a tutorial won before the Road counted it
+		out = "%s: Bronze, for the tutorial you won on its ground. Silver and gold are still there to earn." % name_text
+	elif bool(result.get("tutorial", false)) and int(Tour.RANK[medal]) > int(Tour.RANK.get(was, 0)):
+		## v2.8: the tutorial is First Command's ground and rival, so its win is the posting's
+		out = "%s: %s, won in the tutorial. The Road goes on from there." % [name_text, str(Tour.MEDAL_NAMES[medal])]
 	elif int(Tour.RANK[medal]) > int(Tour.RANK.get(was, 0)):
 		out = "%s: %s, in %s." % [name_text, str(Tour.MEDAL_NAMES[medal]), Style.plural(int(result.get("rounds", 0)), "round")]
 	elif medal == best:
@@ -182,10 +258,23 @@ func _result_line() -> String:
 		out += " The seal is broken on %s." % " and ".join(opened)
 	if bool(result.get("baton", false)):
 		out += " Every posting is won. The baton is yours."
+	if bool(result.get("leg2_opened", false)):
+		out += " And the seals are broken on %s." % Tour.LEG2_NAME
+	if bool(result.get("leg2_done", false)):
+		out += " Every one of %s is won." % Tour.LEG2_NAME
 	return out
 
 
 func _standing_line() -> String:
+	if leg == 2:
+		var far: Array = Tour.leg2()
+		var won2: int = int(Tour.medals_in(far, prog)["won"])
+		if not Tour.leg2_open(road_prog):
+			return "%d more postings, farther afield. Their seals break once %d postings of the Road are won (%d so far)." % [far.size(), Tour.LEG2_OPENS, int(Tour.medals(road_prog)["won"])]
+		if Tour.leg2_done(prog):
+			return "Every one of %s is won. The medals can still be bettered." % Tour.LEG2_NAME
+		var nx: Dictionary = Tour.posting(_next())
+		return "%s of %s still to win. Next: %s, on %s." % [str(far.size() - won2), Tour.LEG2_NAME, str(nx.get("name", "")), Tour.place_of(nx)]
 	var m: Dictionary = Tour.medals(prog)
 	if Tour.baton(prog):
 		return "Every posting is won, and the baton is yours. The medals can still be bettered."
@@ -198,8 +287,9 @@ func _standing_line() -> String:
 func _fill_tally() -> void:
 	for c in _tally.get_children():
 		c.queue_free()
-	var m: Dictionary = Tour.medals(prog)
-	_tally.add_child(Style.label("%d of %d won" % [int(m["won"]), Tour.POSTINGS.size()], 19, Style.GOLD, "bold"))
+	var list: Array = Tour.postings_of(leg)
+	var m: Dictionary = Tour.medals_in(list, prog)
+	_tally.add_child(Style.label("%d of %d won" % [int(m["won"]), list.size()], 19, Style.GOLD, "bold"))
 	for kind in ["gold", "silver", "bronze"]:
 		if int(m[kind]) == 0:
 			continue
@@ -221,10 +311,9 @@ func choose(id: String, by_hand: bool = false) -> void:
 	road.select(id)
 	for c in dispatch.get_children():
 		c.queue_free()
-	var i: int = Tour.index_of(id)
-	var open: bool = Tour.is_open(prog, id)
+	var open: bool = _is_open(id)
 	var mine: Dictionary = prog.get(id, {})
-	dispatch.add_child(Style.label("POSTING %s   ·   %s" % [Tour.numeral(i), Tour.place_of(p).to_upper()], 15, Style.GOLD, "bold"))
+	dispatch.add_child(Style.label("POSTING %s   ·   %s" % [Tour.number_of(id), Tour.place_of(p).to_upper()], 15, Style.GOLD, "bold"))
 	var title := Style.label(str(p["name"]), 30, Style.CREAM, "display")
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dispatch.add_child(title)
@@ -330,7 +419,10 @@ func _page(p: Dictionary, mine: Dictionary) -> void:
 		first = false
 	var record := "Not yet fought."
 	var tries: int = int(mine.get("tries", 0))
-	if str(mine.get("medal", "")) != "":
+	if str(mine.get("medal", "")) != "" and bool(mine.get("tutorial", false)):
+		## v2.8: First Command's medal earned in the tutorial (its ground, its rival)
+		record = "Your best: %s, earned in the tutorial. Fight the posting itself for a better one." % str(Tour.MEDAL_NAMES[str(mine["medal"])]).to_lower() 			if str(mine["medal"]) != "gold" else "Gold, earned in the tutorial. Nothing more to win here."
+	elif str(mine.get("medal", "")) != "":
 		record = "Your best: %s, in %s. Fought %s." % [str(Tour.MEDAL_NAMES[str(mine["medal"])]).to_lower(), Style.plural(int(mine.get("rounds", 0)), "round"), "once" if tries == 1 else "%d times" % tries]
 	elif tries > 0:
 		record = "Fought %s. No medal yet." % ("once" if tries == 1 else "%d times" % tries)
@@ -414,7 +506,11 @@ func _sealed_page() -> void:
 	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	dispatch.add_child(seal)
-	var why := Style.label("These orders are under seal. Win one of the postings open to you, and the next seal on the Road breaks.", 18, Style.PARCH)
+	var words := "These orders are under seal. Win one of the postings open to you, and the next seal on the Road breaks."
+	if leg == 2:
+		words = "These orders are under seal. Win one of the far postings open to you, and the next seal breaks." if Tour.leg2_open(road_prog) \
+			else "These orders are under seal until %d postings of the Road are won (%d so far)." % [Tour.LEG2_OPENS, int(Tour.medals(road_prog)["won"])]
+	var why := Style.label(words, 18, Style.PARCH)
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dispatch.add_child(why)
@@ -463,7 +559,7 @@ func _speak(id: String) -> void:
 
 func take() -> void:
 	var p: Dictionary = Tour.posting(selected)
-	if p.is_empty() or not Tour.is_open(prog, selected) or not Tour.playable(p):
+	if p.is_empty() or not _is_open(selected) or not Tour.playable(p):
 		return
 	var last: Dictionary = Settings.get_value("last_setup", {})
 	var face := "player"
@@ -490,6 +586,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_LEFT, KEY_DOWN, KEY_RIGHT, KEY_UP:
 			accept_event()
 			var step: int = 1 if event.keycode in [KEY_RIGHT, KEY_UP] else -1
-			var i: int = clampi(Tour.index_of(selected) + step, 0, Tour.POSTINGS.size() - 1)
+			var list: Array = Tour.postings_of(leg)
+			var i: int = clampi(Tour.index_of(selected) + step, 0, list.size() - 1)
 			_touched = true
-			choose(str(Tour.POSTINGS[i]["id"]), true)
+			choose(str(list[i]["id"]), true)

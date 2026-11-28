@@ -210,6 +210,9 @@ func way_on() -> Array:
 	var main_node: Node = _main()
 	if bool(cfg.get("tutorial", false)):
 		## v2.7 (the review of Dad's first hour): after the tutorial, the real thing comes first
+		## v2.8 (the tour lane, Alex's ask): a tutorial won is First Command won on the Road, so the Road leads on
+		if not road.is_empty() and str(road.get("medal", "")) != "" and main_node != null and (main_node.has_method("show_tour") or ResourceLoader.exists(TOUR_SCREEN)):
+			out.append(["On to the Road", func(): _go_road(), "The Marshal's Road: First Command is yours, and the next postings are open"])
 		out.append(["Now a real war", func(): _go_setup(), "Choose a map and your rivals"])
 		out.append(["Play the tutorial again", func(): again_pressed.emit()])
 	elif not road.is_empty() or typeof(cfg.get("tour")) == TYPE_DICTIONARY:
@@ -622,8 +625,9 @@ func open_film(at: int = 0) -> Control:
 # ================================================================ what the war leaves behind
 
 func _road_result() -> Dictionary:
-	## contract 3b: a posting's medal, when the war was one and the Road's file is there
-	if typeof(session.config.get("tour")) != TYPE_DICTIONARY or not ResourceLoader.exists(TOUR):
+	## contract 3b: a posting's medal, when the war was one and the Road's file is there (v2.8: or the tutorial, which
+	## the Road counts as First Command when it's won; Tour answers {} for a tutorial lost)
+	if (typeof(session.config.get("tour")) != TYPE_DICTIONARY and not bool(session.config.get("tutorial", false))) or not ResourceLoader.exists(TOUR):
 		return {}
 	var t: Variant = load(TOUR)
 	if not (t is Script):
