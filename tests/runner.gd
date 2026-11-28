@@ -144,7 +144,7 @@ func _initialize() -> void:
 	_section("v2.8 rules: weather (storms, mud and snow)")
 	V28Test.new().run(Callable(self, "_ok"), self)
 	_section("v2.8 first hour: the feel of a battle")
-	V28fTest.new().run(Callable(self, "_ok"), self)
+	V28fTest.new().run(Callable(self, "_ok"))
 	_section("v2.8 map: The Globe")
 	V28mTest.new().run(Callable(self, "_ok"), self)
 	_section("v2.8 tour: the tutorial counts on the Road")
