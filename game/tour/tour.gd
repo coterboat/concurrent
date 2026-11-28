@@ -248,7 +248,7 @@ const LEG2 := [
 		"terms": [
 			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},
 			{"medal": "silver", "text": "Take no land of theirs before the fourth round.", "all": [["patient", 4]]},
-			{"medal": "gold", "text": "And win it before the last round: wait, then strike.", "all": [["early"]]},
+			{"medal": "gold", "text": "Win it before the last round.", "all": [["early"]]},
 		],
 	},
 	{
@@ -270,8 +270,8 @@ const LEG2 := [
 		## Queensholt (the south's crown) is the Grand Marshal's when the war opens, and the court has fled to Southhaven
 		"scenario": {
 			"hold": {
-				"you": {"southhaven": [4, 2], "boarfield": [3, 1], "highford": [3, 1], "briargate": [3, 1], "warmwater": [3, 1], "sunreach": [2, 1]},
-				"varek": {"queensholt": [5, 2], "olivespire": [3, 1], "blackford": [3, 1], "redgate": [2, 1], "ironford": [2, 1], "thornreach": [2, 1],
+				"you": {"southhaven": [5, 2], "boarfield": [4, 1], "highford": [5, 2], "briargate": [5, 1], "warmwater": [4, 1], "sunreach": [4, 1]},
+				"varek": {"queensholt": [4, 2], "olivespire": [2, 1], "blackford": [3, 1], "redgate": [2, 1], "ironford": [2, 1], "thornreach": [2, 1],
 					"lowmeadow": [2, 1], "coldwater": [1, 0], "elmspire": [1, 0], "kingsholt": [3, 1], "northhaven": [1, 0], "stagfield": [1, 0]},
 			},
 			"capitals": {"you": "southhaven", "varek": "kingsholt"},
@@ -309,7 +309,22 @@ const LEG2 := [
 		"terms": [
 			{"medal": "bronze", "text": "Still hold Highcourt when the war ends.", "all": [["land", "highcourt"]]},
 			{"medal": "silver", "text": "Keep a whole region to the end.", "all": [["regions", 1]]},
-			{"medal": "gold", "text": "And keep ten lands or more.", "all": [["lands", 10]]},
+			{"medal": "gold", "text": "Keep ten lands or more.", "all": [["lands", 10]]},
+		],
+	},
+	{
+		"id": "ocean_road", "name": "The Ocean Road", "place": "The Globe",
+		"map": "res://maps/globe47.json", "rivals": ["imre", "quill", "hask"], "length": "standard", "rules": "standard",
+		"table": {"weather": true}, "needs_rule": "weather", "icon": "port",
+		## the map lane's Globe (1812, the islands as doors, the Pacific wrapping) with the rules lane's weather on: a
+		## storm closes the crossings it touches. On the leg only when both are in the build (`present`); without them
+		## the Far Postings are the four above, whole
+		"brief": "The whole world, Commander, and every ocean a door: the islands carry our columns across when the storms allow. Hold the Sandwich Islands, and the Pacific is a road and not a wall.",
+		"task": "Win across the oceans, in any weather.",
+		"terms": [
+			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},
+			{"medal": "silver", "text": "End it holding lands in five of the seven regions.", "all": [["spread", 5]]},
+			{"medal": "gold", "text": "Hold the Sandwich Islands as well.", "all": [["land", "sandwich"]]},
 		],
 	},
 ]
@@ -794,6 +809,13 @@ static func _holds(c: Array, s: Node) -> bool:
 				if _struck(snap, YOU, ""):
 					return false
 			return true
+		"spread": ## v2.8: lands held in n regions or more at the end (one land is enough in each)
+			var where := {}
+			for t in MapLib.player_territory_ids(s.world, YOU):
+				var td: Variant = s.map.get_territory(str(t))
+				if td != null:
+					where[str(td.region)] = true
+			return where.size() >= int(c[1])
 		"spared": ## v2.8: never a land taken from this commander (by AI id), the whole war through
 			var them: String = _seat_of(s, str(c[1]))
 			if them == "":

@@ -5,6 +5,12 @@
 ## - the Road it leads to shows the medal struck into First Command's place, says it was won in the tutorial, and
 ##   has the next postings open, The Open Door inviting;
 ## - a tutorial won before tonight (in the career's log) is credited as bronze the first time the Road opens.
+## Slice 2 (the Far Postings, the Road's second leg):
+## - a tab beside Back turns to their sheet: numbered on from XI, every one under seal until five of the Road are won,
+##   and it says so; it turns back;
+## - five won: the first two open, the Quarrel inviting, its page and its sketch (three realms, three crowns) right,
+##   every far posting's page whole on four screens, the sheet's postings apart and big enough; Take begins the war;
+## - back from a war there: the Road opens on their sheet, the medal struck, the next seal broken.
 ## It keeps its own Road, career and save slot: never the player's.
 ##   SHOT_DIR=/dir ./scripts/shot.sh v28t
 extends RefCounted
@@ -49,6 +55,9 @@ func run(probe) -> void:
 	await _tutorial_won()
 	await _road_after()
 	await _credited()
+	await _far_sealed()
+	await _far_open()
+	await _far_back()
 	await _on(SCREENS[0])
 	_wipe()
 	Tour.PATH = Tour.DEFAULT_PATH
@@ -323,3 +332,186 @@ func _click(c: Control) -> void:
 		e.global_position = pos
 		vp.push_input(e)
 		await p.frames(1)
+
+
+# ------------------------------------------------------------------ slice 2: the Far Postings
+
+const ALL_SCREENS := [
+	[Vector2i(1440, 900), 1.0, "1440"],
+	[Vector2i(1440, 900), 1.15, "large"],
+	[Vector2i(1366, 705), 1.15, "laptop"], ## a 1366×768 screen maximized, at Large (its first launch's)
+	[Vector2i(1920, 985), 1.15, "1080p"],
+]
+const LEAST := 44.0
+
+
+func _road_file(postings: Dictionary, fresh: Dictionary = {}) -> void:
+	var data := {"version": 1, "postings": postings, "tutorial_credit": ""}
+	if not fresh.is_empty():
+		data["fresh"] = fresh
+	var f := FileAccess.open(ROAD, FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
+
+
+func _open_road() -> void:
+	road_screen = TourScreen.new()
+	road_screen.main = main
+	main._swap(road_screen)
+	await p.frames(30)
+
+
+func _won(n: int) -> Dictionary:
+	var out := {}
+	for i in n:
+		out[str(Tour.POSTINGS[i]["id"])] = {"medal": "bronze", "rounds": 7, "tries": 1, "wins": 1}
+	return out
+
+
+func _far_sealed() -> void:
+	_wipe()
+	_road_file(_won(4))
+	await _open_road()
+	var tab: Button = road_screen.leg_button
+	p.ok(tab != null and tab.is_visible_in_tree() and tab.text.contains("The Far Postings") and road_screen.road.stations.size() == 10,
+		"the Road's header has a tab to the Far Postings, the ten postings on the sheet ('%s')" % (tab.text if tab else "none"))
+	await _click(tab)
+	await p.frames(10)
+	var st: Dictionary = road_screen.road.stations
+	var far: Array = Tour.leg2()
+	var all_sealed := true
+	for id in st.keys():
+		all_sealed = all_sealed and st[id].sealed()
+	p.ok(road_screen.leg == 2 and st.size() == far.size() and all_sealed and st[str(far[0]["id"])].num == "XI" and road_screen.leg_button.text.contains("The Road"),
+		"its sheet holds the %d far postings, numbered on from XI, every one under seal" % st.size())
+	p.ok(road_screen.news.text.contains("once 5 postings of the Road are won (4 so far)") and road_screen.take_button.disabled and _says("until 5 postings of the Road are won"),
+		"with four of the Road won it says what breaks their seals, and nothing can be taken ('%s')" % road_screen.news.text)
+	await _snap("v28t_far_sealed_1440")
+	await _click(road_screen.leg_button)
+	await p.frames(10)
+	p.ok(road_screen.leg == 1 and road_screen.road.stations.size() == 10 and road_screen.road.stations.has("baton"), "and the tab turns back to the Road")
+
+
+func _far_open() -> void:
+	_wipe()
+	_road_file(_won(5))
+	await _open_road()
+	road_screen.show_leg(2)
+	await p.frames(10)
+	var st: Dictionary = road_screen.road.stations
+	p.ok(not st["quarrel"].sealed() and not st["treaty"].sealed() and st["crown_retaken"].sealed() and road_screen.selected == "quarrel" and st["quarrel"].inviting and not road_screen.take_button.disabled,
+		"five of the Road won: the first two far postings open, the Quarrel inviting, ready to take")
+	p.ok(_says("Commodore Hask") and _says("Admiral Imre") and _says("Capital War") and _says("the lands already held") and _says("take no land of theirs before the fourth round"),
+		"the Quarrel's page names who waits there, its way to win, its fixed start and what silver asks")
+	var ch: Control = road_screen.chart
+	p.ok(ch != null and ch.owner_at("firth") == "red" and ch.owner_at("lantern") == "blue" and ch.owner_at("lagoon") == "green" and ch.crowns.size() == 3,
+		"its sketch shows the three realms as the war opens, three crowns")
+	await _snap("v28t_far_quarrel_1440")
+	await _measure_far("the Far Postings open")
+	await _on(SCREENS[0])
+	await p.frames(4)
+	## every far posting's page holds on every screen (as if open)
+	var bad: Array = []
+	for sc in ALL_SCREENS:
+		await _on(sc)
+		var vp: Viewport = main.get_viewport()
+		for q in Tour.leg2():
+			var keep: Dictionary = road_screen.prog
+			var opened: Dictionary = keep.duplicate(true)
+			for other in Tour.leg2():
+				if str(other["id"]) != str(q["id"]):
+					opened[str(other["id"])]["medal"] = "bronze"
+			road_screen.prog = opened
+			road_screen.choose(str(q["id"]))
+			road_screen.prog = keep
+			await p.frames(3)
+			bad.append_array(_page_held(str(sc[2]), vp.get_visible_rect(), vp.get_final_transform().get_scale().y))
+			if str(q["id"]) == "long_retreat" and str(sc[2]) == "large":
+				await _snap("v28t_far_retreat_large")
+	p.ok(bad.is_empty(), "every far posting's page holds on every screen, its words in the dispatch and its button whole (%s)" % ("all right" if bad.is_empty() else "; ".join(bad.slice(0, 5))))
+	await _on(SCREENS[0])
+	road_screen.choose("quarrel")
+	await p.frames(4)
+	await _click(road_screen.take_button)
+	await p.frames(20)
+	var s2: Node = main.session
+	var cfg: Dictionary = s2.config if s2 != null else {}
+	p.ok(str((cfg.get("tour", {}) as Dictionary).get("posting", "")) == "quarrel" and str(cfg.get("victory", "")) == "capitals" and s2.seats.size() == 3 and str(s2.seats[1]["ai"]) == "hask"
+		and (cfg.get("scenario", {}) as Dictionary).has("script"),
+		"Take the posting begins the Quarrel: a Capital war, the Commodore and the Admiral across the table, their first round staged")
+
+
+func _far_back() -> void:
+	## back from a war on the Far Postings: the Road opens on their sheet, the medal struck, the next seal broken
+	_wipe()
+	var road := _won(5)
+	road["quarrel"] = {"medal": "silver", "rounds": 9, "tries": 1, "wins": 1}
+	_road_file(road, {"posting": "quarrel", "name": "The Quarrel", "medal": "silver", "was": "", "next": "treaty", "best": "silver", "won": true, "rounds": 9,
+		"opened": ["crown_retaken"], "baton": false, "terms": [], "leg": 2})
+	p.steady(true, 1.0 / 30.0)
+	await _open_road()
+	p.ok(road_screen.leg == 2 and road_screen.news.text.contains("The Quarrel: Silver") and road_screen.news.text.contains("The Crown Retaken"),
+		"back from the Quarrel the Road opens on the Far Postings, with the war's news ('%s')" % road_screen.news.text)
+	await p.secs(2.0)
+	var st: Dictionary = road_screen.road.stations
+	p.ok(st["quarrel"].medal == "silver" and not st["crown_retaken"].sealed(), "the silver struck into its place, the Crown Retaken's seal broken")
+	await p.secs(2.6)
+	p.steady(false)
+	p.ok(road_screen.selected == "treaty" and st["treaty"].inviting and int(Tour.medals(Tour.progress())["won"]) == 5, "the Treaty next, inviting; the Road's own count still five")
+	await _snap("v28t_far_after_war_1440")
+
+
+func _measure_far(step: String) -> void:
+	var bad: Array = []
+	var least: Array = []
+	for sc in ALL_SCREENS:
+		await _on(sc)
+		await p.frames(4)
+		var tag: String = sc[2]
+		var vp: Viewport = main.get_viewport()
+		var k: float = vp.get_final_transform().get_scale().y
+		var vis: Rect2 = vp.get_visible_rect()
+		var sheet: Rect2 = (road_screen.road as Control).get_global_rect()
+		if not vis.encloses(sheet):
+			bad.append("%s: the sheet runs off the screen" % tag)
+		var rects: Array = []
+		var low := INF
+		for id in road_screen.road.stations.keys():
+			var r: Rect2 = (road_screen.road.stations[id] as Control).get_global_rect()
+			low = minf(low, minf(r.size.x, r.size.y) * k)
+			if not sheet.grow(-8.0).encloses(r):
+				bad.append("%s: '%s' off the sheet" % [tag, id])
+			rects.append([id, r])
+		for i in rects.size():
+			for j in range(i + 1, rects.size()):
+				if (rects[i][1] as Rect2).intersects(rects[j][1] as Rect2):
+					bad.append("%s: '%s' over '%s'" % [tag, rects[i][0], rects[j][0]])
+		if low < LEAST:
+			bad.append("%s: a posting only %.0f px" % [tag, low])
+		least.append("%s %.0f" % [tag, low])
+		## the header: the title, the tab and Back on the screen, none over another
+		var tab: Rect2 = road_screen.leg_button.get_global_rect()
+		var back: Button = _button(road_screen, "Back")
+		if not vis.encloses(tab) or back == null or not vis.encloses(back.get_global_rect()) or tab.intersects(back.get_global_rect()) or tab.size.y * k < LEAST:
+			bad.append("%s: the tab or Back off the screen, on one another or small" % tag)
+		bad.append_array(_page_held(tag, vis, k))
+		await _snap("v28t_far_%s" % tag)
+	p.ok(bad.is_empty(), "%s: on every screen the far postings are on the sheet, apart, at least %.0f px (%s); the header's tab, Back and the dispatch whole (%s)" % [step, LEAST, ", ".join(least), "all right" if bad.is_empty() else "; ".join(bad.slice(0, 5))])
+
+
+func _page_held(tag: String, vis: Rect2, k: float) -> Array:
+	var bad: Array = []
+	var panel: Rect2 = (road_screen.dispatch.get_parent() as Control).get_global_rect()
+	if not vis.encloses(panel):
+		bad.append("%s: the dispatch runs off the screen on '%s'" % [tag, road_screen.selected])
+	for c in road_screen.dispatch.find_children("*", "Control", true, false):
+		var cc: Control = c
+		if cc.is_queued_for_deletion() or not cc.is_visible_in_tree() or not (cc is Label or cc is Button):
+			continue
+		if not panel.grow(1.0).encloses(cc.get_global_rect()):
+			bad.append("%s: '%s' runs out of the dispatch on '%s'" % [tag, str(cc.get("text")).left(24), road_screen.selected])
+	if road_screen.take_button.get_global_rect().size.y * k < LEAST:
+		bad.append("%s: the button only %.0f px" % [tag, road_screen.take_button.get_global_rect().size.y * k])
+	if not vis.encloses(road_screen.news.get_global_rect()):
+		bad.append("%s: the news runs off the screen" % tag)
+	return bad

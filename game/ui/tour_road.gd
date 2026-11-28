@@ -2,6 +2,8 @@
 ## winds up it to the marshal's baton. A posting not yet reached lies under a wax seal; one that is
 ## open shows its picture; one that is won wears its medal. The next one to fight is ringed in gold.
 ## (game/ui/tour_screen.gd puts the dispatch beside it.)
+## v2.8: the same sheet carries the Far Postings, the Road's second leg (leg = 2): their own shorter road, numbered on
+## from the Road (XI...), their seals broken once five of the Road are won, and at their end the far frontier.
 extends Control
 
 const Style := preload("res://game/core/style.gd")
@@ -19,6 +21,12 @@ const SPOTS := [Vector2(0.115, 0.755), Vector2(0.345, 0.81), Vector2(0.575, 0.75
 const BENDS := {3: Vector2(0.975, 0.67), 7: Vector2(0.045, 0.31)} ## the road's turns, after these postings
 const START := Vector2(-0.03, 0.70)
 const END := Vector2(0.855, 0.16) ## the baton
+## the Far Postings' road: one leg up the sheet, its end the spot after the last posting
+const SPOTS2 := [Vector2(0.14, 0.75), Vector2(0.39, 0.80), Vector2(0.64, 0.72), Vector2(0.84, 0.49), Vector2(0.62, 0.30), Vector2(0.36, 0.25)]
+
+var leg := 1 ## which leg the sheet shows (set before it enters the tree)
+var road_prog := {} ## the Road's own progress, when the sheet shows the Far Postings (their seals hang on it)
+var _open: Array = []
 
 var prog := {}
 var selected := ""
@@ -29,14 +37,20 @@ var _t := 0.0
 var _baton_t := -1.0 ## the baton being handed over, 0 to 1
 
 
+func postings() -> Array:
+	return Tour.postings_of(leg)
+
+
 func _ready() -> void:
 	clip_contents = true
-	for i in Tour.POSTINGS.size():
+	var list: Array = postings()
+	for i in list.size():
 		var st := Station.new()
 		st.road = self
 		st.index = i
-		st.p = Tour.POSTINGS[i]
+		st.p = list[i]
 		st.id = str(st.p["id"])
+		st.num = Tour.number_of(st.id)
 		stations[st.id] = st
 		add_child(st)
 	resized.connect(_place)
@@ -44,16 +58,21 @@ func _ready() -> void:
 	refresh()
 
 
-func show_progress(p_prog: Dictionary, p_selected: String, p_inviting: String) -> void:
+func show_progress(p_prog: Dictionary, p_selected: String, p_inviting: String, p_road: Dictionary = {}) -> void:
 	prog = p_prog
 	selected = p_selected
 	inviting = p_inviting
-	baton_won = Tour.baton(prog)
+	if not p_road.is_empty():
+		road_prog = p_road
+	baton_won = Tour.baton(prog) if leg == 1 else Tour.leg2_done(prog)
 	refresh()
 
 
 func refresh() -> void:
-	var open: Array = Tour.open_ids(prog) if not prog.is_empty() else []
+	var open: Array = []
+	if not prog.is_empty():
+		open = Tour.open_ids(prog) if leg == 1 else Tour.leg2_open_ids(road_prog, prog)
+	_open = open
 	for id in stations.keys():
 		var st: Station = stations[id]
 		st.open = open.has(id)
@@ -62,7 +81,7 @@ func refresh() -> void:
 		st.inviting = id == inviting
 		var p: Dictionary = st.p
 		st.tooltip_text = "%s %s: %s
-%s" % [Tour.numeral(st.index), str(p["name"]), str(p["task"]),
+%s" % [st.num, str(p["name"]), str(p["task"]),
 			("Under seal." if not st.open else ("%s won here." % str(Tour.MEDAL_NAMES[st.medal]) if st.medal != "" else "Not won yet."))]
 		st.wake()
 	queue_redraw()
@@ -108,7 +127,12 @@ func unit() -> float:
 
 
 func spot(i: int) -> Vector2:
-	return SPOTS[i] * size
+	return (SPOTS[i] if leg == 1 else SPOTS2[mini(i, SPOTS2.size() - 1)]) * size
+
+
+func _end() -> Vector2:
+	## where the road ends: the baton, or past the Far Postings' last
+	return END if leg == 1 else SPOTS2[mini(postings().size(), SPOTS2.size() - 1)]
 
 
 func _place() -> void:
@@ -146,12 +170,12 @@ func _road() -> Array:
 	## the road as a line of points, and where on it each posting stands: [points, [index per posting], end index]
 	var through: Array = [START * size]
 	var at: Array = []
-	for i in SPOTS.size():
+	for i in postings().size():
 		at.append(through.size())
 		through.append(spot(i))
-		if BENDS.has(i):
+		if leg == 1 and BENDS.has(i):
 			through.append((BENDS[i] as Vector2) * size)
-	through.append(END * size)
+	through.append(_end() * size)
 	var pts := PackedVector2Array()
 	var marks: Array = []
 	const STEPS := 14
@@ -212,15 +236,35 @@ func _draw() -> void:
 	var marks: Array = road[1]
 	draw_polyline(pts, Color(0.42, 0.27, 0.12, 0.2), 15.0 * u, true)
 	draw_polyline(pts, Color(0.95, 0.9, 0.78, 0.35), 9.0 * u, true)
-	var reach := 0 ## the furthest posting whose seal is broken
-	var open: Array = Tour.open_ids(prog) if not prog.is_empty() else []
-	for i in Tour.POSTINGS.size():
-		if open.has(str(Tour.POSTINGS[i]["id"])):
+	var reach := -1 ## the furthest posting whose seal is broken
+	var list: Array = postings()
+	for i in list.size():
+		if _open.has(str(list[i]["id"])):
 			reach = i
-	var upto: int = int(road[2]) if baton_won else int(marks[reach])
+	var upto: int = int(road[2]) if baton_won else (int(marks[reach]) if reach >= 0 and reach < marks.size() else 0)
 	_dashes(pts, 0, upto, 13.0 * u, 8.0 * u, Color(ROUTE, 0.85), 3.0 * u)
 	_dashes(pts, upto, int(road[2]), 3.0 * u, 9.0 * u, Color(INK, 0.38), 2.5 * u)
-	_baton(END * size, u)
+	if leg == 1:
+		_baton(END * size, u)
+	else:
+		_frontier(_end() * size, u)
+
+
+func _frontier(c: Vector2, u: float) -> void:
+	## the Far Postings' end: a gold star on the sheet, dim until every one of them is won
+	var lit: float = 1.0 if baton_won else 0.34
+	if baton_won:
+		for k in 12:
+			var a: float = TAU * float(k) / 12.0 + _t * 0.12
+			draw_line(c + Vector2(cos(a), sin(a)) * 30.0 * u, c + Vector2(cos(a), sin(a)) * (46.0 + 6.0 * sin(_t * 1.3 + float(k))) * u, Color(0.86, 0.62, 0.18, 0.5), 3.0 * u, true)
+	draw_colored_polygon(Style.shape_points("star", c + Vector2(2, 3) * u, 26.0 * u), Color(0, 0, 0, 0.25 * lit))
+	draw_colored_polygon(Style.shape_points("star", c, 26.0 * u), Color(0.9, 0.7, 0.26, lit))
+	draw_colored_polygon(Style.shape_points("star", c, 14.0 * u), Color(1.0, 0.9, 0.58, lit))
+	var f: Font = Style.font("italic")
+	var words := "The far frontier"
+	var fs: int = int(round(15.0 * u))
+	var w: float = f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string(f, c + Vector2(-w * 0.5, 50.0 * u), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(INK, 0.9 if baton_won else 0.55))
 
 
 func _baton(c: Vector2, u: float) -> void:
@@ -266,6 +310,7 @@ class Station extends Control:
 	var road: Control
 	var id := ""
 	var index := 0
+	var num := "" ## its number on the Road (I to X), or on along the Far Postings (XI...)
 	var p := {}
 	var u := 1.0
 	var open := false
@@ -374,7 +419,6 @@ class Station extends Control:
 		draw_circle(plate, 13.5 * u, Color(0.12, 0.09, 0.07, 0.92))
 		draw_arc(plate, 13.5 * u, 0.0, TAU, 28, Color(Style.GOLD, 0.9 if open else 0.5), 1.6 * u, true)
 		var nf: Font = Style.font("display")
-		var num: String = Tour.numeral(index)
 		var ns: int = int(round((13.0 if num.length() < 3 else 10.0) * u))
 		var nw: float = nf.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, ns).x
 		draw_string(nf, plate + Vector2(-nw * 0.5, ns * 0.36), num, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, Color(Style.GOLD.lightened(0.15), 1.0 if open else 0.6))

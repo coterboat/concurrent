@@ -528,6 +528,8 @@ func _facts(p: Dictionary) -> String:
 	bits.append(str(WAYS.get(str(p.get("victory", "")), "Standard rules")))
 	if sc.has("hold"):
 		bits.append("the lands already held")
+	if bool((p.get("table", {}) as Dictionary).get("weather", false)):
+		bits.append("weather") ## (v2.8: storms, mud and snow, the rules lane's)
 	if sc.has("pact"):
 		var sworn: int = (sc["pact"][0] as Array).size()
 		bits.append("the other %s sworn together" % ["", "one", "two", "three", "four", "five"][clampi(sworn, 0, 5)] if sworn > 2 else "the two sworn together")

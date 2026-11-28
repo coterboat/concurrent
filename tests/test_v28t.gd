@@ -234,7 +234,7 @@ func _credit(report: Callable) -> void:
 # ------------------------------------------------------------------ slice 2: the Far Postings
 
 const KINDS := ["win", "alive", "early", "by_round", "walkins", "unwalked", "land", "lands", "region", "regions",
-	"rival_regions", "capitals", "capital_safe", "kept", "out", "order", "how", "region_from", "patient", "spared"]
+	"rival_regions", "capitals", "capital_safe", "kept", "out", "order", "how", "region_from", "patient", "spared", "spread"]
 
 
 func _leg2_shape(report: Callable) -> void:
