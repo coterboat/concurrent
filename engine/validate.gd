@@ -136,6 +136,7 @@ static func _apply_placements_to(world: Types.World, map: Types.MapDef, sheet: T
 
 static func _validate_packets(world: Types.World, map: Types.MapDef, sheet: Types.Sheet, errors: PackedStringArray) -> void:
 	var outgoing := {} ## from_id -> total strength
+	var border := {} ## v2.8 (rules 25): "from|to" -> men ordered across that border, all packets together
 	var i := 0
 	for raw in sheet.packets:
 		var p: Types.Packet = raw
@@ -170,6 +171,15 @@ static func _validate_packets(world: Types.World, map: Types.MapDef, sheet: Type
 		if col > 0 and p.strength > col:
 			errors.append("%s only %s can storm %s at once" % [tag, col, p.to_id])
 			continue
+		## v2.8 (rules 25; the outside review, RV-012): the column is the border's, so two packets from one
+		## land into one pass (or one muddy land) count together. Before, each was checked alone, and a
+		## hand-made sheet could send two columns of six across one border (a melee of two fronts)
+		if col > 0 and map.rules >= 25:
+			var bk: String = p.from_id + "|" + p.to_id
+			border[bk] = int(border.get(bk, 0)) + p.strength
+			if int(border[bk]) > col:
+				errors.append("%s only %s can storm %s at once from %s, all orders together" % [tag, col, p.to_id, p.from_id])
+				continue
 		if p.surge_to != "":
 			if p.surge_to == p.from_id:
 				errors.append("%s surgeTo cannot be from" % tag)

@@ -292,3 +292,32 @@ switch on the same seeds before any rule:
 
 Each is a rules-gated change to how a war opens, so it needs rules 26 and the usual tests on both sides. A
 player can always choose "Dealt at random", which is near even on the Globe.
+
+## The outside review, RV-012 (the engine slice at ce79a3f): one medium finding, two halves
+
+1. **"Reserves refill a muddy border's column past six": by design, rejected.** Mud is "six at a time, like a
+   pass", and a pass has held six at a time since v1.7. `Resolve._column_room` is `col × roads in − the
+   column's survivors`, so reserves top a thinned column back up to six, never past it. `test_v17.gd`
+   pins it ("reserves storming a pass top the column up to six, never past it", 60 battles); test_v28's mud
+   test pins mud's own (a full column of six has no room).
+2. **"Two packets of six from one land into one pass or muddy land both validate": real, older than v2.8, fixed
+   behind rules 25.** `_validate_packets` checked each packet against the column alone and totalled the men
+   by their land, not by their border.
+   - **Before:** under rules 21 to 24 such a sheet resolves as a melee of two fronts, two columns of six
+     from one land, twelve men across one border.
+   - **The fix (rules 25):** the men ordered across one border, all packets together, may not exceed the
+     column ("only 6 can storm ironford at once from elmspire, all orders together"). Rules 24 and under
+     validate exactly as before.
+   - **The tests,** watched failing first (`_one_border`):
+     - a pass on the Marches: 6 + 6 refused under 25, still accepted under 24, 3 + 3 accepted;
+     - a muddy land: 6 + 6 refused, 2 + 4 accepted, both packets accepted on firm ground.
+   - **Nobody but a hand-made sheet writes one.**
+     - The session keeps one order a border (`set_attack` updates the packet `packet_index(from, to)` finds).
+     - The AI writes one packet per target and land it sends from (`packets()`; `_commit` marks the target
+       taken). Its scripted sheets now keep the first of a border named twice (`Ai.staged`); neither Road
+       script nor the tutorial names one twice.
+     - The monkey bot sends once from each land.
+     - test_v28's four whole weather wars assert that no AI sheet has two packets on one border.
+   - **No saved war changes:** none is kept in the repo's `wars/` or this PC's `user://wars` yet, every one
+     kept is rules 24 or older anyway, and the six saves on this PC (rules 23 to 25) have no such sheet.
+   - **Standard's 16-war check** is still c8eb04e0cf68.

@@ -47,6 +47,7 @@ func run(report: Callable, tree: SceneTree) -> void:
 	_charge_doctrine(report)
 	_charge_wars(report)
 	_charge_session(report, tree)
+	_one_border(report)
 	Session.new().clear_save()
 	Session.SAVE_PATH = _save_was
 	Combat.use_rules(null)
@@ -389,8 +390,12 @@ func _whole_wars(report: Callable) -> void:
 			var sheets: Array = []
 			for dd in r["sheets"][k]:
 				var sh: Types.Sheet = Types.Sheet.from_dict(dd)
+				var borders := {}
 				for raw in sh.packets:
 					var p: Types.Packet = raw
+					if borders.has(p.from_id + "|" + p.to_id):
+						obeyed = false ## (RV-012: the AI writes one order a border)
+					borders[p.from_id + "|" + p.to_id] = true
 					if Weather.closed(mr, w.round, p.from_id, p.to_id) or (p.surge_to != "" and (Weather.closed(mr, w.round, p.to_id, p.surge_to) or Weather.no_surge(mr, w.round, p.surge_to))):
 						obeyed = false
 					var col: int = MapLib.column_cap(mr, p.to_id, w.round)
@@ -744,3 +749,55 @@ func _charge_session(report: Callable, tree: SceneTree) -> void:
 	report.call(on and kept and off and not Rules.rule("charge").is_empty() and fair and Rules.preset_of(with) == "custom" and Rules.preset_of(kept_rules) == "standard"
 		and Rules.summary(with).contains("charges"),
 		"the Charge rule: saved with the war and loaded with it, off without the switch, in every preset's row, Standard with it is Custom (%s)" % Rules.summary(with))
+
+
+# ================================================================ RV-012: one border's column, all packets together
+
+func _two_packets(m: Types.MapDef, s: String, t: String, round: int, a: int, b: int) -> Dictionary:
+	var w: Types.World = H.paint(m, {s: ["red", 14], t: ["blue", 2]})
+	w.round = round
+	var sh: Types.Sheet = H.sheet("red", [H.pkt(s, t, a), H.pkt(s, t, b)])
+	return {"world": w, "sheet": sh, "errors": _errs(w, m, sh)}
+
+
+func _one_border(report: Callable) -> void:
+	## the outside review (RV-012): two packets of six from one land into one pass, or one muddy land, each
+	## passed the column on its own; from rules 25 the men ordered across one border, all packets together,
+	## may not exceed it. Rules 24 and under validate as they always did (no kept war's replay changes)
+	var p25: Types.MapDef = _war_map("marches18", 25, false)
+	var p24: Types.MapDef = _war_map("marches18", 24, false)
+	var pass25: Dictionary = _two_packets(p25, "elmspire", "ironford", 2, 6, 6)
+	var pass24: Dictionary = _two_packets(p24, "elmspire", "ironford", 2, 6, 6)
+	var split25: Dictionary = _two_packets(p25, "elmspire", "ironford", 2, 3, 3)
+	## what an older war did with such a sheet: the record
+	var res24: Dictionary = Resolve.resolve_round(pass24["world"], p24, [pass24["sheet"], H.sheet("blue")], 7)
+	var kinds: Array = []
+	for e in res24["events"]:
+		var k: String = str(e.get("kind", ""))
+		if k == Types.EVENT_MELEE:
+			kinds.append("%s of %d fronts" % [k, (e.get("fronts", []) as Array).size()])
+		elif k == Types.EVENT_INVASION:
+			kinds.append("%s of %d" % [k, int(e.get("attackerSize", 0))])
+	report.call(pass25["errors"] != "" and pass24["errors"] == "" and split25["errors"] == "",
+		"a pass: two packets of six from Elmspire into Ironford are refused under rules 25 (%s), still accepted under 24 (resolved as %s), and three and three, six in all, go" % [pass25["errors"], ", ".join(kinds)])
+	## mud: the same across one border into a muddy land
+	var m: Types.MapDef = _war_map("known24")
+	var found: Dictionary = _find(m, Weather.MUD)
+	var t := ""
+	var s := ""
+	for x in _in(m, str(found["region"])):
+		if MapLib.has_trait(m, x, "pass"):
+			continue
+		for n in MapLib.neighbors(m, x):
+			if not Weather.closed(m, int(found["round"]), str(n), x):
+				t = x
+				s = str(n)
+				break
+		if t != "":
+			break
+	var mud: Dictionary = _two_packets(m, s, t, int(found["round"]), 6, 6)
+	var mud_split: Dictionary = _two_packets(m, s, t, int(found["round"]), 2, 4)
+	var calm: int = _clear_round(m, [str(found["region"])])
+	var open: Dictionary = _two_packets(m, s, t, calm, 6, 6)
+	report.call(mud["errors"] != "" and mud_split["errors"] == "" and open["errors"] == "",
+		"mud: two packets of six from %s into %s are refused (%s); two and four go; on firm ground (round %d) both packets go" % [s, t, mud["errors"], calm])

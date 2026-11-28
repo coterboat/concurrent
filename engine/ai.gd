@@ -1286,6 +1286,7 @@ static func staged(world: Types.World, map: Types.MapDef, pid: String, spec: Dic
 			left -= n
 	Validate._apply_placements_to(w, map, sheet)
 	var sent := {}
+	var ordered := {} ## "from|to" already ordered
 	var attacks: Array = spec.get("attacks", []) if typeof(spec.get("attacks")) == TYPE_ARRAY else []
 	for raw in attacks:
 		if typeof(raw) != TYPE_DICTIONARY:
@@ -1299,6 +1300,9 @@ static func staged(world: Types.World, map: Types.MapDef, pid: String, spec: Dic
 			continue
 		if Weather.closed(map, w.round, from, to):
 			continue ## v2.8: a staged order the storm forbids is dropped
+		if ordered.has(from + "|" + to):
+			continue ## (one order a border: a script that names a border twice keeps the first, RV-012)
+		ordered[from + "|" + to] = true
 		var can: int = Income.max_send(fs) - int(sent.get(from, 0))
 		var col: int = MapLib.column_cap(map, to, w.round)
 		if col > 0:
