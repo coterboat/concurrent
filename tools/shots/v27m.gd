@@ -56,7 +56,8 @@ func _setup(tag: String) -> void:
 	await p.frames(20)
 	var ss: Control = main.current
 	var maps: Array = ss.MAPS
-	p.ok(maps.size() == 7 and maps[1] == MAP, "%s: seven maps to choose from, Breckenridge and Vail second, under the teaching map" % tag)
+	## (seven maps in v2.7; v2.8's Globe made it eight, and the next may make nine: the place is what's held)
+	p.ok(maps.size() >= 7 and maps[1] == MAP, "%s: %d maps to choose from, Breckenridge and Vail second, under the teaching map" % [tag, maps.size()])
 	var card: Button = ss._map_cards.get(MAP)
 	if card == null:
 		p.fail("%s: Breckenridge and Vail has no card" % tag)

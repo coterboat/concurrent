@@ -1374,6 +1374,7 @@ func _bonus_spot(r: String, p: Vector2, home: Vector2, box: Vector2, name_w: flo
 			names.append(b)
 	## v2.7: and the other regions' names, as heavy as a land's (it read as the other region's: probe v27m, the
 	## Breckenridge and Vail's Divide on Tenmile's name once the CUT OFF plates were counted)
+	var strangers: Array = [] ## v2.8: every other region's name, near or not (a bonus must sit nearer its own)
 	for o in art.regions.keys():
 		if str(o) == r or not map.region_bonus.has(o):
 			continue
@@ -1381,9 +1382,11 @@ func _bonus_spot(r: String, p: Vector2, home: Vector2, box: Vector2, name_w: flo
 		var ow: float = _region_font.get_string_size(on, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x if _region_font != null else 0.0
 		var op: Vector2 = map_to_screen(art.regions[o])
 		var orr := Rect2(op + Vector2(-ow * 0.5, -float(sz) * 0.74), Vector2(ow, float(sz) * 0.74)).grow(-2.0)
+		strangers.append(orr)
 		if reach.intersects(orr):
 			near.append(orr)
 			names.append(orr)
+	var gap := func(rr: Rect2, pt: Vector2) -> float: return Vector2(maxf(0.0, maxf(rr.position.x - pt.x, pt.x - rr.end.x)), maxf(0.0, maxf(rr.position.y - pt.y, pt.y - rr.end.y))).length()
 	var view := Rect2(Vector2(0, pad_top), size - Vector2(0, pad_top + pad_bottom))
 	var lift := Vector2(0, -box.y * 0.8)
 	var keep_in: bool = view.encloses(Rect2(p + home + lift, box))
@@ -1402,9 +1405,16 @@ func _bonus_spot(r: String, p: Vector2, home: Vector2, box: Vector2, name_w: flo
 			continue
 		var hit: float = _overlap(rect, near)
 		var on_own: bool = rect.intersects(own_name)
-		var clear: bool = hit <= 0.0 and not on_own
+		## v2.8 (the map lane): nor is a spot clear that lies nearer another region's name than its own: it reads as
+		## that region's (probe v28m, the Globe: the Porte's "+4" at the end of SOUTH AMERICA, Africa's by OCEANIA)
+		var astray := false
+		for sn in strangers:
+			if gap.call(sn as Rect2, rect.get_center()) < gap.call(own_name, rect.get_center()):
+				astray = true
+				break
+		var clear: bool = hit <= 0.0 and not on_own and not astray
 		var cost: float = hit + (20.0 * _overlap(rect, names) if hit > 0.0 else 0.0) + 0.05 * c.distance_squared_to(home)
-		if on_own:
+		if on_own or astray:
 			cost += quarter
 		if hit > 0.0:
 			cost += 6.0 * maxf(0.0, _overlap(rect, toks) - quarter)

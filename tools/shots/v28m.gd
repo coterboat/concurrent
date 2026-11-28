@@ -6,7 +6,10 @@
 ##   seam (the Sandwich Islands to Japan) draws no arrow across the middle of the map;
 ## - on the land every land stands, a frigate sails each half of each crossing over the seam (so a crossing reads
 ##   as leaving one edge and arriving at the other there too), and the land costs about what the Wide World's does
-##   to draw (Dad's laptop has integrated graphics).
+##   to draw (Dad's laptop has integrated graphics);
+## - on every map, on the chart and the land, each region's bonus sits nearer its own name than any other region's
+##   (map_board.gd _bonus_spot, v2.8; the Ring's Crown on the land, with no clear spot, the one known case), with a
+##   shot of each map's bonuses.
 ##   SHOT_DIR=/dir ./scripts/probes.sh v28m
 extends RefCounted
 
@@ -38,6 +41,61 @@ func run(probe) -> void:
 	Settings.data["map_land"] = false
 	await _chart("large")
 	await _on(Vector2i(1440, 900), 1.0)
+	await _bonuses()
+
+
+func _bonuses() -> void:
+	## every map's region bonuses, on the chart and on the land at the fit: each sits nearer its own region's name than
+	## any other's (v2.8, map_board.gd _bonus_spot), with a shot of each so a bonus that moved can be seen
+	for path in load("res://game/ui/setup_screen.gd").MAPS:
+		if path == MAP:
+			continue
+		var m: Types.MapDef = Types.MapDef.from_file(path)
+		var seat_n: int = clampi(3, m.min_players, m.max_players)
+		for land in [false, true]:
+			Settings.data["map_land"] = land
+			var r: Array = await _game(path, seat_n)
+			var b: Control = r[2].board
+			b.restore_view()
+			await p.frames(30)
+			var view: String = "land" if land else "chart"
+			var astray: Array = _strays(b, "%s %s" % [m.id, view])
+			## (the Ring's Crown, seven lands packed in the middle, has no clear spot on the land at all and is set by
+			## cost, as probe v114 allows; it was there before v2.8's change and is the one known case)
+			var known: Array = astray.filter(func(x): return m.id == "ring26" and land and str(x).begins_with("crown's"))
+			p.ok(astray.size() == known.size(), "%s, the %s: each region's bonus sits nearer its own name than any other's (%s)" % [m.display_name, view, (", ".join(astray) + (" (the Crown: no clear spot, v114)" if known else "")) if astray else "all %d" % b.drawn_bonus.size()])
+			await snap("v28m_bonus_%s_%s" % [m.id, view])
+			(r[0] as Control).queue_free()
+			await p.frames(5)
+	Settings.data["map_land"] = false
+
+
+func _strays(b: Control, where: String) -> Array:
+	## the regions whose bonus (as the board drew it this frame) lies nearer another region's name than its own; logs each
+	var art = b.art
+	var font: Font = b._region_font
+	var k: float = b.zoom / maxf(b.fit, 0.01)
+	var sz: int = int(clampf(30.0 * sqrt(k) * (art.size.x / 2400.0 + 0.3), 20.0, 52.0))
+	var rects := {}
+	for reg in art.regions.keys():
+		if not b.map.region_bonus.has(reg):
+			continue
+		var nm: String = str(b.map.region_names.get(reg, reg)).to_upper()
+		var w: float = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x if font != null else 0.0
+		var at: Vector2 = b.map_to_screen(art.regions[reg])
+		rects[reg] = Rect2(at.x - w * 0.5, at.y - sz * 0.74, w, sz * 0.74)
+	var out: Array = []
+	for reg in b.drawn_bonus.keys():
+		if not rects.has(reg):
+			continue
+		var bc: Vector2 = (b.drawn_bonus[reg] as Rect2).get_center()
+		var mine: float = _rect_gap(rects[reg], bc)
+		p.log("%s: %s's bonus at %s, %.0f px from its name" % [where, reg, str(bc.round()), mine])
+		for other in rects.keys():
+			if other != reg and _rect_gap(rects[other], bc) < mine:
+				out.append("%s's by %s" % [reg, other])
+				break
+	return out
 
 
 func _listed() -> void:
@@ -188,12 +246,37 @@ func _names(b: Control, where: String) -> void:
 	## (as probe v27m: once the board counts a region's own name as covered, no bonus on any name at all)
 	var fixed: bool = FileAccess.get_file_as_string("res://game/board/map_board.gd").contains("its own region's name is covered too")
 	var others: Array = on_names.filter(func(x): return str(x).get_slice(" on ", 0) != str(x).get_slice(" on ", 1))
-	if fixed:
+	## v2.8: a spot nearer another region's name isn't clear either (_bonus_spot), so on the Globe's crowded land
+	## Africa's bonus has no clear spot and sits on its own name, where it can only read as Africa's: on the land a
+	## bonus may sit on its own name, never on another's
+	if fixed and where == "the land":
+		p.ok(b.drawn_bonus.size() == 7 and others.is_empty() and hidden.is_empty(),
+			"%s: each region's bonus reads clear of every other region's name and the bars (on its own, no clear spot: %s)" % [where, ", ".join(on_names) if on_names else "none"])
+	elif fixed:
 		p.ok(b.drawn_bonus.size() == 7 and on_names.is_empty() and hidden.is_empty(),
 			"%s: each region's bonus reads clear of every name and the bars (%s; hidden %s)" % [where, ", ".join(on_names) if on_names else "none on a name", ", ".join(hidden) if hidden else "none"])
 	else:
 		p.ok(b.drawn_bonus.size() == 7 and others.is_empty() and hidden.is_empty(),
 			"%s: each region's bonus in view and on no other region's name (on its own: %s, till the board counts its own name)" % [where, ", ".join(on_names) if on_names else "none"])
+	## and each bonus reads as its own region's: nearer its own name than any other region's (on the land the Porte's
+	## "+4" once sat at the end of SOUTH AMERICA, where it read as South America's)
+	var astray: Array = []
+	for reg in b.drawn_bonus.keys():
+		if not rects.has(reg):
+			continue
+		var bc: Vector2 = (b.drawn_bonus[reg] as Rect2).get_center()
+		var mine: float = _rect_gap(rects[reg], bc)
+		p.log("%s: %s's bonus at %s, %.0f px from its name at %s" % [where, reg, str(bc.round()), mine, str((rects[reg] as Rect2).get_center().round())])
+		for other in rects.keys():
+			if other != reg and _rect_gap(rects[other], bc) < mine:
+				astray.append("%s's by %s" % [reg, other])
+				break
+	p.ok(b.drawn_bonus.size() == 7 and astray.is_empty(), "%s: each region's bonus sits nearer its own name than any other's (%s)" % [where, ", ".join(astray) if astray else "all seven"])
+
+
+func _rect_gap(r: Rect2, pt: Vector2) -> float:
+	## how far a point lies from a rectangle (0 inside it)
+	return Vector2(maxf(0.0, maxf(r.position.x - pt.x, pt.x - r.end.x)), maxf(0.0, maxf(r.position.y - pt.y, pt.y - r.end.y))).length()
 
 
 func _land() -> float:

@@ -696,6 +696,15 @@
   },
   {
    "a": "brazil",
+   "b": "guinea",
+   "ax": 1222,
+   "ay": 1250,
+   "bx": 1462,
+   "by": 1182,
+   "length": 249
+  },
+  {
+   "a": "brazil",
    "b": "sthelena",
    "ax": 1184,
    "ay": 1490,

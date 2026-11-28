@@ -108,6 +108,7 @@
    "name": "Brazil",
    "region": "southamerica",
    "adjacent": [
+    "guinea",
     "laplata",
     "newgranada",
     "peru",
@@ -199,6 +200,7 @@
    "region": "africa",
    "adjacent": [
     "barbary",
+    "brazil",
     "congo",
     "sthelena"
    ]

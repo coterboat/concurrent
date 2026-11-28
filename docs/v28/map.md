@@ -24,7 +24,7 @@ we took from that is the idea, not a board: our own cut of the lands, our own na
 | Region | Lands | Gates (lands with a road out) |
 |---|---|---|
 | **North America** | Russian America · Oregon Country · Rupert's Land · Canada · Louisiana · New England · Virginia · New Spain | 5: Russian America (Kamchatka), Oregon Country (the Sandwich Islands), New Spain (the Sandwich Islands, New Granada), Rupert's Land (Iceland), New England (Great Britain) |
-| **South America** | New Granada · Peru · Brazil · Chile · Río de la Plata | 3: New Granada (New Spain), Brazil (St Helena), Chile (New Zealand) |
+| **South America** | New Granada · Peru · Brazil · Chile · Río de la Plata | 3: New Granada (New Spain), Brazil (St Helena, Guinea), Chile (New Zealand) |
 | **Europe** | Iceland · Great Britain · Sweden · Prussia · Spain · France · Italy · Austria · Russia | 6 |
 | **The Porte** | Rumelia · Anatolia · Syria · Egypt · Arabia · Barbary | 6: every one |
 | **Africa** | Guinea · Congo · Abyssinia · Cape Colony · Madagascar · St Helena · Mauritius | 4 |
@@ -51,7 +51,9 @@ holds it: every region three gates or more):
 - **Iceland** joins **Rupert's Land** to **Great Britain** and **Sweden**: the North Atlantic. And one crossing
   without an island, **New England** to **Great Britain** (the Royal Navy's road to Halifax and Boston in 1812):
   without it North America was a fortress (below).
-- **St Helena** joins **Brazil** to **Guinea** and the **Cape Colony**: the South Atlantic.
+- **St Helena** joins **Brazil** to **Guinea** and the **Cape Colony**: the South Atlantic. And Brazil reaches
+  Guinea straight across the Atlantic's narrows, bulge to bulge: without it South America was a fortress at five
+  seats (below).
 - **Mauritius** joins **Madagascar** to **Hindostan** and **New Holland**: the Indian Ocean (New Holland's door
   from the west).
 - **New Zealand** joins **New South Wales** to **Chile**, across the seam: the far South Pacific.
@@ -91,43 +93,60 @@ America to Kamchatka (the Bering Strait), and Chile to New Zealand. How each pie
 - **The land (3D)** is built a cell to 4 map pixels, not 3 (`look.step`, `terrain.gd` `step_for`; no other map
   asks). The Globe is a third bigger than the Wide World, and at 3 its land cost 8.3 ms a frame against the Wide
   World's 4.5 (probe v28m); at 4 it costs about the same (6.2 against 5.3).
+- **A region's bonus sits by its own name** (v2.8, the director's call; `game/board/map_board.gd` `_bonus_spot`, the
+  only map_board change in slice 3). The board's search took the first clear spot near a region's name, on its own
+  land or else in the water, and never asked whose name was nearest. On the Globe's 3D land the Porte's "+4" sat at
+  the end of SOUTH AMERICA, Africa's "+3" by OCEANIA, and Europe's by THE PORTE. Now a spot that lies nearer
+  another region's name than its own isn't clear, and failing a clear one it costs what sitting on its own name
+  costs. Probe v28m holds it for every map on the chart and the land at the fit: before the change it failed on
+  six maps of the eight (the Known World's land had four bonuses astray), after it on one, the Ring's land, where
+  the Crown's "+7" has no clear spot at all and stays on its own name as v114 allows (unchanged). v114 green (23
+  facts) and v27m green after it (v27m's map count, seven in v2.7, now reads the list).
+  Every other map where a bonus moved, before (top) and after (bottom), in the shared notes folder
+  `map-lane-bonus/` (`<map>_<chart|land>_before_top_after_bottom.png`): the Known World, chart and land (on the land
+  four bonuses move beside their own names: Westreach's, Crownlands', the Spine's, Midsea's), the Wide World, chart
+  and land (Thornwood's "+2" moves from under Briarhold to the end of its own name), the Thousand Isles' land
+  (Vane's "+3" a few pixels). The others' pairs differ only by the land's own motion (water, flags).
 - **Known to the war lane:** `weather_marks.gd` draws a storm-closed crossing over the seam as its two halves,
   both red, with the strike only on the longer (it reads `art.lanes[i]["wrap"]`).
 
 ## Fairness
 
 Measured with `tools/study/alps.gd` (every chair the same brain, Standard as a New War has it, 60 wars a row, seeds
-2700 on; a sixth chair is any seat id, which the engine takes). The worths now: North America 3, South America 2,
-Europe 5, the Porte 4, Africa 3, Asia 5, Oceania 2.
+2700 on; a sixth chair is any seat id, which the engine takes). The worths: North America 3, South America 2, Europe
+5, the Porte 4, Africa 3, Asia 5, Oceania 2. Two crossings without an island, both set from these numbers: New
+England to Great Britain, and the Atlantic's narrows, Brazil to Guinea.
 
-| seats (veteran, claimed in turn) | by chair | by draft order (1st chooser first) | a capital in... won (of wars it stood there) | lead changes · won from behind |
+| seats (veteran, claimed in turn) | by chair (blue, gold, green, purple, red, white) | by draft order (1st chooser first) | a capital in... won (of wars it stood there) | lead changes · won from behind |
 |---|---|---|---|---|
-| 2 | 27 · 33 | 32 · 28 | Asia 30/59, the Porte 23/43, Europe 7/18 | 1.2 · 3% (conquest 37 of 60) |
-| 3 | 21 · 18 · 21 | 17 · 20 · 23 | Europe 24/60, Asia 20/60, the Porte 16/60 | 2.9 · 26% |
-| 4 | 14 · 14 · 14 · 18 | 3 · 8 · 16 · 33 | Africa 15/32, North America 10/16, South America 8/12, Europe 20/60, Asia 5/60, the Porte 2/60 | 2.9 · 30% |
-| 2, the hard AI against the veteran (alternating chairs) | 26 · 34 | 27 · 33 | Asia 26/60, the Porte 31/51, Europe 3/9 (general won 32, veteran 28) | 1.2 · 8% |
-| 4, dealt at random | 7 · 19 · 18 · 16 | (no draft) | South America 14/28, the Porte 10/28, North America 9/34, Europe 9/47, Africa 8/48, Asia 5/29, Oceania 5/26 | 2.8 · 21% |
-| 6 (not offered tonight) | 6 to 14 (10 is even) | 3 · 7 · 10 · 17 · 18 · 5 | North America 23/60, South America 19/60, the Porte 8/60, Europe 5/27, Africa 2/60, Asia 2/60, Oceania 1/33 | 3.6 · 33% |
+| 2 | 30 · 30 | 33 · 27 | Asia 26/59, the Porte 26/43, Europe 8/18 | 1.2 · 6% (conquest 30 of 60) |
+| 2, the hard AI against the veteran (before Brazil–Guinea) | 26 · 34 | 27 · 33 | Asia 26/60, the Porte 31/51, Europe 3/9 (general won 32, veteran 28) | 1.2 · 8% |
+| 3 | 18 · 20 · 22 | 17 · 18 · 25 | Europe 28/60, Asia 18/60, the Porte 14/60 | 2.7 · 21% |
+| 4 | 14 · 19 · 14 · 13 | 3 · 5 · 18 · 34 | Africa 18/31, South America 9/15, North America 7/14, Europe 21/60, Asia 4/60, the Porte 1/60 | 3.2 · 18% |
+| 4, dealt at random | 16 · 13 · 18 · 13 | (no draft) | South America 12/28, North America 11/34, Europe 10/47, Africa 10/48, Asia 7/29, the Porte 5/28, Oceania 5/26 | 2.9 · 26% |
+| 5 | 13 · 15 · 11 · 5 · 16 | 2 · 5 · 5 · 23 · 25 | Africa 21/47, South America 20/37, North America 7/36, Europe 9/60, Asia 2/60, the Porte 1/60 | 3.0 · 35% |
+| 6 (not offered tonight) | 8 to 14 (10 is even) | 4 · 6 · 10 · 16 · 14 · 10 | North America 32/60, South America 8/60, the Porte 8/60, Europe 5/28, Asia 3/60, Africa 2/60, Oceania 2/32 | 3.2 · 38% |
 
 What it says:
-- **By chair it is fair at every size**, and at 2 and 3 seats it is fair by draft order too.
+- **By chair it is fair at every size** (the chair is what the game hands out; who drafts first is rolled), and at 2
+  and 3 seats it is fair by draft order too.
 - **At 4 seats and more the draft order is not.** The veteran AIs' first claims all walk into the middle (Europe,
-  Asia, the Porte: a capital stood in each in 60 wars of 60), they wear one another down, and whoever claims last
-  gets the edges and wins most often. Dealt at random, the same map is near even (a capital region wins 17 to 36%
-  of wars where 25% is even, South America 50% on 28 wars). So most of the skew is the AI's draft, the same habit
-  the v2.7 alps study found on every map ("on every map the AI's first draft claim walks into the middle"). The
-  fix is in `engine/ai.gd`'s draft valuation (the rules lane's file), not in the map. With Dad drafting for himself
-  (the advisor uses the same chief-of-staff valuation), the quiet edges are the strong pick at 4 seats, and How
-  to Play could say so.
-- **What the map's own numbers moved:** North America at 4 made it a fortress (its capital won 46 of 60 four-seat
-  wars, 4th chooser 22 and 3rd 30), so it is worth 3 and New England reaches Great Britain. The middle is worth
-  more for being open on every side (Europe 5, Asia 5, the Porte 4).
+  Asia, the Porte: a capital stood in each in 60 wars of 60). They wear one another down, and whoever claims last
+  gets the edges and wins most often. Dealt at random, the same map is near even: a capital region wins 18 to 32%
+  of its wars, where 25% is even (South America 43% on 28 wars). So most of the skew is the AI's draft. It's the
+  habit the v2.7 alps study found on every map ("on every map the AI's first draft claim walks into the middle"),
+  and it goes on the list as the draft AI's, in `engine/ai.gd`'s draft valuation (the rules lane's file), not the
+  map's. The advisor drafts with the same valuation, so for Dad at 4 seats the quiet edges are the strong pick, and
+  How to Play could say so.
+- **What the map's own numbers moved:** worth 4, North America was a fortress (its capital won 46 of 60 four-seat
+  wars), so it is worth 3 and New England reaches Great Britain. At 5 seats South America was one (a capital there
+  won 28 of 33, wars won from behind 10%), so Brazil reaches Guinea (20 of 37, from behind 35%). The middle is
+  worth more for being open on every side. At 6 seats North America stands out again (32 of 60); that's for the
+  night the sixth seat comes.
 - **Tried on the same seeds and not kept** (each 60 wars at 4 seats unless said): richer middles (Asia 6 or 7, the
   Porte 5: the Porte's capital still won 1 to 7 of 60); fortresses at Constantinople and Cairo (no better); fewer
-  borders for the Porte and Asia (the first chooser then won 30 of 60, the skew flipped); a Caribbean crossing
-  (Virginia to New Granada: better at 6 seats, 13 of 60 for North America and 5.2 lead changes a war, but the 4th
-  chooser won 44 of 60 at 4); the narrow Atlantic, Brazil to Guinea, as well (no better).
-
+  borders for the Porte and Asia (the first chooser then won 30 of 60, the skew flipped); a Caribbean crossing,
+  Virginia to New Granada (better at 6 seats, worse at 4, and at 5 South America still won 25 of 35).
 
 ## Checks
 
@@ -146,7 +165,9 @@ What it says:
 - `game/world3d/marches.gd`, `game/world3d/diorama.gd`, `game/world3d/scenery.gd` (the crossings over the seam);
   `game/world3d/terrain.gd` (`step_for`), `land.gd` and `world_view.gd` (call it)
 - `game/board/map_board.gd`: `_draw_arrow` (its top), `_draw_clash` (pa/pb), and new `_seam_side`,
-  `_draw_seam_arrow`, `_seam_room` (unchanged since v28 be0f139)
+  `_draw_seam_arrow`, `_seam_room` (slice 1); `_bonus_spot` (slice 3: the other regions' names gathered, and a
+  spot nearer one of them than its own isn't clear)
+- `tools/shots/v27m.gd`: its map count reads the list (the Globe made eight)
 - `game/ui/setup_screen.gd`: the MAPS list only (the Globe last; the shell lane carries the file whole)
 - `tools/study/alps.gd` (a sixth chair)
 - `tests/test_v28m.gd`, `tools/shots/v28m.gd` (new)

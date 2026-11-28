@@ -154,7 +154,7 @@ GROW = {"america": 1.3, "southamerica": 1.22, "africa": 1.12, "porte": 1.1, "eur
 ## row must sit below the bar; the chart's ships keep off the five that run out over the water, atSea)
 LABELS = {"america": [650, 200], "europe": [1890, 200], "asia": [2870, 200], "porte": [2000, 965],
           "africa": [2090, 1560], "southamerica": [850, 1470], "southseas": [2960, 1480]}
-AT_SEA = ["america", "europe", "asia", "porte", "africa", "southamerica", "southseas"]  # (the Porte's on the Mediterranean)
+AT_SEA = ["america", "europe", "asia", "porte", "africa", "southamerica", "southseas"]  
 REACH = 1.3  # every land but the islands reaches this much further than its figure above, so a continent's lands meet
 
 # the roads, land and sea (mapgen makes a border where two lands touch, a dashed sea lane where they don't)
@@ -187,6 +187,7 @@ ROADS = [
     ("rupertsland", "iceland"),                                         # the North Atlantic
     ("newengland", "britain"),                                          # the Atlantic: the Royal Navy's road to Boston
     ("brazil", "sthelena"), ("sthelena", "guinea"), ("sthelena", "cape"),  # the South Atlantic
+    ("brazil", "guinea"),  # the Atlantic's narrows, bulge to bulge: without it South America was a fortress at 5 seats
     ("madagascar", "mauritius"), ("mauritius", "hindostan"), ("mauritius", "newholland"),  # the Indian Ocean
     ("oregon", "sandwich"), ("newspain", "sandwich"),                   # the Pacific's American side...
     ("sandwich", "japan"), ("sandwich", "philippines"),                 # ...and across the seam to Asia
