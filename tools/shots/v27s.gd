@@ -27,6 +27,7 @@ const NOWHERE := "res://tools/shots/v27s_no_such_screen.gd"
 const STUB_TOUR := "res://tools/shots/v27s_stub_tour_screen.gd" ## (conjured below: no such files)
 const STUB_RECORD := "res://tools/shots/v27s_stub_record_screen.gd"
 const STUB_DATA := "res://tools/shots/v27s_stub_tour_data.gd"
+const STUB_FRESH := "res://tools/shots/v27s_stub_tour_fresh.gd" ## (v2.8: a Road not begun, so the tutorial is still to win)
 ## [the window as the game gets it, its text size, a name]
 const SCREENS := [
 	[Vector2i(1440, 900), 1.0, "1440"],
@@ -124,7 +125,9 @@ func _doors() -> void:
 # ------------------------------------------------------------------ 1 and 6. where the eye lands
 
 func _eye() -> void:
-	## a first launch: nothing saved, the tutorial never played
+	## a first launch: nothing saved, the tutorial never played (v2.8: the Road not begun, so the tutorial is
+	## still to win)
+	main.tour_data = STUB_FRESH
 	Settings.data["seen_tutorial"] = false
 	await _title()
 	var t: Control = main.current
@@ -162,14 +165,18 @@ func _eye() -> void:
 		and _button(t, "First time? Play the Tutorial") != null and not _is_lit(_button(t, "First time? Play the Tutorial")),
 		"a war saved: Continue is first and lit (\"%s\"), the tutorial under it unlit" % (t.primary.text if t.primary else "none"))
 	await _snap("v27s_title_war_saved")
-	## a returning player with nothing saved: nothing lit, New War first, the tutorial among the small ones
+	## a returning player with nothing saved, the tutorial won (v2.8: the Road's First Command earned): the Road is
+	## the lit door, first in the column (its plate lit, its own words still drawn by the card), New War under it,
+	## the tutorial among the small ones (v28s has the rest of v2.8's lit door)
 	_no_save()
 	Settings.data["seen_tutorial"] = true
+	main.tour_data = STUB_DATA
 	await _title()
 	t = main.current
 	col = _column(t)
-	p.ok(t.primary == null and _lit_count(t) == 0 and (col[0] as Button).text == "New War" and _button(t, "Tutorial") != null and _button(t, "First time?") == null,
-		"the tutorial played and nothing saved: New War is first, nothing is lit (%s)" % ", ".join(_words(t)))
+	p.ok(t.primary == t.road_button and col[0] == t.road_button and t.road_button.has_theme_stylebox_override("normal") and t.road_button.get_theme_color("font_color").a == 0.0
+		and (col[1] as Button).text == "New War" and _button(t, "Tutorial") != null and _button(t, "First time?") == null and _lit_count(t) == 0,
+		"the tutorial won and nothing saved: the Road is first and lit, New War under it (%s)" % ", ".join(_words(t)))
 	await _snap("v27s_title_returning")
 
 
@@ -593,7 +600,7 @@ func _howto() -> void:
 func _fits() -> void:
 	main.tour_path = STUB_TOUR
 	main.record_path = STUB_RECORD
-	main.tour_data = STUB_DATA
+	main.tour_data = STUB_FRESH ## (the tutorial still to win: its door is in the column, the title at its fullest)
 	for sc in SCREENS:
 		var tag: String = str(sc[2])
 		p.get_window().size = sc[0]
@@ -923,6 +930,11 @@ func _conjure() -> void:
 	for i in names.size():
 		posts.append("{\"id\": \"p%d\", \"name\": \"The %s Posting\", \"map\": \"knife7\"}" % [i + 1, names[i]])
 	_script(STUB_DATA, data % ", ".join(posts))
+	_script(STUB_FRESH, "extends RefCounted
+const POSTINGS := [%s]
+static func progress() -> Dictionary:
+	return {}
+" % ", ".join(posts))
 
 
 func _script(path: String, source: String) -> void:

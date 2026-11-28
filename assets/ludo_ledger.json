@@ -23585,6 +23585,60 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/870c61d34ea40f2b55ae4f066d4d61a8.png",
   "v": 1
  },
+ "v28s_howto_weather_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28s_weather/raw/a.webp",
+  "id": "v28s_howto_weather_a",
+  "job": "bf1e8a64-d706-41ee-83af-11876847f256",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A Napoleonic-era army on campaign caught by the weather, 1810s: a column of infantry in red coats, tall black shakos and white crossbelts, muskets shouldered, trudging along a rutted road churned into deep brown mud, a team of six horses straining to drag a bronze field cannon out of the mire while gunners heave at its wheels; ahead the road climbs toward mountains already white with fresh snow, and over them a towering thunderstorm breaks, grey veils of rain sweeping across the valley; in the foreground a mounted staff officer in a bicorne raises a brass spyglass to study the dark sky ahead. A wide landscape with open sky above and room around the column. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/f2761b777d7fa3c5f921885741a2ca6e.webp",
+  "v": 1
+ },
+ "v28s_howto_weather_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28s_weather/raw/b.webp",
+  "id": "v28s_howto_weather_b",
+  "job": "2246c38c-8c03-400c-9aab-d8dc0f8a0ff1",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A staff officer's campaign tent at dusk, 1810s: an officer in a navy coat with gold epaulettes and a bicorne stands at the open tent flap holding a brass barometer, looking out over a valley where storm clouds gather above snow-capped peaks; below him a column of red-coated infantry in shakos struggles along a road of deep mud, a bronze cannon sunk to its axles and gunners straining at the spokes; warm lantern light inside the tent, cold blue storm light outside, a campaign map pinned on the table beside him. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/dccf501e2e62af0f4676f9417376e3c7.webp",
+  "v": 1
+ },
+ "v28s_howto_weather_c": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28s_weather/raw/c.webp",
+  "id": "v28s_howto_weather_c",
+  "job": "e2c5d96f-cfe1-44b4-ac24-e28aa0f663e8",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A column of Napoleonic-era infantry in grey greatcoats and shakos crossing a high mountain pass in a snowstorm, 1810s, a crimson imperial standard streaming in the wind at its head, a bronze cannon on a sledge hauled through deep snow by men and horses; far below in the valley the road is a ribbon of mud under lashing rain, lightning over the far ridge. A wide view with room around the figures and the flag. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/62477d0b8ee439b98e1d916ad4e05b91.webp",
+  "v": 1
+ },
  "voice2_hask": {
   "credits": 1,
   "endpoint": "/audio/voice",

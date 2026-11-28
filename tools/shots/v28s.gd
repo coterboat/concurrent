@@ -2,6 +2,12 @@
 ## 1. eight maps on the New War screen: every card holds its words at 1440×900, Large text (1252×783) and a
 ##    1366×768 laptop, every name whole on one line (the eighth is the 1812 map when it's in the build, a
 ##    stand-in of this probe's own until then), and a name too long for its card is drawn smaller, all alike
+## 2. the weather switch (the rules lane's `weather` rule): off, the Rules row, its line and "To win" as before; the
+##    rules card has its Weather row and fits; on, the line says the preset and the weather, and the column still fits
+## 3. How to Play's Weather page: after Supply, in the book when the rule is, its own picture, the engine's words, whole
+## 4. the title's lit door: the tutorial until it's won (v2.7 put it out once it was opened), then the Road, first in
+##    the column; the Road's card shows its first mark earned; the rank badge in the top-right corner, clear of the
+##    doors, when the record lane's badge is in the build (a stand-in of this probe's own shows where it goes)
 ##   SHOT_DIR=/dir ./scripts/shot.sh v28s
 extends RefCounted
 
@@ -15,6 +21,11 @@ const Types := preload("res://engine/types.gd")
 
 const SAVE := "user://v28s_savegame.json" ## (user:// is every worktree's: a save of this probe's own)
 const STAND_IN := "res://maps/v28s_eighth_map.json" ## (no such file: the stand-in's MapDef is handed to the screen)
+const CAREER := "user://v28s_career.json" ## (the career this probe reads: never the player's)
+const ROAD_FRESH := "res://tools/shots/v28s_road_fresh.gd" ## (conjured below, as v27s's: the Road at three points)
+const ROAD_FIRST := "res://tools/shots/v28s_road_first.gd"
+const ROAD_DONE := "res://tools/shots/v28s_road_done.gd"
+const BADGE := "res://tools/shots/v28s_rank_badge.gd"
 ## [the window as the game gets it, its text size, a name]
 const SCREENS := [
 	[Vector2i(1440, 900), 1.0, "1440"],
@@ -24,6 +35,8 @@ const SCREENS := [
 
 var p
 var main: Control
+var _kept: Array = []
+var _career_was := ""
 
 
 func run(probe) -> void:
@@ -39,11 +52,18 @@ func run(probe) -> void:
 	p.get_window().min_size = Vector2i(200, 200)
 	await _maps()
 	p.lap("eight maps")
+	await _weather()
+	p.lap("the weather switch")
+	await _weather_page()
+	p.lap("the weather page")
+	await _lit_door()
+	p.lap("the title's lit door")
 	Settings.data["ui_scale"] = 1.0
 	Settings.apply()
 	p.get_window().size = Vector2i(1440, 900)
 	Settings.data["last_setup"] = {}
 	_no_save()
+	_no_career()
 	p.log("v28s probe done")
 
 
@@ -159,6 +179,305 @@ func _spilt(cw: Control) -> Array:
 		if not why.is_empty():
 			out.append("%s: %s" % [cw._mapdefs[path].display_name, ", ".join(why)])
 	return out
+
+
+# ------------------------------------------------------------------ 2. the weather switch
+
+func _weather() -> void:
+	var wr: Dictionary = Rules.rule("weather")
+	p.ok(not wr.is_empty() and wr["choices"].size() == 2 and wr["choices"][0][0] == false and bool(Rules.values_of("standard").get("weather", true)) == false,
+		"rules.gd has the weather rule (the rules lane's): %s, off in Standard" % (" / ".join(wr["choices"].map(func(c): return str(c[1]))) if not wr.is_empty() else "NOT IN THIS BUILD"))
+	if wr.is_empty():
+		return
+	for sc in SCREENS:
+		var tag: String = str(sc[2])
+		p.get_window().size = sc[0]
+		Settings.data["ui_scale"] = float(sc[1])
+		Settings.apply()
+		await p.frames(8)
+		## the fullest column: five commanders, a Capital war (its three-line "To win")
+		Settings.data["last_setup"] = {"map": "res://maps/world30.json", "length": "long", "timer": 0, "rules": Rules.values_of("capital_war"), "seats": [
+			{"kind": "human", "name": "Dad", "ai": ""}, {"kind": "ai", "name": "Grand Marshal Varek", "ai": "varek"},
+			{"kind": "ai", "name": "Viceroy Ysolde", "ai": "ysolde"}, {"kind": "ai", "name": "Admiral Imre", "ai": "imre"},
+			{"kind": "human", "name": "Alex", "ai": ""}]}
+		var cw: Control = await _show_setup()
+		## off: the Rules row and "To win" as v2.7 had them
+		var win_off: String = cw._win_line.text
+		p.ok(cw._rules_pick.get_item_text(cw._rules_pick.selected) == str(Rules.PRESET_NAMES["capital_war"]) and cw._rules_line.text == str(SetupScreen.PRESET_WORDS["capital_war"])
+			and not cw._rules_line.text.containsn("weather") and win_off == "To win:  " + SetupScreen.win_words(Rules.values_of("capital_war"), "long", 5),
+			"%s: weather off, the Rules row reads \"%s\" and its line and \"To win\" are as before" % [tag, cw._rules_pick.get_item_text(cw._rules_pick.selected)])
+		## the rules card: its Weather row, last, set to fair skies, and the whole card on the screen
+		cw._open_custom()
+		await p.frames(8)
+		var row: OptionButton = _weather_pick(cw._custom)
+		p.ok(row != null and row.selected == 0 and row.get_item_text(0) == str(wr["choices"][0][1]) and row.item_count == 2,
+			"%s: the rules card has its Weather row (\"%s\"), set to %s" % [tag, wr["name"], row.get_item_text(row.selected) if row else "none"])
+		await _on_screen("%s: the rules card with its Weather row (%d rows)" % [tag, Rules.RULES.size()], "v28s_%s_rules_card" % tag)
+		var done: Button = _button(cw._custom, "Done")
+		p.ok(done != null and main.get_viewport().get_visible_rect().encloses(done.get_global_rect()), "%s: the rules card's Done on the screen" % tag)
+		## on: the line says the preset and the weather; "To win" unchanged; everything still fits
+		row.select(1)
+		row.item_selected.emit(1)
+		await p.frames(6)
+		var shown: bool = cw._rules_line.get_visible_line_count() == cw._rules_line.get_line_count() and cw._win_line.get_visible_line_count() == cw._win_line.get_line_count()
+		p.ok(bool(cw.rules.get("weather", false)) and cw._rules_pick.get_item_text(cw._rules_pick.selected) == "Custom"
+			and cw._rules_line.text == str(SetupScreen.PRESET_WORDS["capital_war"]) + " " + SetupScreen.WEATHER_WORDS and cw._win_line.text == win_off and shown,
+			"%s: weather on, the line says the preset and the weather (\"%s\"), \"To win\" unchanged, both whole" % [tag, cw._rules_line.text])
+		cw._custom.queue_free()
+		cw._custom = null
+		await p.frames(4)
+		var seal_in: bool = main.get_viewport().get_visible_rect().encloses(cw.begin_button.get_global_rect())
+		p.ok(seal_in, "%s: with five commanders, a Capital war and the weather, Begin the War whole on the screen" % tag)
+		await _on_screen("%s: the setup with the weather on" % tag, "v28s_%s_setup_weather" % tag)
+		## a mix of the table's own lists the weather with the rest
+		var mix: Dictionary = Rules.values_of("standard")
+		mix["weather"] = true
+		mix["fortune"] = false
+		p.ok(SetupScreen.rules_words(mix).begins_with("Your own mix:") and SetupScreen.rules_words(mix).contains("weather"),
+			"%s: a mix of the table's own names the weather among its rules (\"%s\")" % [tag, SetupScreen.rules_words(mix)])
+		## and the war is started with it (the config carries the rule: the session reads it)
+		var cfg_has := false
+		var keys: Array = cw.rules.keys()
+		cfg_has = keys.has("weather")
+		p.ok(cfg_has, "%s: the table's rules carry \"weather\" into the war's config" % tag)
+	Settings.data["last_setup"] = {}
+
+
+func _weather_pick(from: Node) -> OptionButton:
+	var wr: Dictionary = Rules.rule("weather")
+	for o in from.find_children("*", "OptionButton", true, false):
+		var ob: OptionButton = o
+		if ob.item_count == 2 and ob.get_item_text(1) == str(wr["choices"][1][1]):
+			return ob
+	return null
+
+
+# ------------------------------------------------------------------ 3. How to Play's weather page
+
+func _weather_page() -> void:
+	var titles: Array = HowToScreen.PAGES.map(func(pg): return str(pg[0]))
+	var at: int = titles.find("Weather")
+	var here: Array = HowToScreen.pages_here(main).map(func(pg): return str(pg[0]))
+	var has_rule: bool = not Rules.rule("weather").is_empty()
+	p.ok(at >= 0 and at == titles.find("Supply") + 1 and here.has("Weather") == has_rule,
+		"How to Play has its Weather page, after Supply, in the book %s" % ("(rules.gd has the rule)" if has_rule else "only when rules.gd has the rule: left out here"))
+	var words: String = str(HowToScreen.PAGES[at][2]) if at >= 0 else ""
+	var art: Texture2D = Style.tex("res://assets/art/%s.webp" % str(HowToScreen.PAGES[at][1])) if at >= 0 else null
+	p.ok(at >= 0 and str(HowToScreen.PAGES[at][1]) == "howto_weather" and art != null and art.get_width() == 1344 and art.get_height() == 768,
+		"the page has its own picture, howto_weather (%s)" % (("%dx%d, as every page's" % [art.get_width(), art.get_height()]) if art else "MISSING"))
+	## its words, as the rule and the engine have it (engine/weather.gd, the rules lane's)
+	p.ok(words.contains("STORM") and words.contains("closed this round") and words.contains("MUD") and words.contains("holds six, like a pass")
+		and words.contains("SNOW") and words.contains("no surge goes into its lands") and words.contains("forecast for the next") and words.contains("Every preset keeps fair skies")
+		and words.contains("regroup by the forecast"),
+		"the page says what a storm, mud and snow do, that the forecast is a round ahead, and that every preset keeps fair skies")
+	if ResourceLoader.exists("res://engine/weather.gd"):
+		var w: GDScript = load("res://engine/weather.gd")
+		p.ok(str(w.call("rule_text", "mud")).contains("holds six, like a pass") and str(w.call("rule_text", "snow")).to_lower().contains("no surge goes into its lands")
+			and str(w.call("rule_text", "storm")).contains("crossing by sea"),
+			"the page's words are the engine's own (Weather.rule_text: \"%s\" / \"%s\" / \"%s\")" % [w.call("rule_text", "storm"), w.call("rule_text", "mud"), w.call("rule_text", "snow")])
+	if not has_rule:
+		return
+	HowToScreen.every_page = true
+	for sc in SCREENS:
+		var tag: String = str(sc[2])
+		p.get_window().size = sc[0]
+		Settings.data["ui_scale"] = float(sc[1])
+		Settings.apply()
+		await p.frames(8)
+		main.show_howto(at)
+		await p.frames(8)
+		var hs: Control = main.current
+		p.ok(hs._title.text == "Weather" and hs._body.get_visible_line_count() == hs._body.get_line_count(),
+			"%s: the Weather page opens, its words whole (%d lines)" % [tag, hs._body.get_line_count()])
+		await _on_screen("%s: How to Play's Weather page" % tag, "v28s_%s_howto_weather" % tag)
+	HowToScreen.every_page = false
+	Settings.data["ui_scale"] = 1.0
+	Settings.apply()
+	p.get_window().size = Vector2i(1440, 900)
+	await p.frames(6)
+
+
+# ------------------------------------------------------------------ 4. the title's lit door
+
+func _lit_door() -> void:
+	var career: GDScript = load("res://game/core/career.gd")
+	_career_was = str(career.get("PATH"))
+	career.set("PATH", CAREER)
+	_no_career()
+	_conjure()
+	main.tour_path = main.TOUR_SCREEN
+	## a first launch: the tutorial lit, first
+	var t: Control = await _title(ROAD_FRESH, false)
+	p.ok(_lit(t) == t.primary and t.primary != null and t.primary.text == "First time? Play the Tutorial" and _column(t)[0] == t.primary,
+		"a first launch: the tutorial first and lit (%s)" % ", ".join(_words(t)))
+	## opened and left (v2.7 put it out the moment it was opened: nothing was lit): still lit, as a door to finish
+	t = await _title(ROAD_FRESH, true)
+	p.ok(t.primary != null and t.primary.text == "Finish the Tutorial" and _column(t)[0] == t.primary and _lit(t) == t.primary and _button(t, "First time?") == null,
+		"the tutorial opened and not won: still first and lit, \"%s\" (%s)" % [t.primary.text if t.primary else "nothing lit", ", ".join(_words(t))])
+	await _snap("v28s_title_tutorial_unfinished")
+	## won (the Road's First Command earned, as a tutorial win now counts): the Road lit and first, New War under
+	## it, the tutorial among the small doors; the card shows its first mark, and says what's next
+	t = await _title(ROAD_FIRST, true)
+	var col: Array = _column(t)
+	var pips: Array = t.road_button.find_children("*", "Control", true, false).filter(func(c): return c.get("posts") != null) if t.road_button else []
+	var first_mark: bool = pips.size() == 1 and str(((pips[0].posts as Array)[0] as Dictionary).get("medal", "")) == "bronze"
+	var line: Label = t.road_button.find_child("RoadLine", true, false) if t.road_button else null
+	p.ok(t.primary == t.road_button and t.road_button != null and col[0] == t.road_button and (col[1] as Button).text == "New War" and _button(t, "Finish the Tutorial") == null
+		and _small_button(t, "Tutorial") and t.road_button.has_theme_stylebox_override("normal") and t.road_button.get_theme_color("font_color").a == 0.0,
+		"the tutorial won: the Road first and lit (its plate, its own words drawn by the card), New War under it, the tutorial among the small doors (%s)" % ", ".join(_words(t)))
+	p.ok(first_mark and line != null and line.text == "1 of 10 won. Next: The Second Posting.",
+		"the Road's card shows its first mark earned, and what's next (\"%s\")" % (line.text if line else "no line"))
+	await _snap("v28s_title_tutorial_won")
+	## without the Road's mark, a war seen through after the tutorial was opened counts as well
+	_career({"wars": 2})
+	t = await _title(ROAD_FRESH, true)
+	p.ok(t.primary == t.road_button and _small_button(t, "Tutorial") and _button(t, "Finish the Tutorial") == null,
+		"the tutorial opened and two wars seen through: the Road is the lit door, the tutorial among the small ones (%s)" % ", ".join(_words(t)))
+	_no_career()
+	## every posting won: the Road has nothing left to light; a saved war: Continue, as ever
+	t = await _title(ROAD_DONE, true)
+	p.ok(t.primary == null and _lit(t) == null and (_column(t)[0] as Button).text == "New War",
+		"every posting won and nothing saved: nothing lit, New War first (%s)" % ", ".join(_words(t)))
+	await _save_a_war()
+	t = await _title(ROAD_FIRST, true)
+	p.ok(t.primary != null and t.primary.text.begins_with("Continue") and _column(t)[0] == t.primary and not t.road_button.has_theme_stylebox_override("normal"),
+		"a war saved: Continue first and lit, the Road unlit (%s)" % ", ".join(_words(t)))
+	_no_save()
+	## the rank badge: in the build, in the top-right corner, inside the screen and clear of the doors, at every size
+	var real: bool = ResourceLoader.exists(TitleScreen.RANK_BADGE)
+	for sc in SCREENS:
+		var tag: String = str(sc[2])
+		p.get_window().size = sc[0]
+		Settings.data["ui_scale"] = float(sc[1])
+		Settings.apply()
+		await p.frames(8)
+		t = await _title(ROAD_FIRST, true, "" if real else BADGE)
+		var b: Control = t.rank_badge
+		var vis: Rect2 = main.get_viewport().get_visible_rect()
+		var right_of := 0.0
+		for c in _column(t):
+			right_of = maxf(right_of, (c as Control).get_global_rect().end.x)
+		var r: Rect2 = b.get_global_rect() if b != null else Rect2()
+		var where: String = "not there"
+		if b != null:
+			where = "hidden" if not b.visible else "%s, clear of the doors (they end at x=%.0f)" % [str(Rect2i(r)), right_of]
+		p.ok(b != null and (not b.visible or (vis.encloses(r) and r.position.x > right_of + 16.0 and r.end.x > vis.size.x - 60.0 and r.position.y < 60.0)),
+			"%s: the rank badge (%s) in the top-right corner: %s" % [tag, "the record lane's" if real else "a stand-in", where])
+		await _on_screen("%s: the title with its rank badge" % tag, "v28s_%s_title_badge" % tag)
+	Settings.data["ui_scale"] = 1.0
+	Settings.apply()
+	p.get_window().size = Vector2i(1440, 900)
+	await p.frames(6)
+	career.set("PATH", _career_was)
+
+
+func _title(road: String, seen: bool, badge: String = "") -> Control:
+	Settings.data["seen_tutorial"] = seen
+	main.tour_data = road
+	var t: Control = TitleScreen.new()
+	t.main = main
+	t.fade_in = false
+	if badge != "":
+		t.rank_path = badge
+	main._swap(t, "back")
+	await p.secs(0.4)
+	await p.frames(2)
+	return t
+
+
+func _conjure() -> void:
+	## the Road at three points, shaped as contract 3b says (POSTINGS, progress()), and a badge shaped as the seam
+	## says (a Control made with new(), sized by itself), held in the resource cache under paths of this probe's own
+	var names := ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth"]
+	var posts: Array = []
+	var all: Array = []
+	for i in names.size():
+		posts.append("{\"id\": \"p%d\", \"name\": \"The %s Posting\", \"map\": \"knife7\"}" % [i + 1, names[i]])
+		all.append("\"p%d\": {\"medal\": \"gold\"}" % (i + 1))
+	var road := "extends RefCounted\nconst POSTINGS := [%s]\nstatic func progress() -> Dictionary:\n\treturn {%s}\n"
+	_script(ROAD_FRESH, road % [", ".join(posts), ""])
+	_script(ROAD_FIRST, road % [", ".join(posts), "\"p1\": {\"medal\": \"bronze\"}"])
+	_script(ROAD_DONE, road % [", ".join(posts), ", ".join(all)])
+	_script(BADGE, "extends Control\nvar main\nfunc _ready() -> void:\n\tcustom_minimum_size = Vector2(380, 120)\n\tvar l := Label.new()\n\tl.text = \"Captain (a stand-in: probe v28s)\"\n\tadd_child(l)\n")
+
+
+func _script(path: String, source: String) -> void:
+	var sc := GDScript.new()
+	sc.source_code = source
+	if sc.reload() != OK:
+		p.fail("the stand-in for %s didn't compile" % path)
+	sc.take_over_path(path)
+	_kept.append(sc)
+
+
+func _career(c: Dictionary) -> void:
+	var f := FileAccess.open(CAREER, FileAccess.WRITE)
+	f.store_string(JSON.stringify(c))
+	f.close()
+
+
+func _no_career() -> void:
+	for f in [CAREER, CAREER + ".part"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+
+
+func _save_a_war() -> void:
+	## a war begun and left at its first orders: the save a title's Continue offers (as v27s's)
+	main.start_game({"map": "res://maps/knife7.json", "seed": 28, "length": "standard", "timer": 0, "deal": "random", "seats": [
+		{"id": "red", "name": "Dad", "kind": "human", "ai": "", "portrait": "player"},
+		{"id": "blue", "name": "Captain Oren", "kind": "ai", "ai": "oren", "portrait": "oren"}]})
+	await p.frames(6)
+	var s: Node = main.session
+	main.current.intro._done()
+	var guard := 0
+	while guard < 2000 and s.phase != Session.Phase.PLANNING:
+		guard += 1
+		if s.phase == Session.Phase.OPENING and s.is_human(s.planner):
+			s.auto_deploy()
+			s.lock()
+		await p.frames(2)
+	if not FileAccess.file_exists(SAVE):
+		p.fail("no war was saved at %s" % SAVE)
+
+
+func _column(t: Control) -> Array:
+	## the title's buttons as the eye meets them: top to bottom, then left to right
+	var out: Array = []
+	for c in t.find_children("*", "Button", true, false):
+		if (c as Button).is_visible_in_tree():
+			out.append(c)
+	out.sort_custom(func(a, b):
+		var ra: Rect2 = a.get_global_rect()
+		var rb: Rect2 = b.get_global_rect()
+		return ra.position.y < rb.position.y - 4.0 or (absf(ra.position.y - rb.position.y) <= 4.0 and ra.position.x < rb.position.x))
+	return out
+
+
+func _words(t: Control) -> Array:
+	return _column(t).map(func(b): return (b as Button).text.left(26))
+
+
+func _lit(t: Control) -> Button:
+	## the one button lit (its plate as under the mouse); null when none is, or more than one
+	var lit: Array = _column(t).filter(func(b): return (b as Button).has_theme_stylebox_override("normal"))
+	return lit[0] if lit.size() == 1 else null
+
+
+func _button(from: Node, words: String) -> Button:
+	for c in from.find_children("*", "Button", true, false):
+		if (c as Button).is_visible_in_tree() and (c as Button).text.begins_with(words):
+			return c
+	return null
+
+
+func _small_button(t: Control, words: String) -> bool:
+	## a door among the small ones, two to a row (not the wide column)
+	var b: Button = null
+	for c in t.find_children("*", "Button", true, false):
+		if (c as Button).is_visible_in_tree() and (c as Button).text == words:
+			b = c
+	return b != null and b.size.x < TitleScreen.COL_W * 0.6
 
 
 # ------------------------------------------------------------------ on the screen

@@ -24,7 +24,8 @@ var _nav: Control
 const BODY_SIZE := 23
 
 ## title · painting · words · (v2.7) what the page is about, when the build may not have it: "victory"
-## (the ways to win: rules.gd's `victory` rule), "tour" or "record" (the title's doors: main.gd). A
+## (the ways to win: rules.gd's `victory` rule), "weather" (v2.8: rules.gd's `weather` rule), "tour" or "record"
+## (the title's doors: main.gd). A
 ## page about something that isn't in the build is left out of the book
 const PAGES := [
 	["The big idea", "howto_sealed",
@@ -67,6 +68,10 @@ const PAGES := [
 	"Some maps give certain lands a standing character, marked with a small brass emblem on the land itself and spelled out on its card.\n\n•  FORTRESS — its defenders fire a line of six instead of five, and one more man than usual may dig in there. It only tells once the fort holds more than five: five men fire five wherever they stand. Garrison it properly and it is the hardest ground on the map.\n•  PASS — no more than six may storm it from any one land, however many you have there: a surge into it is six at most, and the reserves only top the column back up to six. A huge stack cannot simply roll through; come at it from two lands at once and you bring twelve.\n•  PORT — two of your own ports are joined by sea. Troops may march between them in the regroup phase, and supply runs along them. You cannot attack down a sea link: ships carry the baggage train, not the assault.\n\nOn the land in 3D (L) they stand as buildings: a star fort on a fortress, a blockhouse on a pass, a quay on a port's shore, and a palace flying its commander's colours where a capital stands."],
 	["Supply", "howto_supply",
 	"On some maps an army needs a road home.\n\nYour empire's main body — the lands joined to your capital (with no capital, the largest run of your own lands), by land borders or by your own ports — is IN SUPPLY. Any land of yours cut off from it is not: it pays no income and takes no recruits. The map says CUT OFF across it.\n\nIt still fights. It still holds its ground, and its garrison still digs in. It simply feeds nobody until you join it up again.\n\nSo a conquest that reaches too far is worth nothing until the road behind it is yours, and cutting a neighbour's chain in the middle can strand half their empire without fighting for a single one of those lands."],
+	## v2.8: the weather (the rules lane's engine/weather.gd and its help in rules.gd), in the book when the rule is
+	["Weather", "howto_weather",
+	"A table can turn the weather on: on the setup screen, under Rules, choose Customize… and set Weather to storms, mud and snow. Every preset keeps fair skies.\n\nEach round one region has weather, and it is never a surprise: while you plan, you see this round's weather and the forecast for the next.\n\n•  STORM — over a region the sea lanes touch: every crossing by sea that touches it is closed this round, both ways. No attack, no surge and no regroup march goes over that water.\n•  MUD — in a region of open lowland: every border into its lands holds six, like a pass. At most six men in a column from any one land, reserves and surges too.\n•  SNOW — on the mountains, in a war with surges: no surge goes into its lands. The first wave still attacks; it just can't push on.\n\nThe regroup phase comes after the round's battles, so it marches under the next round's sky: regroup by the forecast. Everywhere else the war goes on as it always does.",
+	"weather"],
 	["Reading the map", "howto_draft",
 	"While you plan, the map says what it knows. Hover any land to read it in words.\n\n•  LAST ROUND'S COLUMNS stay on the map, faint. One that failed ends in a mark where it was stopped: a red cross, thrown back; a pale chevron, fell back (it points the way they went); a broken banner, beaten in a scramble. One beaten in a border clash stops halfway, where the columns met.\n•  A SWORD PLATE on a land of yours: the most one enemy could bring against it next round, when that could clearly outnumber you, and only where it matters: on your capital before the first battles; while you place recruits, on the two lands in the worst danger and your capital; while you give orders, on the lands your orders march out of. Your capital rings crimson as soon as it could be outnumbered at all. Place recruits or keep men home, and it updates.\n•  ≤N on an enemy land that borders yours: the most it could hold once its commander places recruits. Hover any other enemy land to see its ceiling too.
 •  AN AMBER RING (maps with supply): this land holds the road home for others. Lose it and they're cut off.\n•  THE PIPS beside a region's bonus: one per land, in its holder's colour. A pulsing ring marks the last land someone needs.\n•  THE LAND IN 3D (L, or the 3D chip): the map can stand on its own ground: hills, woods and rivers, a village in every land, every land's garrison beside its token, and in the battle report the columns marching their arrows. Everything above still reads the same; L puts the chart back.\n\nThe roster shows what each commander raises next round (+N)."],
@@ -163,6 +168,8 @@ static func _here(what: String, host: Node) -> bool:
 	match what:
 		"victory":
 			return not Rules.rule("victory").is_empty()
+		"weather":
+			return not Rules.rule("weather").is_empty()
 		"tour":
 			return host.has_tour() if host != null and host.has_method("has_tour") else ResourceLoader.exists("res://game/ui/tour_screen.gd")
 		"record":

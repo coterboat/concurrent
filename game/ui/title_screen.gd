@@ -17,6 +17,11 @@ var fade_in := true ## up out of the dark at a launch; false when the title arri
 var primary: Button ## the lit one (null when there is no saved war and the tutorial has been seen)
 var road_button: Button ## the doors, when their screens are in the build (main.has_tour, main.has_record)
 var record_button: Button
+## v2.8: the player's rank, in the top-right corner, when the record lane's badge is in the build (its own
+## Control: it reads the career itself, sizes itself, and hides itself or shows the first rank before any war)
+const RANK_BADGE := "res://game/ui/rank_badge.gd"
+var rank_path := RANK_BADGE ## (a var, so a probe can stand one in)
+var rank_badge: Control
 var _art: Control
 var _t := 0.0
 var _living := false
@@ -59,21 +64,34 @@ func _ready() -> void:
 	col.add_child(gap)
 
 	var info: Dictionary = SessionScript.save_summary() ## (v2.5: {} for a save that can't be read: no Continue to nowhere)
-	var first_time: bool = not bool(Settings.get_value("seen_tutorial", false))
+	## v2.8: the tutorial is the lit door until it's won, not only until it's begun (v2.7 put it out the moment it
+	## was opened, so a first-timer who left it halfway came back to a title with nothing lit). Won is the Road's
+	## First Command earned (a tutorial won counts as that posting: the tour lane), or, without the Road, a war
+	## seen through after the tutorial was opened. Once it's won, the Road is the lit door
+	var seen: bool = bool(Settings.get_value("seen_tutorial", false))
+	var road: Dictionary = road_state(str(main.tour_data)) if main != null and main.has_tour() else {}
+	var done: bool = tutorial_won(road, seen, wars_seen_through())
 	if not info.is_empty():
 		primary = _wide("Continue  ·  %s, round %s" % [info.get("map", ""), info.get("round", "?")], func(): main.continue_game(), 68, 23)
 		col.add_child(primary)
-	if first_time:
-		var tut := _wide("First time? Play the Tutorial", func(): _tutorial(), 68 if primary == null else 56, 23 if primary == null else 21)
+	if not done:
+		var tut := _wide("Finish the Tutorial" if seen else "First time? Play the Tutorial", func(): _tutorial(), 68 if primary == null else 56, 23 if primary == null else 21)
 		if primary == null:
 			primary = tut
 		col.add_child(tut)
+	if main != null and main.has_tour():
+		road_button = _road_card(road)
+		var posts: Array = road.get("postings", [])
+		if primary == null and done and int(road.get("won", 0)) < posts.size():
+			primary = road_button ## (lit, it's first in the column, as the lit door always is)
+			col.add_child(road_button)
+	col.add_child(_wide("New War", func(): main.show_setup(), 56, 21)) ## (v2.7: one game is a war, everywhere)
+	if road_button != null and road_button.get_parent() == null:
+		col.add_child(road_button)
 	if primary != null:
 		Style.light(primary)
-	col.add_child(_wide("New War", func(): main.show_setup(), 56, 21)) ## (v2.7: one game is a war, everywhere)
-	if main != null and main.has_tour():
-		road_button = _road_card()
-		col.add_child(road_button)
+		if primary == road_button:
+			_hide_words(road_button) ## (the card draws its own words: lit, its plate as under the mouse, its words still unseen)
 
 	## the rest, two to a row
 	var grid := GridContainer.new()
@@ -82,7 +100,7 @@ func _ready() -> void:
 	grid.add_theme_constant_override("v_separation", GAP)
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(grid)
-	if not first_time:
+	if done:
 		grid.add_child(_small("Tutorial", func(): _tutorial()))
 	grid.add_child(_small("How to Play", func(): main.show_howto()))
 	if main != null and main.has_record():
@@ -96,6 +114,7 @@ func _ready() -> void:
 		nl.custom_minimum_size = Vector2(COL_W, 0)
 		col.add_child(nl)
 
+	_badge()
 	## the version and the credit, one line in the bottom-right corner (v2.7: no dedication, Alex: "keep it
 	## like a normal game")
 	var credit := Style.label("%s  ·  A SameTime conquest game  ·  art & sound made with Ludo.ai" % (str(main.VERSION) if main != null else ""), 15, Color(Style.MUTED, 0.8), "italic")
@@ -127,14 +146,68 @@ func _small(text: String, cb: Callable) -> Button:
 	return b
 
 
-func _road_card() -> Button:
+static func tutorial_won(road: Dictionary, seen: bool, wars: int) -> bool:
+	## the tutorial no longer the door to light: the Road's first posting earned (where the Road is in the build),
+	## or the tutorial opened and a war of the player's own seen through since
+	var posts: Array = road.get("postings", [])
+	if not posts.is_empty() and str((posts[0] as Dictionary).get("medal", "")) != "":
+		return true
+	return seen and wars > 0
+
+
+static func wars_seen_through() -> int:
+	## the career's count of wars seen to their end (the record lane's file), 0 without it
+	var path := "res://game/core/career.gd"
+	if not ResourceLoader.exists(path):
+		return 0
+	var career: Script = load(path)
+	for m in career.get_script_method_list():
+		if str(m.get("name", "")) == "read":
+			var c: Variant = career.call("read")
+			return int((c as Dictionary).get("wars", 0)) if typeof(c) == TYPE_DICTIONARY else 0
+	return 0
+
+
+func _badge() -> void:
+	## the rank badge (docs/v28/shell.md, the seam agreed with the record lane): made with new(), handed main if it
+	## has one, anchored top-right 28 px in, growing left and down from its own size
+	if not ResourceLoader.exists(rank_path):
+		return
+	var sc: Script = load(rank_path)
+	if sc == null or not sc.can_instantiate():
+		return
+	var badge: Variant = sc.new()
+	if not badge is Control:
+		if badge is Node:
+			(badge as Node).free()
+		return
+	var c: Control = badge
+	for pr in c.get_property_list():
+		if str(pr.get("name", "")) == "main":
+			c.set("main", main)
+	c.name = "RankBadge"
+	c.set_anchors_preset(PRESET_TOP_RIGHT)
+	c.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	c.grow_vertical = Control.GROW_DIRECTION_END
+	c.offset_left = -28
+	c.offset_right = -28
+	c.offset_top = 28
+	c.offset_bottom = 28
+	add_child(c)
+	rank_badge = c
+
+
+func _hide_words(b: Button) -> void:
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(c, Color(0, 0, 0, 0))
+
+
+func _road_card(state: Dictionary) -> Button:
 	## The Marshal's Road: the game's centrepiece, so a card rather than a button: its name in the display
 	## face, where the player stands on it, and its postings as a row of medals. The button keeps its text
 	## (unseen: the card draws its own words) for whoever looks for it by name
 	var b := _wide("The Marshal's Road", func(): main.show_tour(), 100, 22)
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		b.add_theme_color_override(c, Color(0, 0, 0, 0))
-	var state: Dictionary = road_state(str(main.tour_data))
+	_hide_words(b)
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	row.offset_left = 22
