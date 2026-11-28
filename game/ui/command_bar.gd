@@ -11,6 +11,7 @@ const Types := preload("res://engine/types.gd")
 const Cards := preload("res://engine/cards.gd")
 const Session := preload("res://game/core/session.gd")
 const LeaderFace := preload("res://game/ui/leader_face.gd")
+const Career := preload("res://game/core/career.gd") ## v2.8 (the record lane): the rank worn
 const Facts := preload("res://game/ui/objective_facts.gd")
 
 const HEIGHT := 156
@@ -398,6 +399,25 @@ func set_message(text: String, mood: String = "neutral") -> void:
 	_fit_soon()
 
 
+var _worn_for: Object = null ## v2.8: the war whose wearer was read (the record is read once a war, not every refresh)
+var _worn_pid := ""
+var _worn_text := ""
+
+
+func _worn(s: Node, pid: String) -> String:
+	## v2.8 (the record lane): the player's rank before their name on the ribbon ("Colonel Dad"), when it fits there
+	var nm: String = s.name_of(pid)
+	if _worn_for != s:
+		_worn_for = s
+		_worn_pid = Career.wearer(s)
+		_worn_text = Career.worn(s.name_of(_worn_pid)) if _worn_pid != "" else ""
+	if pid != _worn_pid or _worn_text == "":
+		return nm
+	var w: String = _worn_text
+	var fs: int = _ribbon.get_theme_font_size("font_size")
+	return w if _ribbon.get_theme_font("font").get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= _ribbon.size.x - 10.0 else nm
+
+
 func refresh() -> void:
 	if session == null or session.world == null:
 		return
@@ -409,7 +429,7 @@ func refresh() -> void:
 	if focus_pid != "":
 		var seat: Dictionary = s.seat(focus_pid)
 		commander.setup(str(seat.get("portrait", "player")), focus_pid, s.name_of(focus_pid))
-		_ribbon.text = s.name_of(focus_pid)
+		_ribbon.text = _worn(s, focus_pid)
 	elif commander.who == "player" and _ribbon.text == "":
 		_ribbon.text = "The War Table"
 	_coin.visible = planning

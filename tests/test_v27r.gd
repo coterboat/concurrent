@@ -195,6 +195,7 @@ func _decorations(report: Callable) -> void:
 		["triple_laurel", win, win, {"streak": 3}],
 		["long_service", {}, {}, {"wars": 10}],
 		["compass", win, win, {"maps": {"a": 1, "b": 1, "c": 2, "d": 1, "e": 1}}],
+		["far_postings", {"far_done": true}, {"far_done": false}, {}], ## (v2.8: the Road's second leg; its once in test_v28r)
 	]
 	var seen := {}
 	for cs in cases:
@@ -242,7 +243,7 @@ func _decorations(report: Callable) -> void:
 		words_ok = words_ok and str(m["name"]).begins_with("The ") and str(m["for"]).ends_with(".") and str(m["hint"]).ends_with(".") and not ids.has(m["id"]) \
 			and (m["ribbon"] as Array).size() >= 2 and str(m["metal"]) in ["gold", "silver", "bronze", "iron"] and str(m["shape"]) in ["disc", "cross", "star", "shield", "wreath"]
 		ids[m["id"]] = true
-	report.call(all_seen and Career.MEDALS.size() == 29, "every one of the %d decorations has its condition tested here" % Career.MEDALS.size())
+	report.call(all_seen and Career.MEDALS.size() == 30, "every one of the %d decorations has its condition tested here" % Career.MEDALS.size())
 	report.call(words_ok, "and each has a name, what it was for, a hint for its empty place, and a ribbon, a metal and a shape to be drawn by")
 
 
@@ -262,9 +263,10 @@ func _pictures(report: Callable) -> void:
 	report.call(agree, "each decoration is its picture where one is installed, its drawing where not (%d of %d pictured)" % [pictured, Career.MEDALS.size()])
 	var stray: Array = []
 	for f in DirAccess.get_files_at("res://assets/medals"):
-		if f.ends_with(".webp") and Career.medal(f.get_basename()).is_empty():
+		## (v2.8: and the Road's medal in its three metals, road_<metal>, the posting's medal on the ending's shelf)
+		if f.ends_with(".webp") and Career.medal(f.get_basename()).is_empty() and not f.get_basename() in ["road_bronze", "road_silver", "road_gold"]:
 			stray.append(f)
-	report.call(stray.is_empty(), "every picture installed is a decoration's (%s)" % (", ".join(PackedStringArray(stray)) if stray else "none stray"))
+	report.call(stray.is_empty(), "every picture installed is a decoration's or the Road's (%s)" % (", ".join(PackedStringArray(stray)) if stray else "none stray"))
 	var road: Control = Medal.new()
 	road.setup("", true, 1, {"ribbon": ["1f3558", "d9b45a"], "metal": "silver", "shape": "star", "device": "flag"})
 	report.call(not road.pictured(), "a medal with no picture of its own (a posting's) is drawn")

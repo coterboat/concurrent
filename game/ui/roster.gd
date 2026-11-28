@@ -12,6 +12,8 @@ const Income := preload("res://engine/income.gd")
 const Fortune := preload("res://engine/fortune.gd")
 const FortunePips := preload("res://game/ui/fortune_pips.gd")
 const ObjectiveFacts := preload("res://game/ui/objective_facts.gd")
+const Career := preload("res://game/core/career.gd") ## v2.8 (the record lane): the rank worn
+const RankBadge := preload("res://game/ui/rank_badge.gd")
 
 signal hovered(pid: String)
 
@@ -210,6 +212,16 @@ func _make_row(seat: Dictionary) -> Dictionary:
 	face.setup(str(seat.get("portrait", "player")), pid, str(seat["name"]))
 	h.add_child(face)
 	faces[pid] = face
+	if session != null and Career.wearer(session) == pid:
+		## v2.8 (the record lane): the player's rank, its board pinned on their face, the rank and name on hover
+		var badge: Control = RankBadge.new()
+		badge.name = "RankBadge"
+		badge.words = false
+		badge.font_size = 9
+		badge.position = Vector2(-4, 18)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		face.add_child(badge)
+		face.ready.connect(func(): face.move_child(badge, -1)) ## (over the frame the face draws when it enters the tree)
 	var seal := TextureRect.new() ## v2.7: a sealed order, in a war of Secret orders (refresh)
 	seal.texture = Style.icon("seal")
 	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -267,7 +279,7 @@ func _make_row(seat: Dictionary) -> Dictionary:
 	h.add_child(score)
 	for c in [name_l, sub, score]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.tooltip_text = "%s — score is lands + region bonuses" % seat["name"]
+	p.tooltip_text = "%s — score is lands + region bonuses" % (Career.worn(str(seat["name"])) if session != null and Career.wearer(session) == pid else str(seat["name"]))
 	return {"panel": p, "face": face, "score": score, "sub": sub, "crown": crown, "pips": pips, "name": name_l, "seal": seal}
 
 

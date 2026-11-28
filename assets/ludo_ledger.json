@@ -22873,6 +22873,36 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/964c32afcd9ed7b141eef6268bf248b5.png",
   "v": 1
  },
+ "v27r_medal_far_postings": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "2cd448fe-1abb-4109-aa9e-027238571ff0"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "24001986-50c7-495b-b4f8-6600f248aa7c"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v27r_medals/raw/far_postings.png",
+  "id": "v27r_medal_far_postings",
+  "job": "2cd448fe-1abb-4109-aa9e-027238571ff0",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "item-icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era military decoration, as awarded to an officer around 1805: a cross patt\u00e9e, its four arms widening to their ends in polished gold, hanging from a short folded silk ribbon striped navy blue, gold, teal, gold and navy blue, with a small metal bar at the ribbon's top. Raised on its face: a regimental flag on its staff, crisply struck. Seen straight on, upright and centred, the whole decoration and its ribbon in frame with generous empty margin on every side, on a plain flat white background. Rich hand-painted detail, soft light from the upper left glinting on the metal, a slight wear on the edges, the colours deep and true."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/5c82a60104b349c504c4836d3e90f93e.png",
+  "v": 1
+ },
  "v27r_medal_forlorn_hope": {
   "calls": [
    {
@@ -23673,6 +23703,186 @@
    "loop": false
   },
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-d06d2612af902ffa844651cb6502e8be.mp3",
+  "v": 1
+ },
+ "v28r_road_bronze_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "44c372bb-199c-4deb-9ff0-b28dc2a5b5ae"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "0a3386a3-0f80-4b15-b39e-bc598443aaf5"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28r_road/raw/bronze_a.png",
+  "id": "v28r_road_bronze_a",
+  "job": "44c372bb-199c-4deb-9ff0-b28dc2a5b5ae",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "item-icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era military campaign medal, as awarded to an officer around 1810: an eight-pointed star of faceted rays in warm bronze, hanging from a short folded silk ribbon striped navy blue, gold, crimson, gold and navy blue, with a small metal bar at the ribbon's top. Raised on its face: a narrow road winding up a steep mountain from the bottom edge to a small regimental flag planted on the summit at the top, the road drawn as one clear zigzag line, crisply struck. Seen straight on, upright and centred, the whole decoration and its ribbon in frame with generous empty margin on every side, on a plain flat white background. Rich hand-painted detail, soft light from the upper left glinting on the metal, a slight wear on the edges, the colours deep and true."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/e4f6192a2cf9d332d41cebcf5a7e37ff.png",
+  "v": 1
+ },
+ "v28r_road_bronze_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "715ffca0-b77c-49c0-a2ab-85010ecaaca5"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "7a1cb0e6-a649-4ae6-a5bd-1659800d6c01"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28r_road/raw/bronze_b.png",
+  "id": "v28r_road_bronze_b",
+  "job": "715ffca0-b77c-49c0-a2ab-85010ecaaca5",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "item-icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era military campaign medal, as awarded to an officer around 1810: a round medal with a raised rim in warm bronze, hanging from a short folded silk ribbon striped navy blue, gold, crimson, gold and navy blue, with a small metal bar at the ribbon's top. Raised on its face: a narrow road winding up a steep mountain from the bottom edge to a small regimental flag planted on the summit at the top, the road drawn as one clear zigzag line, crisply struck. Seen straight on, upright and centred, the whole decoration and its ribbon in frame with generous empty margin on every side, on a plain flat white background. Rich hand-painted detail, soft light from the upper left glinting on the metal, a slight wear on the edges, the colours deep and true."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/b9373d4d08ae326c070d42aed31050fc.png",
+  "v": 1
+ },
+ "v28r_road_gold_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "9d1deabf-516d-4eab-a500-826f378380d1"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "3402b601-bd59-4a6e-82bb-a42147ea75f7"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28r_road/raw/gold_a.png",
+  "id": "v28r_road_gold_a",
+  "job": "9d1deabf-516d-4eab-a500-826f378380d1",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "item-icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era military campaign medal, as awarded to an officer around 1810: an eight-pointed star of faceted rays in polished gold, hanging from a short folded silk ribbon striped navy blue, gold, crimson, gold and navy blue, with a small metal bar at the ribbon's top. Raised on its face: a narrow road winding up a steep mountain from the bottom edge to a small regimental flag planted on the summit at the top, the road drawn as one clear zigzag line, crisply struck. Seen straight on, upright and centred, the whole decoration and its ribbon in frame with generous empty margin on every side, on a plain flat white background. Rich hand-painted detail, soft light from the upper left glinting on the metal, a slight wear on the edges, the colours deep and true."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/d2c74e23e1bd3ebcdfbd90509155771b.png",
+  "v": 1
+ },
+ "v28r_road_gold_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "a8fff958-b36b-4276-a2fc-628a2616182c"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "5d7fefa6-17a1-478a-b9d6-fe1aecc2040e"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28r_road/raw/gold_b.png",
+  "id": "v28r_road_gold_b",
+  "job": "a8fff958-b36b-4276-a2fc-628a2616182c",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "item-icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era military campaign medal, as awarded to an officer around 1810: a round medal with a raised rim in polished gold, hanging from a short folded silk ribbon striped navy blue, gold, crimson, gold and navy blue, with a small metal bar at the ribbon's top. Raised on its face: a narrow road winding up a steep mountain from the bottom edge to a small regimental flag planted on the summit at the top, the road drawn as one clear zigzag line, crisply struck. Seen straight on, upright and centred, the whole decoration and its ribbon in frame with generous empty margin on every side, on a plain flat white background. Rich hand-painted detail, soft light from the upper left glinting on the metal, a slight wear on the edges, the colours deep and true."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/85558840853efb74c437904c03f507ea.png",
+  "v": 1
+ },
+ "v28r_road_silver_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "82328397-01f9-4321-b54f-ad134cbf672f"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "668b39e3-b98d-449a-9db7-2fa41ab80829"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28r_road/raw/silver_a.png",
+  "id": "v28r_road_silver_a",
+  "job": "82328397-01f9-4321-b54f-ad134cbf672f",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "item-icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era military campaign medal, as awarded to an officer around 1810: an eight-pointed star of faceted rays in bright silver, hanging from a short folded silk ribbon striped navy blue, gold, crimson, gold and navy blue, with a small metal bar at the ribbon's top. Raised on its face: a narrow road winding up a steep mountain from the bottom edge to a small regimental flag planted on the summit at the top, the road drawn as one clear zigzag line, crisply struck. Seen straight on, upright and centred, the whole decoration and its ribbon in frame with generous empty margin on every side, on a plain flat white background. Rich hand-painted detail, soft light from the upper left glinting on the metal, a slight wear on the edges, the colours deep and true."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/14fc5ed32cf6712a97581c58ce2dd238.png",
+  "v": 1
+ },
+ "v28r_road_silver_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "23520ef1-7d13-4e4f-8ead-77b036f1301f"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "d65a94b8-b8da-4fa8-880a-4b8563b7382a"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28r_road/raw/silver_b.png",
+  "id": "v28r_road_silver_b",
+  "job": "23520ef1-7d13-4e4f-8ead-77b036f1301f",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "item-icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era military campaign medal, as awarded to an officer around 1810: a round medal with a raised rim in bright silver, hanging from a short folded silk ribbon striped navy blue, gold, crimson, gold and navy blue, with a small metal bar at the ribbon's top. Raised on its face: a narrow road winding up a steep mountain from the bottom edge to a small regimental flag planted on the summit at the top, the road drawn as one clear zigzag line, crisply struck. Seen straight on, upright and centred, the whole decoration and its ribbon in frame with generous empty margin on every side, on a plain flat white background. Rich hand-painted detail, soft light from the upper left glinting on the metal, a slight wear on the edges, the colours deep and true."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/7cf7fec72e8503c061d622aff89b4948.png",
   "v": 1
  },
  "v28s_howto_weather_a": {

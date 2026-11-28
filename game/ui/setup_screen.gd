@@ -5,6 +5,8 @@ const Types := preload("res://engine/types.gd")
 const Setup := preload("res://engine/setup.gd")
 const Ai := preload("res://engine/ai.gd")
 const Board := preload("res://game/board/map_board.gd")
+const Career := preload("res://game/core/career.gd") ## v2.8 (the record lane): the rank worn
+const RankBadge := preload("res://game/ui/rank_badge.gd")
 const Rules := preload("res://game/core/rules.gd")
 
 ## v1.7: the faces a human seat may wear. "player" is the old faceless silhouette, kept
@@ -512,6 +514,16 @@ func _seat_row(i: int) -> Control:
 		pic.disabled = true
 		pic.tooltip_text = str(Ai.COMMANDERS.get(s["ai"], {}).get("blurb", ""))
 	row.add_child(pic)
+	if s["kind"] == "human" and seats.filter(func(x): return str(x.get("kind", "")) == "human").size() == 1 and Career.wears():
+		## v2.8 (the record lane): the player's rank, its board pinned on their face (a table of two people is nobody's career)
+		var badge: Control = RankBadge.new()
+		badge.name = "RankBadge"
+		badge.words = false
+		badge.font_size = 9
+		badge.position = Vector2(-4, 18)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.add_child(badge)
+		pic.tooltip_text = "%s\n%s" % [Career.worn(str(s["name"])), pic.tooltip_text]
 	var name_edit := LineEdit.new()
 	name_edit.text = str(s["name"])
 	name_edit.custom_minimum_size = Vector2(268, 44) ## 'Grand Marshal Varek' must fit without losing its k

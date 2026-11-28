@@ -9,6 +9,7 @@ const Style := preload("res://game/core/style.gd")
 const Career := preload("res://game/core/career.gd")
 const Chronicle := preload("res://game/ui/chronicle.gd")
 const Medal := preload("res://game/ui/medal.gd")
+const RankBadge := preload("res://game/ui/rank_badge.gd")
 const ServiceRecord := preload("res://game/ui/service_record.gd")
 const Lines := preload("res://game/core/lines.gd")
 
@@ -87,7 +88,7 @@ func show_result() -> void:
 	elif medal_first:
 		head = "%s for %s" % [str(road["medal"]).capitalize(), str(road.get("name", "the posting"))]
 	elif humans_won:
-		head = "Victory for %s!" % Style.who(s.name_of(s.winner))
+		head = "Victory for %s!" % Style.who(worn_name(str(s.winner), s.name_of(s.winner), true))
 	else:
 		head = "%s the war" % Style.says(s.name_of(s.winner), "wins")
 	var t := Style.label(head, 48, Style.GOLD if medal_first else Style.CREAM, "display")
@@ -234,6 +235,18 @@ func _sentence(t: String) -> String:
 
 # ================================================================ the table and the chart
 
+func worn_name(pid: String, name: String, prose: bool = false) -> String:
+	## v2.8: the player's rank before their name, the rank the war was fought at (the promotion is the plate's to tell).
+	## Only the record's own player, at a war that isn't their first, on their own save slot (Career.on: never a probe's)
+	if career.is_empty() or bool(career.get("table", false)) or bool(career.get("first", false)) or not Career.on():
+		return name
+	if pid != Career.player_of(session) or (career.get("rank_before", {}) as Dictionary).is_empty():
+		return name
+	if prose and name.strip_edges().to_lower() == "you":
+		return name
+	return Career.worn(name, career["rank_before"])
+
+
 func _standings() -> Control:
 	var s = session
 	var panel := PanelContainer.new()
@@ -271,7 +284,8 @@ func _standings() -> Control:
 		var st: Dictionary = s.stats.get(r["id"], {})
 		var col: Color = Style.seat_color(r["id"]).lightened(0.35)
 		g.add_child(Style.label("%d." % place, 18, Style.PARCH, "display"))
-		var nm := Style.label(str(r["name"]) + ("" if r["alive"] else " (out)"), 18, col, "bold")
+		var nm := Style.label(worn_name(str(r["id"]), str(r["name"])) + ("" if r["alive"] else " (out)"), 18, col, "bold")
+		nm.name = "Name_" + str(r["id"])
 		nm.clip_text = true
 		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		nm.custom_minimum_size = Vector2(120, 0)
@@ -653,6 +667,15 @@ func _honours() -> Control:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		h.add_child(l)
 		return panel
+	if not (career.get("rank_before", {}) as Dictionary).is_empty():
+		## v2.8: the rank worn, its board beside the plate (the rank the war began at, until the promotion steps it on)
+		_rank_board = RankBadge.new()
+		_rank_board.name = "RankBoard"
+		_rank_board.rank_id = str(career["rank_before"].get("id", "ensign"))
+		_rank_board.words = false
+		_rank_board.font_size = 15
+		_rank_board.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(_rank_board)
 	h.add_child(_rank_plate())
 	var sep := ColorRect.new()
 	sep.color = Color(Style.GOLD, 0.3)
@@ -772,6 +795,7 @@ func _posting_name(id: String) -> String:
 
 
 var _rank_name: Label
+var _rank_board: Control ## v2.8: the rank's board on the plate, stepped through the ranks with its name
 var _rank_note: Label
 var _rank_bar: Control
 var _promoted: Label
@@ -858,9 +882,16 @@ func _promotion_at(delay: float) -> void:
 	var last: int = int(after["index"])
 	for i in range(int(before.get("index", 0)) + 1, last + 1):
 		var name: String = str(Career.RANKS[i]["name"]).to_upper()
+		var rid: String = str(Career.RANKS[i]["id"])
 		var final: bool = i == last
 		tw.tween_callback(func():
 			_rank_name.text = name
+			if is_instance_valid(_rank_board):
+				_rank_board.rank_id = rid
+				_rank_board.refresh()
+				_rank_board.pivot_offset = _rank_board.size * 0.5
+				_rank_board.scale = Vector2(1.3, 1.3) if final else Vector2(1.12, 1.12)
+				create_tween().tween_property(_rank_board, "scale", Vector2.ONE, 0.45 if final else 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			_rank_name.pivot_offset = _rank_name.size * Vector2(0.0, 0.5)
 			_rank_name.scale = Vector2(1.35, 1.35) if final else Vector2(1.15, 1.15)
 			_rank_name.add_theme_color_override("font_color", Style.GOLD)
@@ -937,7 +968,8 @@ func _road_medal(delay: float) -> Control:
 	holder.mouse_filter = Control.MOUSE_FILTER_PASS
 	var md: Control = Medal.new()
 	md.name = "Medal_road"
-	md.setup("", medal != "", 1, {"ribbon": ["1f3558", "d9b45a", "9c2b22", "d9b45a", "1f3558"], "metal": medal if medal != "" else "bronze", "shape": "star", "device": "flag"})
+	## (v2.8: painted, assets/medals/road_<metal>.webp, when its picture is in the build; drawn in code from this spec when not)
+	md.setup("road_" + (medal if medal != "" else "bronze"), medal != "", 1, {"ribbon": ["1f3558", "d9b45a", "9c2b22", "d9b45a", "1f3558"], "metal": medal if medal != "" else "bronze", "shape": "star", "device": "flag"})
 	md.custom_minimum_size = Vector2(52, 74)
 	md.size = Vector2(52, 74)
 	md.position = Vector2(44, 0)

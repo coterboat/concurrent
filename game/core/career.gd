@@ -31,6 +31,7 @@ const DEFAULT_PATH := "user://career.json"
 const TOUR := "res://game/tour/tour.gd" ## the Marshal's Road (contract 3b), when that lane's file is there
 static var PATH := DEFAULT_PATH ## a test points this at a file of its own
 static var road_stub: Variant = null ## a test's stand-in for the Road: {posting_id: {"medal": …}} (and "postings": n)
+static var far_stub: Variant = null ## v2.8: and for the Far Postings, the Road's second leg (the same shape)
 
 const VERSION := 1
 const LOG_MOST := 80 ## wars kept in the list (the counts go on past it)
@@ -105,6 +106,9 @@ const MEDALS := [
 		"ribbon": ["1f3558", "d9b45a", "1f3558"], "metal": "bronze", "shape": "disc", "device": "X", "once": true},
 	{"id": "compass", "name": "The Wanderer's Compass", "for": "For wars won on five different maps.", "hint": "Win on five different maps.",
 		"ribbon": ["2a6a70", "e6dcc4", "2a6a70"], "metal": "silver", "shape": "star", "device": "compass", "once": true},
+	## v2.8: the Road's second leg, the Far Postings (the tour lane's), every one of them won
+	{"id": "far_postings", "name": "The Far Postings", "for": "For every one of the Far Postings won: the Road's second leg walked to its end.", "hint": "Win every one of the Far Postings, the Road's second leg.",
+		"ribbon": ["1f3558", "d9b45a", "2a6a70", "d9b45a", "1f3558"], "metal": "gold", "shape": "cross", "device": "flag", "once": true},
 	{"id": "six_standards", "name": "The Six Standards", "for": "For every commander beaten at least once.", "hint": "Beat all six commanders.",
 		"ribbon": ["9c2b22", "1f3558", "d9b45a", "1f3558", "9c2b22"], "metal": "gold", "shape": "star", "device": "VI", "once": true},
 	## the trophies: something of his, taken off each commander the first time he is beaten
@@ -136,7 +140,10 @@ static func on() -> bool:
 
 static func _blank() -> Dictionary:
 	return {"v": VERSION, "name": "", "wars": 0, "won": 0, "merit": 0, "rank": 0, "streak": 0, "best_streak": 0,
-		"medals": {}, "versus": {}, "maps": {}, "log": [], "seen": [], "last": {}}
+		"medals": {}, "versus": {}, "maps": {}, "log": [], "seen": [], "last": {},
+		## v2.8: the lifetime counts (life: kept from the first war counted under v2.8 on, `from` the wars before it) and
+		## when each rank came ({rank id: {"when", "war"}}, from v2.8 on; earlier ones read back from the log: rank_history)
+		"life": {}, "ranks": {}}
 
 
 static func read() -> Dictionary:
@@ -216,11 +223,24 @@ static func road() -> Dictionary:
 	var prog: Dictionary = {}
 	var postings := 0
 	var known := false
+	var baton: Variant = null ## v2.8: the Road's end as the tour lane says it (Tour.baton), when it answers
+	var far: Dictionary = {} ## v2.8: the Far Postings' progress (Tour.leg2_progress), when it answers
+	var far_known := false
+	var far_done: Variant = null
 	if typeof(road_stub) == TYPE_DICTIONARY:
 		prog = (road_stub as Dictionary).duplicate()
 		postings = int(prog.get("postings", prog.size()))
 		prog.erase("postings")
 		known = true
+		if typeof(far_stub) == TYPE_DICTIONARY:
+			far = (far_stub as Dictionary).duplicate()
+			var far_n: int = int(far.get("postings", far.size()))
+			far.erase("postings")
+			far_known = true
+			var won_n := 0
+			for id in far.keys():
+				won_n += 1 if typeof(far[id]) == TYPE_DICTIONARY and str((far[id] as Dictionary).get("medal", "")) != "" else 0
+			far_done = far_n > 0 and won_n >= far_n
 	elif ResourceLoader.exists(TOUR):
 		var t: Variant = load(TOUR)
 		if t is Script:
@@ -228,14 +248,36 @@ static func road() -> Dictionary:
 			if typeof(consts.get("POSTINGS")) == TYPE_ARRAY:
 				postings = (consts["POSTINGS"] as Array).size()
 			var has_progress := false
+			var has_baton := false
+			var has_far := false
+			var has_far_done := false
 			for m in (t as Script).get_script_method_list():
 				if str(m.get("name", "")) == "progress":
 					has_progress = true
+				if str(m.get("name", "")) == "baton":
+					has_baton = true
+				if str(m.get("name", "")) == "leg2_progress":
+					has_far = true
+				if str(m.get("name", "")) == "leg2_done":
+					has_far_done = true
 			if has_progress:
 				var got: Variant = t.call("progress")
 				if typeof(got) == TYPE_DICTIONARY:
 					prog = got
 					known = true
+					if has_baton:
+						var b: Variant = t.call("baton", prog)
+						if typeof(b) == TYPE_BOOL:
+							baton = b
+			if has_far:
+				var got2: Variant = t.call("leg2_progress")
+				if typeof(got2) == TYPE_DICTIONARY:
+					far = got2
+					far_known = true
+					if has_far_done:
+						var d2: Variant = t.call("leg2_done", far)
+						if typeof(d2) == TYPE_BOOL:
+							far_done = d2
 	var done := 0
 	var merit := 0
 	for id in prog.keys():
@@ -243,7 +285,20 @@ static func road() -> Dictionary:
 		if medal_won != "":
 			done += 1
 			merit += int(MERIT_ROAD.get(medal_won, 1))
-	return {"known": known, "postings": postings, "done": done, "merit": merit, "finished": known and postings > 0 and done >= postings}
+	## the end of the Road: the tour's own word when it gives one (so postings past the baton don't stand in its way),
+	## else every posting won
+	var finished: bool = bool(baton) if typeof(baton) == TYPE_BOOL else (known and postings > 0 and done >= postings)
+	## the Far Postings (v2.8, the tour lane's second leg): their medals add merit at the Road's rates, beside the Road's.
+	## The baton, and so the last rank, stays the first leg's
+	var far_won := 0
+	var far_merit := 0
+	for id in far.keys():
+		var fm: String = str((far[id] as Dictionary).get("medal", "")) if typeof(far[id]) == TYPE_DICTIONARY else ""
+		if fm != "":
+			far_won += 1
+			far_merit += int(MERIT_ROAD.get(fm, 1))
+	return {"known": known, "postings": postings, "done": done, "merit": merit + far_merit, "finished": known and finished,
+		"far": {"known": far_known, "postings": far.size(), "won": far_won, "merit": far_merit, "done": far_known and typeof(far_done) == TYPE_BOOL and bool(far_done)}}
 
 
 static func merit_of(c: Dictionary = {}) -> int:
@@ -276,6 +331,49 @@ static func rank(c: Dictionary = {}) -> Dictionary:
 		elif wants_road:
 			out["asks"] = "The baton waits at the end of the Marshal's Road (%d of %d postings)" % [int(rd["done"]), int(rd["postings"])]
 	return out
+
+
+## ---------------------------------------------------------------- a rank worn (v2.8)
+## The player's rank stands before their name once the record holds a war of theirs: at the table, on the setup card,
+## on the ending. Never under a test or a probe (their save slot moved aside: on()), never at a table of two people
+## (a hotseat war is nobody's career), and never on a name that is no name.
+const NO_NAMES := ["", "you", "player", "commander"]
+## a first word that is already a rank or a title: the name keeps as it is ("General Alex" isn't "Captain General Alex")
+const TITLES := ["sir", "lord", "lady", "dame", "grand", "commodore", "governor", "admiral", "viceroy", "count", "duke", "baron", "prince", "princess", "king", "queen", "emperor", "empress", "sergeant", "corporal", "private"]
+
+
+static func wears(c: Dictionary = {}) -> bool:
+	## whether there is a rank to wear: the player's own save slot (or a test's file of its own) and a war in the record
+	if not on():
+		return false
+	var rec: Dictionary = c if not c.is_empty() else read()
+	return int(rec.get("wars", 0)) >= 1
+
+
+static func worn(name: String, r: Dictionary = {}) -> String:
+	## "Colonel Dad": the rank (`r`, rank()'s shape; the record's by default) before the name. "You" reads "Colonel
+	## (you)" in a list; a blank or a seat's placeholder name, the rank alone; a name that starts with a rank or a
+	## title keeps as it is
+	var rk: Dictionary = r if not r.is_empty() else rank()
+	var bare: String = name.strip_edges()
+	var low: String = bare.to_lower()
+	if low == "you":
+		return "%s (you)" % str(rk["name"])
+	if NO_NAMES.has(low) or low.begins_with("player "):
+		return str(rk["name"])
+	var first: String = low.split(" ")[0]
+	if TITLES.has(first):
+		return bare
+	for x in RANKS:
+		if str(x["name"]).to_lower() == first:
+			return bare
+	return "%s %s" % [str(rk["name"]), bare]
+
+
+static func wearer(session: Node) -> String:
+	## the seat at this table that wears the record's rank: the one person, when there is a rank to wear ("" otherwise)
+	var me: String = player_of(session)
+	return me if me != "" and wears() else ""
 
 
 static func _rank_index(merit: int, rd: Dictionary, floor_i: int) -> int:
@@ -542,6 +640,7 @@ static func war_facts(session: Node, me: String) -> Dictionary:
 			lost_lands.append([int(cf["round"]), str(cf["land"])])
 	facts["capitals_taken"] = taken
 	facts["capital_lost"] = not lost_lands.is_empty()
+	facts["capitals_lost"] = lost_lands.size() ## v2.8 (honours of war)
 	var retaken := false
 	for ll in lost_lands:
 		for rec in rounds:
@@ -571,6 +670,7 @@ static func war_facts(session: Node, me: String) -> Dictionary:
 	## from the war's own events: Fortune called on, battles won against the odds, commanders driven out
 	var fortune_calls := 0
 	var upsets := 0
+	var longest: Dictionary = {} ## v2.8: the battle won at the longest odds ({"p", "land", "a", "d", "round"}; upsets are told under 0.3)
 	var knockouts := 0
 	var claims_broken := 0 ## v2.7: a rival's claim to the war broken by his hand (a crown taken back, an order undone)
 	for rec in rounds:
@@ -590,8 +690,11 @@ static func war_facts(session: Node, me: String) -> Dictionary:
 		for f in rec.get("mine", []):
 			if str(f.get("by", "")) == me and str(f.get("kind", "")) == "upset" and f.has("p") and float(f["p"]) < 0.25:
 				upsets += 1
+			if str(f.get("by", "")) == me and str(f.get("kind", "")) == "upset" and f.has("p") and (longest.is_empty() or float(f["p"]) < float(longest["p"])):
+				longest = {"p": float(f["p"]), "land": str(f.get("land", "")), "a": int(f.get("a", 0)), "d": int(f.get("d", 0)), "round": int(rec["round"])}
 	facts["fortune_calls"] = fortune_calls
 	facts["upsets"] = upsets
+	facts["longest"] = longest
 	facts["knockouts"] = knockouts
 	facts["claims_broken"] = claims_broken
 	return facts
@@ -660,6 +763,8 @@ static func earned(f: Dictionary, c: Dictionary) -> Array:
 		out.append("long_service")
 	if (c.get("maps", {}) as Dictionary).size() >= 5 and not held.has("compass"):
 		out.append("compass")
+	if bool(f.get("far_done", false)) and not held.has("far_postings"):
+		out.append("far_postings")
 	var all_six := true
 	for ai_id in COMMANDERS:
 		var beaten: bool = held.has(trophy_of(ai_id))
@@ -672,6 +777,114 @@ static func earned(f: Dictionary, c: Dictionary) -> Array:
 	if all_six and not held.has("six_standards"):
 		out.append("six_standards")
 	return out
+
+
+# ================================================================ honours of war (v2.8)
+
+static func _life_begun(c: Dictionary) -> Dictionary:
+	## the lifetime counts begin: the maps fought on read back from the wars listed, the rest counted from this war on
+	## (`from`: the wars the record held before, which the lands, battles, capitals and odds don't count)
+	var maps := {}
+	for e in c["log"]:
+		if typeof(e) != TYPE_DICTIONARY or bool(e.get("table", false)) or not e.has("won"):
+			continue
+		var id: String = str(e.get("map", ""))
+		var m: Dictionary = maps.get(id, {"name": str(e.get("map_name", id)), "wars": 0, "won": 0})
+		m["wars"] = int(m["wars"]) + 1
+		m["won"] = int(m["won"]) + (1 if bool(e["won"]) else 0)
+		maps[id] = m
+	return {"from": int(c["wars"]), "when": Time.get_date_string_from_system(), "lands": 0, "walkins": 0, "battles": 0, "battles_won": 0,
+		"capitals_taken": 0, "capitals_lost": 0, "longest": {}, "maps": maps}
+
+
+static func _count_life(c: Dictionary, f: Dictionary, session: Node, entry: Dictionary) -> void:
+	## one war's numbers into the lifetime counts
+	var life: Dictionary = c["life"]
+	for k in [["lands", "captures"], ["walkins", "walkins"], ["battles", "battles"], ["battles_won", "battles_won"], ["capitals_taken", "capitals_taken"], ["capitals_lost", "capitals_lost"]]:
+		life[k[0]] = int(life.get(k[0], 0)) + int(f.get(k[1], 0))
+	var maps: Dictionary = life.get("maps", {})
+	var id: String = str(f.get("map", ""))
+	var m: Dictionary = maps.get(id, {"name": str(entry.get("map_name", id)), "wars": 0, "won": 0})
+	m["name"] = str(entry.get("map_name", m.get("name", id)))
+	m["wars"] = int(m["wars"]) + 1
+	m["won"] = int(m["won"]) + (1 if bool(f.get("won", false)) else 0)
+	maps[id] = m
+	life["maps"] = maps
+	var lo: Dictionary = f.get("longest", {})
+	var best: Dictionary = life.get("longest", {})
+	if not lo.is_empty() and (best.is_empty() or float(lo["p"]) < float(best.get("p", 1.0))):
+		var land: String = str(lo.get("land", ""))
+		life["longest"] = {"p": float(lo["p"]), "land": land, "land_name": str(session.hex_name(land)) if land != "" else "", "a": int(lo.get("a", 0)), "d": int(lo.get("d", 0)),
+			"map": id, "map_name": str(entry.get("map_name", id)), "when": str(entry.get("when", "")), "war": int(c["wars"])}
+	c["life"] = life
+
+
+static func _ranks_came(c: Dictionary, was: int, now: int, when: String) -> void:
+	## each rank passed on the way from `was` to `now`, with the day and the war it came in
+	var got: Dictionary = c.get("ranks", {})
+	for i in range(maxi(0, was + 1), mini(now, RANKS.size() - 1) + 1):
+		var id: String = str(RANKS[i]["id"])
+		if not got.has(id):
+			got[id] = {"when": when, "war": int(c["wars"])}
+	c["ranks"] = got
+
+
+static func rank_history(c: Dictionary = {}) -> Dictionary:
+	## {rank id: {"when", "war"}} for every rank held: the ones v2.8 wrote down as they came, and the earlier ones read back
+	## from the wars listed (their merit added up war by war; the Road's medals, whose days the record doesn't keep, left
+	## out). A rank the list can't place is held without a day ({})
+	var rec: Dictionary = c if not c.is_empty() else read()
+	var out: Dictionary = (rec.get("ranks", {}) as Dictionary).duplicate(true)
+	var held: int = int(rank(rec)["index"])
+	var mine: Array = []
+	var listed := 0
+	for e in rec.get("log", []):
+		if typeof(e) == TYPE_DICTIONARY and e.has("merit") and not bool(e.get("table", false)):
+			mine.append(e)
+			listed += int(e["merit"])
+	var wars_before: int = int(rec.get("wars", 0)) - mine.size() ## (wars the list no longer holds)
+	var merit: int = maxi(0, int(rec.get("merit", 0)) - listed)
+	var k := 0
+	for i in range(0, held + 1):
+		var id: String = str(RANKS[i]["id"])
+		if out.has(id):
+			continue
+		if i == 0:
+			out[id] = {"when": "", "war": 0}
+			continue
+		var need: int = int(RANKS[i]["merit"])
+		while merit < need and k < mine.size():
+			merit += int((mine[k] as Dictionary)["merit"])
+			k += 1
+		if merit >= need and k > 0:
+			out[id] = {"when": str((mine[k - 1] as Dictionary).get("when", "")), "war": wars_before + k}
+		else:
+			out[id] = {}
+	return out
+
+
+static func honours(c: Dictionary = {}) -> Dictionary:
+	## the lifetime page's numbers: {"wars", "won", "best_streak", "medals", "life" (the counts, {} before v2.8's first war),
+	## "map" ({"id", "name", "wars", "won"}: the map most fought on), "nemesis" ({"ai", "name", "n", "wars"}: the commander
+	## who has beaten you most), "beaten" (the one you've beaten most)}
+	var rec: Dictionary = c if not c.is_empty() else read()
+	var life: Dictionary = rec.get("life", {})
+	var maps: Dictionary = life.get("maps", {}) if not life.is_empty() else (_life_begun(rec)["maps"] as Dictionary)
+	var top := {}
+	for id in maps.keys():
+		var m: Dictionary = maps[id]
+		if top.is_empty() or int(m["wars"]) > int(top["wars"]) or (int(m["wars"]) == int(top["wars"]) and int(m["won"]) > int(top["won"])):
+			top = {"id": str(id), "name": str(m.get("name", id)), "wars": int(m["wars"]), "won": int(m["won"])}
+	var nemesis := {}
+	var beaten := {}
+	for ai_id in COMMANDERS: ## (easiest first: of two even, the harder one is named)
+		var vs: Dictionary = versus(ai_id, rec)
+		if int(vs["lost"]) > 0 and (nemesis.is_empty() or int(vs["lost"]) >= int(nemesis["n"])):
+			nemesis = {"ai": ai_id, "name": commander_name(ai_id), "n": int(vs["lost"]), "wars": int(vs["wars"]), "won": int(vs["won"])}
+		if int(vs["won"]) > 0 and (beaten.is_empty() or int(vs["won"]) >= int(beaten["n"])):
+			beaten = {"ai": ai_id, "name": commander_name(ai_id), "n": int(vs["won"]), "wars": int(vs["wars"]), "lost": int(vs["lost"])}
+	return {"wars": int(rec.get("wars", 0)), "won": int(rec.get("won", 0)), "best_streak": int(rec.get("best_streak", 0)),
+		"medals": (rec.get("medals", {}) as Dictionary).size(), "life": life, "map": top, "nemesis": nemesis, "beaten": beaten}
 
 
 # ================================================================ the war ends
@@ -705,6 +918,16 @@ static func war_ended(session: Node, rank_before: Dictionary = {}) -> Dictionary
 		if str(last.get("war", "")) == war and typeof(last.get("result")) == TYPE_DICTIONARY:
 			var again: Dictionary = (last["result"] as Dictionary).duplicate(true)
 			again["again"] = true
+			## (RV-011 F1: the Road can write after the war was counted, when its first try failed and the ending is shown
+			## again. The rank its medal brings is the ending's to show, and the record's to hold from now on)
+			var r_up: Dictionary = rank(c)
+			if int(r_up["index"]) > int((again.get("rank_after", {}) as Dictionary).get("index", -1)):
+				_ranks_came(c, int((again.get("rank_after", {}) as Dictionary).get("index", 0)), int(r_up["index"]), Time.get_date_string_from_system())
+				again["rank_after"] = r_up
+				c["rank"] = maxi(int(c["rank"]), int(r_up["index"]))
+				((c["last"] as Dictionary)["result"] as Dictionary)["rank_after"] = r_up
+				if on():
+					_write(c)
 			return again
 		var r_now: Dictionary = rank(c)
 		return {"rank_before": r_now, "rank_after": r_now, "medals": [], "new": [], "first": false, "merit": [], "counted": false, "again": true, "table": humans.size() > 1}
@@ -726,6 +949,9 @@ static func war_ended(session: Node, rank_before: Dictionary = {}) -> Dictionary
 	else:
 		var f: Dictionary = war_facts(session, me)
 		var won: bool = bool(f["won"])
+		if (c["life"] as Dictionary).is_empty():
+			c["life"] = _life_begun(c)
+		f["far_done"] = bool((road()["far"] as Dictionary)["done"]) ## (v2.8: the Far Postings all won, by this war or before)
 		c["name"] = session.name_of(me)
 		c["wars"] = int(c["wars"]) + 1
 		var merit: Array = [{"what": "A war seen through", "n": MERIT_WAR}]
@@ -770,6 +996,8 @@ static func war_ended(session: Node, rank_before: Dictionary = {}) -> Dictionary
 		c["merit"] = int(c["merit"]) + gained
 		var after: Dictionary = rank(c)
 		c["rank"] = maxi(int(c["rank"]), int(after["index"]))
+		_count_life(c, f, session, entry)
+		_ranks_came(c, int(before.get("index", 0)), int(after["index"]), str(entry["when"]))
 		entry.merge({"name": session.name_of(me), "won": won, "place": int(f["place"]), "of": int(f["of"]), "score": int(f["score"]),
 			"rivals": rivals_log, "medals": medals, "merit": gained, "tutorial": bool(f["tutorial"])})
 		result["rank_after"] = after
