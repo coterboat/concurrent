@@ -4,7 +4,16 @@ running ledger kept by bug clerk from playtester's reports. one file per red run
 
 ## open
 
-none. last green run: b2a5766 (2026-11-28).
+| id | severity | title | first seen | latest report |
+|---|---|---|---|---|
+| B-019 | glitch | order log repeats "Attack ordered" when an existing attack is ordered again | b2a5766 | [2026-11-28-0839-b2a5766](reports/2026-11-28-0839-b2a5766.md) |
+
+### B-019: order log repeats "Attack ordered" when an existing attack is ordered again
+- repro:
+  1. orders phase, select your land, click an adjacent enemy land (order made), then click the same enemy land again or press the Attack chip (land card / orders panel) for the same pair.
+- error: `Attack ordered: Rift ➜ Sound with 6.` shown twice in the log for one order
+- suspect: `game/ui/game_screen.gd:1155-1167` order_attack always calls log_line (no dedupe like place() at :1145). `game/core/session.gd:1313-1314` set_attack on an existing packet rewrites it and with strength=-1 resets strength to max (may also undo a lowered strength; not verified in play).
+- first seen b2a5766 (play critic hand-play, code-verified by playtester, not probe-reproduced); code from 6981018 (2026-09-25), not a v2.8 regression.
 
 ## fixed
 
