@@ -59,10 +59,18 @@ const PRESET_WORDS := {
 	"secret_orders": "The full war, every rule on, and a sealed mission for every commander.",
 	"recruit": "A gentler first war: the lands dealt at random, no capitals, no surges, plain ground.",
 	"classic": "Risk II's way: every man in a battle counts, no capitals and no Fortune.",
+	"foul_weather": "The full war, every rule on, fought through storms, mud and snow.", ## (v2.8, the rules lane's sixth)
 }
-## v2.8: a preset with the weather on (the rules lane's `weather` rule), after its sentence
-const WEATHER_WORDS := "And the weather: a storm, mud or snow somewhere each round, forecast a round ahead."
+## v2.8: the rules a table may add to a preset (the rules lane's `weather` and `charge`), said after its sentence
+const EXTRA_ORDER := ["weather", "charge"]
+const EXTRAS := {
+	"weather": "the weather: a storm, mud or snow somewhere each round, forecast a round ahead",
+	"charge": "the Charge: an attacker may settle a battle in one throw with the bayonet",
+}
+const WEATHER_WORDS := "And the weather: a storm, mud or snow somewhere each round, forecast a round ahead." ## (extras_words(["weather"]))
 var _custom: Control
+var custom_steps := 0 ## (for the probes) how far the rules card gave way to stand whole (-1: not measured yet)
+const CUSTOM_MARGIN := 12.0 ## (the least air above and below the rules card)
 var _root: Control ## v2.7: the screen's margins, measured against its height (_fit_column)
 var _column: VBoxContainer ## the commanders' and options' column
 var _options_head: Label
@@ -189,6 +197,10 @@ func _ready() -> void:
 	rrow.add_child(rl)
 	_rules_pick = OptionButton.new()
 	_rules_pick.custom_minimum_size = Vector2(300, 34)
+	## (v2.8: shut, it says the preset's name, "Foul Weather"; open, every preset in full. Sized to its longest full
+	## name, Foul Weather's would have widened the column by 42 px and narrowed every map card; the line under the row
+	## says what the preset is)
+	_rules_pick.fit_to_longest_item = false
 	for pk in Rules.PRESET_ORDER + ["custom"]:
 		_rules_pick.add_item(str(Rules.PRESET_NAMES[pk]))
 	_rules_pick.item_selected.connect(func(idx):
@@ -613,6 +625,7 @@ func _refresh_rules() -> void:
 	var pk: String = Rules.preset_of(rules)
 	var order: Array = Rules.PRESET_ORDER + ["custom"]
 	_rules_pick.select(order.find(pk))
+	_rules_pick.text = preset_name(pk)
 	_rules_line.text = rules_words(rules)
 	_win_line.text = "To win:  " + win_words(rules, length, seats.size())
 	_fit_column()
@@ -624,16 +637,45 @@ static func rules_words(values: Dictionary) -> String:
 	## screen was the first place Dad would have met those words, before the tutorial had taught one)
 	## (v2.8: a preset with the weather turned on is still said in its sentence, the weather after it, rather than as
 	## a list of every rule: "Standard" and the weather is what that table chose)
+	## (and the Charge alike: a preset with the fewest of these extra rules taken off, then those rules after it)
 	var pk: String = Rules.preset_of(values)
-	if pk == "custom" and bool(values.get("weather", false)):
-		var fair: Dictionary = values.duplicate()
-		fair["weather"] = false
-		var base: String = Rules.preset_of(fair)
-		if base != "custom" and preset_words(base) != "":
-			return preset_words(base) + " " + WEATHER_WORDS
+	if pk == "custom":
+		var on: Array = EXTRA_ORDER.filter(func(k): return bool(values.get(k, false)))
+		for n in range(1, on.size() + 1):
+			for off in _subsets(on, n):
+				var plain: Dictionary = values.duplicate()
+				for k in off:
+					plain[k] = false
+				var base: String = Rules.preset_of(plain)
+				if base != "custom" and preset_words(base) != "":
+					return preset_words(base) + " " + extras_words(off)
 	if preset_words(pk) != "":
 		return preset_words(pk)
 	return "Your own mix: " + Rules.summary(values) + "."
+
+
+static func extras_words(on: Array) -> String:
+	## "And the weather: …", "And the Charge: …", or both in a sentence
+	var said: Array = EXTRA_ORDER.filter(func(k): return on.has(k)).map(func(k): return str(EXTRAS[k]))
+	if said.is_empty():
+		return ""
+	return "And " + "; and ".join(said) + "."
+
+
+static func _subsets(items: Array, n: int) -> Array:
+	## every way to choose n of the items, in their order
+	if n == 0:
+		return [[]]
+	var out: Array = []
+	for i in items.size():
+		for rest in _subsets(items.slice(i + 1), n - 1):
+			out.append([items[i]] + rest)
+	return out
+
+
+static func preset_name(pk: String) -> String:
+	## a preset's name, before its dash ("Foul Weather"; "Custom")
+	return str(Rules.PRESET_NAMES.get(pk, pk)).get_slice("—", 0).strip_edges()
 
 
 static func preset_words(pk: String) -> String:
@@ -689,8 +731,9 @@ static func crowns_words(seat_count: int) -> String:
 	return "%s of the %s crowns" % [n, NUMBER[seat_count] if seat_count < NUMBER.size() else str(seat_count)]
 
 
-func _open_custom() -> void:
+func _open_custom(more: Array = []) -> void:
 	## every rule on one card; change any and the preset becomes Custom (unless it matches one)
+	## (`more`: rows a probe adds, shaped as Rules.RULES's, to try the card with a rule that isn't in yet)
 	if _custom != null and is_instance_valid(_custom):
 		_custom.queue_free()
 	var shade: ColorRect = preload("res://game/ui/confirm.gd").backdrop() ## (v2.7: soft and dark behind, as under a question)
@@ -711,7 +754,9 @@ func _open_custom() -> void:
 	var hint := Style.label("Standard is the war we balance around. Change anything you like.", 15, Style.PARCH, "italic")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(hint)
-	for r in Rules.RULES:
+	var helps: Array = []
+	var picks: Array = []
+	for r in Rules.RULES + more:
 		var id: String = str(r["id"])
 		var labels: Array = []
 		var values: Array = []
@@ -740,6 +785,8 @@ func _open_custom() -> void:
 		help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(help)
 		v.add_child(row)
+		helps.append(help)
+		picks.append(row.get_child(1))
 	var btns := HBoxContainer.new()
 	btns.add_theme_constant_override("separation", 12)
 	var std := Style.chip("Back to Standard", func():
@@ -755,6 +802,49 @@ func _open_custom() -> void:
 		shade.queue_free()
 		_custom = null, 160, 20))
 	v.add_child(btns)
+	## (measured once it's laid out: a wrapped help's height is known then)
+	custom_steps = -1
+	get_tree().process_frame.connect(func(): _fit_custom(panel, v, hint, helps, picks), CONNECT_ONE_SHOT)
+
+
+func _fit_custom(panel: Control, v: VBoxContainer, hint: Control, helps: Array, picks: Array) -> void:
+	## v2.8: thirteen rules (the weather, the Charge) may run past a 783-high screen (Large text). Only then the card
+	## gives way, a step at a time: the hint, then the air between rows, then the helps a size smaller, then the
+	## pickers shorter; and if it still can't stand whole, its rules scroll between the title and the buttons
+	if not is_instance_valid(panel) or not panel.is_inside_tree():
+		return
+	var steps: Array = [
+		func(): hint.visible = false,
+		func(): v.add_theme_constant_override("separation", 4),
+		func():
+			for h in helps:
+				(h as Label).add_theme_font_size_override("font_size", 12),
+		func():
+			for o in picks:
+				(o as Control).custom_minimum_size.y = 28,
+	]
+	custom_steps = 0
+	for step in steps:
+		if panel.get_combined_minimum_size().y <= size.y - 2.0 * CUSTOM_MARGIN:
+			return
+		(step as Callable).call()
+		custom_steps += 1
+	if panel.get_combined_minimum_size().y > size.y - 2.0 * CUSTOM_MARGIN:
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		var rows_h := 0.0
+		for h in helps:
+			rows_h += (h as Control).get_parent().get_combined_minimum_size().y + 4.0
+		scroll.custom_minimum_size.y = maxf(120.0, size.y - 2.0 * CUSTOM_MARGIN - (panel.get_combined_minimum_size().y - rows_h))
+		var rows := VBoxContainer.new()
+		rows.add_theme_constant_override("separation", 4)
+		rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(rows)
+		v.add_child(scroll)
+		v.move_child(scroll, 2)
+		for h in helps:
+			(h as Control).get_parent().reparent(rows, false)
+		custom_steps += 1
 
 
 class _Swatch extends Control:

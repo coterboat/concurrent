@@ -13,6 +13,7 @@ var pages: Array = [] ## v2.7: the pages this build has (pages_here)
 static var every_page := false
 ## the end of "Cards and winning": true only when the ways to win are in the build (pages_here)
 const WEATHER := "res://engine/weather.gd" ## (v2.8: the weather page's words, the engine's own: worded)
+const COMBAT := "res://engine/combat.gd" ## (and the Charge's standing orders, by their names on the order card)
 const OTHER_WAYS := "\n\nThat is a war for domination, the usual one. A table can choose another way to win on the setup screen, under Rules: the next two pages."
 var _art: TextureRect
 var _title: Label
@@ -71,8 +72,12 @@ const PAGES := [
 	"On some maps an army needs a road home.\n\nYour empire's main body — the lands joined to your capital (with no capital, the largest run of your own lands), by land borders or by your own ports — is IN SUPPLY. Any land of yours cut off from it is not: it pays no income and takes no recruits. The map says CUT OFF across it.\n\nIt still fights. It still holds its ground, and its garrison still digs in. It simply feeds nobody until you join it up again.\n\nSo a conquest that reaches too far is worth nothing until the road behind it is yours, and cutting a neighbour's chain in the middle can strand half their empire without fighting for a single one of those lands."],
 	## v2.8: the weather (the rules lane's engine/weather.gd and its help in rules.gd), in the book when the rule is
 	["Weather", "howto_weather",
-	"A table can turn the weather on: on the setup screen, under Rules, choose Customize… and set Weather to storms, mud and snow. Every preset keeps fair skies.\n\nEach round one region has weather, and it is never a surprise: while you plan, you see this round's weather and the forecast for the next.\n\n•  {STORM} — over a region the sea lanes touch. {storm} It holds both ways: no attack, no surge and no regroup march goes over that water.\n•  {MUD} — in a region of open lowland. {mud} At most six men in a column from any one land, reserves and surges too.\n•  {SNOW} — on the mountains, in a war with surges. {snow} The first wave still attacks; it just can't push on.\n\nThe regroup phase comes after the round's battles, so it marches under the next round's sky: regroup by the forecast. Everywhere else the war goes on as it always does.",
+	"A table can turn the weather on. {how:weather}\n\nEach round one region has weather, and it is never a surprise: while you plan, you see this round's weather and the forecast for the next.\n\n•  {STORM} — over a region the sea lanes touch. {storm} It holds both ways: no attack, no surge and no regroup march goes over that water.\n•  {MUD} — in a region of open lowland. {mud} At most six men in a column from any one land, reserves and surges too.\n•  {SNOW} — on the mountains, in a war with surges. {snow} The first wave still attacks; it just can't push on.\n\nThe regroup phase comes after the round's battles, so it marches under the next round's sky: regroup by the forecast. Everywhere else the war goes on as it always does.",
 	"weather"],
+	## v2.8 (wave 2): the Charge (the rules lane's), in the book when the rule is
+	["The Charge", "howto_charge",
+	"A table can turn the Charge on. {how:charge}\n\nWith it on, an attacker can settle what is left of a battle in one throw with the bayonet. After each exchange of three volleys, the call plate offers the Charge beside Press on, Reserves and Fall back.\n\n•  WHO — the attacker only, in an assault by a single column (into a pass too). Never in a melee, a border clash, the spoils or a scramble, never into mud or snow, and not in a war of one-roll battles.\n•  THE THROW — each side adds its men to twice its die, every defender counting, the dug-in garrison too. Walls add a pip to the defenders. An even throw is thrown again.\n•  WHAT IT COSTS — the battle is over: the winner loses half as many men as the loser had, and keeps at least one. Fortune can't throw a charge again, but its luck still counts toward your next favour.\n•  THE STANDING ORDER “{stance:charge}” — {stance_help:charge} “{stance:bold}” and “{stance:judgment}” charge too when it's the better chance; “{stance:hold}” and “{stance:careful}” never do.",
+	"charge"],
 	["Reading the map", "howto_draft",
 	"While you plan, the map says what it knows. Hover any land to read it in words.\n\n•  LAST ROUND'S COLUMNS stay on the map, faint. One that failed ends in a mark where it was stopped: a red cross, thrown back; a pale chevron, fell back (it points the way they went); a broken banner, beaten in a scramble. One beaten in a border clash stops halfway, where the columns met.\n•  A SWORD PLATE on a land of yours: the most one enemy could bring against it next round, when that could clearly outnumber you, and only where it matters: on your capital before the first battles; while you place recruits, on the two lands in the worst danger and your capital; while you give orders, on the lands your orders march out of. Your capital rings crimson as soon as it could be outnumbered at all. Place recruits or keep men home, and it updates.\n•  ≤N on an enemy land that borders yours: the most it could hold once its commander places recruits. Hover any other enemy land to see its ceiling too.
 •  AN AMBER RING (maps with supply): this land holds the road home for others. Lose it and they're cut off.\n•  THE PIPS beside a region's bonus: one per land, in its holder's colour. A pulsing ring marks the last land someone needs.\n•  THE LAND IN 3D (L, or the 3D chip): the map can stand on its own ground: hills, woods and rivers, a village in every land, every land's garrison beside its token, and in the battle report the columns marching their arrows. Everything above still reads the same; L puts the chart back.\n\nThe roster shows what each commander raises next round (+N)."],
@@ -176,7 +181,32 @@ static func worded(text: String) -> String:
 		var nm: String = str(w.call("word", k)) if w != null else k.capitalize()
 		var effect: String = str(w.call("rule_text", k)) if w != null else ""
 		text = text.replace("{%s}" % k.to_upper(), nm.to_upper()).replace("{%s}" % k, effect)
+	for id in ["weather", "charge"]:
+		text = text.replace("{how:%s}" % id, how_words(id))
+	## the standing orders by the engine's own names and words (engine/combat.gd: the order card's)
+	var c: Script = load(COMBAT) if ResourceLoader.exists(COMBAT) and text.contains("stance") else null
+	for st in ["charge", "bold", "judgment", "hold", "careful"]:
+		var nm: String = str(c.call("stance_name", st)) if c != null else st.capitalize()
+		text = text.replace("{STANCE:%s}" % st, nm.to_upper()).replace("{stance:%s}" % st, nm)
+		text = text.replace("{stance_help:%s}" % st, str(c.call("stance_help", st)) if c != null else "")
 	return text
+
+
+static func how_words(id: String) -> String:
+	## how a table turns a rule on, from rules.gd itself: the Custom card's row and its choice, and any preset that
+	## has it on ("…or choose Foul Weather. Every other preset leaves it at Fair skies.")
+	var r: Dictionary = Rules.rule(id)
+	if r.is_empty() or (r["choices"] as Array).size() < 2:
+		return ""
+	var on_value: Variant = r["choices"][1][0]
+	var carry: Array = []
+	for pk in Rules.PRESET_ORDER:
+		if (Rules.PRESETS[pk] as Dictionary).get(id) == on_value:
+			carry.append(str(Rules.PRESET_NAMES.get(pk, pk)).get_slice("—", 0).strip_edges())
+	var said := "On the setup screen, under Rules, choose Customize… and set %s to %s" % [r["name"], r["choices"][1][1]]
+	if carry.is_empty():
+		return said + ". Every preset leaves it at %s." % r["choices"][0][1]
+	return said + ", or choose %s. Every other preset leaves it at %s." % [" or ".join(carry), r["choices"][0][1]]
 
 
 static func _here(what: String, host: Node) -> bool:
@@ -185,6 +215,8 @@ static func _here(what: String, host: Node) -> bool:
 			return not Rules.rule("victory").is_empty()
 		"weather":
 			return not Rules.rule("weather").is_empty()
+		"charge":
+			return not Rules.rule("charge").is_empty()
 		"tour":
 			return host.has_tour() if host != null and host.has_method("has_tour") else ResourceLoader.exists("res://game/ui/tour_screen.gd")
 		"record":

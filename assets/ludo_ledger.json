@@ -23885,6 +23885,60 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/7cf7fec72e8503c061d622aff89b4948.png",
   "v": 1
  },
+ "v28s_howto_charge_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28s_charge/raw/a.webp",
+  "id": "v28s_howto_charge_a",
+  "job": "03de933b-afd5-4dce-a459-98d86be91abf",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A line of Napoleonic-era infantry, 1810s, in red coats, tall black shakos and white crossbelts, charging at the run with bayonets fixed and levelled, mouths open in a roar, an officer out in front with his sabre raised and the crimson colours streaming above them, through drifting musket smoke toward an enemy line in navy-blue coats wavering behind a low stone wall; dust kicked up under their boots, golden late-afternoon light. A wide view with room around the line, the officer and the flag. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/2903a4021bac0220499b0d7aefbc4837.webp",
+  "v": 1
+ },
+ "v28s_howto_charge_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28s_charge/raw/b.webp",
+  "id": "v28s_howto_charge_b",
+  "job": "495fad0f-6138-4a2d-bc13-a4cab52dfb34",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Red-coated Napoleonic infantrymen, 1810s, in shakos and crossbelts, lunging forward shoulder to shoulder with bayonets fixed and levelled at waist height, faces fierce, a young drummer beside them beating the charge, the smoke of the last volley still hanging over the field; ahead the enemy's navy-blue line breaks and turns to run. Seen from just behind the front rank, with room above the bayonets and the drummer whole in the frame. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/ed7ac6973639d8ca110789d0fd9a7e54.webp",
+  "v": 1
+ },
+ "v28s_howto_charge_c": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28s_charge/raw/c.webp",
+  "id": "v28s_howto_charge_c",
+  "job": "3ab8d494-609f-414b-95fd-c35ebbaaa1df",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A sweeping hillside battle, 1810s: a whole battalion of infantry in red coats and shakos goes in with the bayonet, a long glittering line of steel crossing open ground at the double under a crimson imperial standard, the enemy gunners in navy blue abandoning their battery on the crest, cannon smoke rolling across the field under a dramatic sky. A wide view with room around the line and the standard. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/862c168d43b26a294b43bfdd014723c2.webp",
+  "v": 1
+ },
  "v28s_howto_weather_a": {
   "credits": 0.5,
   "endpoint": "/assets/image",

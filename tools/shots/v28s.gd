@@ -8,6 +8,9 @@
 ## 4. the title's lit door: the tutorial until it's won (v2.7 put it out once it was opened), then the Road, first in
 ##    the column; the Road's card shows its first mark earned; the rank badge in the top-right corner, clear of the
 ##    doors, when the record lane's badge is in the build (a stand-in of this probe's own shows where it goes)
+## 5. wave 2: the Charge's How to Play page (after Weather, in the book when the rule is, its own picture), the rules
+##    card with a thirteenth row standing whole, the line under Rules naming what a table adds to its preset, and the
+##    Rules row holding six presets (a stand-in sixth with the longest plausible name until the rules lane's is in)
 ##   SHOT_DIR=/dir ./scripts/shot.sh v28s
 extends RefCounted
 
@@ -58,6 +61,8 @@ func run(probe) -> void:
 	p.lap("the weather page")
 	await _lit_door()
 	p.lap("the title's lit door")
+	await _wave2()
+	p.lap("wave 2: the Charge, six presets")
 	Settings.data["ui_scale"] = 1.0
 	Settings.apply()
 	p.get_window().size = Vector2i(1440, 900)
@@ -141,12 +146,14 @@ func _maps() -> void:
 			nl8.text = "The Continent and the Oceans, 1812"
 			cw._fit_cards()
 			await p.frames(6)
-			var long_bad: Array = _spilt(cw)
+			## (at the least size a name still too long wraps, whole inside its card, which grows for it)
+			var long_bad: Array = _spilt(cw, cw.name_px == SetupScreen.NAME_LEAST)
 			var alike := true
 			for path in cw.maps:
 				alike = alike and (cw.card_words(path)["name"] as Label).get_theme_font_size("font_size") == cw.name_px
 			p.ok(cw.cards_narrow and cw.name_px < SetupScreen.NAME_PX and cw.name_px >= SetupScreen.NAME_LEAST and alike and long_bad.is_empty(),
-				"%s: a name longer than the card (\"%s\") draws every name at %d px, each whole (%s)" % [tag, nl8.text, cw.name_px, "; ".join(long_bad) if not long_bad.is_empty() else "all whole"])
+				"%s: a name longer than the card (\"%s\") draws every name at %d px, each whole%s (%s)" % [tag, nl8.text, cw.name_px,
+				(", on %d lines at the least size" % nl8.get_line_count()) if nl8.get_line_count() > 1 else "", "; ".join(long_bad) if not long_bad.is_empty() else "all whole"])
 			await _snap("v28s_%s_setup_long_name" % tag)
 			nl8.text = was
 			cw._fit_cards()
@@ -154,8 +161,9 @@ func _maps() -> void:
 			p.ok(cw.name_px == px_was and _spilt(cw).is_empty(), "%s: its own name back, the names at %d px again" % [tag, cw.name_px])
 
 
-func _spilt(cw: Control) -> Array:
-	## every card that doesn't hold its words: its name on one line, its labels inside the card and the list, none cut
+func _spilt(cw: Control, wrap_ok: bool = false) -> Array:
+	## every card that doesn't hold its words: its name on one line (or, `wrap_ok`, wrapped whole), its labels inside the
+	## card and the list, none cut
 	var out: Array = []
 	var any: Button = cw._map_cards.values()[0]
 	var list_r: Rect2 = (any.get_parent().get_parent() as Control).get_global_rect()
@@ -165,7 +173,7 @@ func _spilt(cw: Control) -> Array:
 		var lw: Dictionary = cw.card_words(path)
 		var nl: Label = lw["name"]
 		var why: Array = []
-		if nl.get_line_count() > 1 or SetupScreen.text_width(nl, nl.text) > nl.size.x + 1.0:
+		if not wrap_ok and (nl.get_line_count() > 1 or SetupScreen.text_width(nl, nl.text) > nl.size.x + 1.0):
 			why.append("its name on %d lines" % nl.get_line_count())
 		if not cw.cards_narrow and (lw["facts"] as Label).get_line_count() > 1:
 			why.append("its facts on %d lines beside the picture" % (lw["facts"] as Label).get_line_count())
@@ -203,9 +211,9 @@ func _weather() -> void:
 		var cw: Control = await _show_setup()
 		## off: the Rules row and "To win" as v2.7 had them
 		var win_off: String = cw._win_line.text
-		p.ok(cw._rules_pick.get_item_text(cw._rules_pick.selected) == str(Rules.PRESET_NAMES["capital_war"]) and cw._rules_line.text == str(SetupScreen.PRESET_WORDS["capital_war"])
+		p.ok(cw._rules_pick.get_item_text(cw._rules_pick.selected) == str(Rules.PRESET_NAMES["capital_war"]) and cw._rules_pick.text == "Capital War" and cw._rules_line.text == str(SetupScreen.PRESET_WORDS["capital_war"])
 			and not cw._rules_line.text.containsn("weather") and win_off == "To win:  " + SetupScreen.win_words(Rules.values_of("capital_war"), "long", 5),
-			"%s: weather off, the Rules row reads \"%s\" and its line and \"To win\" are as before" % [tag, cw._rules_pick.get_item_text(cw._rules_pick.selected)])
+			"%s: weather off, the Rules row reads \"%s\" (in its list, \"%s\") and its line and \"To win\" are as before" % [tag, cw._rules_pick.text, cw._rules_pick.get_item_text(cw._rules_pick.selected)])
 		## the rules card: its Weather row, last, set to fair skies, and the whole card on the screen
 		cw._open_custom()
 		await p.frames(8)
@@ -221,7 +229,7 @@ func _weather() -> void:
 		await p.frames(6)
 		var shown: bool = cw._rules_line.get_visible_line_count() == cw._rules_line.get_line_count() and cw._win_line.get_visible_line_count() == cw._win_line.get_line_count()
 		p.ok(bool(cw.rules.get("weather", false)) and cw._rules_pick.get_item_text(cw._rules_pick.selected) == "Custom"
-			and cw._rules_line.text == str(SetupScreen.PRESET_WORDS["capital_war"]) + " " + SetupScreen.WEATHER_WORDS and cw._win_line.text == win_off and shown,
+			and cw._rules_pick.text == "Custom" and cw._rules_line.text == str(SetupScreen.PRESET_WORDS["capital_war"]) + " " + SetupScreen.WEATHER_WORDS and cw._win_line.text == win_off and shown,
 			"%s: weather on, the line says the preset and the weather (\"%s\"), \"To win\" unchanged, both whole" % [tag, cw._rules_line.text])
 		cw._custom.queue_free()
 		cw._custom = null
@@ -266,7 +274,7 @@ func _weather_page() -> void:
 	p.ok(at >= 0 and str(HowToScreen.PAGES[at][1]) == "howto_weather" and art != null and art.get_width() == 1344 and art.get_height() == 768,
 		"the page has its own picture, howto_weather (%s)" % (("%dx%d, as every page's" % [art.get_width(), art.get_height()]) if art else "MISSING"))
 	## its words, as the rule and the engine have it (engine/weather.gd, the rules lane's)
-	p.ok(words.contains("STORM") and words.contains("MUD") and words.contains("SNOW") and words.contains("forecast for the next") and words.contains("Every preset keeps fair skies")
+	p.ok(words.contains("STORM") and words.contains("MUD") and words.contains("SNOW") and words.contains("forecast for the next") and words.contains(HowToScreen.how_words("weather"))
 		and words.contains("regroup by the forecast") and not words.contains("{"),
 		"the page says what a storm, mud and snow do, that the forecast is a round ahead, and that every preset keeps fair skies")
 	if ResourceLoader.exists("res://engine/weather.gd"):
@@ -521,6 +529,157 @@ func _small_button(t: Control, words: String) -> bool:
 		if (c as Button).is_visible_in_tree() and (c as Button).text == words:
 			b = c
 	return b != null and b.size.x < TitleScreen.COL_W * 0.6
+
+
+# ------------------------------------------------------------------ 5. wave 2: the Charge, and six presets
+
+func _wave2() -> void:
+	var has_charge: bool = not Rules.rule("charge").is_empty()
+	var titles: Array = HowToScreen.PAGES.map(func(pg): return str(pg[0]))
+	var at: int = titles.find("The Charge")
+	var here: Array = HowToScreen.pages_here(main).map(func(pg): return str(pg[0]))
+	p.ok(at >= 0 and at == titles.find("Weather") + 1 and here.has("The Charge") == has_charge,
+		"How to Play has its Charge page, after Weather, in the book %s" % ("(rules.gd has the rule)" if has_charge else "only when rules.gd has the rule: left out here, the rules lane's isn't in yet"))
+	var art: Texture2D = Style.tex("res://assets/art/%s.webp" % str(HowToScreen.PAGES[at][1])) if at >= 0 else null
+	p.ok(at >= 0 and str(HowToScreen.PAGES[at][1]) == "howto_charge" and art != null and art.get_width() == 1344 and art.get_height() == 768,
+		"the Charge page has its own picture, howto_charge (%s)" % (("%dx%d" % [art.get_width(), art.get_height()]) if art else "MISSING"))
+	var words: String = HowToScreen.worded(str(HowToScreen.PAGES[at][2])) if at >= 0 else ""
+	p.ok(words.contains("WHO — the attacker only") and words.contains("never into mud or snow") and words.contains("into a pass too") and words.contains("one-roll battles")
+		and words.contains("men to twice its die") and words.contains("Walls add a pip") and words.contains("thrown again") and words.contains("keeps at least one")
+		and words.contains("Fortune can't throw a charge again") and not words.contains("{") and (not has_charge or words.contains(HowToScreen.how_words("charge"))),
+		"the Charge page says who may charge, the throw, what it costs, Fortune's part and the standing order%s" % ((": \"%s\"" % HowToScreen.how_words("charge")) if has_charge else ""))
+	if ResourceLoader.exists("res://engine/combat.gd") and has_charge:
+		## (the standing orders by the order card's own names and words: engine/combat.gd)
+		var cb: GDScript = load("res://engine/combat.gd")
+		var named := true
+		for st in ["bold", "judgment", "hold", "careful"]:
+			named = named and words.contains(str(cb.call("stance_name", st)))
+		p.ok(words.contains("THE STANDING ORDER “%s” — %s" % [str(cb.call("stance_name", "charge")), cb.call("stance_help", "charge")]) and named,
+			"the Charge page's standing orders are the order card's own: \"%s\"" % cb.call("stance_help", "charge"))
+	## both new rules' pages say how to turn them on from rules.gd itself: the Custom card's row, and a preset that has it on
+	var hw: String = HowToScreen.how_words("weather")
+	var foul: Array = Rules.PRESET_ORDER.filter(func(pk): return bool((Rules.PRESETS[pk] as Dictionary).get("weather", false)))
+	p.ok(hw.contains("set Weather to Storms, mud and snow") and HowToScreen.worded(str(HowToScreen.PAGES[titles.find("Weather")][2])).contains(hw)
+		and (hw.contains("Every preset leaves it at Fair skies") if foul.is_empty() else hw.contains("Every other preset leaves it at Fair skies")),
+		"the Weather page says how to turn it on, as rules.gd has it: \"%s\"" % hw)
+	## the line under Rules with the Charge on, alone or with the weather
+	var both: String = SetupScreen.extras_words(["weather", "charge"])
+	p.ok(SetupScreen.extras_words(["weather"]) == SetupScreen.WEATHER_WORDS and both.begins_with("And the weather:") and both.contains("; and the Charge:") and both.ends_with("."),
+		"the line names what a table adds to its preset: \"%s\"" % both)
+	if has_charge:
+		var sc: Dictionary = Rules.values_of("standard")
+		sc["charge"] = true
+		p.ok(SetupScreen.rules_words(sc) == str(SetupScreen.PRESET_WORDS["standard"]) + " " + SetupScreen.extras_words(["charge"]),
+			"Standard with the Charge reads its sentence and the Charge (\"%s\")" % SetupScreen.rules_words(sc))
+	for sc in SCREENS:
+		var tag: String = str(sc[2])
+		p.get_window().size = sc[0]
+		Settings.data["ui_scale"] = float(sc[1])
+		Settings.apply()
+		await p.frames(8)
+		Settings.data["last_setup"] = {"map": "res://maps/world30.json", "length": "long", "timer": 0, "rules": Rules.values_of("capital_war"), "seats": [
+			{"kind": "human", "name": "Dad", "ai": ""}, {"kind": "ai", "name": "Grand Marshal Varek", "ai": "varek"},
+			{"kind": "ai", "name": "Viceroy Ysolde", "ai": "ysolde"}, {"kind": "ai", "name": "Admiral Imre", "ai": "imre"},
+			{"kind": "human", "name": "Alex", "ai": ""}]}
+		var cw: Control = await _show_setup()
+		## the rules card with its thirteenth row (the Charge's, or a stand-in shaped as the rules lane's until it's in)
+		var more: Array = [] if has_charge else [{"id": "v28s_charge", "name": "Charge", "choices": [[false, "Volleys only"], [true, "Bayonet charges"]],
+			"help": "An attacker may settle what is left of a battle in one throw with the bayonet, at a call after each exchange of three volleys: men plus twice a die each side, walls one pip to the defenders. Not in a melee, a clash or into mud or snow."}]
+		cw._open_custom(more)
+		await p.frames(8)
+		var rows: int = cw._custom.find_children("*", "OptionButton", true, false).size()
+		var done: Button = _button(cw._custom, "Done")
+		var vis: Rect2 = main.get_viewport().get_visible_rect()
+		var card: Control = cw._custom.get_child(0)
+		p.ok(rows == 13 and done != null and vis.encloses(done.get_global_rect()) and vis.encloses(card.get_global_rect()) and cw.custom_steps >= 0,
+			"%s: the rules card with %d rows%s stands whole, Done on the screen (it gave way %d step%s)" % [tag, rows, "" if has_charge else " (the Charge's a stand-in)", cw.custom_steps, "" if cw.custom_steps == 1 else "s"])
+		await _on_screen("%s: the rules card with thirteen rows" % tag, "v28s_%s_rules_card_13" % tag)
+		## the Charge on (the real row): the line says the preset and the Charge, and the column still fits
+		if has_charge:
+			var row: OptionButton = null
+			for o in cw._custom.find_children("*", "OptionButton", true, false):
+				if (o as OptionButton).item_count == 2 and (o as OptionButton).get_item_text(1) == str(Rules.rule("charge")["choices"][1][1]):
+					row = o
+			if row != null:
+				row.select(1)
+				row.item_selected.emit(1)
+				await p.frames(6)
+			p.ok(row != null and bool(cw.rules.get("charge", false)) and cw._rules_line.text.contains("the Charge:") and cw._rules_line.get_visible_line_count() == cw._rules_line.get_line_count(),
+				"%s: the Charge on, the line says so, whole (\"%s\")" % [tag, cw._rules_line.text])
+		cw._custom.queue_free()
+		cw._custom = null
+		await p.frames(4)
+		p.ok(vis.encloses(cw.begin_button.get_global_rect()), "%s: Begin the War whole on the screen" % tag)
+		## six presets in the Rules row: the sixth with the longest name it could plausibly have
+		## (shut, the picker says the preset's name, so the longest full name doesn't widen the column and the map list
+		## keeps its width; open, every preset in full)
+		var pick: OptionButton = cw._rules_pick
+		var n_presets: int = Rules.PRESET_ORDER.size()
+		var list_w: float = cw._map_list.size.x
+		var longest := ""
+		for pk in Rules.PRESET_ORDER:
+			if str(Rules.PRESET_NAMES[pk]).length() > longest.length():
+				longest = str(Rules.PRESET_NAMES[pk])
+		var full: Array = []
+		for i in pick.item_count:
+			full.append(pick.get_item_text(i))
+		var shown := true
+		var was: Dictionary = cw.rules
+		for pk in Rules.PRESET_ORDER + ["custom"]:
+			cw.rules = Rules.values_of(pk) if pk != "custom" else Rules.values_of("standard")
+			if pk == "custom":
+				cw.rules["fortune"] = false
+			cw._refresh_rules()
+			await p.frames(2)
+			var tw: float = pick.get_theme_font("font").get_string_size(pick.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pick.get_theme_font_size("font_size")).x
+			shown = shown and pick.text == SetupScreen.preset_name(pk) and pick.size.x >= tw + 20.0
+		cw.rules = Rules.values_of("foul_weather") if Rules.PRESETS.has("foul_weather") else was
+		cw._refresh_rules()
+		await p.frames(4)
+		var row_box: Control = pick.get_parent()
+		var column: Rect2 = cw._column.get_global_rect()
+		var chip: Control = row_box.get_child(row_box.get_child_count() - 1)
+		p.ok(n_presets == 6 and pick.item_count == 7 and full.has(longest) and shown and pick.size.x <= 301.0 and cw._map_list.size.x >= list_w - 1.0
+			and column.grow(1.0).encloses(row_box.get_global_rect()) and vis.encloses(chip.get_global_rect()),
+			"%s: the Rules row holds six presets and Custom: shut, each says its name, whole in a %.0f px picker (now \"%s\"); open, each in full (the longest \"%s\"); the map list keeps its %.0f px; Customize… on the screen" % [tag, pick.size.x, pick.text, longest, cw._map_list.size.x])
+		await _on_screen("%s: the setup with six presets" % tag, "v28s_%s_setup_six" % tag)
+	Settings.data["last_setup"] = {}
+	## the Charge's page, whole at every size (when the rule is in the build)
+	if has_charge:
+		HowToScreen.every_page = true
+		for sc in SCREENS:
+			var tag: String = str(sc[2])
+			p.get_window().size = sc[0]
+			Settings.data["ui_scale"] = float(sc[1])
+			Settings.apply()
+			await p.frames(8)
+			main.show_howto(at)
+			await p.frames(8)
+			var hs: Control = main.current
+			p.ok(hs._title.text == "The Charge" and hs._body.get_visible_line_count() == hs._body.get_line_count(),
+				"%s: the Charge page opens, its words whole (%d lines)" % [tag, hs._body.get_line_count()])
+			await _on_screen("%s: How to Play's Charge page" % tag, "v28s_%s_howto_charge" % tag)
+		HowToScreen.every_page = false
+	else:
+		## (not in the book yet: shown anyway, to see it fit)
+		HowToScreen.every_page = true
+		for sc in SCREENS:
+			var tag: String = str(sc[2])
+			p.get_window().size = sc[0]
+			Settings.data["ui_scale"] = float(sc[1])
+			Settings.apply()
+			await p.frames(8)
+			main.show_howto(at)
+			await p.frames(8)
+			var hs: Control = main.current
+			p.ok(hs._title.text == "The Charge" and hs._body.get_visible_line_count() == hs._body.get_line_count(),
+				"%s: the Charge page (shown ahead of its rule) has its words whole (%d lines)" % [tag, hs._body.get_line_count()])
+			await _on_screen("%s: How to Play's Charge page" % tag, "v28s_%s_howto_charge" % tag)
+		HowToScreen.every_page = false
+	Settings.data["ui_scale"] = 1.0
+	Settings.apply()
+	p.get_window().size = Vector2i(1440, 900)
+	await p.frames(6)
 
 
 # ------------------------------------------------------------------ on the screen

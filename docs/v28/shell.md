@@ -117,6 +117,8 @@ Now (`game/ui/title_screen.gd`):
   - With a war in the record (a career file of the probe's own: 12 wars, 23 merit, the Road left out), the record
     lane's badge reads "Colonel" in the top-right corner, inside the screen and clear of the doors, at all three sizes.
   - A click on it opens the service record.
+  - On the New War screen (the record lane's hunk in setup_screen.gd), the one player's seat wears the rank: one
+    badge on the face, inside its row and clear of the name field, at all three sizes, nothing off the screen.
 - Evidence: v28s ok, 64 facts, 21 shots. v27s ok, 136 facts, 49 shots. Then with the rules lane's engine (v28 at 4c1d74c) and the
   record lane's badge: v28s ok, 67 facts; v27s ok, 136; v25 ok, 45 (all 24 How to Play pages fit; its OpenGL timing
   fact failed once beside another session's probe and passed alone); check.sh ok (test_v27, test_v28).
@@ -139,3 +141,63 @@ Mine (`game/ui/title_screen.gd` `_badge()`, called in `_ready` before the credit
    own size, clear of the doors (they end at x=510).
 5. The corner rather than beside Service Record (their suggestion): the small doors stand two to a row, with no third
    place, and the corner reads as what the player wears.
+
+## Wave 2: the Charge, and six presets
+
+The director's brief (20:05): the Charge, a second table rule (`{"id": "charge", "name": "Charge", "choices": [[false,
+"Volleys only"], [true, "Bayonet charges"]]}`, off in every preset), and a sixth preset, "Foul Weather — the full war,
+in storms, mud and snow" (`foul_weather`, Standard plus weather, fourth in `PRESET_ORDER`, after Secret
+Orders). Both are the rules lane's, on v28 at b19301f; tested against them.
+
+- `game/ui/setup_screen.gd`:
+  - The rules card stands whole with any number of rows. Once laid out (`_fit_custom`, the next frame), only if it
+    runs past the screen, it gives way a step at a time: the hint, the air between rows, the helps a size smaller,
+    the pickers shorter. If it still can't stand whole, its rules scroll between the title and the buttons.
+    `custom_steps` says how far it went. `_open_custom(more)` takes rows a probe adds (a stand-in Charge row until
+    the rules lane's is in).
+  - The line under Rules: a preset with any of the table's extra rules on (`EXTRA_ORDER`: weather, the Charge) is
+    said in the preset's sentence, then the extras ("And the weather: …; and the Charge: an attacker may settle a
+    battle in one throw with the bayonet."). It takes the preset with the fewest extras turned off, so the sixth
+    preset plus the Charge reads as the sixth preset's sentence and the Charge.
+  - The Rules picker, shut, says the preset's name, the words before its dash ("Foul Weather"; `preset_name()`).
+    Open, it lists every preset in full. It was sized to its longest item, so Foul Weather's full name (395 px)
+    made it 439 px. That widened the column and narrowed every map card by 42 px at every size: at Large the
+    names drew at 25 px and the Ring's facts took three lines. The line under the row already says what the
+    preset is.
+  - At the least name size (18 px), a map name still too long for its card wraps whole inside the card, which grows
+    for it. No map has such a name; the probe tries one.
+  - `PRESET_WORDS["foul_weather"]`: "The full war, every rule on, fought through storms, mud and snow.", in the
+    line of Capital War's and Secret Orders' sentences (the words after its name's dash, "The full war, in storms,
+    mud and snow.", would have been said without it).
+- `game/ui/howto_screen.gd`:
+  - "The Charge" after Weather, gated on `Rules.rule("charge")`. The facts are the rules lane's `docs/v28/rules.md`
+    ("The Charge"): the attacker only, at a battle call, one column (into a pass too); never a melee, a clash, the
+    spoils or a scramble, never into mud or snow, not in a war of one-roll battles; men plus twice the die, every
+    defender counting, walls a pip; an even throw again; the winner loses half the loser's men and keeps one;
+    Fortune can't rethrow it but counts its luck. The standing orders are named and said in the engine's own words
+    (`Combat.stance_name` / `stance_help`, the order card's), put in as the page is shown (`{STANCE:charge}`,
+    `{stance_help:charge}`, `{stance:bold}` …).
+  - Both new pages say how to turn their rule on from `rules.gd` itself (`how_words(id)`: the Custom card's row and
+    choice, and any preset that has it on: "…or choose Foul Weather. Every other preset leaves it at Fair skies.").
+    The weather page's "Every preset keeps fair skies" would have been wrong the moment the sixth preset landed.
+- The picture: `assets/art/howto_charge.webp` (new, 1344x768, and its `.import`). Three takes into the review batch
+  `v28s_charge` (`tools/ludo/v28s_content.py --item charge`):
+  - A: the line goes in. Claude's pick: bayonets levelled, officer and colours leading, at defenders behind a stone
+    wall (the rule's one pip for walls).
+  - B: shoulder to shoulder. Its front rank holds its muskets backwards over the shoulder.
+  - C: the battalion on the hillside. 1770s tricornes mixed in.
+  - Spent 1.5 credits. Three new lines in `assets/ludo_ledger.json`: `v28s_howto_charge_a`, `_b`, `_c`.
+- Probe facts (`v28s`, at all three sizes):
+  - The Charge page is after Weather, in the book exactly when the rule is, has its own picture, and says who may
+    charge, the throw, what it costs, Fortune's part and the standing order. Its standing orders are the order
+    card's own names and words.
+  - The Weather page says how to turn it on as `rules.gd` has it.
+  - The extras line reads as one sentence. With the rule in, Standard with the Charge reads its sentence and the Charge.
+  - The rules card with thirteen rows stands whole, Done on the screen.
+  - With the rule in, the Charge on shows in the line, whole.
+  - Begin the War is on the screen.
+  - The Rules row holds six presets and Custom (Foul Weather the sixth): shut, each says its name, whole in a
+    300 px picker; open, each in full; the map list keeps its width; Customize… on the screen.
+  - The Charge page's words are whole.
+- Evidence (on v28 at b19301f with the record lane's and the map lane's files): v28s ok, 104 facts, 33 shots; v27s ok,
+  137; v18 ok, 19; check.sh ok. The rules card with 13 rows stands whole without giving way at all three sizes (0 steps).
