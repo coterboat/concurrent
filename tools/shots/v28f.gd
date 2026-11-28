@@ -12,6 +12,7 @@ const Types := preload("res://engine/types.gd")
 const Combat := preload("res://engine/combat.gd")
 const Resolve := preload("res://engine/resolve.gd")
 const Hash := preload("res://engine/hash.gd")
+const MapLib := preload("res://engine/map.gd")
 const Rules := preload("res://game/ui/feel_rules.gd")
 ## the furthest the field may be found from rest under Living paintings: the shake throws x and y at once (y at 60%),
 ## so its corner lies sqrt(1 + 0.36) out from the throw
@@ -190,7 +191,108 @@ func run(probe) -> void:
 	p.ok(th.feel.sky_kind == "" and th.feel.drops() == 0, "the sky clears with the battle")
 	await _on_the_land(beats, view0)
 	await _charge_war(main)
+	await _foul_weather_war(main)
 	Audio.tracing = false
+
+
+func _foul_weather_war(main: Control) -> void:
+	## v2.8, everything on one screen: a Foul Weather war with the Charge on (the rules lane's weather and charge, the
+	## war lane's forecast plate, this lane's sky and feel). Dad attacks across a land border into a land under the
+	## round's weather: the plate says it, the battle is fought under it (asked of engine/weather.gd, not set by hand),
+	## and the Charge is offered into a storm's land but never into mud or snow
+	var wx: Script = load("res://engine/weather.gd")
+	Settings.data["roll_yourself"] = true
+	var pick := {}
+	for seed in range(40, 70):
+		main.start_game({"map": "res://maps/knife7.json", "seed": seed, "length": "standard", "timer": 0, "battle": "volleys", "weather": true, "charge": true, "seats": [
+			{"id": "red", "name": "Dad", "kind": "human", "ai": "", "portrait": "player"},
+			{"id": "blue", "name": "Grand Marshal Varek", "kind": "ai", "ai": "varek", "portrait": "varek"}]})
+		await p.frames(3)
+		s = main.session
+		var sky: Array = wx.at(s.map, s.world.round)
+		for w in sky:
+			for b in s.map.territory_ids():
+				if wx.region_of(s.map, str(b)) != str(w["region"]):
+					continue
+				for a in MapLib.neighbors(s.map, str(b)):
+					if not wx.closed(s.map, s.world.round, str(a), str(b)) and wx.region_of(s.map, str(a)) != str(w["region"]):
+						pick = {"seed": seed, "kind": str(w["kind"]), "region": str(w["region"]), "a": str(a), "b": str(b)}
+						break
+				if not pick.is_empty():
+					break
+			if not pick.is_empty():
+				break
+		if not pick.is_empty():
+			break
+	p.ok(not pick.is_empty(), "a Foul Weather war with weather where Dad can march in by land (%s)" % str(pick))
+	if pick.is_empty():
+		return
+	gs = main.current
+	th = gs.theater
+	gs.intro._done()
+	s.auto_deploy()
+	s.lock()
+	await p.frames(5)
+	gs.cinema.skip()
+	await p.frames(10)
+	var w2: Types.World = s.world
+	var other := ""
+	for t in w2.territories.keys():
+		if str(t) != pick["a"] and str(t) != pick["b"] and other == "":
+			other = str(t)
+	for t in w2.territories.keys():
+		w2.set_hex(str(t), "red", 8) ## (strong enough everywhere that Varek holds his land rather than march out of it)
+	w2.set_hex(pick["a"], "red", 9)
+	w2.set_hex(pick["b"], "blue", 9)
+	w2.set_hex(other, "blue", 1)
+	s.drafts.clear()
+	s.changed.emit()
+	var err: String = s.set_attack(pick["a"], pick["b"], -1)
+	p.ok(err == "", "order: %s at %s, under %s (%s)" % [s.hex_name(pick["a"]), s.hex_name(pick["b"]), pick["kind"], err])
+	await p.frames(20)
+	var plate: Node = gs.get("forecast")
+	var said_plate: String = JSON.stringify(plate.get("words")) if plate != null else ""
+	p.ok(plate != null and said_plate.contains(wx.word(pick["kind"])), "the war lane's forecast plate says the round's weather (%s)" % said_plate.left(160))
+	await _snap("10_forecast")
+	s.auto_deploy()
+	gs.try_seal()
+	var guard := 0
+	while not th.visible and guard < 900:
+		guard += 1
+		if gs.cinema.visible and not gs.cinema._waiting:
+			gs.cinema.advance()
+		await p.frames(1)
+	guard = 0
+	while th.visible and th._state != "ready" and guard < 600:
+		guard += 1
+		await p.frames(1)
+	await p.frames(30)
+	p.ok(th.feel.sky_kind == pick["kind"] and th.feel.drops() > 0,
+		"the battle is fought under the round's weather, asked of the engine: %s, %d falling" % [th.feel.sky_kind, th.feel.drops()])
+	await _snap("11_weather_battle")
+	guard = 0
+	while th.visible and th._state != "call" and th._state != "done" and guard < 2400:
+		guard += 1
+		if th._state == "ready":
+			th.press()
+		await p.frames(1)
+	if th._state == "call":
+		var want: bool = pick["kind"] == "storm"
+		p.ok(th._btn_charge.visible == want, "the Charge is %s into %s (%s)" % ["offered" if want else "not offered", pick["kind"], th._btn_charge.text if th._btn_charge.visible else "no button"])
+		await _snap("12_weather_call")
+		th._answer("p")
+	else:
+		p.log("the battle ended before a call (%s)" % th._state)
+	guard = 0
+	while th.visible and guard < 2400:
+		guard += 1
+		if th._state == "ready" or th._state == "done":
+			th.press()
+		elif th._state == "call":
+			th._answer("p")
+		await p.frames(1)
+	p.ok(not th.visible and th.feel.sky_kind == "", "the battle closes and its sky with it")
+	Settings.data["roll_yourself"] = false
 
 
 func _charge_war(main: Control) -> void:

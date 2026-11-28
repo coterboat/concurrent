@@ -104,8 +104,8 @@ out, back to the fallback).
   engine borrowed for wave 2, it is green with v28's `test_v27` (109/109); main's `test_v27` expects rules 24 for a new
   game, and v28 starts them on 25.
 - Probes `v23` ok, 69 facts, and `calls` ok, 7, with the feel in.
-- Probe `v28f`: ok, **37 facts**, on v28's own engine and voice lines (3bade3a). The first green run was 22 facts.
-  What it checked:
+- Probe `v28f`: ok, **43 facts**, on v28's own tree (940c7d8, with this lane's final four files over it). The first
+  green run was 22 facts. What it checked:
   - **Live battle** (Dad's 15 at the Gate's 9):
     - 21 hits;
     - the drum before the deciding throw (`roll_deciding` heard);
@@ -142,6 +142,12 @@ out, back to the fallback).
     - one throw settles it as the engine recorded: 6 + 2×1 against 10 + 2×5, so the Gate holds with 7 left;
     - the round replays to the same world with `["c"]` on Dad's sheet;
     - a charge off the log plays the same moment.
+  - **A Foul Weather war with the Charge on** (everything on one screen):
+    - seed 40: mud in Southshore, Dad from the Gate at Docks;
+    - the war lane's forecast plate says "Mud in Southshore, every border into it holds six";
+    - the battle is fought under the mud's rain, asked of `engine/weather.gd` (70 falling);
+    - the Charge is not offered into mud;
+    - the sky closes with the battle.
 
 ## Wave 2: the Charge, its call and its moment
 
