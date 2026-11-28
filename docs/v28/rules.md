@@ -69,6 +69,11 @@ A war without weather resolves under 25 exactly as under 24: the 16-war check
 gives **c8eb04e0cf68**, and test_v28 plays the Known World and the Ring under 24 and 25 to the same
 world every round. Under rules 24 the switch does nothing.
 
+Run again on v28's own tree after both rules were carried (an export of v28 at 7939f06, everything the other
+lanes have added beside the engine): the 16-war Standard check still gives **c8eb04e0cf68**, 0 repairs,
+0 violations. (`engine/`, `tools/arena.gd`, `maps/known24.json` and `project.godot` are byte-for-byte
+the same in my worktree and on v28.)
+
 ## The AI
 
 The AI never orders what the weather forbids (`engine/ai.gd`): no attack target or source across a
@@ -95,8 +100,10 @@ v2.7's own fingerprint, **9f7f539724eb**, unchanged. Every weather row: 0 AI she
 | The Ring, 40 | on | 10 | 0 | 9 10 10 11 | 2.1 | 32% | 8.3 | 16 of 40 |
 | The Globe, 40 | off | 12 | 1 | 14 9 10 7 | 1.9 | 12% | 20.8 | 2 of 39 |
 | The Globe, 40 | on | 12 | 5 | 9 13 10 8 | 2.2 | 12% | 15.4 | 8 of 35 |
+| The Globe, 40 | on, two regions | 12 | 1 | 9 10 11 10 | 1.8 | 12% | 15.4 | 7 of 39 |
 
-(The Globe was measured on a copy of v28's `maps/globe47.json` and its art; it isn't one of my files.)
+(The Globe was measured on a copy of its first cut on v28, be0f139's `maps/globe47.json` and art; the map
+lane's final Globe is a little different. It isn't one of my files.)
 
 What it says: weather is **fair** (seats as even as without it, or more so: the Known World's 32/36/22/30
 becomes 33/27/27/33 over 120 wars), it **doesn't change the war's length**, and on **drama it is close to
@@ -104,7 +111,7 @@ neutral**: the Known World's lead changes dip (1.8 → 1.5 over 120 wars, within
 from behind and close finishes hold; the Ring and the Globe finish closer with it (11 → 16 and 2 → 8 within
 three points); the Wide World is mixed. A clear round in three softens it to almost nothing measurable, so
 every round has weather: the point is that it's there to plan around. One region a round on every map;
-two regions on the Wide World read no better.
+two regions read no better on the Wide World or the Globe.
 
 ### The preset
 
@@ -171,7 +178,42 @@ call, not a system: the one-roll battle's throw, at a battle call.
 
 ### Its evidence
 
-(The arena, on and off on the same seeds, and the preset question: in the next handover.)
+The arena, the same four seats and seeds as the weather's (Hask fights under the Charge; the general and
+the veteran under Officer's judgment; the recruit To the last man). An "upset" is an assault that went
+against its opening odds (under 30%). Every row: 0 AI sheets repaired, 0 violations, the same length.
+
+| map, wars | rules | settled by a charge | the charger won | upsets a war | lead changes | won from behind | margin | within 3 | seats |
+|---|---|---|---|---|---|---|---|---|---|
+| Known World, 120 | Standard | | | 2 | 1.8 | 27% | 7.8 | 35 of 117 | 32 36 22 30 |
+| Known World, 120 | the Charge | 21% of assaults | 56% | 3 | 1.6 | 27% | 8.7 | 27 of 119 | 34 35 20 31 |
+| Known World, 120 | weather | | | 2 | 1.5 | 26% | 8.2 | 33 of 119 | 33 27 27 33 |
+| Known World, 120 | weather and the Charge | 20% | 55% | 2 | 1.6 | 25% | 7.7 | 36 of 120 | 32 32 29 27 |
+| Known World, 40 | the Charge at one pip (`cp=1`) | 23% | 80% | 2 | 2.1 | 30% | 9.2 | 9 of 38 | 10 8 7 15 |
+| Wide World, 40 | Standard | | | 2 | 2.0 | 25% | 8.0 | 12 of 36 | 5 13 10 12 |
+| Wide World, 40 | the Charge | 20% | 61% | 3 | 1.8 | 17% | 9.6 | 8 of 38 | 12 8 13 7 |
+| Wide World, 40 | weather and the Charge | 21% | 61% | 3 | 1.6 | 30% | 9.9 | 8 of 37 | 8 10 13 9 |
+
+(The arena prints upsets rounded to a whole number a war.)
+
+What it says:
+- **The commanders use it:** about one assault in five is settled by a charge.
+- **It's a gamble, not a free win:** at two men a pip the charger wins 55–61%. At one pip (the one-roll
+  battle's men + pips) it's 80%, the favourite's sure thing, which is why the pip is worth two.
+- **It makes upsets:** from about 2 a war to 3 on both maps (with the weather too on the Wide World), the underdog's swing that was asked for.
+- **The length doesn't move.**
+- **The seats stay even.**
+- **War-level drama, on its own:** lead changes dip and the Known World's close finishes fall (35 → 27
+  of ~118). With the weather it's back to Standard's (36 of 120).
+
+### The preset answer
+
+No sixth preset with the Charge tonight. Foul Weather stays Standard + weather, and the Charge is in Custom.
+- Its battles are livelier (more upsets), but the war-level numbers don't argue for it: alone it costs some
+  close finishes, and with the weather it's level.
+- A preset picked by name should do what the name says.
+- The Charge has had a night of life and no human hand on it yet.
+
+When Alex has played it, the question is whether Foul Weather (or Standard) takes it, measured the same way.
 
 ## Files
 
@@ -196,3 +238,45 @@ For the other lanes:
 - `game/ui/order_card.gd` calls `MapLib.column_cap(s.map, to_id)` for the pass note; under mud it needs
   `s.world.round` as the third argument to say six.
 - The setup screen's Custom card draws a row per rule, so it now has twelve (Weather and Charge).
+
+## Words for the CHANGELOG and PLAYTEST
+
+- **Weather (rules 25, a table's rule, off in Standard; the Foul Weather preset).** Each round one region has
+  weather, shown while you plan with the next round's forecast. A storm closes the sea crossings touching
+  it, mud holds every border into it to six like a pass, and snow lets no surge in. It's read from the match
+  seed and the round, so nothing new is saved and a war replays as it was played. The AI never orders what
+  it forbids. The arena: fair, the same length, near-neutral on drama; the Ring and the Globe finish
+  closer with it.
+- **The Charge (rules 25, a table's rule, off in every preset).** At a battle call the attacker may charge:
+  one throw settles the rest of the battle (men plus twice the die each side, the walls a pip; the winner
+  loses half as many as the loser had). Not in a melee, nor into mud or snow. A standing order of its own,
+  and All in and Officer's judgment learn it; Hask and Oren love it, Quill never. The arena: one assault in
+  five is settled by a charge, the charger wins a little over half, and upsets rise from about 2 a war to 3.
+- **What to poke at:**
+  - a storm closing the sea you meant to cross, and its forecast the round before;
+  - mud's six through a land that isn't a pass;
+  - snow refusing a surge;
+  - a charge at a fortress (the walls' pip);
+  - a charge refused in mud;
+  - the officers charging in an unwatched battle under All in;
+  - a save with weather and charges loaded and played on.
+
+## For the trip: the draft's last chooser on the Globe
+
+The map lane measured the Globe's last chooser winning 33 of 60 four-seat wars with the AI drafting, near
+even when the lands are dealt. That's the known draft fault (v2.7: the skew lives in `engine/ai.gd`'s draft
+choices and the draft's order, not in a map's ground; renaming a map's lands moved it). What I'd try first,
+in order, each as an arena switch on the same seeds before any rule:
+
+1. **A snake draft** (A B C D, D C B A, …). It already exists as an instrument (`arena.gd snake=1`,
+   `Setup.snake`): the last chooser gets two claims together at each turn, and the first chooser the next
+   round's first. It's the cheapest fix that a player could guess.
+2. **Capitals named at deployment in every war, not by the first claim.** That's what fixed the Ring's
+   last-chooser edge in a Capital war in v2.7 (21 29 24 46 by place in the draft became 25 29 32 34). In
+   Standard today the first claim is the capital, so the last chooser founds his after seeing everyone's.
+3. **The AI's draft variety** (`Ai._varied`, `draft_var`), which already evens the chairs in the new ways to
+   win. Standard keeps v2.6's draft because turning it on cost close finishes (28.0% → 21.8%), so it comes
+   last.
+
+Each is a rules-gated change to how a war opens, so it needs rules 26 and the usual tests on both sides.
+(First reading tonight, 60 wars on the final Globe, straight against snake: running at the handover; the director has the numbers by message.)
