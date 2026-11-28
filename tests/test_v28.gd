@@ -620,6 +620,7 @@ func _charge_doctrine(report: Callable) -> void:
 	var judgment_ok := true
 	var never := true
 	var charge_ok := true
+	var all_in := true
 	for a in range(2, 14):
 		for d in range(2, 14):
 			var c: float = Combat.charge_rate(a, d, 0)
@@ -628,11 +629,14 @@ func _charge_doctrine(report: Callable) -> void:
 			judgment_ok = judgment_ok and (Combat.doctrine(Combat.STANCE_JUDGMENT, a, d, 0, false, 0, true) == Combat.CALL_CHARGE) == (c >= p + 0.1 and c >= 0.25)
 			charge_ok = charge_ok and (Combat.doctrine(Combat.STANCE_CHARGE, a, d, 0, true, 0, true) == Combat.CALL_CHARGE) == (c >= 0.33)
 			never = never and Combat.doctrine(Combat.STANCE_CAREFUL, a, d, 0, true, 0, true) != Combat.CALL_CHARGE and Combat.doctrine(Combat.STANCE_HOLD, a, d, 3, true, 0, true) != Combat.CALL_CHARGE
-			## and with no charge to call, every order is what it always was
+			## and with no charge to call, every order is what it always was, and the Charge fights All in
 			for st in Combat.STANCES:
 				never = never and Combat.doctrine(st, a, d, 2, true, 0, false) != Combat.CALL_CHARGE
+			all_in = all_in and Combat.doctrine(Combat.STANCE_CHARGE, a, d, 2, true, 0, false) == Combat.doctrine(Combat.STANCE_BOLD, a, d, 2, true, 0, false)
+			all_in = all_in and Combat.fronts_doctrine(Combat.STANCE_CHARGE, [a, 3], d, [2, 0], true) == Combat.fronts_doctrine(Combat.STANCE_BOLD, [a, 3], d, [2, 0], true)
 	report.call(bold_ok and judgment_ok and charge_ok and never,
 		"the standing orders: the Charge charges at one chance in three, All in when the charge is the better chance, Officer's judgment when it is clearly better; Fall back if it turns and To the last man never")
+	report.call(all_in, "where no charge can be called (a melee, mud, snow) the Charge's officers fight All in: its reserves thrown in, never falling back")
 	## the commanders' tempers: Hask and Oren fight under the Charge where it is played, Quill never
 	var m: Types.MapDef = _charge_map()
 	var w: Types.World = Autoplay.play(_charge_map(), [{"id": "red", "name": "hask", "ai": "hask"}, {"id": "blue", "name": "quill", "ai": "quill"}], 2871, 2, true)["world"]

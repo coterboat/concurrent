@@ -151,7 +151,8 @@ call, not a system: the one-roll battle's throw, at a battle call.
 
 - A new one, **Charge** (`Combat.STANCE_CHARGE = "charge"`): "Fix bayonets: your officers charge at the first
   call where a charge has one chance in three or better, and never fall back." While waiting they throw in
-  the reserves.
+  the reserves, and where no charge can be called (a melee, mud or snow) they fight All in. (Found on the
+  hostile reread after the first handover: it had fallen through to To the last man there.)
 - With the rule on the old ones learn it:
   - **All in** charges once its reserves are in, when the charge is the better chance;
   - **Officer's judgment** charges when it's clearly better (ten points, and one in four at least);
@@ -264,19 +265,30 @@ For the other lanes:
 ## For the trip: the draft's last chooser on the Globe
 
 The map lane measured the Globe's last chooser winning 33 of 60 four-seat wars with the AI drafting, near
-even when the lands are dealt. That's the known draft fault (v2.7: the skew lives in `engine/ai.gd`'s draft
-choices and the draft's order, not in a map's ground; renaming a map's lands moved it). What I'd try first,
-in order, each as an arena switch on the same seeds before any rule:
+even when the lands are dealt. That's the known draft fault (v2.7: it lives in how the war opens, not in a
+map's ground; renaming a map's lands moved it). A first reading tonight, on v28's final Globe, 60 wars each,
+the arena's four seats, Standard, seed 1000:
 
-1. **A snake draft** (A B C D, D C B A, …). It already exists as an instrument (`arena.gd snake=1`,
-   `Setup.snake`): the last chooser gets two claims together at each turn, and the first chooser the next
-   round's first. It's the cheapest fix that a player could guess.
-2. **Capitals named at deployment in every war, not by the first claim.** That's what fixed the Ring's
-   last-chooser edge in a Capital war in v2.7 (21 29 24 46 by place in the draft became 25 29 32 34). In
-   Standard today the first claim is the capital, so the last chooser founds his after seeing everyone's.
-3. **The AI's draft variety** (`Ai._varied`, `draft_var`), which already evens the chairs in the new ways to
+| the draft's order | wins by place in the draft (first chooser first) | seats |
+|---|---|---|
+| straight (as played) | 2 8 16 34 | 16 13 13 18 |
+| snake (`snake=1`) | 5 6 13 36 | 12 12 19 17 |
+
+So **the snake draft doesn't fix it.** The seats are even (the brains rotate through them) but the order is
+everything: the first chooser wins 2 or 5 of 60 and the last 34 or 36. A snake changes who picks when after
+the first round, and the edge survives it. That points at the first round itself: in Standard **your first
+claim is your capital**, so the last chooser founds his after seeing everyone else's, away from them, and the
+first chooser's capital is the one everybody drafts around. What I'd try first, in order, each as an arena
+switch on the same seeds before any rule:
+
+1. **Capitals named at deployment in every war, not by the first claim.** It's what fixed the Ring's
+   last-chooser edge in a Capital war in v2.7 (21 29 24 46 by place in the draft became 25 29 32 34), and it's
+   the one change aimed at what the snake reading points to. The code exists (`Victory.deploy_capital`,
+   the Capital war's deployment); the switch would open it to every war.
+2. **The AI's draft variety** (`Ai._varied`, `draft_var`), which already evens the chairs in the new ways to
    win. Standard keeps v2.6's draft because turning it on cost close finishes (28.0% → 21.8%), so it comes
-   last.
+   second, and only with the closeness measured beside it.
+3. Snake draft: measured tonight. It doesn't help on its own; it might with #1.
 
-Each is a rules-gated change to how a war opens, so it needs rules 26 and the usual tests on both sides.
-(First reading tonight, 60 wars on the final Globe, straight against snake: running at the handover; the director has the numbers by message.)
+Each is a rules-gated change to how a war opens, so it needs rules 26 and the usual tests on both sides. A
+player can always choose "Dealt at random", which is near even on the Globe.

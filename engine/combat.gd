@@ -272,6 +272,8 @@ static func doctrine(stance: String, a: int, d: int, reserves: int, can_fall_bac
 	## v2.8: `charge`, the attacker may charge at this call (the table's rule, and not into mud or snow)
 	if charge and a > 0 and d > 0:
 		return _charge_doctrine(stance, a, d, reserves, can_fall_back, d_bonus)
+	if stance == STANCE_CHARGE:
+		stance = STANCE_BOLD ## v2.8: where no charge can be called (a melee, mud, snow), the Charge fights All in
 	if stance == STANCE_HOLD or stance == "" or (reserves <= 0 and not can_fall_back):
 		return CALL_PRESS
 	return _judge(stance, volley_capture_rate(a, d, true, d_bonus), func(): return volley_capture_rate(a + reserves, d, true, d_bonus), reserves, can_fall_back)
@@ -285,6 +287,8 @@ static func fronts_doctrine(stance: String, sizes: Array, d: int, reserves: Arra
 	## defenders' whole line, each front of a storm from two sides looked lost: one column fell back
 	## while the other fought on, and the next call took the rest (the owner, 10-21: "one side
 	## animated a retreat, their total strength didn't go down").
+	if stance == STANCE_CHARGE:
+		stance = STANCE_BOLD ## v2.8: a melee has no charge: the Charge's fronts fight All in
 	var res := 0
 	var more: Array = []
 	for k in sizes.size():
@@ -414,7 +418,7 @@ static func stance_name(stance: String) -> String:
 static func stance_help(stance: String) -> String:
 	match stance:
 		STANCE_CHARGE:
-			return "Fix bayonets: your officers charge at the first call where a charge has one chance in three or better, and never fall back."
+			return "Fix bayonets: your officers charge at the first call where a charge has one chance in three or better, and never fall back. Where no charge can be called (a melee, mud or snow) they fight All in."
 		STANCE_HOLD:
 			return "Never falls back, never calls the reserves."
 		STANCE_BOLD:
