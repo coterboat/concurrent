@@ -34,7 +34,7 @@ func run(probe) -> void:
 		if c is MarginContainer:
 			page = c
 	p.ok(page != null and page.get_combined_minimum_size().y <= vis.size.y + 0.5, "the setup page is no taller than the window (%.0f of %.0f)" % [page.get_combined_minimum_size().y if page != null else -1.0, vis.size.y])
-	p.ok(setup.MAPS.size() == 7, "seven maps on the shelf (%s; six before v2.7's Breckenridge and Vail)" % setup.MAPS.size())
+	p.ok(setup.MAPS.size() == 8, "eight maps on the shelf (%s; seven before v2.8's Globe, six before v2.7's Breckenridge and Vail)" % setup.MAPS.size())
 	var human := -1
 	for i in setup.seats.size():
 		if setup.seats[i]["kind"] == "human":
