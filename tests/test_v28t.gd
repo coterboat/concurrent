@@ -234,7 +234,7 @@ func _credit(report: Callable) -> void:
 # ------------------------------------------------------------------ slice 2: the Far Postings
 
 const KINDS := ["win", "alive", "early", "by_round", "walkins", "unwalked", "land", "lands", "region", "regions",
-	"rival_regions", "capitals", "capital_safe", "kept", "out", "order", "how", "region_from", "patient", "spared", "spread"]
+	"rival_regions", "capitals", "capital_safe", "kept", "out", "order", "how", "region_from", "patient", "spared", "spread", "land_from"]
 
 
 func _leg2_shape(report: Callable) -> void:
@@ -268,7 +268,7 @@ func _leg2_shape(report: Callable) -> void:
 			for c in t["all"]:
 				if not KINDS.has(str(c[0])):
 					wrong.append("%s: no such condition %s" % [id, c[0]])
-				if str(c[0]) in ["land", "kept"] and m.get_territory(str(c[1])) == null:
+				if str(c[0]) in ["land", "kept", "land_from"] and m.get_territory(str(c[1])) == null:
 					wrong.append("%s: no land %s" % [id, c[1]])
 				if str(c[0]) in ["region", "region_from"] and not m.region_bonus.has(str(c[1])):
 					wrong.append("%s: no region %s" % [id, c[1]])
@@ -379,6 +379,20 @@ func _leg2_conditions(report: Callable, tree: SceneTree) -> void:
 	for snap in s.history:
 		(snap as Dictionary)["story"] = [{"kind": "took", "by": quill, "from": "red", "land": "y", "n": 1}]
 	report.call(Tour._holds(["spared", "quill"], s) and Tour._holds(["patient", 99], s), "what Quill takes from us breaks nothing of ours")
+	## land_from and spread
+	s.history = kept.duplicate(true)
+	s.world.set_hex("firth", "red", 3)
+	var last: int = Tour.rounds_played(s)
+	for snap in s.history:
+		(snap as Dictionary)["own"] = {"firth": "red"}
+	report.call(Tour._holds(["land_from", "firth", 2], s) and not Tour._holds(["land_from", "firth", last + 1], s),
+		"a land held every round from round n holds 'from round n'; a round never played can't be held from")
+	for snap in s.history:
+		if int((snap as Dictionary).get("round", 0)) == 3:
+			(snap as Dictionary)["own"] = {"firth": ysolde}
+	report.call(not Tour._holds(["land_from", "firth", 2], s) and (last < 4 or Tour._holds(["land_from", "firth", 4], s)),
+		"lost in round 3: not held from round 2, still held from round 4")
+	report.call(Tour._holds(["spread", 1], s) and not Tour._holds(["spread", 7], s), "spread counts the regions we hold a land in (known24 has six)")
 	s.history = kept
 	s.free()
 

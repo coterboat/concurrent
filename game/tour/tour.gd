@@ -309,7 +309,7 @@ const LEG2 := [
 		"terms": [
 			{"medal": "bronze", "text": "Still hold Highcourt when the war ends.", "all": [["land", "highcourt"]]},
 			{"medal": "silver", "text": "Keep a whole region to the end.", "all": [["regions", 1]]},
-			{"medal": "gold", "text": "Keep ten lands or more.", "all": [["lands", 10]]},
+			{"medal": "gold", "text": "Keep thirteen lands or more.", "all": [["lands", 13]]},
 		],
 	},
 	{
@@ -324,7 +324,7 @@ const LEG2 := [
 		"terms": [
 			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},
 			{"medal": "silver", "text": "End it holding lands in five of the seven regions.", "all": [["spread", 5]]},
-			{"medal": "gold", "text": "Hold the Sandwich Islands as well.", "all": [["land", "sandwich"]]},
+			{"medal": "gold", "text": "Hold the Sandwich Islands from the eighth round to the end.", "all": [["land_from", "sandwich", 8]]},
 		],
 	},
 ]
@@ -807,6 +807,14 @@ static func _holds(c: Array, s: Node) -> bool:
 				if int((snap as Dictionary).get("round", 0)) >= int(c[1]):
 					continue
 				if _struck(snap, YOU, ""):
+					return false
+			return true
+		"land_from": ## v2.8: a land ours at the end of every round from round n (which has to have been played), and at the end
+			if rounds_played(s) < int(c[2]) or _owner(s, str(c[1])) != YOU:
+				return false
+			for snap in s.history:
+				var own3: Variant = (snap as Dictionary).get("own")
+				if int((snap as Dictionary).get("round", 0)) >= int(c[2]) and typeof(own3) == TYPE_DICTIONARY and str((own3 as Dictionary).get(str(c[1]), YOU)) != YOU:
 					return false
 			return true
 		"spread": ## v2.8: lands held in n regions or more at the end (one land is enough in each)

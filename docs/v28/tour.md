@@ -97,3 +97,119 @@ tutorial won on `knife7`, it gives First Command bronze, marked `tutorial`. The 
 The contract is unchanged except for one addition: `Tour.war_ended` and `Tour.progress` may carry `"tutorial": true`.
 The career reads `Tour.progress()` live as before, so a tutorial's medal counts toward rank like any posting's. On
 the probe's ending, "+12 merit this war" includes it.
+
+## Slice 2: the Far Postings, the Road's second leg
+
+Alex asked: "how else can we continue to expand upon the Marshall's Road and progression in general?" The answer here
+is a second leg of five postings, XI to XV, each teaching something the first ten don't.
+
+### The shape
+
+- **Kept apart from the Road.** `POSTINGS` and `progress()` are still the first ten. `baton()` is still "the ten
+  won", so the record's `road()`, `finished` and the last rank are exactly as they were (test_v28t checks it).
+  - The leg is `LEG2`, with `leg2()` (the postings this build has), `leg2_progress()`, `leg2_open(prog)`,
+    `leg2_open_ids(prog, prog2)`, `leg2_next(...)` and `leg2_done(prog2)`.
+  - `number_of(id)` gives I to X on the Road and XI on along the leg. `leg_of(id)` is 1, 2 or 0.
+- **When it opens.** Once **five** of the Road's ten are won, any five. Then two stand open at a time, as on the
+  Road. Five, not the baton: the summit wins about a quarter of its wars, and Alex wants more to play now, not after
+  the hardest war on the Road.
+- **A posting that isn't in the build isn't on the leg** (`present`: its map file, and its rule when it names one
+  with `needs_rule`). The Ocean Road needs the map lane's Globe and the rules lane's weather. Without either, the leg
+  is the first four and whole, with no "not in this build" card.
+- **A war there comes back to its own sheet.** The result carries `"leg": 2`. The war that wins the fifth posting
+  of the Road carries `"leg2_opened": true`, and the war that wins the last of the leg carries `"leg2_done": true`.
+  The Road's line says each.
+- **The screen.** A tab beside Back, "The Far Postings ›" and "‹ The Road", turns the sheet. The far sheet is its
+  own shorter road up the page, ending at a gold star, "The far frontier", dim until every far posting is won.
+  Sealed, it says what breaks the seals: "once 5 postings of the Road are won (4 so far)".
+
+### The postings
+
+| | Posting | Ground | Rivals | What it teaches | Bronze · Silver · Gold |
+|---|---|---|---|---|---|
+| XI | **The Quarrel** | The Known World, Capital war, fixed start | Hask, Imre | Two rivals who hate each other more than you. Round 1 is staged: each strikes the other's border land, so the feud is lit before we have struck anyone. In a Capital war their planning leans on their grudges (rules 24). | Win · take no land of theirs before round 4 (`patient`) · win before the last round |
+| XII | **The Treaty** | The Known World | Quill, Ysolde | One hand tied: a treaty with Quill, whatever he does to us. | Win · take not one of Quill's lands (`spared`) · take the Viceroy's capital too |
+| XIII | **The Crown Retaken** | The Marches, fixed start, +2 recruits a round for us | Varek | A comeback: Queensholt, the south's crown, is his when the war opens, and the court has fled to Southhaven. | Hold Queensholt at the end · never lose Southhaven · win too |
+| XIV | **The Long Retreat** | The Wide World, fixed start, 6 rounds, Varek and Hask sworn together | Varek, Hask | A defence against the clock: half the world thinly held. A medal for what is kept, not for the war. | Still hold Highcourt · keep a whole region · thirteen lands or more |
+| XV | **The Ocean Road** | The Globe, weather on | Imre, Quill, Hask | Oceans as doors (the islands), and storms that shut them. | Win · lands in five of the seven regions (`spread`) · hold the Sandwich Islands from round 8 to the end (`land_from`; the door Alex named) |
+
+Four new conditions. The first two read the war's story like v2.7's `out`:
+- `patient n`: no land taken from a rival commander before round n. A neutral land doesn't count.
+- `spared ai`: never a land taken from that commander.
+- `spread n`: lands held in n regions at the end.
+- `land_from land n`: a land held at the end of every round from round n, which must have been played. It is
+  `region_from`'s rule for one land.
+
+These ask for different play, not faster play: hold back, keep a promise, keep the court alive, choose what to give
+up, spread across oceans.
+
+### Balance (the bench, `game/tour/trial.gd`, an AI in our seat, 11-27)
+
+| Posting | The veteran's brain | The general's brain | Notes |
+|---|---|---|---|
+| XI The Quarrel | won 63% (n=30) | won 53% | Only we or Hask ever won: the staged blows break Imre. Silver and gold read 0% because the brain never holds back; a player who waits is the posting. Gold was "both crowns", 0–6%, and impossible by design because a Capital war ends once two crowns are held a round. It is now "win before the last round". |
+| XII The Treaty | won 33% | won 40% | Spare Quill reads 0% for the same reason: the brain attacks everyone. With gold, the Viceroy's capital fell in 80% of the wars won. |
+| XIII The Crown Retaken | won 30%, a medal in 40%, gold 20% (n=20) | won 60%, gold 55% (n=20) | First drawn, 3% and 17%: Varek ended it in five rounds. Re-armed (our six lands 4–5 men, his Queensholt 4, Olivespire 2) with +2 recruits a round for us. +3/−2 made it 85%, too easy. |
+| XIV The Long Retreat | Highcourt kept 40%, 13 lands 27% (all 30 wars) | 47%, 27% | Gold was 10 lands, 47%: as often as bronze. Thirteen puts it at about a quarter. |
+| XV The Ocean Road | won 25% of a four-commander war (n=20) | won 10% (n=20) | n=20 is ±20 points. In the wars won, five regions and the Sandwich Islands were held every time. The gold asking for the islands from round 8 is meant to make the door a plan, not a last-round grab. |
+
+Noise at n=30 is about ±9 points. The medals that ask for restraint (the Quarrel's patience, the Treaty's promise) are
+the posting's point, and no brain on the bench plays that way. They are judgment calls for Alex's walk.
+
+### Evidence
+
+- **Watched failing first.** The leg's tests on slice 1's `tour.gd` don't compile: no `LEG2`, `leg2()`, `leg_of`,
+  `leg2_open` and so on.
+- **`test_v28t`: 48 passed, 0 failed** on v28's weather engine, with the map lane's globe47 copied in. Slice 2's tests
+  cover:
+  - the leg's shape, every fixed start whole, the numbers XI to XV, and `present`;
+  - the Quarrel's staged round written on the right seats;
+  - the seals: four won, five won (any five), one won there, all won;
+  - the conditions: patient, spared, land_from, spread;
+  - the fifth posting of the Road saying `leg2_opened`, and a war there keeping its medal there while the Road still
+    counts five;
+  - the record's `road()` still the ten;
+  - the leg done saying so;
+  - every far posting's war played to its end headless and judged as itself, the Quarrel's round 1 with its blow
+    between the two.
+- **`test_v27t` still 76 passed, 0 failed.** check.sh is green: compile, tool tests, match, properties, v27, v28,
+  v28t, view_events.
+- **Probe `v28t`: 29 facts** (slice 1's 16 and slice 2's 13).
+  - The tab is there, and the far sheet is sealed with its words.
+  - With five won, the Quarrel's page and its sketch show three realms and three crowns.
+  - Every far posting's page holds on four screens (1440, Large, the 1366 laptop at Large, 1080p at 150%), with the
+    sheet's postings apart and at least 44 px.
+  - Take begins the Quarrel as a Capital war with its staged round.
+  - Back from a war there, the Road opens on the far sheet, the medal struck and the next seal broken.
+- **Probe `v27t`: 35 facts**, still all ok with the tab in the Road's header.
+- The screenshots were looked at: the far sheet sealed and open at 1440, the laptop, and the page.
+
+### Files (slice 2)
+
+| File | What changed |
+|---|---|
+| `game/tour/tour.gd` | `LEG2` (five postings), `LEG2_OPENS`, `LEG2_NAME`, `NUMERALS`; `posting`, `leg_of`, `leg2`, `present`, `postings_of`, `index_of`, `number_of`, `numeral` to XV; a staged round's sheets written by who stages them (`scenario_of`); `leg2_progress`, `leg2_open`, `leg2_open_ids`, `leg2_next`, `leg2_done`, `medals_in`; `patient`, `spared`, `spread`, `land_from`; `war_ended` on the posting's own leg (`leg`, `leg2_opened`, `leg2_done`); `brief`'s number |
+| `game/ui/tour_road.gd` | the sheet for either leg (`leg`, `road_prog`, `SPOTS2`, the far frontier, the station's own number) |
+| `game/ui/tour_screen.gd` | the tab and `show_leg`; the screen reads the shown leg's progress, opens on the far sheet when its war was there, the words for a sealed leg, `leg2_opened` and `leg2_done`; "weather" in a posting's facts |
+| `tests/test_v28t.gd`, `tools/shots/v28t.gd`, `docs/v28/tour.md` | slice 2's facts and notes |
+
+**For testing only, not this lane's:** v28's weather files (`engine/*`, `rules.gd`, `session.gd`, `setup_screen.gd`,
+`view_events.gd`, `test_v27`, `test_v28`, `arena.gd`, `v27s`, `v28s`, `docs/v28/rules.md` and `shell.md`) and the map
+lane's `maps/globe47.json` and `maps/art/globe47_*`. They are copied into this worktree so the leg is tested on the
+engine and the map it will ship with.
+
+### The record lane (the seam)
+
+Asked 11-27 at 18:55: should the far postings' medals feed the career?
+- Proposal: each one earns merit at MERIT_ROAD's rates beside the Road's, plus one honour for the whole leg won,
+  with nothing about the baton or the last rank changing.
+- No answer by handover. As it stands, the career reads `Tour.progress()`, the Road's ten, so **the far postings feed
+  nothing in the career tonight**. The record lane can add it later by reading `Tour.leg2_progress()` (the same shape
+  as `progress()`) and `Tour.leg2_done()`.
+
+### Open
+
+- The five far briefings have no voice yet. The words stand alone, as the Road's did until its batch. A batch for
+  them (`tools/ludo/v27t_content.py`'s way, in the advisor's ElevenLabs voice) is a follow-up. The Road's own nine
+  picks still wait on Alex's line in this session.
+- The Ocean Road appears once the Globe is in the build. Weather is already in.
