@@ -199,13 +199,16 @@ func _greeting() -> void:
 	gs = main.current
 	var seen := {}
 	var guard := 0
+	## (a card's words are all set the frame it shows, and it stands 2.4 s by the wall clock: read them then. Read
+	## 6 frames later, on a box that draws a frame every half second, the probe got the next commander's words under
+	## Varek's name, or missed his card altogether)
 	while guard < 3000 and seen.size() < 3:
 		guard += 1
 		var sid: String = gs.intro.seat_id
 		if gs.intro.visible and sid != "" and not seen.has(sid):
-			await p.frames(6)
 			seen[sid] = {"greeting": gs.intro.greeting, "line": gs.intro._line.text, "record": gs.intro._record.text if gs.intro._record.visible else ""}
 			if sid == "blue":
+				await p.frames(6)
 				await _snap("03_greeting_varek")
 		await p.frames(1)
 	var v: Dictionary = seen.get("blue", {})
@@ -497,7 +500,7 @@ func _last_stand() -> void:
 		"down to the last two lands: the report says so (%s)" % str(told.map(func(l): return l[1])))
 	Audio.skip_voice()
 	var spoke: bool = gs.talk.planning()
-	await p.frames(20)
+	await _banner_wait(20)
 	var banner: String = _texts(gs._banner_node) if gs._banner_node != null and is_instance_valid(gs._banner_node) else ""
 	var said: bool = await _said("advisor", "advisor", "last_lands", 300)
 	p.ok(spoke and banner.contains("LAST STAND") and said, "...and as the next round opens: the LAST STAND banner, the drum, the advisor's word (%s)" % gs.bar.advisor.said)
@@ -573,7 +576,7 @@ func _claim() -> void:
 	## the next round opens on it
 	await _quiet()
 	var told: bool = gs.talk.claim_at_hand()
-	await p.frames(20)
+	await _banner_wait(20)
 	var banner: String = _texts(gs._banner_node) if gs._banner_node != null and is_instance_valid(gs._banner_node) else ""
 	var adv: bool = await _said("advisor", "advisor", "claim_crowns_them", 300)
 	p.ok(told and banner.contains("BREAK THE CLAIM") and banner.contains("Varek holds 3 of the 4 crowns.\n") and banner.contains("Take one back this round, or the war is lost.") and adv,
@@ -605,7 +608,7 @@ func _claim() -> void:
 	(cw.players["blue"] as Types.PlayerState).order = {"kind": "regions", "regions": [long_region], "any": 1}
 	(cw.players["blue"] as Types.PlayerState).claim = 6
 	var told2: bool = gs.talk.claim_at_hand()
-	await p.frames(20)
+	await _banner_wait(20)
 	var banner2: String = _texts(gs._banner_node) if gs._banner_node != null and is_instance_valid(gs._banner_node) else ""
 	var adv2: bool = await _said("advisor", "advisor", "claim_orders_them", 300)
 	p.ok(told2 and banner2.contains("Varek's orders, revealed: Two Regions, to hold all of %s and one more region.\n" % str(s.map.region_names.get(long_region, long_region))) and banner2.contains("Break them this round, or the war is lost.") and adv2,
@@ -629,6 +632,15 @@ func _claim() -> void:
 	s.map.capitals = was_capitals
 	s.world = was
 	s.pre_world = was.clone()
+
+
+func _banner_wait(n: int) -> void:
+	## a phase banner stands 2.3 s of the game's time. 20 frames are a third of a second at 60 a second, and 2.6 s on a
+	## box drawing 7 a second (the game's clock steps up to an eighth of a second a frame), where the banner was gone
+	## before it was read. Under steady the frames are sixtieths of a second on any box, as on a fast one
+	p.steady(true)
+	await p.frames(n + 1)
+	p.steady(false)
 
 
 func _banner_inside() -> bool:
@@ -798,12 +810,12 @@ func _large() -> void:
 	var a: Control = gs.bar.advisor
 	p.ok(_inside(Rect2(a._bubble.global_position, a._bubble.size)), "Large text: the advisor's words over his head fit (%s)" % str(Rect2(a._bubble.global_position, a._bubble.size)))
 	gs.phase_banner("LAST STAND", "Round 7 · 2 lands left · place 4 fresh recruits", true)
-	await p.frames(30)
+	await _banner_wait(30)
 	var pc: Control = gs._banner_node.get_child(0) if gs._banner_node != null and gs._banner_node.get_child_count() > 0 else null
 	p.ok(pc != null and _inside(pc.get_global_rect()), "Large text: the LAST STAND banner fits (%s)" % (str(pc.get_global_rect()) if pc else "none"))
 	await _snap("12_words")
 	gs.phase_banner(str(_long_banner[0]) if not _long_banner.is_empty() else "", str(_long_banner[1]) if not _long_banner.is_empty() else "", true)
-	await p.frames(30)
+	await _banner_wait(30)
 	var cb: Control = gs._banner_node.get_child(0) if gs._banner_node != null and gs._banner_node.get_child_count() > 0 else null
 	p.ok(not _long_banner.is_empty() and _banner_inside(), "Large text: the longest claim banner (an order revealed) fits (%s)" % (str(cb.get_global_rect()) if cb else "none"))
 	var sentences: Array = Array(str(_long_banner[1]).split("\n")) if not _long_banner.is_empty() else []
