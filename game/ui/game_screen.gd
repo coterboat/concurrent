@@ -1153,6 +1153,12 @@ func place(id: String, delta: int) -> void:
 
 
 func order_attack(from_id: String, to_id: String) -> void:
+	if session.packet_index(from_id, to_id) >= 0:
+		## B-019: the attack is already ordered: open its card (how many go), log nothing new, change nothing
+		selected = from_id
+		Audio.sfx("click", -8.0)
+		edit_order(from_id, to_id)
+		return
 	var err: String = session.set_attack(from_id, to_id)
 	if err != "":
 		_toast(err)

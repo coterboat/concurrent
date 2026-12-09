@@ -1310,6 +1310,10 @@ func set_attack(from_id: String, to_id: String, strength: int = -1) -> String:
 	if mx < 1:
 		return _cannot_send(from_id)
 	var n: int = mx if strength < 0 else clampi(strength, 1, mx)
+	if idx >= 0 and strength < 0:
+		## B-019: ordering an attack that is already on the sheet keeps the strength the player chose (clamped to what
+		## can still march); only a new attack starts at the most that can go
+		n = clampi((sheet().packets[idx] as Types.Packet).strength, 1, mx)
 	if idx >= 0:
 		(sheet().packets[idx] as Types.Packet).strength = n
 	else:

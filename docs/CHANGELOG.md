@@ -2,6 +2,19 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.8.1 — 9 Dec 2026: the bots' reports on b2a5766
+
+Order entry and the screen only: no rule changed, new games are still rules 25, and every kept war replays as it was.
+
+- **B-019: an attack ordered again.** A second click on the enemy land an attack was already ordered into (or the
+  drag, or the Attack chip) wrote a second `Attack ordered: … with N.` line, and, out of sight, put a column the player
+  had lowered back to the most that could march: the playtester's suspicion was right (`tests/test_v28b.gd` and probe
+  `v28b` both went red on the old code: three log lines for one order, the lowered 3 back to 12). The value started in
+  `session.gd` `set_attack`, which wrote the default strength (the most) over an order already on the sheet; it now
+  keeps the strength the player chose, held to what can still march, and an explicit strength still sets it. The
+  screen's `order_attack` now opens an order already given (its card, a quiet click) and logs nothing. No rules gate:
+  this is how a sheet is written before it is sealed, and the sealed sheet is what resolves and replays.
+
 ## v2.8 — 27 Nov 2026: weather, the Charge and the Globe (rules 25)
 
 Alex walked v2.7's rc2 and asked for five things, each by name: weather ("what optional things could we add in to

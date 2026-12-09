@@ -51,6 +51,7 @@ const V28rTest = preload("res://tests/test_v28r.gd")
 const V28tTest = preload("res://tests/test_v28t.gd")
 const V28vTest = preload("res://tests/test_v28v.gd")
 const V28wTest = preload("res://tests/test_v28w.gd")
+const V28bTest = preload("res://tests/test_v28b.gd") ## v2.8, after the bots: B-019
 
 const KNIFE7 := "res://maps/knife7.json"
 
@@ -157,6 +158,8 @@ func _initialize() -> void:
 	V28vTest.new().run(Callable(self, "_ok"), self)
 	_section("v2.8 war: the weather on the war's screen (the forecast, the region wearing it, the cards' why)")
 	V28wTest.new().run(Callable(self, "_ok"))
+	_section("v2.8 after the bots: an attack ordered again (B-019)")
+	V28bTest.new().run(Callable(self, "_ok"), self)
 	_section("ai commanders")
 	AiTest.new().run(Callable(self, "_ok"))
 	_section("v2.4 the map: a bare land's warning, and who is marching in")

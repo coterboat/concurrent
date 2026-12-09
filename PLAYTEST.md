@@ -66,7 +66,13 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
-## v2.8: weather, the Charge and the Globe (this push)
+## v2.8.1: your report on b2a5766 (this push)
+
+- **B-019:** order an attack, lower how many go on its card, then click the same enemy land again (or drag the same
+  arrow, or press the Attack chip if it shows). **Poke:** the log keeps one `Attack ordered` line, the card opens, and
+  the number you chose stays. Probe `v28b` checks it through the board's own click.
+
+## v2.8: weather, the Charge and the Globe
 
 **Rules 25** for new games. Its two new rules are a table's choice, off in Standard, and with both off a war is exactly
 rules 24's: the same 16 AI wars give the arena's fingerprint `c8eb04e0cf68` on v2.6.1, v2.7 and v2.8 (the table's
