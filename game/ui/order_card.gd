@@ -357,7 +357,7 @@ func rebuild() -> void:
 	mid.add_child(more)
 	var rm := _tall(Style.chip("Cancel attack", func():
 		gs.edit_order("", "")
-		s.remove_packet(idx)
+		gs.attack_called_off(idx)
 		Audio.sfx("unplace"), Style.CRIMSON.lightened(0.3), 15))
 	mid.add_child(rm)
 	_box.add_child(mid)

@@ -212,6 +212,12 @@ static func is_fullscreen_key(e: InputEventKey) -> bool:
 	return e.keycode == KEY_F11 or (e.keycode == KEY_F and e.meta_pressed and e.ctrl_pressed)
 
 
+static func cards_said(n: int, turning: int) -> String:
+	## v2.8.5 (K9, a second-evening player): the roster said "1 card (3 turned in)" while the bar said "4 cards in
+	## hand" at the same moment. One count everywhere: the hand, and how many of it are being turned in
+	return "%d card%s" % [n, "" if n == 1 else "s"] + (" (%d turning in)" % turning if turning > 0 else "")
+
+
 static func owns(name: String, cap: bool = false) -> String:
 	## "Varek's", but "your" ("Your" to open a sentence): the default human seat is called You (B-005)
 	if name.strip_edges().to_lower() == "you":

@@ -81,6 +81,46 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
   Tests are in `tools/ludo/test_voice.py` (run by `test_ludo.py`, so by `check.sh`). The shipped lines' audit is
   `docs/v28/voice-audit-1209.md`: 110 of 229 flagged, 58 still loud at the end, 4 with differing words. Nobody has
   listened to them yet.
+- **A second-evening player's Secret-orders war (v2.8.5)** (round 5 on 07ae053: the round-4 player's profile, a
+  Major, eight rounds on Breckenridge and Vail against Hask and Oren, his claim broken in the last round;
+  `docs/playtests/1209-ledger.md`, "Round 5"; probe `v28k`, 18 facts, and `tests/test_v28k.gd`). Words, layout and
+  Auto-place; no rule changed, new games are still rules 25, every kept war replays as it was:
+  - *K1, a claim on a border land:* the levée's cap (1, plus 1 for each land of yours touching it) stopped his last
+    recruits at 2 on Fremont Pass while Hask could bring 18, and nothing said so until the claim broke. The cap stays
+    (it is the rule; the question is the owner's). While our claim stands the advisor's claim line now names each of
+    its lands an enemy beside it can out-number however we place, and the cap: "Mind Vail Pass (Commodore Hask could
+    bring 31; it takes only 5 of our recruits, 7 men at most). A land takes 1 recruit, plus 1 for each land of ours
+    beside it, so men alone can't hold it: strike where the blow would come from, or the claim breaks there."
+    (`game/core/claim_guard.gd`, new and small; `objective_plate.gd`). Auto-place fills those lands first, to their
+    cap, through the same `add_place` a click uses (`session.gd` `auto_deploy`: what a hand could place, no more).
+  - *K2:* the last round's advisor said the score decides while the claim card said holding wins. With a claim
+    standing he says both, in order: "Final round. Our claim stands: hold it through this round and the war is ours,
+    whatever the score. If it breaks, the points decide…" (a rival's: "…if it holds through this round, the war is
+    Commodore Hask's. Break it, and the points decide…"), unvoiced (the recorded line says only land counts); the
+    last orders' caption likewise (`counsel.gd` `final_item`, `cinema.gd` `last_round_said`).
+  - *K3:* a refusal's note ("Camp Hale can take at most 2…") outlived the recruits and sat over the attack card's
+    buttons. It goes when the recruits give way to the orders (the plan step, not only the phase) and when a card
+    opens over it (`game_screen.gd` `_tip_watch`).
+  - *K4:* Cancel attack logged nothing; it logs "Attack called off: Camp Hale ➜ Fremont Pass." (the card and the
+    orders list). His round-7 "no arrow" was the walk-in already marched: the round's report says "You marched into
+    Fremont Pass while Commodore Hask was away"; by the shot the column had arrived.
+  - *K5 (by design, checked):* a rival's standing claim is the advisor's first word, with where and how to break it,
+    and the plate's banner (`v27v` for Secret orders, `v28k` for crowns).
+  - *K6:* "FINAL ROUND · REINFORCEMENT PHASE · ROUND 8" widened the bar's column and moved Auto-place left onto the
+    Cards. The column stands as wide as the widest usual title and the last round's reads "FINAL ROUND · RECRUITS":
+    Auto-place stands at the same x in every round (`command_bar.gd`).
+  - *K7:* the Score (i) note opens above the standings, clear of every row, instead of the engine's tooltip under the
+    pointer (`recap.gd` `note_at`).
+  - *K8:* "Take You's capital": the orders' possessives and verbs follow the default seat ("Take your capital…", "If
+    you fall to another", "You are broken", "You have fallen"; `engine/victory.gd` `text`, words only).
+  - *K9:* "1 card (3 turned in)" over "4 cards in hand": one count everywhere, "4 cards (3 turning in)"
+    (`Style.cards_said`: the roster, the bar in both steps).
+  - *What he never understood:* a land's tip names "the small number on the shield (2)" as the garrison; the battle's
+    "Lone holdout dice" says the army size it stands for ("…what an army of 1 to 2 men throws…"); the ≤N's line was
+    there (checked); the Road's card on the title says "Wars set for you: a briefing, a task, three medals. Each win
+    opens the next."
+  - *The title* offered "First time? Play the Tutorial" first to a Major with a finished war: a war seen through now
+    puts the tutorial two to a row, opened or not (`title_screen.gd` `tutorial_won`).
 - **A fourth first-time player finishes a war (v2.8.4)** (round 4 on 6638a8f; `docs/playtests/1209-ledger.md`,
   "Round 4"; his war is kept, `wars/20261209T112957-1796816431.json`, and probe `v28j` replays it: 24 facts; and
   `tests/test_v28j.gd`). One real bug, the rest words and layout; no rule changed:

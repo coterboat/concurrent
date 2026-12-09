@@ -1144,6 +1144,24 @@ func _tip_watch() -> void:
 			board.hovered = "" ## so the same land, pointed at again, brings its tip back
 			board.refresh()
 	_tip_was_covered = covered
+	## v2.8.5 (K3, a second-evening player): a refusal's note ("Camp Hale can take at most 2…") from the recruits
+	## stayed up into the orders, over the attack panel's buttons. It goes when the page turns (the phase, or the
+	## recruits giving way to the orders) and when a card opens over it
+	var step: String = "%d|%s" % [session.phase, str(session.plan_step)]
+	var card_up: bool = order_card.visible or land_card.visible
+	if card_up and not _toast_card_up:
+		_card_frame = Engine.get_process_frames()
+	if _toast_panel != null and is_instance_valid(_toast_panel) and ((step != _toast_step and _toast_step != "") or (card_up and _toast_born < _card_frame)):
+		_toast_panel.queue_free()
+		_toast_panel = null
+	_toast_step = step
+	_toast_card_up = card_up
+
+
+var _toast_step := ""
+var _toast_card_up := false
+var _card_frame := 0 ## the frame the card now up came up
+var _toast_born := 0 ## (a note born with the card, in the same frame, is about that card: it stays)
 
 
 func _on_roster_hover(pid: String) -> void:
@@ -1305,6 +1323,23 @@ func order_attack(from_id: String, to_id: String) -> void:
 
 func attack_line(from_id: String, to_id: String, n: int) -> String:
 	return "Attack ordered: %s ➜ %s with %d." % [session.hex_name(from_id), session.hex_name(to_id), n]
+
+
+func attack_called_off(idx: int) -> void:
+	## v2.8.5 (K4, a second-evening player): Cancel attack took the attack off the sheet and the log still read
+	## "Attack ordered: Camp Hale ➜ Fremont Pass with 5", with nothing after it. The log says so now
+	if idx < 0 or idx >= session.sheet().packets.size():
+		return
+	var pk: Types.Packet = session.sheet().packets[idx]
+	var from_id: String = pk.from_id
+	var to_id: String = pk.to_id
+	session.remove_packet(idx)
+	log_line(called_off_line(session.hex_name(from_id), session.hex_name(to_id)), Style.PARCH)
+	_last_place = ""
+
+
+static func called_off_line(from_name: String, to_name: String) -> String:
+	return "Attack called off: %s ➜ %s." % [from_name, to_name]
 
 
 func attack_restated(from_id: String, to_id: String) -> void:
@@ -2678,6 +2713,7 @@ func _toast(text: String) -> void:
 		_toast_panel.queue_free()
 	var p := PanelContainer.new()
 	_toast_panel = p
+	_toast_born = Engine.get_process_frames()
 	p.add_theme_stylebox_override("panel", Style.flat(Color(0.08, 0.05, 0.04, 0.95), Style.WARN, 1, 6, 12))
 	var l := Style.label(text, 18, Style.CREAM)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

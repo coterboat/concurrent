@@ -314,7 +314,7 @@ func _long_tally() -> void:
 	## hand. The hint gives way in its column, a point at a time, then cut short with every word in its tooltip, or
 	## steps aside where not a word fits; the chips under it stay on the screen
 	var bar: Control = gs.bar
-	var hint := "3 cards in hand · Click your lands to place them · right-click takes one back"
+	var hint := "4 cards (3 turning in) · Click your lands to place them · right-click takes one back" ## (v2.8.5: the longest the cards say it)
 	(bar.get("_tally") as Label).text = "12 of 12 recruits placed · 2 no room"
 	bar.set("_hint", hint)
 	(bar.get("_tally_sub") as Label).text = hint

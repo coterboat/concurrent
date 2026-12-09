@@ -13,6 +13,7 @@
 ##   SHOT_DIR=/dir ./scripts/shot.sh v27s
 extends RefCounted
 
+const Career := preload("res://game/core/career.gd")
 const Session := preload("res://game/core/session.gd")
 const Style := preload("res://game/core/style.gd")
 const TitleScreen := preload("res://game/ui/title_screen.gd")
@@ -41,6 +42,9 @@ var main: Control
 var _kept: Array = [] ## the conjured scripts (the cache holds no reference of its own)
 
 
+var _career_was := ""
+
+
 func run(probe) -> void:
 	p = probe
 	if OS.get_cmdline_user_args().has("--gl-dialog"):
@@ -48,6 +52,10 @@ func run(probe) -> void:
 		return
 	Session.SAVE_PATH = SAVE
 	_no_save()
+	## (v2.8.5: a war seen through takes the tutorial off the first door, so a first launch reads a career of nobody's,
+	## not the one the machine running the probe has; the path is never written: no war is seen through here)
+	_career_was = Career.PATH
+	Career.PATH = "user://probe_career_v27s_none.json"
 	Settings.data["speed"] = "fast"
 	Settings.data["battles"] = "off"
 	Settings.data["seen_tutorial"] = false
@@ -76,6 +84,7 @@ func run(probe) -> void:
 	_gl()
 	p.lap("on OpenGL")
 	_no_save()
+	Career.PATH = _career_was
 	p.log("v27s probe done")
 
 

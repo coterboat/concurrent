@@ -186,7 +186,7 @@ func _orders() -> void:
 		p.fail("§4: %s, an enemy land beside ours with an attack on it, wears no ≤N to explain" % s.hex_name(to))
 	## F8 (the token): a land's tip says what the shield beside its count is
 	var tip: Array = LandTip.lines(s, gs.board, to)
-	p.ok(tip.any(func(l): return str(l).begins_with("The shield is the garrison")),
+	p.ok(tip.any(func(l): return str(l).begins_with("The small number on the shield")),
 		"F8: the tip of %s, which has men dug in, says what the shield is" % s.hex_name(to))
 	## F8: the strength changed on the card is the log's
 	gs.order_card._set_strength(5)
@@ -248,8 +248,9 @@ func _round_over() -> void:
 				_told_score = true
 				await p.frames(4)
 				var head: Label = _shown(gs.recap, "ScoreHead")
-				p.ok(head != null and head.tooltip_text == Recap.SCORE_SAID and head.mouse_filter == Control.MOUSE_FILTER_STOP,
-					"§4: the report's Score heading says how a score is counted (\"%s\")" % (head.tooltip_text.get_slice(":", 1).strip_edges().get_slice(",", 0) if head != null else ""))
+				var said: String = str(head.get_meta("said", "")) if head != null else ""
+				p.ok(head != null and said == Recap.SCORE_SAID and head.mouse_filter == Control.MOUSE_FILTER_STOP,
+					"§4: the report's Score heading says how a score is counted (\"%s\")" % said.get_slice(":", 1).strip_edges().get_slice(",", 0))
 			gs.recap.visible = false
 			s.next_round()
 		elif s.phase == Session.Phase.MANEUVER and s.is_human(s.planner):

@@ -474,7 +474,8 @@ static func text(o: Dictionary, map: Types.MapDef, names: Dictionary = {}) -> St
 	## the order in plain words; names: {pid: the commander's name} (a pid stands for itself without one)
 	var lead := ""
 	if str(o.get("was", "")) == "break":
-		lead = "%s has fallen, and not to you alone. New orders: " % str(names.get(str(o.get("rival", "")), str(o.get("rival", ""))))
+		var fell: String = str(names.get(str(o.get("rival", "")), str(o.get("rival", ""))))
+		lead = "%s %s fallen, and not to you alone. New orders: " % [fell, "have" if _you(fell) else "has"]
 	var s := ""
 	match str(o.get("kind", "")):
 		"regions":
@@ -493,11 +494,14 @@ static func text(o: Dictionary, map: Types.MapDef, names: Dictionary = {}) -> St
 			var who: String = str(names.get(str(o.get("rival", "")), str(o.get("rival", ""))))
 			if bool(o.get("broke", false)):
 				if str(o.get("took", "")) != "":
-					return "Hold %s, %s's capital, which you took, as a round ends." % [_land(map, str(o["took"])), who]
-				return "%s is broken, and by your hand." % who
+					return "Hold %s, %s capital, which you took, as a round ends." % [_land(map, str(o["took"])), _owns(who)]
+				return "%s %s broken, and by your hand." % [who, "are" if _you(who) else "is"]
+			## (v2.8.5, K8: the order is read by everyone at the war's end, and the default human seat is called
+			## You: "Take your capital", not "Take You's capital". Words only: no outcome reads them)
+			var he: String = "you" if _you(who) else "he"
 			if map.capitals:
-				return "Take %s's capital and hold it as a round ends. If it falls to another, the court flees: go after it. If he falls to another, you'll get new orders." % who
-			return "Take the last of %s's lands, you alone. If he falls to another, or to you and another at once, you'll get new orders." % who
+				return "Take %s capital and hold it as a round ends. If it falls to another, the court flees: go after it. If %s %s to another, you'll get new orders." % [_owns(who), he, "fall" if _you(who) else "falls"]
+			return "Take the last of %s lands, you alone. If %s %s to another, or to you and another at once, you'll get new orders." % [_owns(who), he, "fall" if _you(who) else "falls"]
 		"road":
 			s = "Open the road from %s to %s: hold both, joined by your own lands, as a round ends." % [_land(map, str(o.get("from", ""))), _land(map, str(o.get("to", "")))]
 		"holds":
@@ -510,6 +514,15 @@ static func text(o: Dictionary, map: Types.MapDef, names: Dictionary = {}) -> St
 	if lead != "" and s != "":
 		return lead + s.substr(0, 1).to_lower() + s.substr(1)
 	return s
+
+
+static func _you(who: String) -> bool:
+	return who.strip_edges().to_lower() == "you"
+
+
+static func _owns(who: String) -> String:
+	## "Varek's", but "your" (as game/core/style.gd owns(), which the engine doesn't load)
+	return "your" if _you(who) else who + "'s"
 
 
 static func _land(map: Types.MapDef, t: String) -> String:

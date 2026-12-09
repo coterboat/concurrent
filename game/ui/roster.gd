@@ -77,11 +77,10 @@ func refresh() -> void:
 			var nc: int = int(r["cards"])
 			if view != null and view.players.has(r["id"]):
 				nc = view.players[r["id"]].cards.size() ## the report hasn't reached the draws yet
-			var turning := ""
+			var turning := 0
 			if s.phase == Session.Phase.PLANNING and s.planner == r["id"] and not s.sheet().cash_set.is_empty():
-				nc -= s.sheet().cash_set.size()
-				turning = " (3 turned in)"
-			bits += " · %d card%s%s" % [nc, "" if nc == 1 else "s", turning]
+				turning = s.sheet().cash_set.size()
+			bits += " · " + Style.cards_said(nc, turning)
 		## v1.8: the favours Fortune owes each commander, for everyone to see (v1.9: as stars,
 		## the next one filling with gold)
 		var tip := "%s %d recruits next round, as the map stands." % [Style.says(s.name_of(r["id"]), "raises"), inc] if r["alive"] else ""

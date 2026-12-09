@@ -211,3 +211,50 @@ the rest on the advisor's plan; then the ending, the Service Record and the titl
 - **The ending film's eight bursts (2113–2121 s):** the box, not the film. The film's own track (`cut_victory.ogv`,
   7.3 s) is continuous; the recording has ~0.8 s of sound, then ~1.6 s of silence, over and over: the video's audio is
   fed as its frames are decoded, and this box decoded far slower than real time. Nothing changed.
+
+## Round 5: a second evening, a Secret-orders war to the end (9 Dec 2026, v2.8.4 at 07ae053)
+
+Round 4's profile (a Major), the Marshal's Road opened and left, then a New War on Breckenridge and Vail against Hask
+and Oren, Secret orders, eight rounds: his order done in round 7 (a walk-in on Fremont Pass), broken in round 8
+(Hask took Fremont Pass 13 against 6), Hask won 20 to 10 to 2. About 150 actions; quit and Continue at round 4 worked.
+His war was not kept on the box (the profile's `wars/` is empty), so probe `v28k` (18 facts) stages the moments on the
+same map, a Capital war of the same three, and `tests/test_v28k.gd` holds the words.
+
+| K | Finding | Reproduced? How | State | Proof |
+|---|---|---|---|---|
+| K1 | His claim's border land took only 2-3 recruits while Hask could bring 18; nothing said so before he committed | Yes: the levée's cap (1 + 1 per land of yours touching it) is the rule, and nothing tied it to a standing claim | **Made clearer (words + Auto-place; the cap unchanged).** While our claim stands, the advisor's claim line names each of its lands an enemy can out-number however we place, what he could bring, and the cap; Auto-place fills those lands first, to their cap (through the same `add_place` a click uses). Whether the cap should give way is **for Alex** (question 21) | `v28k` claim (2 facts), `tests/test_v28k.gd` K1 (6) |
+| K2 | Final round: the claim card said holding wins, the advisor said the score decides | Yes | **Fixed.** With a claim standing the advisor says the claim first, then the points (ours or a rival's), unvoiced; the last orders' caption the same | `v28k` final, `tests/test_v28k.gd` K2 (4) |
+| K3 | A recruits' refusal note stayed over the attack card's buttons, and as a ghost in round 8 | Yes: the note's clock was the only thing that took it down, and the recruits → orders step isn't a phase change | **Fixed.** It goes when the plan step or the phase turns, and when a card opens over it | `v28k` toast (3 facts) |
+| K4 | Cancel attack logged nothing; round 7 showed no arrow for a logged attack | The cancel: yes. The arrow: no. His round-7 attack marched (the report: "Walk-in! You marched into Fremont Pass while Commodore Hask was away"); shot 123 is the battle report after it, the column already in | **Fixed (the log).** "Attack called off: Camp Hale ➜ Fremont Pass." from the card and from the orders list. The arrow: nothing wrong | `v28k` cancel (2 facts) |
+| K5 | How close is anyone to winning? | By design for the orders themselves. A rival's standing claim is already the advisor's first word, with where and how to break it, and the plate's banner; a rival near his order gets "is close to something" | **Checked, no change.** The wider "how close" is **for Alex** (question 22) | `v28k` rival; `v27v` (Secret orders: the claim banner and the advisor) |
+| K6 | Final round: Auto-place moved left, his click opened the Cards | Yes: the long title widened the bar's column | **Fixed.** The column stands as wide as the widest usual title; "FINAL ROUND · RECRUITS" | `v28k` bar (x 873 in both), `v26` (73 facts, the bar at Large text) |
+| K7 | The Score (i) tooltip covered the leader's row | Yes: the engine's tooltip opens under the pointer | **Fixed.** The rule opens above the table (beside or under it when there's no room), never over a row | `v28k` score (3 facts), `v28p` §4 |
+| K8 | "Take You's capital" on the end screen | Yes | **Fixed.** "Take your capital…", "If you fall to another", "You are broken", "You have fallen"; every other possessive built from a name already went through `Style.owns` | `tests/test_v28k.gd` K8 (5) |
+| K9 | "1 card (3 turned in)" on top, "4 cards in hand" below | Yes | **Fixed.** One count everywhere: "4 cards (3 turning in)" | `v28k` cards |
+| K10 | Clicks dropped or late on the box | The box | No change | |
+| tips | The shield's small number, "≤12 on the map", "Lone holdout dice", what the Road gives | The ≤ was in the land's tip already; the shield's line didn't name the number; the dice's name said only "the look of the dice"; the Road's card said only "Ten postings…" | **Made clearer.** "The small number on the shield (2) is the garrison: men dug in…"; "Lone holdout dice: what an army of 1 to 2 men throws…"; the Road's card: "Wars set for you: a briefing, a task, three medals. Each win opens the next." | `v28k` tips (3 facts), `v28p` ceiling, `tests/test_v28k.gd` |
+
+### The director's two
+
+- **(a) the title's tutorial door:** yes, a bug. `tutorial_won` wanted the tutorial opened *and* a war seen through, so
+  a player who never opened it was offered "First time? Play the Tutorial" first for ever. A war seen through is now
+  enough; the tutorial stays among the small doors. (Probe `v27s` had been reading the box's own career; it reads a
+  career of nobody's now. Probe `v28s`'s "every posting won" fact expected New War above the Road, which v2.8.1 moved:
+  it now expects the Road, unlit, then New War. Both 137 and 104 facts green.)
+- **(b) the black margin:** not the settings, and not a finding for a player. `settings.cfg` keeps no window size (only
+  fullscreen and text size), and rounds 1 to 4 on fresh profiles show the same picture: 1224×765 at 108,67 inside the
+  1440×900 screen. That is `window_fit.gd`'s window, 85% of the usable screen at 16:10, centred, on a desktop-sized
+  screen; with no window manager the rest of the X screen is black. Why the play tool's `fit` didn't hold the window at
+  the full screen (it stretches it once the window opens) is not checked here. A real desktop shows the game in a window with the desktop around it.
+
+### Round 4, re-walked on 07ae053
+
+| | Round 5 |
+|---|---|
+| J1 (the ending's rank) | **Held** (the end screen's merit toward the next rank read without complaint); `v28j` 24 facts green on 07ae053 |
+| J2, J3, J8, J11 (battles, the walk-in card) | **Held**: the walk-in card was praised ("clear and useful"), the odds words read; no call stalled |
+| J5 (Back from the record) | Not walked this round |
+| J6 (the score's rule) | **Partly**: the rule read; its (i) note covered the leader (K7) |
+| J7, J9, J10 | No complaint |
+| J4 | Still for Alex |
+

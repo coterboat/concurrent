@@ -20,6 +20,7 @@
 ## (with_counsel); the watcher's plate stands under it (bottom). Display only.
 extends Node
 
+const ClaimGuard := preload("res://game/core/claim_guard.gd")
 const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
@@ -864,7 +865,7 @@ func with_counsel(items: Array) -> Array:
 			var by: String = str(cc["by"])
 			var theirs: Array = Facts.held(cr, by).map(func(t): return s.hex_name(str(t)))
 			if by == v:
-				add.append({"key": "claim_ours", "text": "Our claim stands, Commander: %s. Hold every one through this round's end and the war is ours. They will all come for them now." % _and(theirs),
+				add.append({"key": "claim_ours", "text": _weak_too("Our claim stands, Commander: %s. Hold every one through this round's end and the war is ours. They will all come for them now." % _and(theirs), s, v),
 					"mood": "pleased", "voice": "", "focus": Facts.held(cr, by), "rank": 95})
 			else:
 				add.append({"key": "claim_" + by, "text": "%s has claimed the war with %d crowns: %s. To break it, take one of them back this round, or the war is lost when it ends." % [s.name_of(by), theirs.size(), _and(theirs)],
@@ -882,7 +883,7 @@ func with_counsel(items: Array) -> Array:
 		for by in Facts.claimants(s):
 			var o: Dictionary = Facts.orders(s, str(by))
 			if str(by) == v:
-				add.append({"key": "claim_ours", "text": "Our order is done and the table knows it, Commander. %s Do that through this round's end and the war is ours." % Facts.holding(s, o),
+				add.append({"key": "claim_ours", "text": _weak_too("Our order is done and the table knows it, Commander. %s Do that through this round's end and the war is ours." % Facts.holding(s, o), s, v),
 					"mood": "pleased", "voice": "", "focus": o.get("lands", []), "rank": 95})
 			else:
 				## his order quoted as his, then the one thing for us to do (the pre-walk: two imperatives read as two orders to us)
@@ -900,6 +901,12 @@ func with_counsel(items: Array) -> Array:
 	out.append_array(add)
 	out.sort_custom(func(a, b): return int(a.get("rank", 0)) > int(b.get("rank", 0)))
 	return out
+
+
+static func _weak_too(said: String, s: Node, v: String) -> String:
+	## v2.8.5 (K1): and the claim's lands an enemy can out-number this round however we place (ClaimGuard)
+	var weak: String = ClaimGuard.words(s, v)
+	return said + ("\n" + weak if weak != "" else "")
 
 
 func _nearest(s: Node, cr: Array, v: String) -> String:

@@ -3,6 +3,7 @@
 ## nothing here draws. Every resolved round is autosaved as a replayable record.
 extends Node
 
+const ClaimGuard := preload("res://game/core/claim_guard.gd")
 const Types := preload("res://engine/types.gd")
 const Setup := preload("res://engine/setup.gd")
 const MapLib := preload("res://engine/map.gd")
@@ -1198,6 +1199,11 @@ func auto_deploy() -> void:
 			while income_left() > 0 and add_place(t, 1) == "":
 				pass
 	else:
+		## v2.8.5 (K1): while our claim stands, its lands an enemy can out-number take recruits first, to their cap
+		## (what a hand could place there: placement advice, no rule)
+		for t in ClaimGuard.lands_first(self, planner):
+			while income_left() > 0 and add_place(str(t), 1) == "":
+				pass
 		var p := Ai.Planner.new()
 		p.setup(world, map, planner, rng, Ai.profile_for("veteran"))
 		var w2: Types.World = _post_regroup()

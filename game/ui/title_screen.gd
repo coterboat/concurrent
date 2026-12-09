@@ -153,7 +153,9 @@ static func tutorial_won(road: Dictionary, seen: bool, wars: int) -> bool:
 	var posts: Array = road.get("postings", [])
 	if not posts.is_empty() and str((posts[0] as Dictionary).get("medal", "")) != "":
 		return true
-	return seen and wars > 0
+	## v2.8.5 (the director, round 5: "First time? Play the Tutorial" was still the first door for a Major with a war
+	## finished): a war of the player's own seen through is enough, tutorial opened or not. It stays two to a row
+	return wars > 0
 
 
 static func wars_seen_through() -> int:
@@ -251,6 +253,14 @@ func _road_card(state: Dictionary) -> Button:
 	## grows to hold it, whatever a posting is called)
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(sub)
+	## v2.8.5 (a second-evening player, a Major: "what the Road gives me beyond merit, and why I would follow it
+	## rather than play a free war"): what following it is, in one line
+	if int(state.get("won", 0)) < (state.get("postings", []) as Array).size() or (state.get("postings", []) as Array).is_empty():
+		var gives := Style.label(ROAD_GIVES, 15, Style.MUTED, "italic")
+		gives.name = "RoadGives"
+		gives.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gives.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(gives)
 	row.minimum_size_changed.connect(func(): _road_height.call_deferred(b, row))
 	var posts: Array = state.get("postings", [])
 	if not posts.is_empty():
@@ -301,6 +311,9 @@ static func road_state(tour_data: String) -> Dictionary:
 		elif next == "":
 			next = nm
 	return {"postings": posts, "won": won, "next": next}
+
+
+const ROAD_GIVES := "Wars set for you: a briefing, a task, three medals. Each win opens the next."
 
 
 static func road_line(state: Dictionary) -> String:

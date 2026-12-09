@@ -4,6 +4,8 @@
 extends RefCounted
 
 const Types := preload("res://engine/types.gd")
+const Victory := preload("res://engine/victory.gd")
+const Style := preload("res://game/core/style.gd")
 const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
 const Combat := preload("res://engine/combat.gd")
@@ -100,9 +102,22 @@ static func advice(s: Node) -> Array:
 		out.append(_item("cards", "We hold a set of cards. Open the Cards and turn them in for %d more troops this round." % s.set_value_now(), "pleased", "cards", [], 55))
 	## 7. the clock
 	if s.is_last_round() and not s.conquest():
-		out.append(_item("final", "Final round. What you hold when this resolves is your final score, a point a land and a region's bonus: strike where you can take it, and keep enough at home to hold what you have.", "alarmed", "final", [], 90))
+		out.append(final_item(s, pid))
 	out.sort_custom(func(a, b): return int(a["rank"]) > int(b["rank"]))
 	return out
+
+
+static func final_item(s: Node, pid: String) -> Dictionary:
+	## the last round's word. v2.8.5 (K2, a second-evening player, 9 Dec): with a claim on the war standing, the claim
+	## card said holding it wins while this said the score decides. Both are true, in this order: the claim held
+	## through the round wins the war; otherwise the points do. (No voice then: the recorded line says only land counts)
+	var by: String = Victory.claimant(s.world)
+	if by == "":
+		return _item("final", "Final round. What you hold when this resolves is your final score, a point a land and a region's bonus: strike where you can take it, and keep enough at home to hold what you have.", "alarmed", "final", [], 90)
+	var lands: Array = (s.orders_of(by).get("lands", []) as Array) if Victory.orders_war(s.map) else []
+	if by == pid:
+		return _item("final", "Final round. Our claim stands: hold it through this round and the war is ours, whatever the score. If it breaks, the points decide: a point a land and a region's bonus.", "alarmed", "", lands, 90)
+	return _item("final", "Final round. %s claim stands: if it holds through this round, the war is %s. Break it, and the points decide: a point a land and a region's bonus." % [Style.owns(s.name_of(by), true), s.name_of(by) + "'s"], "alarmed", "", lands, 90)
 
 
 static func _item(key: String, text: String, mood: String, voice: String, focus: Array, rank: int) -> Dictionary:

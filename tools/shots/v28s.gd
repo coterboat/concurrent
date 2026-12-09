@@ -345,8 +345,9 @@ func _lit_door() -> void:
 	_no_career()
 	## every posting won: the Road has nothing left to light; a saved war: Continue, as ever
 	t = await _title(ROAD_DONE, true)
-	p.ok(t.primary == null and _lit(t) == null and (_column(t)[0] as Button).text == "New War",
-		"every posting won and nothing saved: nothing lit, New War first (%s)" % ", ".join(_words(t)))
+	## (the Road stands above New War whatever is lit, since v2.8.1: unlit here)
+	p.ok(t.primary == null and _lit(t) == null and _column(t)[0] == t.road_button and (_column(t)[1] as Button).text == "New War",
+		"every posting won and nothing saved: nothing lit, the Road then New War (%s)" % ", ".join(_words(t)))
 	await _save_a_war()
 	t = await _title(ROAD_FIRST, true)
 	p.ok(t.primary != null and t.primary.text.begins_with("Continue") and _column(t)[0] == t.primary and not t.road_button.has_theme_stylebox_override("normal"),

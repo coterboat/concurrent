@@ -11,6 +11,7 @@ const DiceStage := preload("res://game/ui/dice_stage.gd")
 const MapLib := preload("res://engine/map.gd")
 const Moments := preload("res://game/ui/moments.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
+const Victory := preload("res://engine/victory.gd")
 
 signal finished
 signal shown ## the map now shows a new moment of the report (the roster follows it)
@@ -400,7 +401,7 @@ func _build_beats() -> Array:
 		## v2.7: the war's last round says so as its orders open
 		var final_round: bool = _pre != null and Moments.last_round(_pre.round, session.rounds_total(), session.conquest())
 		if final_round:
-			sub2 = "The last round. What stands when the smoke clears is the final score."
+			sub2 = last_round_said(Victory.claimant(_pre) != "")
 		if not emptied.is_empty():
 			sub2 = "%s left completely empty!" % ", ".join(emptied)
 		out.append({"upto": last_vac, "caption": ("The war's last orders — %d attack%s" if final_round else "Orders revealed — %d attack%s") % [count, "" if count == 1 else "s"], "sub": sub2, "sound": "reveal", "sound2": "march", "delay": 1.6, "reveal": true})
@@ -1090,3 +1091,10 @@ class _Mark extends Control:
 		if pid == "":
 			return
 		Style.draw_shape(self, Style.seat_shape(pid), size * 0.5, 17.0, Style.seat_color(pid), Style.CREAM, 2.0)
+
+
+static func last_round_said(claim: bool) -> String:
+	## v2.8.5 (K2): with a claim on the war standing, the claim decides first and the score only if it breaks
+	if claim:
+		return "The last round. A claim held through it wins the war; if it breaks, the score decides."
+	return "The last round. What stands when the smoke clears is the final score."

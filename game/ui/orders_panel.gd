@@ -396,7 +396,7 @@ func _orders() -> void:
 		top.add_child(t)
 		var idx := i
 		top.add_child(Style.chip("✕", func():
-			session.remove_packet(idx)
+			gs.attack_called_off(idx)
 			Audio.sfx("unplace"), Style.MUTED, 14))
 		v.add_child(top)
 		var mid := HBoxContainer.new()

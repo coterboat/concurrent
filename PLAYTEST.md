@@ -98,6 +98,15 @@ shown: fine" is as useful as a bug.
   click a land six times at the regroup; press Auto-roll in the first battle; hover a region's +3 and its dots; win a
   war on a slow machine and listen to the ending.
 
+- **A second-evening player (9 Dec, round 5, v2.8.5):** with your claim standing, the advisor names the claim's lands
+  an enemy can out-number however you place, and the cap, and Auto-place fills them first; the last round says the
+  claim decides first, then the points; a refusal's note goes when the orders open or a card opens over it; Cancel
+  attack is logged; Auto-place keeps its place in the last round; the Score note opens above the table; "Take your
+  capital" (not "You's"); one count of cards; tips name the shield's small number and the dice's army size; the
+  Road's card says what it gives; a finished war takes the tutorial off the title's first door. **Poke:** complete a
+  Secret order on a border land and read the advisor before you place; play the last round with Auto-place; turn in
+  a set and compare the roster with the bar; cancel an attack from its card.
+
 - **A fourth first-time player (9 Dec, round 4, v2.8.4):** NEXT clicked while the camera swoops down to a battle no
   longer settles it behind your back (a call that answered nothing); a call with only PRESS ON live isn't asked; the
   ending says the promotion in words at once and finishes its ceremony within 8 s on a slow machine, naming the medals

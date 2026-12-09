@@ -27,7 +27,7 @@ static func lines(s: Node, board: Control, id: String) -> Array:
 		out.append("%s · %s · %d in the garrison" % [s.name_of(ts.owner), Style.plural(int(sp[0]), "army", "armies"), int(sp[1])])
 		## v2.8.1 (a first-time player, 9 Dec, never knew the small shield's number): every tip of a land with a garrison says it
 		if int(sp[1]) > 0:
-			out.append("The shield is the garrison: dug in, they never march, and they defend with the rest.")
+			out.append(shield_words(int(sp[1])))
 		var outbound := 0
 		if ts.owner == s.planner:
 			for m in s.my_moves():
@@ -155,6 +155,11 @@ static func stale(board: Control, hovered: Control, just_covered: bool) -> bool:
 	## report took the mouse)
 	var on_board: bool = hovered != null and (hovered == board or board.is_ancestor_of(hovered))
 	return just_covered or not on_board
+
+
+static func shield_words(g: int) -> String:
+	## v2.8.5 (a second-evening player: "the shield and garrison numbers... dug in"): the mark named as it is drawn
+	return "The small number on the shield (%d) is the garrison: men dug in. They never march, and they defend with the rest." % g
 
 
 static func ceiling_words(who: String, held: int, most: int) -> String:

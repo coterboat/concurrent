@@ -651,8 +651,12 @@ func _standings() -> Control:
 			## v2.8.2 (a first-time player, 9 Dec, round 2: "how is Score counted?")
 			hl.name = "ScoreHead"
 			hl.text = "Score ⓘ"
-			hl.tooltip_text = SCORE_SAID
 			hl.mouse_filter = Control.MOUSE_FILTER_STOP
+			## v2.8.5 (K7, a second-evening player): the engine's tooltip opened under the pointer, across the table's
+			## first row, the leader's. The rule now opens above the table, clear of every row
+			hl.set_meta("said", SCORE_SAID)
+			hl.mouse_entered.connect(func(): _score_note(hl, true))
+			hl.mouse_exited.connect(func(): _score_note(hl, false))
 		g.add_child(hl)
 	var prev: Dictionary = s.history[s.history.size() - 2]["score"] if s.history.size() >= 2 else {}
 	for r in s.standings():
@@ -665,3 +669,41 @@ func _standings() -> Control:
 		g.add_child(Style.label("%d" % r["armies"], 18, Style.CREAM))
 		g.add_child(Style.label("%d" % r["income"] if r["alive"] else "–", 18, Style.CREAM))
 	return g
+
+
+var score_note: PanelContainer = null ## v2.8.5 (K7): the score's rule, shown above the standings
+
+
+func _score_note(head: Control, on: bool) -> void:
+	if not on:
+		if score_note != null:
+			score_note.visible = false
+		return
+	if score_note == null:
+		score_note = PanelContainer.new()
+		score_note.name = "ScoreNote"
+		score_note.top_level = true
+		score_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		score_note.add_theme_stylebox_override("panel", Style.flat(Color(Style.INK, 0.96), Style.GOLD, 1, 6, 10))
+		var l := Style.label(SCORE_SAID, 16, Style.CREAM)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(460, 0)
+		score_note.add_child(l)
+		add_child(score_note)
+	score_note.visible = true
+	score_note.reset_size()
+	var table: Control = head.get_parent()
+	score_note.global_position = note_at(table.get_global_rect(), head.get_global_rect(), score_note.size, get_viewport_rect())
+
+
+static func note_at(table: Rect2, head: Rect2, note: Vector2, view: Rect2) -> Vector2:
+	## above the table, from the header's left; no room above: beside it, right or left; else under it. Never over a row
+	var x: float = clampf(head.position.x, view.position.x, maxf(view.position.x, view.end.x - note.x))
+	var y: float = table.position.y - note.y - 6.0
+	if y >= view.position.y:
+		return Vector2(x, y)
+	if table.end.x + 10.0 + note.x <= view.end.x:
+		return Vector2(table.end.x + 10.0, table.position.y)
+	if table.position.x - 10.0 - note.x >= view.position.x:
+		return Vector2(table.position.x - 10.0 - note.x, table.position.y)
+	return Vector2(x, table.end.y + 6.0)

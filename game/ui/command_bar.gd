@@ -37,6 +37,7 @@ var _b: PanelContainer ## the advisor's dispatches
 var _foot: HBoxContainer ## under his words: his plan, the dispatches, the pages
 var _pager: HBoxContainer ## the pages of his advice: ‹ 1 / 6 ›
 var _tally_title: Label
+var _tally_col: Control ## v2.8.5 (K6): its width is set by the widest usual title, so no title moves the buttons
 var _tally: Label
 var _tally_sub: Label
 var _tally_row: HBoxContainer
@@ -148,6 +149,7 @@ func _ready() -> void:
 	row.add_child(c)
 	_tally_title = Style.label("ORDERS", 15, Style.GOLD, "display")
 	c.add_child(_tally_title)
+	_tally_col = c
 	_tally = Style.label("", 20, Style.CREAM, "bold")
 	_tally.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	c.add_child(_tally)
@@ -418,12 +420,29 @@ func _worn(s: Node, pid: String) -> String:
 	return w if _ribbon.get_theme_font("font").get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= _ribbon.size.x - 10.0 else nm
 
 
+static func reinforce_title(round: int, last: bool) -> String:
+	## v2.8.5 (K6, a second-evening player): "FINAL ROUND · REINFORCEMENT PHASE · ROUND 8" widened the column and
+	## moved Auto-place a hundred pixels left, so his usual click opened the Cards. The column now stands as wide as
+	## the widest usual title (TITLE_ROOM), and the last round's is worded within it: the buttons keep their places
+	return "FINAL ROUND · RECRUITS" if last else "REINFORCEMENT PHASE · ROUND %d" % round
+
+
+const TITLE_ROOM := "REINFORCEMENT PHASE · ROUND 88"
+
+
+func _hold_column() -> void:
+	var f: Font = _tally_title.get_theme_font("font")
+	var w: float = f.get_string_size(TITLE_ROOM, HORIZONTAL_ALIGNMENT_LEFT, -1, _tally_title.get_theme_font_size("font_size")).x
+	_tally_col.custom_minimum_size.x = maxf(250.0, ceilf(w) + 2.0)
+
+
 func refresh() -> void:
 	if session == null or session.world == null:
 		return
 	var s = session
 	var ph: int = s.phase
 	var planning: bool = ph == Session.Phase.PLANNING or ph == Session.Phase.OPENING
+	_hold_column()
 	_tally.tooltip_text = ""
 	var focus_pid: String = s.planner if planning or ph == Session.Phase.MANEUVER else ""
 	if focus_pid != "":
@@ -463,11 +482,11 @@ func refresh() -> void:
 			_dial.set_label("SEAL", "deployment")
 		Session.Phase.PLANNING when s.plan_step == "reinforce":
 			## v1.5 the reinforcement phase: recruits (and cards) first
-			_tally_title.text = ("FINAL ROUND · " if s.is_last_round() and not s.conquest() else "") + "REINFORCEMENT PHASE · ROUND %d" % s.world.round
+			_tally_title.text = reinforce_title(s.world.round, s.is_last_round() and not s.conquest())
 			_tally.text = "%d of %d recruits placed" % [s.placed_total(), s.income_total()]
 			var sub_r := "Click your lands to place them · right-click takes one back"
 			if s.map.cards and s.hand().size() > 0:
-				sub_r = "%d card%s in hand · %s" % [s.hand().size(), "" if s.hand().size() == 1 else "s", sub_r]
+				sub_r = "%s · %s" % [Style.cards_said(s.hand().size(), s.sheet().cash_set.size()), sub_r]
 			var cant: int = s.no_room()
 			if cant > 0:
 				## v2.7 (the review of Dad's first hour): "3 of 5 recruits placed · 2 no room" while his advisor said
@@ -513,9 +532,9 @@ func refresh() -> void:
 			_tally.text = ", ".join(parts) if not parts.is_empty() else "Holding everything"
 			var sub := "%d of %d troops placed" % [s.placed_total(), s.income_total()]
 			if s.map.cards and s.hand().size() > 0:
-				sub += " · %d card%s" % [s.hand().size(), "" if s.hand().size() == 1 else "s"]
+				sub += " · " + Style.cards_said(s.hand().size(), s.sheet().cash_set.size())
 				if not s.sheet().cash_set.is_empty():
-					sub += " (trading +%d)" % s.set_value_now()
+					sub += ", +%d" % s.set_value_now()
 			_hint = sub
 			_tally_row.add_child(_chip("◀ Recruits", func(): s.back_to_reinforce(), Style.PARCH))
 			_tally_row.add_child(_chip("Review", func(): gs.open_drawer(), Style.CREAM))

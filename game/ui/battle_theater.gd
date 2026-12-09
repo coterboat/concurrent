@@ -1132,8 +1132,8 @@ func _update_counts() -> void:
 	_tier_a.text = (DiceStage.tier_name(na) + " dice") if na > 0 else ""
 	_tier_b.text = (DiceStage.tier_name(nb) + " dice") if nb > 0 else ""
 	## v2.8.3 (a third first-time player: "Company dice" meant nothing until ? Dice): the name's own tooltip
-	_tier_a.tooltip_text = TIER_SAID if na > 0 else ""
-	_tier_b.tooltip_text = TIER_SAID if nb > 0 else ""
+	_tier_a.tooltip_text = tier_said(na) if na > 0 else ""
+	_tier_b.tooltip_text = tier_said(nb) if nb > 0 else ""
 	if _fort_a != null:
 		_update_fortune()
 	## v1.13: a side down to its last man against three or more, mid-fight: the drum rolls
@@ -1795,6 +1795,15 @@ func _event_kind() -> String:
 
 
 const TIER_SAID := "The look of the dice this army throws, by the men it has left: the same die, dressed finer as the army grows (? Dice lists them)."
+static func tier_said(n: int) -> String:
+	## v2.8.5 (a second-evening player never knew what "Lone holdout dice" meant): the name, said for this army
+	var i: int = DiceStage.tier_for(n)
+	var lo: int = int(DiceStage.TIERS[i]["min"])
+	var hi: int = int(DiceStage.TIERS[i + 1]["min"]) - 1 if i + 1 < DiceStage.TIERS.size() else -1
+	var span: String = ("%d or more men" % lo) if hi < 0 else ("%d man" % lo if lo == hi else "%d to %d men" % [lo, hi])
+	return "%s dice: what an army of %s throws. The dice dress finer as an army grows, and every one rolls the same: only the look changes (? Dice lists them)." % [str(DiceStage.TIERS[i]["name"]), span]
+
+
 const BASES_SAID := ". Each figure stands on its commander's colour"
 const HELP_W := 560.0 ## v2.8.3: the dice help's width, in the middle of the field
 
