@@ -289,6 +289,22 @@ func rebuild() -> void:
 		_odds_pct = Style.label("%d%%" % OddsSaid.pct(float(o["p"])), 17, OddsSaid.colour(said, Style.CREAM), "bold")
 		odds_row.add_child(_odds_pct)
 	_box.add_child(odds_row)
+	## v2.8.1 (a first-time player, 9 Dec: "10 against 7" read as a toss-up for no reason): what the odds are against,
+	## the men dug in and the walls that fire a longer line counted out, when there are any
+	var tts: Types.TerritoryState = s.world.get_territory(to_id)
+	var why: Array = []
+	if tts != null and tts.garrison > 0 and int(d["now"]) > 0:
+		why.append("%d in the field and %d dug in (the shield)" % [maxi(0, int(d["now"]) - tts.garrison), tts.garrison])
+	if int(d["now"]) > 0 and MapLib.defender_bonus(s.world, s.map, to_id) > 0:
+		why.append("a capital's walls" if MapLib.is_capital(s.world, s.map, to_id) else "a fortress's walls")
+	if not why.is_empty():
+		var against := Style.label("Against %d in %s: %s" % [int(d["now"]), s.hex_name(to_id), ", ".join(why)], 15, Style.PARCH, "italic")
+		against.name = "Against"
+		against.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		against.custom_minimum_size = Vector2(300, 0)
+		against.tooltip_text = "The shield beside a land's number is its garrison: men dug in, who never march but defend with the rest (they fall last). A capital or a fortress fires a longer line. How to Play: Digging in, Capitals."
+		against.mouse_filter = Control.MOUSE_FILTER_PASS
+		_box.add_child(against)
 	if total != p.strength:
 		var fronts: String = ("%d in all, from %d lands: each a front" % [total, int(o["fronts"])]) if int(o["fronts"]) > 1 and s.map.rules >= 21 else "%d in all with your other attacks" % total
 		_box.add_child(Style.label(fronts, 15, Style.PARCH, "italic"))
@@ -411,3 +427,5 @@ func _set_strength(v: int) -> void:
 		return
 	session.set_packet_strength(idx, v)
 	Audio.sfx("place", -8.0)
+	if gs != null and gs.has_method("attack_restated"):
+		gs.attack_restated(from_id, to_id) ## v2.8.1: the log's line for this order says the number it now has

@@ -11,6 +11,7 @@ var _box: VBoxContainer
 
 
 func _ready() -> void:
+	add_to_group("veil") ## v2.8.1 (F13): faces' words stay under it (leader_face.gd veiled)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
@@ -61,7 +62,12 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 12)
 	row.add_child(Style.button("Use this plan", func():
 		Counsel.adopt(session, _sheet)
-		session.begin_orders() ## the plan places the recruits and writes the orders: show the orders
+		## v2.8.1 (a first-time player, 9 Dec): it went straight on to the orders here, so the dial under the hand that
+		## had just pressed ORDERS a round before said SEAL, and one press sealed attacks never seen. The plan stays on
+		## the sheet in the phase it was adopted in; ORDERS goes on to the orders, as it always does
+		var gs: Node = get_parent()
+		if gs != null and gs.has_method("plan_adopted"):
+			gs.plan_adopted()
 		Audio.sfx("seal", -6.0)
 		queue_free(), 0, 20))
 	row.add_child(Style.button("Keep my own", func(): queue_free(), 0, 20))

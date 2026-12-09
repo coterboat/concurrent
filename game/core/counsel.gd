@@ -173,12 +173,46 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 				else Combat.capture_rate(int(info["n"]), d, s.map.battle, bonus)
 			word = OddsSaid.word(p)
 		var txt := "Attack %s with %d from %s — %s." % [s.hex_name(to), info["n"], " and ".join(info["from"]), word]
+		## v2.8.1 (a first-time player, 9 Dec: "likely" against the 2 in Sound, and Quill had 8 there by the battle): the
+		## word against what it holds now, and, when its owner could make it a different fight, against the most he could
+		var ceil: int = int(s.expected_defense(str(to))["ceiling"])
+		if d > 0 and ceil > d:
+			var by_from2: Dictionary = info["by_from"]
+			var p2: float = Combat.fronts_capture_rate(by_from2.values(), ceil, s.map.battle, bonus) if s.map.rules >= 21 and by_from2.size() > 1 \
+				else Combat.capture_rate(int(info["n"]), ceil, s.map.battle, bonus)
+			var word2: String = OddsSaid.word(p2)
+			if word2 != word:
+				txt += " Against the %d there now; if %s reinforces it fully (%d): %s." % [d, s.name_of(s.world.get_territory(str(to)).owner), ceil, word2]
 		if str(info["surge"]) != "":
 			txt += " If it falls, surge on into %s." % s.hex_name(str(info["surge"]))
 		lines.append(["attack", txt])
 	if sheet.packets.is_empty():
 		lines.append(["shield", "Hold this round. Nothing out there is worth the risk."])
+	## v2.8.1 (a first-time player, 9 Dec): the advisor's own dispatch said "Quill could bring up to 16 against Reef",
+	## and his plan marched Reef's men off without a word. Where his plan leaves a land for the taking, he says so,
+	## and that it is a risk he would take (the plan is his judgment, the AI's: it isn't changed here)
+	for o in left_open(s, sheet):
+		lines.append(["shield", "It leaves %s with %d, and %s could bring up to %d against it. A risk I would take; keep more there if you won't." % [
+			s.hex_name(str(o["land"])), int(o["left"]), s.name_of(str(o["by"])), int(o["max"])]])
 	return lines
+
+
+static func left_open(s: Node, sheet: Types.Sheet) -> Array:
+	## the lands a drafted sheet marches out of and leaves for the taking (BoardFacts.walk_ins), on the world as it would
+	## stand were it sealed: its recruits placed, its columns gone (as session.projected_world does for the sheet written)
+	if s.world == null or sheet == null or sheet.packets.is_empty():
+		return []
+	var w: Types.World = s.world.clone()
+	for k in sheet.placements.keys():
+		var t: Types.TerritoryState = w.get_territory(str(k))
+		if t != null:
+			t.armies += int(sheet.placements[k])
+	for raw in sheet.packets:
+		var p: Types.Packet = raw
+		var ts: Types.TerritoryState = w.get_territory(p.from_id)
+		if ts != null and ts.owner == s.planner:
+			ts.armies = maxi(0 if ts.garrison >= 1 else 1, ts.armies - p.strength)
+	return BoardFacts.walk_ins(w, s.map, s.planner, sheet)
 
 
 static func adopt(s: Node, sheet: Types.Sheet) -> void:

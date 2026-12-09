@@ -17,6 +17,18 @@ const MISSED := "missed" ## didn't end the round holding it, for any other reaso
 const FAILED := [THROWN_BACK, FELL_BACK, OUTFOUGHT, CLASH, MISSED]
 
 
+static func mark_words(fate: String) -> String:
+	## v2.8.1 (a first-time player, 9 Dec: hovered a red cross and got nothing): what a fate mark on the map means
+	match fate:
+		FELL_BACK:
+			return "A pale chevron: last round a column was beaten here, and its survivors fell back the way it points.\nHover the land for whose."
+		OUTFOUGHT:
+			return "A broken banner: last round a column was beaten in a scramble for this land, or in the fight for its spoils.\nHover the land for whose."
+		CLASH:
+			return "A red cross on a road: last round two columns met here, and this one was beaten on the border.\nHover the land for whose."
+	return "A red cross: last round a column was thrown back from these walls.\nHover the land for whose."
+
+
 static func ghosts(before: Types.World, after: Types.World, sheets: Array, events: Array, rules: int = 0) -> Array:
 	## [{from, to, strength, owner, surgeTo, result, by, left, fellTo, surgeFate, surgeBy}] for every
 	## packet sent. `result` is "" for a march between your own lands; `by` is who beat it; `left`

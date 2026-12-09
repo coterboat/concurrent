@@ -503,7 +503,7 @@ func _drafted(report: Callable, tree: SceneTree) -> void:
 		two.packets.append(q)
 	var said2: Array = Counsel.explain(s, two).filter(func(l): return str(l[0]) == "attack").map(func(l): return str(l[1]))
 	var card2: String = _card_word(s, two, to)
-	report.call(said2.size() == 1 and str(said2[0]).ends_with("— %s." % card2) and card2 != "near certain", "an attack from two lands: his word is the card's for the two fronts (%s; the card: %s)" % [str(said2), card2])
+	report.call(said2.size() == 1 and str(said2[0]).contains("— %s." % card2) and card2 != "near certain", "an attack from two lands: his word is the card's for the two fronts (%s; the card: %s)" % [str(said2), card2])
 	## his own plan, on the table as it stands: no line says "lock", each attack the card's word
 	s.world = H.paint(m, {"beacon": ["red", 14], "ridge": ["blue", 2], "mill": ["blue", 1], "gate": ["neutral", 2], "harbor": ["red", 12], "docks": ["green", 1], "quarry": ["green", 3]})
 	s.world.round = 3

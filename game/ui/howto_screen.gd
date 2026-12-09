@@ -89,6 +89,7 @@ const PAGES := [
 
 
 func _ready() -> void:
+	add_to_group("veil") ## v2.8.1 (F13): faces' words stay under it (leader_face.gd veiled)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var bg := ColorRect.new()

@@ -31,6 +31,34 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
     it says "0 of 5 far postings won" and "(the Road: 4 of 5 won so far)". A sealed posting's "Under seal" button
     stands with no plate, its words dim, so it no longer looks pressable (`tour_screen.gd`; probe `v28t`).
   - Left for the owner (they add or change behaviour): see PLAYTEST.md's v2.8.1 questions.
+- **A first-time player's first hour** (a fresh-eyes playtester, no source, the tutorial, the Known World to round 4
+  and the Ring's claiming dice; every finding, its reproduction and its proof in `docs/playtests/1209-ledger.md`;
+  probe `v28p`, 27 facts, and `tests/test_v28b.gd`):
+  - *F1, the plan sealed the round:* "Use this plan" called `session.begin_orders()`, so the dial under the hand said
+    SEAL and one press sealed attacks never seen. The plan now stays in the step it was adopted in, the log says it is
+    on the sheet, and ORDERS goes on to the orders (`plan_dialog.gd`, `game_screen.gd` `plan_adopted`).
+  - *F2 and F5, advice against results:* the plan's dispatch names each land it leaves open and who could take it with
+    how many ("A risk I would take; keep more there if you won't."), and an attack's odds word adds the word against
+    the defender's full reinforcement where they differ (`counsel.gd` `explain`, `left_open`). The plan itself is
+    unchanged (the AI's judgment): for Alex. The order card says what its odds are against ("Against 3 in Peak: 1 in
+    the field and 2 dug in (the shield)"). The report's held line says "(all that was left of Dad's 10 after the clash
+    on the road)" when the clash and the assault are one column's, one commander's several columns are "Dad's three
+    columns", and "at once" is said only of several commanders (`recap.gd`).
+  - *F3, the recruit cap:* the refusal gives the rule and its reason; the bar's hint says "your lands touching it".
+  - *F4, borders:* "Marsh does not border Wold." adds "Wold borders Cairn, Firth, Shoal and Vale."; a phase change
+    clears the toast. *F8:* the log's "Attack ordered" line follows the card's strength; the land tip says what the
+    shield is. *F6:* a disabled turn-in looks disabled and says "A set takes 3 cards (you hold 1)". *F9:* the Road
+    stands above New War on the title whatever is lit; the fate marks have tooltips (`last_round.gd` `mark_words`,
+    `map_board.gd` `mark_at`). *F12:* the phase banner goes when the pointer moves onto it or the map is clicked.
+    *F13:* a commander's speech bubble (top_level, so over everything) is put away while a veil is up (group `veil`).
+    *F11:* Hurry rolls the claiming dice at 3× and shortens the pauses. *F14:* "Laying out the land…" beside the
+    3D/2D chip while the land builds. *F15:* the Road's header names the posting next when it isn't the one opened.
+  - Not reproduced: F7 (the first SEAL after OK swallowed; two real clicks a frame apart seal every time here).
+    By design: F10 (the rank steps up as a ceremony), F16 (the battle report; Skip and Esc are on screen).
+- **The tests read the Road from a file of their own** (`tests/runner.gd`, `tools/test_one.gd`: `Tour.PATH` to
+  `user://test_tour.json`). The rank counts the Road's medals, so on a machine where someone had walked the Road (the
+  playtester, the same day) six of `test_v27r`'s rank facts went red ("an empty record is an ensign's …"): the suite
+  depended on whether the player had played. Alex's own machine would have done the same.
 
 ## v2.8 — 27 Nov 2026: weather, the Charge and the Globe (rules 25)
 

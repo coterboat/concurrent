@@ -406,6 +406,16 @@ func _lines(evs: Array) -> Array:
 	var won_at := {} ## land -> [the fights that took it this round: an assault won, a melee stormed, spoils] (their numbers)
 	var took := {} ## pid -> [hex names]: lands taken that need no line of their own
 	var bad: Color = Style.CRIMSON.lightened(0.35)
+	## v2.8.1 (a first-time player, 9 Dec): "You beat Oren's column on the road between Marsh and Shoal, 10 against 8",
+	## then "Oren held Marsh against you, 5 against 1" read as a contradiction. A column that won a clash on the road
+	## and went on to the walls is told as what was left of it: {attacker|a|b: [sent, left]}
+	var on_road := {}
+	for e in evs:
+		if str(e.get("kind", "")) == Types.EVENT_CLASH:
+			var wid: String = str(e.get("winnerId", ""))
+			var sent: int = int(e.get("sizeA", 0)) if wid == str(e.get("playerA", "")) else int(e.get("sizeB", 0))
+			on_road["%s|%s|%s" % [wid, str(e.get("hexA", "")), str(e.get("hexB", ""))]] = [sent, int(e.get("winnerRemaining", 0))]
+			on_road["%s|%s|%s" % [wid, str(e.get("hexB", "")), str(e.get("hexA", ""))]] = [sent, int(e.get("winnerRemaining", 0))]
 	for e in evs:
 		var k: String = str(e["kind"])
 		match k:
@@ -452,6 +462,9 @@ func _lines(evs: Array) -> Array:
 					## v2.8.1: a charge that broke is told in the same line as the land held (the play critic on b2a5766:
 					## "charged … 6 men left against 2, and the charge broke" beside "held … 5 against 6" read as two fights)
 					var broke: String = ""
+					var road: Array = on_road.get("%s|%s|%s" % [att, str(e.get("from", "")), str(e.get("to", ""))], [])
+					if not road.is_empty() and int(road[0]) > int(e.get("attackerSize", 0)):
+						fell = " (all that was left of %s %d after the clash on the road)%s" % [Style.owns(s.name_of(att)), int(road[0]), fell]
 					if not ch.is_empty():
 						var c: Dictionary = e["charge"]
 						broke = ", and broke %s bayonet charge: %d men left against %d" % [Style.owns(s.name_of(att)), int(c.get("a", 0)), int(c.get("d", 0))]
@@ -478,7 +491,14 @@ func _lines(evs: Array) -> Array:
 							foes.append(foe) ## v2.1: a commander on two fronts is named once
 						sizes[foe] = int(sizes.get(foe, 0)) + int(f.get("size", 0)) + int(f.get("reservesAdded", 0))
 					var ns: Array = foes.map(func(x): return str(sizes[x]))
-					out.append(_l("shield", "%s held %s against %s at once, %d against %s." % [s.name_of(dp), s.hex_name(str(e.get("to", ""))), _join(foes), int(e.get("defenderSize", 0)), _join(ns)],
+					## v2.8.1 (a first-time player, 9 Dec: "held Sound against you at once" meant nothing to him): one
+					## commander's columns from several lands are named as columns; several commanders, as before
+					var against: String = ("%s at once" % _join(foes)) if foes.size() > 1 else _join(foes)
+					var fronts: int = (e.get("fronts", []) as Array).size()
+					if foes.size() == 1 and fronts > 1:
+						var one: String = str(e.get("fronts", [{}])[0].get("attackerId", ""))
+						against = "%s %s columns at once" % [Style.owns(s.name_of(one)), ["two", "three", "four", "five", "six"][fronts - 2] if fronts <= 6 else str(fronts)]
+					out.append(_l("shield", "%s held %s against %s, %d against %s." % [s.name_of(dp), s.hex_name(str(e.get("to", ""))), against, int(e.get("defenderSize", 0)), _join(ns)],
 						Style.GOOD if s.is_human(dp) else (bad if mine2 else Style.PARCH), HIS if mine2 else OTHERS))
 			Types.EVENT_SCRAMBLE:
 				var rivals: Array = []

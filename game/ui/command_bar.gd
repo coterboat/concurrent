@@ -455,7 +455,7 @@ func refresh() -> void:
 		Session.Phase.OPENING:
 			_tally_title.text = "DEPLOYMENT"
 			_tally.text = "%d of %d placed" % [s.placed_total(), s.income_total()]
-			_hint = "Each land takes up to 2 × (1 + your neighboring lands)."
+			_hint = "Each land takes up to 2 × (1 + your lands touching it)."
 			_tally_row.add_child(_chip("Auto-place", func():
 				s.auto_deploy()
 				Audio.sfx("place"), Style.CREAM))
@@ -555,6 +555,8 @@ func refresh() -> void:
 			else:
 				_tally_row.add_child(_chip("Hurry ▶▶" if not gs.draft_fast else "Normal pace", func():
 					gs.draft_fast = not gs.draft_fast
+					if gs.has_method("draft_hurried"):
+						gs.draft_hurried()
 					refresh(), Style.PARCH))
 				_dial.set_label("…", "")
 		Session.Phase.MANEUVER:

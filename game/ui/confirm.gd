@@ -153,6 +153,7 @@ static func saved_war_line() -> String:
 
 
 func _ready() -> void:
+	add_to_group("veil") ## v2.8.1 (F13): faces' words stay under it (leader_face.gd veiled)
 	_born = Time.get_ticks_msec()
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP

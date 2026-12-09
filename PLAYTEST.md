@@ -78,6 +78,18 @@ shown: fine" is as useful as a bug.
   "Under seal" no longer looks like a button. **Poke:** a war with weather and the Charge on; set Charge on one attack
   and look at the card; read the report after a storm and after a charge that fails.
 
+- **A first-time player's first hour (9 Dec, `docs/playtests/1209-ledger.md`):** "Use this plan" no longer moves you to
+  the orders (the dial still says ORDERS, the log says the plan is on your sheet); the order card says what the odds are
+  against (field and dug in); the log's "Attack ordered" follows the card's number; "X does not border Y" lists what Y
+  does border, and no toast outlives the orders; a turn-in that can't be pressed looks it and says a set takes three;
+  the Road stands above New War on the title; a rival's words are put away under the pause; a phase banner goes when
+  the pointer moves onto it or the map is clicked; the fate marks (red cross, broken banner, chevron) have tooltips;
+  the land tip says what the shield is; the advisor's plan names the lands it leaves open; the report joins a road
+  clash to the assault that followed and says "at once" only of several commanders; Hurry hurries the dice for the
+  order; "Laying out the land…" shows while the 3D land builds; the Road's header names the posting that's next.
+  **Poke:** play a first war with the Advisor's plan in round 2; drag to a land that isn't a neighbour; pause while a
+  rival is talking; quit mid-war and look at the title; start a war on The Ring with the land on.
+
 ## v2.8: weather, the Charge and the Globe
 
 **Rules 25** for new games. Its two new rules are a table's choice, off in Standard, and with both off a war is exactly

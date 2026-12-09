@@ -22,6 +22,7 @@ var _row: HBoxContainer
 var _value: Label
 var _status: Label
 var _turn_in: Button
+var _best: Button ## v2.8.1: "Pick the best set", put out when the hand holds none
 var _undo: Button
 
 
@@ -31,6 +32,7 @@ static func card_name(kind: String) -> String:
 
 
 func _ready() -> void:
+	add_to_group("veil") ## v2.8.1 (F13): faces' words stay under it (leader_face.gd veiled)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
@@ -70,8 +72,13 @@ func _ready() -> void:
 	act.alignment = BoxContainer.ALIGNMENT_CENTER
 	act.add_theme_constant_override("separation", 12)
 	v.add_child(act)
-	act.add_child(Style.chip("Pick the best set", func(): _pick_best(), Style.CREAM, 17))
+	_best = Style.chip("Pick the best set", func(): _pick_best(), Style.CREAM, 17)
+	act.add_child(_best)
 	_turn_in = Style.button("Turn in", func(): _turn()) as Button
+	## v2.8.1 (a first-time player, 9 Dec: "Turn in for +4" with one card looked live and did nothing): disabled, it is
+	## no plate at all, its words dim, and they say what it waits for
+	_turn_in.add_theme_stylebox_override("disabled", Style.flat(Color(0, 0, 0, 0), Color(Style.MUTED, 0.3), 1, 6, 14))
+	_turn_in.add_theme_color_override("font_disabled_color", Color(Style.MUTED, 0.75))
 	_turn_in.custom_minimum_size = Vector2(260, 56)
 	act.add_child(_turn_in)
 	_undo = Style.chip("Keep my cards", func():
@@ -121,7 +128,15 @@ func _build() -> void:
 	var queued: bool = session.sheet().cash_set.size() == 3
 	var is_set: bool = picked.size() == 3 and Cards.is_set(picked)
 	_turn_in.disabled = not is_set or queued
-	_turn_in.text = ("Turning in: +%d" % value) if queued else ("Turn in for +%d" % value)
+	var has_set: bool = session.best_set().size() == 3
+	_best.disabled = not has_set or queued
+	_best.tooltip_text = "" if has_set else "No set in this hand yet: three alike, or one of each"
+	if queued:
+		_turn_in.text = "Turning in: +%d" % value
+	elif not has_set:
+		_turn_in.text = "A set takes 3 cards (you hold %d)" % hand.size() if hand.size() < 3 else "No set in this hand yet"
+	else:
+		_turn_in.text = "Turn in for +%d" % value
 	_undo.visible = queued
 	if queued:
 		var bl: Array = session.card_bonus_lands()

@@ -27,6 +27,7 @@ const CardsDialog := preload("res://game/ui/cards_dialog.gd")
 const LeaderFace := preload("res://game/ui/leader_face.gd")
 const DiceStage := preload("res://game/ui/dice_stage.gd")
 const LandTip := preload("res://game/ui/land_tip.gd")
+const LastRound := preload("res://game/core/last_round.gd") ## v2.8.1: a fate mark's words, under the pointer
 const Moments := preload("res://game/ui/moments.gd")
 const TableTalk := preload("res://game/ui/table_talk.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
@@ -53,6 +54,7 @@ var board: Control
 var land: Node ## v2.0: the map's land in 3D, one world a game (land.gd)
 var land_board: Control ## v2.0: the board standing on it (land_board.gd)
 var _land_chip: Button
+var land_wait: Label ## v2.8.1: "Laying out the land…" beside the chip while the land is on its way (the probe reads it)
 var _land_lbl: Array = [] ## v2.4: the chip's "3D" and "2D", the view the board is on lit
 var _veil: Control ## v2.4: over the board while a war picked up on the land waits for it to be laid out
 var bar: Control
@@ -96,6 +98,7 @@ var _draft_row: HBoxContainer
 var _draft_state := "" ## "" | rolling | picking | done
 var _draft_marks: Array = []
 var _draft_spoke := {}
+const HURRY_PACE := 3.0 ## v2.8.1: the order's dice under Hurry
 var draft_fast := false
 ## v2.4: the commanders take their seats on the war table as their dice fall for the order of claims (on a
 ## dealt war, before the deployment): who is still to sit, whose card is up, and whose die is falling
@@ -124,6 +127,7 @@ func _ready() -> void:
 	board.drag_order.connect(_on_drag)
 	board.empty_clicked.connect(func(): select(""))
 	board.territory_hovered.connect(_on_hover)
+	board.mark_hovered.connect(_on_mark_hover)
 	board.arrow_clicked.connect(func(a, b): edit_order(a, b))
 	board.set_view_mode(int(Settings.get_value("map_view", 0)))
 	board.shield_style = str(Settings.get_value("shields", "ranked")) ## v2.4 (Alex chose ranked; the others: settings.cfg)
@@ -293,6 +297,21 @@ func _build_zoom() -> void:
 		_land_lbl.append(l)
 	tools.add_child(_land_chip)
 	tools.move_child(_land_chip, 0)
+	## v2.8.1 (a first-time player, 9 Dec): a new war on the land shows the chart while the land is laid out (20 s on a
+	## slow machine), and the chart read as a grey sheet that hadn't loaded. Beside the chip, while it's on its way
+	land_wait = Style.label("Laying out the land… the chart until then", 15, Style.PARCH, "italic")
+	land_wait.name = "LandWait"
+	land_wait.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	land_wait.add_theme_constant_override("outline_size", 6)
+	land_wait.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	land_wait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	land_wait.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
+	land_wait.offset_left = -560
+	land_wait.offset_right = -72
+	land_wait.offset_top = -BAR - 230 + 14
+	land_wait.offset_bottom = -BAR - 230 + 36
+	land_wait.visible = false
+	add_child(land_wait)
 	_land_chip_text()
 
 
@@ -416,6 +435,11 @@ func _on_phase(ph: int) -> void:
 		_prepare_land()
 	_cover.visible = false
 	recap.visible = false
+	## v2.8.1 (a first-time player, 9 Dec): a toast about the orders ("Marsh does not border Wold") stayed up over
+	## the battle that followed the seal. A new phase starts with none
+	if _toast_panel != null and is_instance_valid(_toast_panel):
+		_toast_panel.queue_free()
+		_toast_panel = null
 	surge_pick = -1
 	drawer.visible = false
 	edit_order("", "")
@@ -744,6 +768,23 @@ func focus_advice(item: Dictionary) -> void:
 		board.refresh())
 
 
+func plan_adopted() -> void:
+	## v2.8.1: the advisor's plan is on the sheet; say what it holds and where to look before sealing
+	var n: int = 0
+	var seen := {}
+	for raw in session.sheet().packets:
+		var to: String = (raw as Types.Packet).to_id
+		if not seen.has(to):
+			seen[to] = true
+			n += 1
+	var att: String = Style.plural(n, "attack") if n > 0 else "no attack"
+	if session.phase == Session.Phase.PLANNING and session.plan_step == "reinforce":
+		log_line("The advisor's plan is on your sheet: recruits placed, %s. ORDERS shows them before anything is sealed." % att, Style.GOLD)
+	else:
+		log_line("The advisor's plan is on your sheet: %s, drawn on the map. Look them over, then SEAL." % att, Style.GOLD)
+	_refresh()
+
+
 func open_plan() -> void:
 	if session.phase != Session.Phase.PLANNING:
 		return
@@ -795,6 +836,7 @@ func _note_rival_marches() -> void:
 
 
 func _on_click(id: String, button: int) -> void:
+	_clear_banner() ## v2.8.1 (a first-time player, 9 Dec): the hand is on the map, so the phase's banner gives the lands back
 	if _seating_now():
 		_toast("The commanders are taking their seats. Space: the next one · Esc: skip them") ## v2.4
 		return
@@ -863,8 +905,21 @@ func _on_click(id: String, button: int) -> void:
 		return
 	if selected != "" and session.world.get_territory(selected).owner == session.planner and session.plan_step != "reinforce":
 		## v1.14: say why no attack was ordered (a drag said so; a click just moved the selection)
-		_toast("%s does not border %s: pick one of our lands beside it." % [session.hex_name(id), session.hex_name(selected)])
+		_toast("%s does not border %s: pick one of our lands beside it. %s" % [session.hex_name(id), session.hex_name(selected), border_line(selected)])
 	select(id)
+
+
+func border_line(land: String) -> String:
+	## v2.8.1 (a first-time player, 9 Dec: "which lands border which is hard to read"; Marsh and Wold looked
+	## neighbouring, and some crossings have bridges or dashes while others don't). The toast that says no names
+	## the lands that do: "Wold borders Cairn, Firth, Shoal and Vale." A crossing that counts is among them
+	var names: Array = []
+	for n in MapLib.neighbors(session.map, land):
+		names.append(session.hex_name(str(n)))
+	if names.is_empty():
+		return ""
+	var tail: String = names[0] if names.size() == 1 else "%s and %s" % [", ".join(names.slice(0, names.size() - 1)), names[-1]]
+	return "%s borders %s." % [session.hex_name(land), tail]
 
 
 var _banner_node: Control
@@ -975,6 +1030,7 @@ var _no_room_said := ""
 
 
 func _on_drag(from_id: String, to_id: String) -> void:
+	_clear_banner()
 	if _seating_now():
 		return ## v2.4: the commanders are taking their seats
 	if session.phase == Session.Phase.MANEUVER:
@@ -1007,7 +1063,7 @@ func _on_drag(from_id: String, to_id: String) -> void:
 			_refresh()
 		return
 	if not session.map.is_adjacent(from_id, to_id):
-		_toast("%s does not border %s." % [session.hex_name(to_id), session.hex_name(from_id)])
+		_toast("%s does not border %s. %s" % [session.hex_name(to_id), session.hex_name(from_id), border_line(from_id)])
 		Audio.sfx("error")
 		return
 	selected = from_id
@@ -1031,6 +1087,15 @@ func _on_hover(id: String) -> void:
 	## under its land card, the Mill tip over the order card). Its words are still made (probes read them)
 	if land_card.visible or order_card.visible:
 		_hover_tip.visible = false
+
+
+func _on_mark_hover(fate: String, at: Vector2) -> void:
+	## v2.8.1 (a first-time player, 9 Dec): a fate mark under the pointer says what it means; off it, the land's tip again
+	if fate == "" or session.world == null or tip_covered() or land_card.visible or order_card.visible:
+		_on_hover(board.hovered)
+		return
+	LandTip.show(_hover_tip, _hover_label, LastRound.mark_words(fate), at,
+		Rect2(4, TOP, size.x - 8, size.y - BAR - TOP - 4), board.fate_mark_size() + 12.0)
 
 
 var _tip_was_covered := false
@@ -1119,6 +1184,8 @@ func place_order_card(ctrl: Control, a: String, b: String) -> void:
 
 func _process(_d: float) -> void:
 	_far_off(_d)
+	if land_wait != null:
+		land_wait.visible = land_board != null and land_board.on and board.art != null and land != null and not land.prepared and _veil == null
 	_tip_watch()
 	_seat_tick()
 	## cards follow the map when it pans or zooms
@@ -1168,9 +1235,27 @@ func order_attack(from_id: String, to_id: String) -> void:
 	selected = from_id
 	var idx: int = session.packet_index(from_id, to_id)
 	var n: int = (session.sheet().packets[idx] as Types.Packet).strength
-	log_line("Attack ordered: %s ➜ %s with %d." % [session.hex_name(from_id), session.hex_name(to_id), n], Style.CRIMSON.lightened(0.2))
+	log_line(attack_line(from_id, to_id, n), Style.CRIMSON.lightened(0.2))
 	_last_place = ""
 	edit_order(from_id, to_id)
+
+
+func attack_line(from_id: String, to_id: String, n: int) -> String:
+	return "Attack ordered: %s ➜ %s with %d." % [session.hex_name(from_id), session.hex_name(to_id), n]
+
+
+func attack_restated(from_id: String, to_id: String) -> void:
+	## v2.8.1 (a first-time player, 9 Dec): the card said "6 go" while the log under it still said "with 9". The newest
+	## line for this attack follows its number (a line the log has moved past is history, and stays as it was)
+	var idx: int = session.packet_index(from_id, to_id)
+	if idx < 0:
+		return
+	var head: String = "Attack ordered: %s ➜ %s with " % [session.hex_name(from_id), session.hex_name(to_id)]
+	for i in range(log_lines.size() - 1, -1, -1):
+		if str(log_lines[i][0]).begins_with(head):
+			log_lines[i] = [attack_line(from_id, to_id, (session.sheet().packets[idx] as Types.Packet).strength), log_lines[i][1]]
+			bar.refresh()
+			return
 
 
 func order_move(from_id: String, to_id: String) -> void:
@@ -1627,8 +1712,24 @@ func _draft_throw(k: int) -> void:
 		sp["delay"] = 0.09 * i
 		specs.append(sp)
 	Audio.sfx("dice_shake", -2.0)
+	## v2.8.1 (a first-time player, 9 Dec): Hurry hurried the claims and not the throws for the order, so a tie's
+	## throw again took its full time with Hurry pressed. Hurry rolls them along the felt too
+	_draft_dice.pace = HURRY_PACE if draft_fast else 1.0
 	var dur: float = _draft_dice.throw(specs)
-	get_tree().create_timer(dur + 0.15).timeout.connect(func(): _draft_landed(k))
+	## (Hurry pressed while they roll: they come to rest sooner than the clock set here, and that is when they're read)
+	var once := {"done": false}
+	var landed := func():
+		if not once["done"]:
+			once["done"] = true
+			_draft_landed(k)
+	_draft_dice.all_settled.connect(landed, CONNECT_ONE_SHOT)
+	get_tree().create_timer(dur + 0.15).timeout.connect(landed)
+
+
+func draft_hurried() -> void:
+	## the bar's Hurry: the claims, and the dice for the order if they're rolling now
+	if _draft_dice != null:
+		_draft_dice.pace = HURRY_PACE if draft_fast else 1.0
 
 
 func _die_spec(t: Array, i: int) -> Dictionary:
@@ -1670,9 +1771,9 @@ func _draft_after(k: int) -> void:
 		for r in throws[k + 1]:
 			tied.append(session.name_of(str(r["pid"])))
 		_draft_title.text = "%s TIE — THEY THROW AGAIN" % " AND ".join(tied).to_upper()
-		get_tree().create_timer(1.8).timeout.connect(func(): _draft_throw(k + 1))
+		get_tree().create_timer(0.5 if draft_fast else 1.8).timeout.connect(func(): _draft_throw(k + 1))
 	else:
-		get_tree().create_timer(1.3).timeout.connect(func(): _draft_order())
+		get_tree().create_timer(0.4 if draft_fast else 1.3).timeout.connect(func(): _draft_order())
 
 
 func _draft_order() -> void:
@@ -1689,7 +1790,7 @@ func _draft_order() -> void:
 	if session.is_human(str(order[0])):
 		_say_once("draft_first", "happy")
 	_draft_strip()
-	get_tree().create_timer(2.2).timeout.connect(func():
+	get_tree().create_timer(0.8 if draft_fast else 2.2).timeout.connect(func():
 		_draft_clear_marks()
 		_draft_dice.clear()
 		_draft_next())
@@ -2562,6 +2663,16 @@ func _open_rules(page: int) -> void:
 	h.overlay = true
 	h.start_page = page
 	add_child(h)
+
+
+func _input(event: InputEvent) -> void:
+	## v2.8.1 (a first-time player, 9 Dec): "REGROUP PHASE" sat over Ridge, Throne and Marsh while he looked for them.
+	## The pointer moving onto the phase's banner sends it up and away, as a click on the map does (it eats nothing)
+	## (a pointer that moved: the engine re-sends a resting pointer's place, and a banner that came up under it stays)
+	if event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length() > 0.5 and _banner_node != null and is_instance_valid(_banner_node) and _banner_node.get_child_count() > 0:
+		var pc: Control = _banner_node.get_child(0)
+		if Rect2(Vector2.ZERO, pc.size).has_point(pc.make_input_local(event).position):
+			_clear_banner()
 
 
 func _unhandled_input(event: InputEvent) -> void:

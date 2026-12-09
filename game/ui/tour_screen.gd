@@ -256,6 +256,11 @@ func _result_line() -> String:
 		opened.append(str(Tour.posting(str(o)).get("name", "")))
 	if not opened.is_empty():
 		out += " The seal is broken on %s." % " and ".join(opened)
+		## v2.8.1 (a first-time player, 9 Dec): the seal broken was III while the card open beside it was II, the posting
+		## that comes first, and the line read as if III were next. The one that waits is named when it isn't the one opened
+		var next: String = str(result.get("next", ""))
+		if next != "" and not (result.get("opened", []) as Array).has(next) and str(Tour.posting(next).get("name", "")) != "":
+			out += " Next on the Road: %s." % str(Tour.posting(next).get("name", ""))
 	if bool(result.get("baton", false)):
 		out += " Every posting is won. The baton is yours."
 	if bool(result.get("leg2_opened", false)):

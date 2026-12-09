@@ -13,6 +13,7 @@ var _done: Control
 
 
 func _ready() -> void:
+	add_to_group("veil") ## v2.8.1 (F13): faces' words stay under it (leader_face.gd veiled)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(Confirm.backdrop()) ## v2.7: the screen behind goes soft and dark, as under every question
 	var c := CenterContainer.new()

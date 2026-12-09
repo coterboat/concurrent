@@ -25,6 +25,9 @@ static func lines(s: Node, board: Control, id: String) -> Array:
 		var inbound: int = int(board.arriving.get(id, 0)) if ts.owner == board.viewer else 0
 		var sp: Array = board.shown_split(ts, inbound)
 		out.append("%s · %s · %d in the garrison" % [s.name_of(ts.owner), Style.plural(int(sp[0]), "army", "armies"), int(sp[1])])
+		## v2.8.1 (a first-time player, 9 Dec, never knew the small shield's number): every tip of a land with a garrison says it
+		if int(sp[1]) > 0:
+			out.append("The shield is the garrison: dug in, they never march, and they defend with the rest.")
 		var outbound := 0
 		if ts.owner == s.planner:
 			for m in s.my_moves():

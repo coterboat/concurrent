@@ -19,6 +19,7 @@ signal drag_order(from_id: String, to_id: String)
 signal empty_clicked
 signal arrow_clicked(from_id: String, to_id: String)
 signal clash_met ## v2.0.2: a clash's two columns have just met on the border
+signal mark_hovered(fate: String, at: Vector2) ## v2.8.1: the pointer came onto a fate mark ("" when it left one)
 
 var art: RefCounted
 var map: Types.MapDef
@@ -629,6 +630,11 @@ func _gui_input(event: InputEvent) -> void:
 			hovered = id
 			territory_hovered.emit(id)
 			refresh()
+		var mk: Array = mark_at(event.position)
+		var mk_key: String = "" if mk.is_empty() else "%s@%s" % [str(mk[0]), str(mk[1])]
+		if mk_key != hovered_mark:
+			hovered_mark = mk_key
+			mark_hovered.emit("" if mk.is_empty() else str(mk[0]), Vector2.ZERO if mk.is_empty() else (mk[1] as Vector2))
 		if drag_from != "":
 			overlay.queue_redraw()
 	elif event is InputEventMouseButton:
@@ -1762,6 +1768,18 @@ func _off_names(at: Vector2, toward: Vector2, home: Vector2) -> Vector2:
 			if not hit:
 				return c
 	return at
+
+
+var hovered_mark := "" ## v2.8.1: the fate mark under the pointer, "fate@where" ("" for none)
+
+
+func mark_at(pos: Vector2) -> Array:
+	## [fate, where] of the fate mark drawn under this point this frame, or [] (v2.8.1: its tooltip)
+	var r: float = fate_mark_size() + 7.0
+	for f in drawn_fates:
+		if (f[1] as Vector2).distance_to(pos) <= r:
+			return [str(f[0]), f[1]]
+	return []
 
 
 func fate_mark_size() -> float:

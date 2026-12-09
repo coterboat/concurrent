@@ -85,10 +85,10 @@ func _ready() -> void:
 		var posts: Array = road.get("postings", [])
 		if primary == null and done and int(road.get("won", 0)) < posts.size():
 			primary = road_button ## (lit, it's first in the column, as the lit door always is)
-			col.add_child(road_button)
-	col.add_child(_wide("New War", func(): main.show_setup(), 56, 21)) ## (v2.7: one game is a war, everywhere)
-	if road_button != null and road_button.get_parent() == null:
+		## v2.8.1 (a first-time player, 9 Dec): the Road stands above New War whatever is lit. It went under New War
+		## when a Continue came in, so a hand going back to where the Road had been opened a New War
 		col.add_child(road_button)
+	col.add_child(_wide("New War", func(): main.show_setup(), 56, 21)) ## (v2.7: one game is a war, everywhere)
 	if primary != null:
 		Style.light(primary)
 		if primary == road_button:

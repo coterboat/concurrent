@@ -43,6 +43,7 @@ var _name: Label
 var _mood := "neutral"
 var _dead := false
 var _bubble_timer := 0.0
+var _veil_hid := false ## v2.8.1: the bubble put away under a veil (the pause, a question), to come back after
 var _talk_in := -1.0 ## seconds until the talk loop starts
 var _talk_left := 0.0 ## seconds of talking left
 var _revert_in := -1.0 ## seconds until an emotional face relaxes
@@ -384,9 +385,18 @@ func say_text(text: String, hold: float = 2.8, to: String = "", words_only: bool
 	_bubble_timer = hold
 
 
+func veiled() -> bool:
+	## a veil (Confirm, the pause, the settings, the cards, the plan, How to Play) is up, and not around this face
+	for v in get_tree().get_nodes_in_group("veil"):
+		if v is CanvasItem and (v as CanvasItem).is_visible_in_tree() and not (v as Node).is_ancestor_of(self):
+			return true
+	return false
+
+
 func hush() -> void:
 	if _fade != null and _fade.is_valid():
 		_fade.kill()
+	_veil_hid = false
 	_bubble.visible = false
 	_bubble_timer = 0.0
 	if _hold:
@@ -400,6 +410,16 @@ func hush() -> void:
 
 
 func _process(delta: float) -> void:
+	## v2.8.1 (F13): the words stand over the board and the bar, never over a question, the pause or a panel.
+	## The bubble is top_level (drawn over the whole screen, whatever its z), so while a veil is up it is put
+	## away, and comes back when the veil goes if the line still has time to run
+	if veiled():
+		if _bubble.visible:
+			_bubble.visible = false
+			_veil_hid = true
+	elif _veil_hid:
+		_veil_hid = false
+		_bubble.visible = _bubble_timer > 0.0
 	if _bubble_timer > 0.0:
 		_bubble_timer -= delta
 		if _bubble_timer <= 0.0:

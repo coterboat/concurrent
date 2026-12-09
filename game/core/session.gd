@@ -1152,9 +1152,10 @@ func add_place(t: String, delta: int) -> String:
 			return "%s is cut off: no recruits can reach it until the road home is open again." % hex_name(t) ## v1.13
 		if cur >= cap:
 			var nb: int = cap / (2 if phase == Phase.OPENING else 1) - 1
-			return "%s can take at most %d (1 + your %d neighboring %s%s)." % [
-				hex_name(t), cap, nb, "land" if nb == 1 else "lands",
-				", doubled for deployment" if phase == Phase.OPENING else ""]
+			## v2.8.1 (a first-time player, 9 Dec: the cap "felt arbitrary" on his most threatened land): the rule and its
+			## reason, in How to Play's words
+			return "%s can take at most %d%s: 1, plus 1 for each land of yours touching it (it has %d), so a lonely outpost can't become a fortress overnight." % [
+				hex_name(t), cap, " (doubled for deployment)" if phase == Phase.OPENING else "", nb]
 	var nxt: int = clampi(cur + delta, 0, cap)
 	nxt = mini(nxt, cur + income_left()) if delta > 0 else nxt
 	if phase == Phase.OPENING:
