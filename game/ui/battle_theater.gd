@@ -21,6 +21,7 @@ const Moments := preload("res://game/ui/moments.gd")
 const LandField := preload("res://game/world3d/land_field.gd")
 const FrontMarks := preload("res://game/ui/front_marks.gd")
 const BattleControls := preload("res://game/ui/battle_controls.gd")
+const EscSkip := preload("res://game/ui/esc_skip.gd")
 const OddsSaid := preload("res://game/ui/odds_said.gd")
 const BattleFeel := preload("res://game/ui/battle_feel.gd")
 const FeelRules := preload("res://game/ui/feel_rules.gd")
@@ -229,6 +230,8 @@ func _ready() -> void:
 	_odds_bar.offset_right = 300
 	_odds_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(_odds_bar)
+	_face_a.clear_of = [tv, _odds_bar] ## v2.8.3 (H8): the commanders' words drop below the battle's title
+	_face_b.clear_of = [tv, _odds_bar]
 	## v2.7 (first): the rule in plain words, at 19 (17 px on a 1366×768 laptop at Large; the formula's 15
 	## italic came out about 9 px of x-height there, the smallest type on the screen). "pips × 5 + the men
 	## firing" is the tooltip, and ? Dice
@@ -241,9 +244,13 @@ func _ready() -> void:
 	_score.add_theme_constant_override("outline_size", 7)
 	_score.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_score.mouse_filter = Control.MOUSE_FILTER_PASS
+	_face_a.clear_of.append(_score)
+	_face_b.clear_of.append(_score)
 	add_child(_score)
 	_tier_a = _side_label(16) ## v2.7: 15 italic read 13 px on the laptop
+	_tier_a.mouse_filter = Control.MOUSE_FILTER_PASS
 	_tier_b = _side_label(16)
+	_tier_b.mouse_filter = Control.MOUSE_FILTER_PASS
 	for tl in [_tier_a, _tier_b]:
 		tl.add_theme_font_override("font", Style.font("italic"))
 		tl.add_theme_color_override("font_color", Style.GOLD)
@@ -612,7 +619,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			_answer(Combat.CALL_FORTUNE)
 			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_ESCAPE:
-			_skip()
+			if EscSkip.now(session):
+				_skip()
+			else:
+				_ctl.say(EscSkip.ASK) ## v2.8.3: the first Esc of a war asks
 			get_viewport().set_input_as_handled()
 
 
@@ -822,6 +832,11 @@ func _next_engagement() -> void:
 			_sub.text = "%d armies, one prize — every man for himself" % _fronts.size()
 		_:
 			_sub.text = "%s from %s" % [Style.says(session.name_of(_a_pid), "attacks"), session.hex_name(str(e.get("from", "")))]
+	## v2.8.3 (H13, a third first-time player read a red-coat figure on a blue base as the red side): the first
+	## battle of a war says once that the base is the side
+	if session != null and not bool(session.get_meta("bases_told", false)):
+		session.set_meta("bases_told", true)
+		_sub.text += BASES_SAID
 	_fit_sub()
 	_pieces_final = false
 	_tray.clear_pieces()
@@ -1108,6 +1123,9 @@ func _update_counts() -> void:
 	## the dice each side throws, by the men it has left
 	_tier_a.text = (DiceStage.tier_name(na) + " dice") if na > 0 else ""
 	_tier_b.text = (DiceStage.tier_name(nb) + " dice") if nb > 0 else ""
+	## v2.8.3 (a third first-time player: "Company dice" meant nothing until ? Dice): the name's own tooltip
+	_tier_a.tooltip_text = TIER_SAID if na > 0 else ""
+	_tier_b.tooltip_text = TIER_SAID if nb > 0 else ""
 	if _fort_a != null:
 		_update_fortune()
 	## v1.13: a side down to its last man against three or more, mid-fight: the drum rolls
@@ -1463,7 +1481,7 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	plate.size = Vector2(pw, ph)
 	plate.position = at - Vector2(pw * 0.5, ph * 0.35)
 	plate.mouse_filter = Control.MOUSE_FILTER_PASS
-	plate.tooltip_text = ("%s   against   %s" % [tl, tr]) if w != "" else ("An even volley: fired again, nobody falls." if _evens_refired() else "An even volley: nobody falls.")
+	plate.tooltip_text = (plate_winner(w, _who_plate(lp), _who_plate(rp)) + "\n%s   against   %s" % [tl, tr]) if w != "" else ("An even volley: fired again, nobody falls." if _evens_refired() else "An even volley: nobody falls.")
 	add_child(plate)
 	_reads.append(plate)
 	if pt == null:
@@ -1484,7 +1502,7 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(row)
 	var l1 := Style.label(_num(sl), 24 if w == "a" else 19, lc, "display")
-	var vs := Style.label("even" if w == "" else "vs", 13, Color(0.4, 0.3, 0.2), "italic")
+	var vs := Style.label(plate_word(w), 13, Color(0.4, 0.3, 0.2), "italic")
 	var r1 := Style.label(_num(sr), 24 if w == "b" else 19, rc, "display")
 	for lb in [l1, vs, r1]:
 		(lb as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1497,6 +1515,32 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(plate, "modulate:a", 1.0, 0.12)
 	tw.tween_property(plate, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+static func plate_word(w: String) -> String:
+	## v2.8.3 (H9, a third first-time player read "35 v 7" and "10 v 16" and couldn't tell who had won): the
+	## plate's middle word reads left to right, the left total first
+	match w:
+		"a":
+			return "beats"
+		"b":
+			return "loses to"
+	return "even"
+
+
+static func plate_winner(w: String, left: String, right: String) -> String:
+	var won: String = left if w == "a" else right
+	var lost: String = right if w == "a" else left
+	var tail: String = Style.says(lost, "loses")
+	if lost == "You":
+		tail = "you lose"
+	return "%s the duel: %s a man." % [Style.says(won, "wins"), tail]
+
+
+func _who_plate(pid: String) -> String:
+	if session == null or pid == "" or pid == "neutral":
+		return "The garrison"
+	return session.name_of(pid)
 
 
 func _evens_refired() -> bool:
@@ -1731,16 +1775,22 @@ func _event_kind() -> String:
 	return str(_event().get("kind", ""))
 
 
+const TIER_SAID := "The look of the dice this army throws, by the men it has left: the same die, dressed finer as the army grows (? Dice lists them)."
+const BASES_SAID := ". Each figure stands on its commander's colour"
+const HELP_W := 560.0 ## v2.8.3: the dice help's width, in the middle of the field
+
+
 func _dice_help() -> PanelContainer:
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", Style.flat(Color(0.06, 0.04, 0.03, 0.94), Color(Style.GOLD, 0.7), 2, 10, 14))
-	pc.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
-	pc.offset_right = -18
-	pc.offset_bottom = -104
-	pc.offset_left = -400
-	pc.offset_top = -420
-	pc.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	pc.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	## v2.8.3 (H9, a third first-time player: open, it covered his own portrait, his count and his stars on the
+	## right): it opens in the middle of the field, under the battle's title, between the two commanders
+	pc.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
+	pc.offset_top = 186
+	pc.offset_left = -HELP_W * 0.5
+	pc.offset_right = HELP_W * 0.5
+	pc.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	pc.grow_vertical = Control.GROW_DIRECTION_END
 	pc.visible = false
 	pc.mouse_filter = Control.MOUSE_FILTER_STOP
 	var v := VBoxContainer.new()
@@ -1750,16 +1800,16 @@ func _dice_help() -> PanelContainer:
 	## v2.7: this battle's edge, which sat under the odds bar at 14 px
 	_help_now = Style.label(_edge_now, 15, Style.GOLD.lightened(0.25), "italic")
 	_help_now.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_help_now.custom_minimum_size = Vector2(360, 0)
+	_help_now.custom_minimum_size = Vector2(HELP_W - 40.0, 0)
 	_help_now.visible = _edge_now != ""
 	v.add_child(_help_now)
 	var rule_txt: String = "Each side throws a die. Its pips count five men apiece; add the men in the firing line, at most five a side (six behind a fortress's or a capital's walls). The higher total wins the volley and the loser loses a man; an even volley is fired again.\n\nA big army can't win every volley: only its front rank fires. It wins by staying power, able to lose men long after the other side is gone. Numbers still tell: a lone holdout firing one man against five needs a miracle." if Combat.line > 0 else "Each side throws a die. Its pips count five men apiece; add the men still standing. The higher total wins the volley and the loser loses a man.\n\nSo every five men you bring is worth a whole pip on every throw — a big army wins most volleys even on a bad roll, and a lone holdout needs a miracle."
-	rule_txt += "\n\nEach duel's two totals sit on the brass plate on the rail beneath it, the winner's in their colour (hover a plate to see how each was made)."
+	rule_txt += "\n\nEach duel's two totals sit on the brass plate on the rail beneath it, the winner's in their colour, and its word says who won: “35 beats 7” (hover a plate to see how each was made)."
 	if session != null and session.map != null and session.map.fortune:
 		rule_txt += "\n\n✦ Fortune: the stars under each commander are their favours. After an exchange that goes badly for you, spend one and that exchange is thrown again, once a battle. Lit stars can be called on now."
 	var t := Style.label(rule_txt, 14, Style.CREAM)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.custom_minimum_size = Vector2(360, 0)
+	t.custom_minimum_size = Vector2(HELP_W - 40.0, 0)
 	v.add_child(t)
 	v.add_child(Style.label("THE DICE AN ARMY THROWS", 15, Style.GOLD, "display"))
 	var names := ["whittled wood, burnt pips", "old bone", "ivory, enamel pips in its colours", "lacquer in its colours, brass edges", "gold, gem pips and the imperial star"]
@@ -1769,7 +1819,7 @@ func _dice_help() -> PanelContainer:
 		var rng: String = ("%d–%d men" % [int(tdef["min"]), hi]) if hi > int(tdef["min"]) else (("%d+ men" % int(tdef["min"])) if hi < 0 else "%d men" % int(tdef["min"]))
 		var row := Style.label("%s  (%s): %s" % [str(tdef["name"]), rng, names[i]], 13, Style.PARCH, "italic")
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.custom_minimum_size = Vector2(360, 0)
+		row.custom_minimum_size = Vector2(HELP_W - 40.0, 0)
 		v.add_child(row)
 	return pc
 

@@ -2,6 +2,7 @@
 ## The log is the engine's; this only chooses pacing, words, dice and sound.
 extends Control
 
+const EscSkip := preload("res://game/ui/esc_skip.gd")
 const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
 const ViewEvents := preload("res://game/view_events.gd")
@@ -145,6 +146,11 @@ func play(p_session: Node, p_board: Control) -> void:
 	index = -1
 	paused = false
 	_pause_btn.text = "❚❚ Pause"
+	## v2.8.3 (H7, a third first-time player: last round's "Assault on Reef: … holds!" card and a stale "BORDER
+	## CLASHES" caption opened under this round's THE BATTLES): a report skipped with Esc left them showing, and
+	## the next report began with them. Nothing of the last report shows until this one's first moment
+	_banner.visible = false
+	_card.visible = false
 	visible = true
 	_active = true
 	board.interactive = false
@@ -260,6 +266,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			and not event.echo and event.keycode == KEY_ESCAPE and _theater_cb.is_valid() and theater.finished.is_connected(_theater_cb):
 		## B-007: Esc while the camera swoops down to a battle skips the battles, as Esc on the
 		## battlefield would; the battlefield never opens (it used to open anyway)
+		if not EscSkip.now(session):
+			if get_parent() != null and get_parent().has_method("_toast"):
+				get_parent().call("_toast", EscSkip.ASK)
+			get_viewport().set_input_as_handled()
+			return
 		theater.finished.disconnect(_theater_cb)
 		_theater_cb.call(true)
 		get_viewport().set_input_as_handled()
@@ -271,7 +282,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			advance()
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_ESCAPE:
-			skip()
+			if EscSkip.now(session):
+				skip()
+			elif get_parent() != null and get_parent().has_method("_toast"):
+				get_parent().call("_toast", EscSkip.ASK) ## v2.8.3: the first Esc of a war asks
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_P:
 			_toggle_pause()
@@ -828,13 +842,17 @@ func _open_theater(first: Dictionary) -> void:
 		if skip_rest and not session.pending.is_empty():
 			session.release_live() ## the officers call whatever is left
 		_waiting = false
-		_banner.visible = true
 		board.swoop_back(0.6)
 		var grp: Array = _group_at(_group_first)
 		var last_index: int = _group_first + grp.size() - 1
 		_group_first = -1
 		index = last_index
 		var lb: Dictionary = beats[last_index]
+		## v2.8.3 (H7): the caption comes back with the battle just fought, not the stage's words from before it
+		_caption.text = str(lb.get("caption", ""))
+		_sub.text = str(lb.get("sub", ""))
+		_sub.visible = _sub.text != ""
+		_banner.visible = true
 		for g in grp:
 			if str(g.get("resolves", "")) != "":
 				_resolved[str(g["resolves"])] = true

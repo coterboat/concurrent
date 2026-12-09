@@ -645,6 +645,30 @@ func _refresh() -> void:
 		order_card.visible = false
 
 
+func round_played() -> int:
+	## the round on the plate: the one being fought during its battles and report (B-006: while one of your
+	## battles waits for a call, the world hasn't moved on yet, so "world.round - 1" was a round behind)
+	var s = session
+	if s.phase == Session.Phase.CINEMA or s.phase == Session.Phase.RECAP or s.phase == Session.Phase.GAME_OVER:
+		return s.pre_world.round if s.pre_world != null else maxi(1, s.world.round - 1)
+	return s.world.round
+
+
+func pause_words() -> String:
+	## v2.8.3 (a third first-time player, 9 Dec: the pause said ROUND 4 during round 3's report, and "the start of
+	## this round" named no round). The save holds every round whose battles are resolved, so a war picked up again
+	## starts at the world's round: the one being played, or, once its battles are settled, the next
+	var played: int = round_played()
+	var back: int = session.world.round
+	if session.phase == Session.Phase.OPENING or session.setup_dict.is_empty():
+		return "Your war is saved once the deployment is sealed, and after every round. Quit now and this war isn't kept."
+	if session.phase == Session.Phase.CINEMA and bool(session.get_meta("opening_cinema", false)):
+		return "Your war is saved after every round. The deployment is already saved: quit now and you'll come back to the start of round %d." % back
+	if back > played:
+		return "Your war is saved after every round. Round %d's battles are already saved: quit now and you'll come back to the start of round %d." % [played, back]
+	return "Your war is saved after every round. Quit now and you'll come back to the start of round %d, with this round's orders to write again." % back
+
+
 func _refresh_plate() -> void:
 	var s = session
 	_plate_map.text = s.map.display_name.to_upper()
@@ -652,11 +676,7 @@ func _refresh_plate() -> void:
 	if s.phase == Session.Phase.OPENING or s.setup_dict.is_empty() or (s.phase == Session.Phase.CINEMA and bool(s.get_meta("opening_cinema", false))):
 		_plate_round.text = "Deployment"
 	else:
-		var n: int = s.world.round
-		if s.phase == Session.Phase.CINEMA or s.phase == Session.Phase.RECAP or s.phase == Session.Phase.GAME_OVER:
-			## the round being fought: the world before the battles (B-006: while one of your battles
-			## waits for a call, the world hasn't moved on yet, so "world.round - 1" was a round behind)
-			n = s.pre_world.round if s.pre_world != null else maxi(1, s.world.round - 1)
+		var n: int = round_played()
 		_plate_round.text = ("Round %d" % n) if s.conquest() else ("Round %d of %d" % [mini(n, total), total])
 	match s.phase:
 		Session.Phase.DRAFT:
@@ -777,7 +797,7 @@ func plan_adopted() -> void:
 		if not seen.has(to):
 			seen[to] = true
 			n += 1
-	var att: String = Style.plural(n, "attack") if n > 0 else "no attack"
+	var att: String = CommandBar.attacks_said(session.sheet().packets.size(), n) if n > 0 else "no attack"
 	if session.phase == Session.Phase.PLANNING and session.plan_step == "reinforce":
 		log_line("The advisor's plan is on your sheet: recruits placed, %s. ORDERS shows them before anything is sealed." % att, Style.GOLD)
 	else:
@@ -1399,6 +1419,12 @@ func try_seal() -> void:
 
 
 func _seal() -> void:
+	## v2.8.3 (H7: a third first-time player's surge prompt stayed up under the walk-in warning): sealing ends an
+	## armed surge pick, and its prompt goes with it
+	if surge_pick >= 0:
+		surge_pick = -1
+		_refresh()
+	clear_toast()
 	if Tutorial.stop(self):
 		return ## v2.7 (first): in the tutorial the advisor stops a sheet that hands Oren a land (tutorial.gd)
 	## (the director, at the merge: the tutorial has its own stop above, so the war's doesn't ask a second time there)
@@ -2640,6 +2666,13 @@ func _show_sealing() -> void:
 var _toast_panel: Control ## v2.0: the toast showing (a new one takes its place: V then L never stack two)
 
 
+func clear_toast() -> void:
+	## v2.8.3 (H7): a dialog or a new phase takes the screen, and the passing word under it goes
+	if _toast_panel != null and is_instance_valid(_toast_panel):
+		_toast_panel.queue_free()
+	_toast_panel = null
+
+
 func _toast(text: String) -> void:
 	if _toast_panel != null and is_instance_valid(_toast_panel):
 		_toast_panel.queue_free()
@@ -2667,6 +2700,7 @@ func _confirm(title: String, body: String, choices: Array) -> void:
 	## first lit, Enter gives it, Esc closes with none). _modal is that dialog while it is up
 	if _modal != null:
 		_modal.queue_free()
+	clear_toast() ## v2.8.3 (H7)
 	var modal: Control = preload("res://game/ui/confirm.gd").new()
 	modal.title = title
 	modal.body = body
@@ -2691,7 +2725,7 @@ func _overlay_open() -> bool:
 func open_menu() -> void:
 	## v2.5: the war is saved after every round, not when you quit ("Save & quit" promised the orders
 	## being written, which a war picked up again starts over)
-	_confirm("Paused", "Your war is saved after every round. Quit now and you'll come back to the start of this round.", [
+	_confirm("Paused", pause_words(), [
 		["Resume", func(): pass],
 		["How to play", func(): _open_rules(0)],
 		["Settings", func(): main.open_settings()],

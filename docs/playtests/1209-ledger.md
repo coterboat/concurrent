@@ -107,3 +107,66 @@ header) unless named.
   are clicks (a third of the player's clicks peak above -1.5 dBFS) and musket shots and volleys (the files peak at
   -1 dBFS), against a mix of -21.7 LUFS. No bus is hot; whether the click and the muskets sit too far forward is an ear
   question for Alex.
+
+## Round 3: a third first-time player (9 Dec 2026, v2.8.2 at 892daf2)
+
+Same brief: no source, the Known World against Oren (Easy) and Quill (Medium), four of eight rounds, then Quit to
+title and the Service Record; 148 looks and an hour's recording. His H-numbers are kept. He praised the round-2 words:
+the attack card ("the best thing in the game"), the walk-in warning ("exactly the right moment"), the round report,
+the pause's saved-war line. Proof is probe `v28h` (`tools/shots/v28h.gd`, 26 facts at 1440×900 on the Knife) and
+`tests/test_v28h.gd` unless named.
+
+| H | Finding | Reproduced? How | State | Proof |
+|---|---|---|---|---|
+| H1 | Walk-ins: how much to leave home, who can reach a land; the advisor's plan beat three rounds of his | Yes: the card said "keeps N at home" and named a threat only once a land was already open | **Made clearer (words).** An attack's card names the biggest force that could reach the land it leaves this round ("Varek could bring up to 2 against Harbor this round"), with a tooltip: keep more than that or expect a walk-in. Anything more (a reach overlay, the plan explaining itself) is for Alex | `v28h` H1 |
+| H2 | "1 attack" with two columns at one land | Yes: the bar counted targets | **Fixed.** "2 attacks on 1 land" (one column a land still reads "3 attacks"); the plan's log line likewise | `v28h` H2 |
+| H3 | Review listed one of two orders; the wheel moved the panel | Yes for the list: the drawer is short at 1440×900 and the orders sat under the recruits and the cards. The wheel: not reproduced (shots 124 and 125 show the panel where it was) | **Fixed (layout).** The drawer shows the orders first | `v28h` H3 |
+| H4 | Esc skipped every battle left without asking (on the map; and in a battle just after ? Dice closed) | Yes: Esc called skip on both | **Fixed: Esc asks once a war.** The first Esc over the battles says "Esc again to skip the rest of this round's battles. Space plays on." (a toast on the map, a line over the dice in a battle); a second within 4 s skips, and from then on that war one Esc does. Esc on ? Dice closes it only. The bar's hint reads "Esc twice: skip the battles" | `v28h` H4 (3 facts), `tests/test_v28h.gd`; `v113` B-007 and `v28f` now press Esc twice |
+| H5 | Deployment card "0 armies · 1 in the garrison (+3 arriving)" beside a token of 3 | Yes: the card left the placed recruits out of its count | **Fixed (words).** "3 armies · 1 in the garrison (3 of them just placed)": the token's count, and what is new | `v28h` H5 |
+| H6 | Pause said ROUND 4 during round 3's report (ROUND 1 in round 1's battle); "this round" named none | Yes: the pause read `world.round`, which moves on when a round's battles resolve; the plate reads the round being fought | **Fixed.** The pause names the plate's round, and says which round a war picked up again starts at: "Round 3's battles are already saved: quit now and you'll come back to the start of round 4" | `v28h` H6 (4 facts) |
+| H7 | One thing left up under the next: the surge prompt under the seal warning; a stale BORDER CLASHES under THE BATTLES; last round's result card under the next banner | Yes, all three: nothing cleared a toast when a question opened; a report skipped by Esc left its caption (stale since its last battle) and card showing, and the next report began with them | **Fixed.** A question or the seal clears the passing word (and an armed surge pick); a report begins with nothing of the last showing; after a battle the caption is that battle's | `v28h` H7 (3 facts) |
+| H8 | Oren's bubble covered the battle's title | Yes: the bubble sits beside the portrait, level with the subtitle | **Fixed.** A commander's words drop below the title, the odds and the rule line | `v28h` H8 (2 facts) |
+| H9 | "35 v 7": who won? ? Dice covered his portrait and count | Yes | **Fixed (words, layout).** A plate reads "35 beats 7" / "10 loses to 16", its tooltip "Governor Quill wins the duel: you lose a man."; ? Dice opens in the middle of the field, clear of both commanders | `v28h` H9 (3 facts) |
+| H10 | "A set takes 3 cards" drawn like the button beside it | Yes: G5's flattening kept a faint edge on it | **Fixed.** No fill, no edge: a line of words. Pick the best set keeps its faint edge (a chip that is out) | `v28p` H10 |
+| H11 | Service Record: "not yet met" after four rounds with both | Yes, and not the play tool's fresh profile: a war is kept when it ends, and his was left at round 5 | **Made clearer (words).** "no war together finished yet"; "No wars yet: a war is kept here when it ends, won or lost (one left unfinished isn't)." Counting an unfinished war is for Alex | `v28h` H11 |
+| H12 | Ten quick clicks took two minutes to answer | Not reproduced as the game's: every later batch with a 1 s gap answered at once, and this box draws a frame a second or more | **Skipped** (the director's ruling) | |
+| H13 | A red-coat figure on a blue base read as the red side | By design (the figure is the unit's, the base the side) | **Made clearer (words).** The war's first battle says once in its first line: "Each figure stands on its commander's colour". No repaint | `v28h` H13 |
+
+### Section 4, round 3
+
+| Icon or word | State | Proof |
+|---|---|---|
+| Recruit sum: "connected", "levée", which land is the capital | **Fixed:** the sum's tooltip says each part ("connected 1: one for every six lands in your biggest unbroken stretch", "levée 1: the people rally to whoever trails the leader…", "capital 2: your capital's treasury (Throne)…") | `v28h` §4 |
+| "Lone holdout / Company / Regiment dice" | **Fixed:** the name's tooltip says it is the look of the dice by the men left, and that ? Dice lists them | `v28h` §4 |
+| Border clash, assault, scramble | **Fixed:** the report's line for each says on hover what it is | `tests/test_v28h.gd` |
+| 35 v 7 | See H9 | |
+| Shield badges, "≤N", region dots | Held from round 2 (tips on hover); he got answers where he hovered | |
+| Eagle and crown icons; "no calls in a clash" and spending a favour; the step counter growing (9 → 14) | **For Alex** (what a mark on the map should say, and whether the report should count its steps ahead) | |
+
+### Rounds 1 and 2, re-walked
+
+| | Round 3 |
+|---|---|
+| F1 (the plan sealed the round) | **Held**: round 4's plan stayed on the sheet, he looked it over and sealed |
+| F4 (a toast into the battles) | **Held**; H7 is the same class at a question, now fixed |
+| F5 (what the odds are against) | **Held and praised** (odds in words and percent, "If they reinforce fully") |
+| F6 / G5 (out buttons) | **Regressed as H10**: the turn-in still read as a button; now fixed |
+| F8 (the log's numbers) | **Held**: "Marsh → Shoal with 13", "Wold → Shoal with 7" |
+| F9 (the red cross; the title) | **Held** (explained on hover; "Continue · The Known World, round 5") |
+| F13 (bubbles over the pause) | **Held**: the pause was clean |
+| G1 (Auto-roll) | **Held**: "This battle rolls to its end on its own. The next asks again" read and praised |
+| G2 (the regroup's silence) | **Held**: a click opened Moor's card with its March buttons and a tip |
+| G4 (the road) | **Held**: two lands at one target read "each a front" |
+| G8 (the rail's numbers) | **Held** for the formula; the plates' winner was H9 |
+| G9 ("If it turns") | **Held and praised** |
+| F2, F3, F7, F10, F11, F12, F14, F15, F16, G3, G6, G7 | Not re-walked, or no complaint |
+
+### Sound, from the recording
+
+- **Silence from 2631 s to the end (116 s), the Service Record after Quit to title:** a bug, not by design. The title
+  after Quit was near silent (-56 dB against the menu track's -27) and the Service Record dead silent (-91 dB). Shown
+  headless: when the music changes twice inside one 1.2 s fade, the new track is handed to the player still fading out,
+  whose fade then stops it; the mood is already "menu", so the title and the record asking for "menu" again did
+  nothing. **Fixed** (`audio.gd`): each music player's fade is killed before the player is given a new one, and the same
+  mood asked for over silence starts again. `v28h` music (2 facts). What changed the music twice in a second on his
+  Quit is not pinned; the fix holds whatever did.

@@ -98,10 +98,12 @@ func rebuild() -> void:
 		cb.tooltip_text = "Your capital pays 2 recruits a round, its defenders fire a line of six, and one more man digs in. If it falls, the captor takes half your cards and raises 3 troops there."
 		_box.add_child(cb)
 	var placed: int = s.placed_on(land)
-	var sp2: Array = Income.home_split(ts)
+	## v2.8.3 (a third first-time player: "0 armies · 1 in the garrison (+3 arriving)" beside a token of 3): the
+	## card counts the recruits placed in, as the token does, and says how many of them are new
+	var sp2: Array = Income.home_split(with_placed(ts, placed))
 	var line2 := "%s  ·  %d in the garrison" % [Style.plural(int(sp2[0]), "army", "armies"), int(sp2[1])]
 	if placed > 0:
-		line2 += "  (+%d arriving)" % placed
+		line2 += "  (%d of them just placed)" % placed
 	_box.add_child(Style.label(line2, 17, Style.CREAM, "bold"))
 	if planning and s.plan_step == "orders":
 		## the recruits are placed; the card is about the orders now
@@ -332,3 +334,14 @@ class _Dot extends Control:
 			draw_arc(size * 0.5, 6.0, 0, TAU, 16, Style.PARCH, 1.5)
 			return
 		Style.draw_shape(self, Style.seat_shape(pid), size * 0.5, minf(size.x, size.y) * 0.42, Style.seat_color(pid), Style.CREAM, 1.2)
+
+
+static func with_placed(ts: Types.TerritoryState, placed: int) -> Types.TerritoryState:
+	## the land as the map draws it while recruits are being placed: its men and the new ones
+	if ts == null or placed <= 0:
+		return ts
+	var t := Types.TerritoryState.new()
+	t.owner = ts.owner
+	t.armies = ts.armies + placed
+	t.garrison = ts.garrison
+	return t

@@ -5,6 +5,7 @@
 ## line that is the game, "Wold keeps 1 at home", at 15 px among standing orders and Fortune counts.
 extends PanelContainer
 
+const BoardFacts := preload("res://game/core/board_facts.gd")
 const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
 const Combat := preload("res://engine/combat.gd")
@@ -268,6 +269,18 @@ func rebuild() -> void:
 		_danger_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_danger_line.custom_minimum_size = Vector2(300, 0)
 		_box.add_child(_danger_line)
+	else:
+		## v2.8.3 (a third first-time player lost four lands to walk-ins and "never saw how much to leave behind"):
+		## the biggest force that could reach the land left behind this round, beside what stays
+		var th: Dictionary = BoardFacts.threat_on(s.world, s.map, s.planner, from_id, {to_id: true})
+		if not th.is_empty() and int(th["max"]) > 0:
+			var reach := Style.label("%s could bring up to %d against %s this round." % [s.name_of(str(th["owner"])), int(th["max"]), s.hex_name(from_id)], 15, Style.PARCH, "italic")
+			reach.name = "ReachLine"
+			reach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			reach.custom_minimum_size = Vector2(300, 0)
+			reach.tooltip_text = "Every man they could march from their lands beside %s, and the most they could place on those lands first. Keep more than that at home, or expect a walk-in." % s.hex_name(from_id)
+			reach.mouse_filter = Control.MOUSE_FILTER_PASS
+			_box.add_child(reach)
 	if s.max_attack(from_id, to_id, idx) < s.max_send(from_id, idx):
 		var mud: String = WeatherFacts.cap_line(s, from_id, to_id, s.max_attack(from_id, to_id, idx)) ## v2.8
 		var pl := Style.label(mud if mud != "" else "A pass: no more than %d may storm it from %s. Attack from another land too to bring more." % [s.max_attack(from_id, to_id, idx), s.hex_name(from_id)], 15, WeatherFacts.colour("mud") if mud != "" else Style.GOLD.darkened(0.1), "italic")

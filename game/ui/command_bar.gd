@@ -506,7 +506,7 @@ func refresh() -> void:
 				targets[(raw as Types.Packet).to_id] = true
 			var parts: Array = []
 			if targets.size() > 0:
-				parts.append("%d attack%s" % [targets.size(), "" if targets.size() == 1 else "s"])
+				parts.append(attacks_said(sh.packets.size(), targets.size()))
 			if sh.regroup != null:
 				parts.append("1 move")
 			_tally_title.text = "FINAL ORDERS" if s.is_last_round() and not s.conquest() else "ORDERS PHASE · ROUND %d" % s.world.round
@@ -575,7 +575,7 @@ func refresh() -> void:
 		Session.Phase.CINEMA:
 			_tally_title.text = "BATTLE REPORT"
 			_tally.text = gs.cinema_progress()
-			_hint = "Space: next · P: pause · Esc: skip"
+			_hint = "Space: next · P: pause · Esc twice: skip the battles"
 			_tally_row.add_child(_chip("❚❚ / ▶", func(): gs.cinema.toggle_pause(), Style.CREAM))
 			_tally_row.add_child(_chip("Skip ▶▶", func(): gs.cinema.skip(), Style.PARCH))
 			_dial.set_label("NEXT", "")
@@ -812,3 +812,11 @@ class _CoinButton extends Control:
 		var f := Style.font("bold")
 		var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		draw_string(f, Vector2(size.x * 0.5 - w * 0.5, size.y * 0.5 + 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.25, 0.14, 0.04))
+
+
+static func attacks_said(columns: int, lands: int) -> String:
+	## v2.8.3 (a third first-time player: "1 attack" with two ordered at one land, and the log naming both, read as
+	## the second order lost): every column the log names is counted, and the lands they go for when fewer
+	if columns <= lands:
+		return "%d attack%s" % [columns, "" if columns == 1 else "s"]
+	return "%d attacks on %d land%s" % [columns, lands, "" if lands == 1 else "s"]

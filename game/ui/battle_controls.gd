@@ -50,6 +50,16 @@ func _ready() -> void:
 	skip_btn = skip
 
 
+func say(text: String) -> void:
+	## a line over the strip for a few seconds (the skip hint's place), e.g. EscSkip's question
+	var told: bool = skip_told
+	skip_told = false
+	tell_skip()
+	skip_told = told or skip_told
+	if skip_hint != null:
+		skip_hint.text = text
+
+
 func tell_skip() -> void:
 	## v2.8.2 (a first-time player, 9 Dec, round 2: pressed Auto-roll, watched the fight end, and the next fight asked
 	## for the dice again; "Skip battles" was found late). The first time a battle of yours runs on its own, a line

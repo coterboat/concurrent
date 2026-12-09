@@ -98,6 +98,15 @@ shown: fine" is as useful as a bug.
   click a land six times at the regroup; press Auto-roll in the first battle; hover a region's +3 and its dots; win a
   war on a slow machine and listen to the ending.
 
+- **A third first-time player (9 Dec, round 3, v2.8.3):** Esc over the battles asks once a war before it skips them
+  (a second Esc within 4 s does); "2 attacks on 1 land" in the bar; Review shows the orders first; a land's card counts
+  the recruits just placed; the pause names the round on the plate and the round you'd come back to; nothing of one
+  report shows under the next; a commander's words stay off the battle's title; plates read "35 beats 7"; ? Dice opens
+  mid-field; the first battle says the base is the side; the out turn-in is plain words; an attack's card names the
+  most that could reach the land it leaves; the music no longer dies after Quit to title. **Poke:** press Esc once on
+  the battle report's map, then again; open ? Dice and press Esc twice; order two columns at one land; Quit to title
+  from a round's planning and open the Service Record, listening.
+
 ## v2.8: weather, the Charge and the Globe
 
 **Rules 25** for new games. Its two new rules are a table's choice, off in Standard, and with both off a war is exactly

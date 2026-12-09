@@ -81,7 +81,9 @@ func _ready() -> void:
 	_turn_in = Style.button("Turn in", func(): _turn()) as Button
 	## v2.8.1 (a first-time player, 9 Dec: "Turn in for +4" with one card looked live and did nothing): disabled, it is
 	## no plate at all, its words dim, and they say what it waits for
-	_turn_in.add_theme_stylebox_override("disabled", Style.flat(Color(0, 0, 0, 0), Color(Style.MUTED, 0.3), 1, 6, 14))
+	## v2.8.3 (a third player: "A set takes 3 cards (you hold 1)" was drawn as the chip beside it): out, it is a line of
+	## words with no edge at all; Pick the best set keeps its faint edge, a chip that is out
+	_turn_in.add_theme_stylebox_override("disabled", Style.flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 6, 14))
 	_turn_in.add_theme_color_override("font_disabled_color", Color(Style.MUTED, 0.75))
 	_turn_in.custom_minimum_size = Vector2(260, 56)
 	act.add_child(_turn_in)

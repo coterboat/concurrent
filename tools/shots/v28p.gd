@@ -413,6 +413,9 @@ func _cards() -> void:
 	var sb: StyleBox = turn.get_theme_stylebox("disabled")
 	p.ok(sb is StyleBoxFlat and (sb as StyleBoxFlat).bg_color.a < 0.2,
 		"F6: an out button is drawn flat, not as a plate to press (its fill's alpha %.2f)" % ((sb as StyleBoxFlat).bg_color.a if sb is StyleBoxFlat else -1.0))
+	## v2.8.3 (H10: a third first-time player still read the out turn-in as a button beside Pick the best set): no edge either
+	p.ok(sb is StyleBoxFlat and (sb as StyleBoxFlat).border_color.a == 0.0 and (sb as StyleBoxFlat).bg_color.a == 0.0,
+		"H10: \"A set takes 3 cards\" is a line of words: no fill, no edge (edge alpha %.2f)" % ((sb as StyleBoxFlat).border_color.a if sb is StyleBoxFlat else -1.0))
 	await _snap("cards_one")
 	d._close()
 	await p.frames(6)

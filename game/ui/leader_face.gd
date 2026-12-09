@@ -32,6 +32,7 @@ var who := "player" ## portrait/voice id: commander id, "advisor", or "player"
 var pid := "" ## seat colour for the ring glow
 var display_name := ""
 var bubble_side := "right" ## right | left | top | bottom | none
+var clear_of: Array = [] ## v2.8.3 (H8): Controls whose words the bubble must not sit on (a battle's title); it drops below them
 var show_name := false
 var ring_scale := 1.0
 var animate := true ## idle/talk loops (off for tiny faces if ever needed)
@@ -365,6 +366,7 @@ func say_text(text: String, hold: float = 2.8, to: String = "", words_only: bool
 			_bubble.global_position = gp + Vector2(gs.x + 10, gs.y * 0.5 - bs.y * 0.5)
 	var vp: Vector2 = get_viewport_rect().size
 	_bubble.global_position = _bubble.global_position.clamp(Vector2(6, 6), vp - bs - Vector2(6, 6))
+	_bubble.global_position = clear_spot(Rect2(_bubble.global_position, bs), _clear_rects())
 	## v2.7: two commanders' words never sit on each other (a quarrel's answer, side by side in the
 	## roster): the one that spoke first gives way
 	var mine := Rect2(_bubble.global_position, bs)
@@ -383,6 +385,37 @@ func say_text(text: String, hold: float = 2.8, to: String = "", words_only: bool
 	_fade = create_tween()
 	_fade.tween_property(_bubble, "modulate:a", 1.0, 0.15)
 	_bubble_timer = hold
+
+
+func _clear_rects() -> Array:
+	var out := []
+	for c in clear_of:
+		if c is Control and is_instance_valid(c) and (c as Control).is_visible_in_tree():
+			var r: Rect2 = (c as Control).get_global_rect()
+			if c is Label:
+				## a label's words, not its box: a centred line is only as wide as what it says
+				var l: Label = c
+				if l.text == "":
+					continue
+				var w: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x * l.get_global_transform().get_scale().x
+				r = Rect2(r.position.x + (r.size.x - w) * 0.5, r.position.y, w, r.size.y)
+			out.append(r)
+	return out
+
+
+static func clear_spot(mine: Rect2, rects: Array) -> Vector2:
+	## v2.8.3 (H8, a third first-time player: Oren's "Tally ho!" sat on the start of the battle's title): the
+	## bubble drops below whatever words it would cover, as many times as it takes
+	var at: Vector2 = mine.position
+	for _i in 4:
+		var moved := false
+		for r in rects:
+			if Rect2(at, mine.size).intersects(r):
+				at.y = (r as Rect2).end.y + 6.0
+				moved = true
+		if not moved:
+			break
+	return at
 
 
 func veiled() -> bool:

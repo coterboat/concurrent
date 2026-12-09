@@ -275,6 +275,16 @@ static func quote(s: Node, since_ms: int) -> Dictionary:
 	return {"icon": "scroll", "text": text, "color": Style.seat_color(str(q["pid"])).lightened(0.5), "rank": OTHERS, "big": false, "quote": true}
 
 
+## v2.8.3 (a third first-time player never learned how a border clash, an assault and a scramble differ): the
+## report's line for each says so on hover
+const KIND_SAID := {
+	"clash": "A border clash: two columns marching on each other's lands met on the road between. They fight it out in the field, with no retreat, before either reaches a land.",
+	"assault": "An assault: a column reached a land its owner held. The defenders stand on their ground; the attacker takes it only when none are left.",
+	"melee": "A storm from several sides: columns from more than one land reached it at once, each a front. The defenders must hold every front.",
+	"scramble": "A scramble: armies of different commanders reached a land nobody held at the same moment. Everyone fires on everyone; the last one standing takes it.",
+}
+
+
 static func _l(icon: String, text: String, color: Color, rank: int, big: bool = false) -> Dictionary:
 	return {"icon": icon, "text": text, "color": color, "rank": rank, "big": big}
 
@@ -395,6 +405,9 @@ func _line(l: Dictionary) -> Control:
 	var lab := Style.label(str(l["text"]), 21 if big else 19, l["color"], "bold" if big else ("italic" if bool(l.get("quote", false)) else "body"))
 	lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if str(l.get("tip", "")) != "":
+		lab.tooltip_text = str(l["tip"]) ## v2.8.3: what a clash, a storm or a scramble is
+		lab.mouse_filter = Control.MOUSE_FILTER_PASS
 	h.add_child(lab)
 	return h
 
@@ -475,6 +488,7 @@ func _lines(evs: Array) -> Array:
 						Style.GOOD if s.is_human(def) else (bad if s.is_human(att) else Style.PARCH), HIS if mine else OTHERS)
 					if not ch.is_empty():
 						held["charge"] = false
+					held["tip"] = KIND_SAID["assault"]
 					out.append(held)
 			Types.EVENT_MELEE:
 				## v1.13: several at once against one land
@@ -502,6 +516,7 @@ func _lines(evs: Array) -> Array:
 						against = "%s %s columns at once" % [Style.owns(s.name_of(one)), ["two", "three", "four", "five", "six"][fronts - 2] if fronts <= 6 else str(fronts)]
 					out.append(_l("shield", "%s held %s against %s, %d against %s." % [s.name_of(dp), s.hex_name(str(e.get("to", ""))), against, int(e.get("defenderSize", 0)), _join(ns)],
 						Style.GOOD if s.is_human(dp) else (bad if mine2 else Style.PARCH), HIS if mine2 else OTHERS))
+					out[-1]["tip"] = KIND_SAID["melee"]
 			Types.EVENT_SCRAMBLE:
 				var rivals: Array = []
 				var mine3: bool = s.is_human(str(e.get("winnerId", "")))
@@ -511,6 +526,7 @@ func _lines(evs: Array) -> Array:
 						rivals.append(Style.who(s.name_of(str(f.get("playerId", "")))))
 				out.append(_l("attack", "%s won the scramble for %s against %s." % [s.name_of(str(e.get("winnerId", ""))), s.hex_name(str(e.get("to", ""))), _join(rivals)],
 					Style.GOOD if s.is_human(str(e.get("winnerId", ""))) else (bad if mine3 else Style.PARCH), HIS if mine3 else OTHERS))
+				out[-1]["tip"] = KIND_SAID["scramble"]
 			Types.EVENT_CAPITAL_TAKEN:
 				var by: String = str(e.get("by", ""))
 				var lost: String = str(e.get("playerId", ""))
@@ -529,6 +545,7 @@ func _lines(evs: Array) -> Array:
 				var mine4: bool = s.is_human(wid) or s.is_human(loser)
 				out.append(_l("attack", "%s beat %s column on the road between %s and %s, %d against %d." % [s.name_of(wid), Style.owns(s.name_of(loser)), s.hex_name(str(e["hexA"])), s.hex_name(str(e["hexB"])), wn, ln],
 					Style.GOOD if s.is_human(wid) else (bad if s.is_human(loser) else Style.PARCH), HIS if mine4 else OTHERS))
+				out[-1]["tip"] = KIND_SAID["clash"]
 			Types.EVENT_PLAYER_ELIMINATED:
 				var gone: String = str(e["playerId"])
 				out.append(_l("skull", "%s been eliminated." % Style.says(s.name_of(gone), "has"), Style.CRIMSON.lightened(0.3), HIS if s.is_human(gone) else MOMENT))

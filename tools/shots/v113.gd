@@ -132,6 +132,8 @@ func _bot_0b2fe07(main: Control) -> void:
 			ev.keycode = KEY_ESCAPE
 			ev.pressed = true
 			Input.parse_input_event(ev)
+			await p.frames(2)
+			Input.parse_input_event(ev) ## (v2.8.3: the war's first Esc over the battles asks, the second skips)
 			escaped = true
 			await p.frames(90) ## the swoop would have ended and the battlefield opened by now
 			opened_after = th.visible

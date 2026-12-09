@@ -7,6 +7,9 @@
 ## `var main`, fills the screen, and leaves by `main.show_title()`. `show_page("record" | "ranks" | "honours")`.
 extends Control
 
+## v2.8.3 (H11, a third first-time player played four rounds against both and quit: "not yet met"): a commander
+## counts as met when a war with him ends, and the words say so
+const NOT_MET := "no war together finished yet"
 const Style := preload("res://game/core/style.gd")
 const Career := preload("res://game/core/career.gd")
 const Medal := preload("res://game/ui/medal.gd")
@@ -160,7 +163,7 @@ func _head() -> Control:
 	nm.custom_minimum_size = Vector2(300, 0)
 	who.add_child(nm)
 	var won: int = int(record.get("won", 0))
-	var tally := "No wars yet: every war you see through is kept here." if wars == 0 else "%s fought, %d won%s" % [Style.plural(wars, "war"), won,
+	var tally := "No wars yet: a war is kept here when it ends, won or lost (one left unfinished isn't)." if wars == 0 else "%s fought, %d won%s" % [Style.plural(wars, "war"), won,
 		(" · the best run %d in a row" % int(record.get("best_streak", 0))) if int(record.get("best_streak", 0)) >= 2 else ""]
 	var tl := Style.label(tally, 17, Style.PARCH, "italic")
 	tl.name = "Tally"
@@ -355,7 +358,7 @@ func _honours_page() -> Control:
 	var life: Dictionary = h["life"]
 	var wars: int = int(h["wars"])
 	if wars == 0:
-		var none := Style.label("No wars yet. A whole career is told here: the wars, the battles, the lands and the capitals taken, the longest odds you beat, and the commanders you've met most.", 16, Style.MUTED, "italic")
+		var none := Style.label("No wars finished yet. A whole career is told here: the wars, the battles, the lands and the capitals taken, the longest odds you beat, and the commanders you've met most.", 16, Style.MUTED, "italic")
 		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		none.custom_minimum_size = Vector2(200, 0)
 		v.add_child(none)
@@ -612,7 +615,7 @@ func _rivals() -> Control:
 
 func _last_words(vs: Dictionary) -> String:
 	if int(vs["wars"]) == 0:
-		return "not yet met"
+		return NOT_MET
 	match str(vs["last"]):
 		"won":
 			return "you won the last war"

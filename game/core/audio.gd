@@ -361,8 +361,8 @@ func has_music(name: String) -> bool:
 func music(name: String, fade: float = 1.2, loop: bool = true) -> void:
 	if tracing and name != "":
 		note("music", name, has_music(name))
-	if name == _current:
-		return
+	if name == _current and (name == "" or (_player_now != null and _player_now.playing)):
+		return ## (v2.8.3: the same mood asked for over silence starts it again, see _crossfade)
 	_current = name
 	_looping = loop
 	if name == "":
@@ -384,11 +384,27 @@ func _next_take(mood: String) -> String:
 	return str(have[randi() % have.size()])
 
 
+var _fades := {} ## v2.8.3: each music player's running fade, {player: Tween}
+
+
+func _fade_of(pl: AudioStreamPlayer) -> Tween:
+	## the player's fade, a new one: the one it had is killed first. v2.8.3 (a third first-time player's
+	## recording: after Quit to title the title and the Service Record were silent to the end): two changes
+	## of music inside one fade handed the next track to the player still fading out, and that fade's
+	## stop() then silenced it, with the mood already "menu", so nothing ever started it again
+	var was: Tween = _fades.get(pl)
+	if was != null and was.is_valid():
+		was.kill()
+	var tw := create_tween()
+	_fades[pl] = tw
+	return tw
+
+
 func _crossfade(take: String, fade: float) -> void:
 	var old: AudioStreamPlayer = _player_now if _player_now != null else _music_a
 	var nxt: AudioStreamPlayer = _music_b if old == _music_a else _music_a
 	if old.playing:
-		var tw := create_tween()
+		var tw := _fade_of(old)
 		tw.tween_property(old, "volume_db", -40.0, fade)
 		tw.tween_callback(old.stop)
 	_take = take
@@ -402,7 +418,7 @@ func _crossfade(take: String, fade: float) -> void:
 	nxt.volume_db = -40.0
 	nxt.play()
 	_player_now = nxt
-	var tw2 := create_tween()
+	var tw2 := _fade_of(nxt)
 	tw2.tween_property(nxt, "volume_db", gain(MUSIC_DIR + take), fade)
 
 

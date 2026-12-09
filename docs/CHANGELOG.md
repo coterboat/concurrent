@@ -81,6 +81,36 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
   Tests are in `tools/ludo/test_voice.py` (run by `test_ludo.py`, so by `check.sh`). The shipped lines' audit is
   `docs/v28/voice-audit-1209.md`: 110 of 229 flagged, 58 still loud at the end, 4 with differing words. Nobody has
   listened to them yet.
+- **A third first-time player, the same evening (v2.8.3)** (round 3 on 892daf2; `docs/playtests/1209-ledger.md`,
+  "Round 3"; probe `v28h`, 26 facts, and `tests/test_v28h.gd`). Words, layout and one sound bug; no rule changed:
+  - *H4, Esc:* Esc over the battles (the report's map, the battlefield, the swoop between) skipped every battle left
+    without asking; he read the bar's "Esc: skip" as "close this". The first Esc of a war now asks ("Esc again to skip
+    the rest of this round's battles. Space plays on."), a second within 4 s skips, and from then on that war one Esc
+    does (`esc_skip.gd`). Esc on ? Dice closes it only. Probes `v113` (B-007) and `v28f` press Esc twice now.
+  - *H2:* the bar's "1 attack" with two columns at one land (it counted lands) reads "2 attacks on 1 land".
+  - *H3:* the orders drawer (Review) shows the orders first, above the recruits and the cards.
+  - *H5:* a land's card while recruits go on counts them in, as the token does: "3 armies · 1 in the garrison (3 of
+    them just placed)".
+  - *H6:* the pause named `world.round`, a round ahead during a round's report; it names the plate's round and says
+    which round a war picked up again starts at ("Round 3's battles are already saved: … the start of round 4").
+  - *H7:* a question and the seal clear the passing word at the foot of the map (the surge prompt sat under the
+    walk-in warning) and an armed surge pick; a report skipped with Esc left its caption and result card up into the
+    next round's report: a report now begins with nothing of the last showing, and after a battle the caption is that
+    battle's, not the stage's before it.
+  - *H8, H9, H13, the battle:* a commander's words drop below the title, the odds and the rule; a plate reads "35
+    beats 7" or "10 loses to 16", its tooltip who lost a man; ? Dice opens mid-field, clear of both commanders; the
+    war's first battle says once that each figure stands on its commander's colour.
+  - *H10:* the out turn-in ("A set takes 3 cards") has no edge now: a line of words (G5 had kept a faint one).
+  - *H1, H11, section 4:* an attack's card names the most that could reach the land it leaves this round; the Service
+    Record says a commander counts once a war together is finished; the recruits' sum, the dice's names and the
+    report's clash, storm and scramble lines say what they are on hover.
+  - *Sound:* the recording's last 116 s were silent (the title after Quit to title, then the Service Record). Two
+    changes of music inside one fade gave the new track to the player still fading out, whose fade then stopped it,
+    and asking for the same mood again did nothing. Each player's fade is now killed before it is reused, and the same
+    mood asked for over silence starts again (`audio.gd`; probe `v28h` music).
+  - Skipped: H12 (quick clicks answered slowly on a software-GL box). With Alex (they change what the game does): a
+    reach overlay or a plan that explains itself (H1), counting an unfinished war (H11), what the eagle and crown
+    marks and a favour's spending should say (the ledger's "Round 3").
 - **The tests read the Road from a file of their own** (`tests/runner.gd`, `tools/test_one.gd`: `Tour.PATH` to
   `user://test_tour.json`). The rank counts the Road's medals, so on a machine where someone had walked the Road (the
   playtester, the same day) six of `test_v27r`'s rank facts went red ("an empty record is an ensign's …"): the suite

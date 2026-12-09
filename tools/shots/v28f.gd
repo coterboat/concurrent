@@ -156,6 +156,7 @@ func run(probe) -> void:
 	ev.keycode = KEY_ESCAPE
 	ev.pressed = true
 	th._unhandled_input(ev) ## (the key as the battlefield takes it; the war table's own Escape is another matter)
+	th._unhandled_input(ev) ## (v2.8.3: the war's first Esc over the battles asks, the second skips: esc_skip.gd)
 	var f := 0
 	while th.visible and f < 60:
 		f += 1
