@@ -81,6 +81,37 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
   Tests are in `tools/ludo/test_voice.py` (run by `test_ludo.py`, so by `check.sh`). The shipped lines' audit is
   `docs/v28/voice-audit-1209.md`: 110 of 229 flagged, 58 still loud at the end, 4 with differing words. Nobody has
   listened to them yet.
+- **A fourth first-time player finishes a war (v2.8.4)** (round 4 on 6638a8f; `docs/playtests/1209-ledger.md`,
+  "Round 4"; his war is kept, `wars/20261209T112957-1796816431.json`, and probe `v28j` replays it: 24 facts; and
+  `tests/test_v28j.gd`). One real bug, the rest words and layout; no rule changed:
+  - *J2, a call that wouldn't answer:* the cause was NEXT, clicked five times while the box crawled through the swoop
+    down to Keep. `cinema.advance()` had no guard for a battle opening (the bar's NEXT checks only that the
+    battlefield isn't *visible* yet), so the report moved on under it, the next fight's beat settled the paused
+    battle behind his back (`release_live`), and the battlefield then asked for a call the round no longer held:
+    "No reserves at home", "Cut off" (the round held reserves 0 and Fall back to Pass), and PRESS ON, Space and the
+    officers all answered nothing (`session.answer` with nothing pending). His kept war has no call on any sheet.
+    Reproduced in `v28j` from his own round 5; `advance()` now waits while a battle opens. And a call with one live
+    choice (no reserves, no road back, no charge, no favour) isn't asked: the battle says "Cut off, and no reserves
+    at home: your men press on." and goes on.
+  - *J1, the ending:* the ceremony steps a promotion and pins the medals on tweens, and the game's clock moves at most
+    an eighth of a second a frame, so on his box (a frame every second or two) the Victory screen still said Ensign
+    with two medals of six after 45 s, while the record said Major. The plate now says "Ensign to Major: three ranks."
+    from its first frame, the ceremony is brought to its end after 8 s by the clock (`CEREMONY_MS`), and medals the
+    shelf can't hold are named beside it ("and Forlorn Hope, Honest Die, Captain's Spurs and Governor's Ledger"), each
+    with what it was for on hover. (A medal's tooltip was already there; his hover was one look on that box.)
+  - *J5:* Service record from the ending, then Back, now returns to the ending (the war's screen waits out of the tree,
+    `main.gd` `show_record_from`); it used to go to the title, with the war's report gone.
+  - *J6:* the first round's report says how the score is counted, under the standings. The advisor's last-round line
+    and the report's caption no longer say "Only land counts" (it read as a rule change): "What you hold when this
+    resolves is your final score". The voiced line "Only land counts now" is unchanged (the advisor's own voice).
+  - *J3:* a battle opening on other numbers than the orders were written against says why in its first line:
+    "Captain Oren reinforced Keep: 17 became 20".
+  - *J7:* a capital's fall in the report says where the court went: "…capital, Reef; the court fled to The Strait, the
+    new capital."
+  - *J8:* the walk-in card, when it's up, also names the sheet's long shots and toss-ups (no new stop).
+  - *J9, J10, J11:* the Service Record's Merit box has room for its frame's corners; the chart's names move off the
+    card-set and capital markers; the portrait's Fortune line says when it comes ("Fortune: offered when an exchange
+    goes badly"), and its tooltip that the call plate offers it, on Auto-roll too.
 - **A third first-time player, the same evening (v2.8.3)** (round 3 on 892daf2; `docs/playtests/1209-ledger.md`,
   "Round 3"; probe `v28h`, 26 facts, and `tests/test_v28h.gd`). Words, layout and one sound bug; no rule changed:
   - *H4, Esc:* Esc over the battles (the report's map, the battlefield, the swoop between) skipped every battle left

@@ -832,6 +832,14 @@ func _next_engagement() -> void:
 			_sub.text = "%d armies, one prize — every man for himself" % _fronts.size()
 		_:
 			_sub.text = "%s from %s" % [Style.says(session.name_of(_a_pid), "attacks"), session.hex_name(str(e.get("from", "")))]
+			## v2.8.4 (J3): the order card quoted the land as it stood when the orders were written; when the battle
+			## opens on other numbers, its first line says why (a first-time player: "42% against 17", then 23% against 20)
+			var pw: Variant = session.get("pre_world")
+			if session.is_human(_a_pid) and pw != null and land != "" and (pw as Types.World).get_territory(land) != null:
+				var was: Types.TerritoryState = (pw as Types.World).get_territory(land)
+				var said: String = since_orders(session.name_of(was.owner), session.name_of(_b_pid), session.hex_name(land), was.held(), _start_b, was.owner == _b_pid)
+				if said != "":
+					_sub.text += " · " + said
 	## v2.8.3 (H13, a third first-time player read a red-coat figure on a blue base as the red side): the first
 	## battle of a war says once that the base is the side
 	if session != null and not bool(session.get_meta("bases_told", false)):
@@ -1302,6 +1310,17 @@ func _in_field_order(pairs: Array) -> Array:
 		keyed.append([x, i, pairs[i]])
 	keyed.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
 	return keyed.map(func(x): return x[2])
+
+
+static func since_orders(was_name: String, now_name: String, land: String, was: int, now: int, same: bool) -> String:
+	## v2.8.4 (J3): what changed at the land between the orders and the battle, in a clause
+	if not same:
+		return "%s took %s before you arrived: %d hold it now" % [now_name, land, now]
+	if now > was:
+		return "%s reinforced %s: %d became %d" % [was_name, land, was, now]
+	if now < was:
+		return "%s lost men before you arrived: %d became %d" % [land, was, now]
+	return ""
 
 
 func _fit_sub() -> void:
@@ -1945,6 +1964,11 @@ func _calls_at(at: int) -> Array:
 	return out
 
 
+const FORTUNE_CAP := "Fortune: offered when an exchange goes badly"
+const FORTUNE_HOW := " Nothing to press until then: when it happens the call plate offers it (T), on Auto-roll too."
+const ONLY_PRESS := "Cut off, and no reserves at home: your men press on."
+
+
 func _ask() -> void:
 	## Paused in the session: the commander calls it.
 	_state = "call"
@@ -2033,6 +2057,13 @@ func _ask() -> void:
 		_btn_charge.text = "⚔ Charge · %s %d%%   (C)" % [OddsSaid.word(co), OddsSaid.pct(co)] ## (the order card's word and number)
 		_btn_charge.tooltip_text = "Fix bayonets: one throw settles the rest of this battle. Each side adds its men to twice its die%s; the winner loses half as many men as the loser had. Pressing on instead: %d%%." % [", and the walls add a pip to theirs" if _fort_bonus() > 0 else "", OddsSaid.pct(pr)]
 		_odds.text += "   ·   charge: %s, %d%%" % [OddsSaid.word(co), OddsSaid.pct(co)]
+	## v2.8.4 (J2): a call with one live choice isn't a call. No reserves at home, no road back, no bayonet and no
+	## favour on offer: they press on, and the battle says so instead of waiting on a plate with two dead buttons
+	var only_press: bool = not only_fortune and not _fortune_ask and res <= 0 and refuge == "" and not can_charge
+	if only_press:
+		_quiet = true
+		if manual and _ctl != null:
+			_ctl.say(ONLY_PRESS)
 	if (manual and not _quiet) or _fortune_ask:
 		var seen: int = int(Settings.get_value("calls_seen", 0))
 		_hint.visible = seen < 4 or fortune ## v2.7: what Fortune is, every time it's offered
@@ -2487,10 +2518,12 @@ func _update_fortune() -> void:
 		if used:
 			cap.text = "called on Fortune"
 		elif n > 0:
-			cap.text = ("Fortune: throw a bad exchange again" if mine else "may call on Fortune") if live else ""
+			cap.text = (FORTUNE_CAP if mine else "may call on Fortune") if live else "" ## v2.8.4 (J11): when, not what
 		else:
 			cap.text = "no favours" if mine else ""
 		fp.tooltip_text = "Fortune ✦ %d: after an exchange that goes badly for %s (it ends the battle, or costs two more men than it costs the foe), %s can have it thrown again, once a battle." % [n, "you" if Style.who(session.name_of(pid)) == "you" else "them", Style.who(session.name_of(pid))]
+		if mine:
+			fp.tooltip_text += FORTUNE_HOW
 
 
 var _shout_tw: Tween

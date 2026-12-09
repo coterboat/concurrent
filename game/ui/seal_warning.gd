@@ -19,6 +19,7 @@ const BoardFacts := preload("res://game/core/board_facts.gd")
 const Counsel := preload("res://game/core/counsel.gd")
 const Types := preload("res://engine/types.gd")
 const ConfirmDialog := preload("res://game/ui/confirm.gd")
+const OddsSaid := preload("res://game/ui/odds_said.gd")
 
 const SAID := "walkin_said" ## on the game screen: the round, the commander and the lands already named
 const ANYWAY := "walkin_anyway" ## on the game screen: {commander: times they sealed anyway}
@@ -126,6 +127,27 @@ static func also(s: Node, rest: Array) -> String:
 	return "Left open too: %s." % _list(rest.map(func(o): return s.hex_name(str(o["land"]))))
 
 
+static func doubts(s: Node) -> String:
+	## v2.8.4 (J8): the sheet's own long shots and toss-ups, in a line, while the card is up anyway (no stop of
+	## their own: a first-time player's 4% attack got a warning about the land he left, and none about itself)
+	var seen := {}
+	var said: Array = []
+	for raw in s.sheet().packets:
+		var pk = raw
+		var to: String = str(pk.to_id)
+		var tt = s.world.get_territory(to)
+		if seen.has(to) or tt == null or str(tt.owner) == str(s.planner):
+			continue
+		seen[to] = true
+		var o: Dictionary = s.odds_into(to, int(s.expected_defense(to)["now"]))
+		var w: String = OddsSaid.of(o)
+		if w in [OddsSaid.LONG_SHOT, OddsSaid.UNLIKELY, OddsSaid.TOSS_UP]:
+			said.append("%s → %s, %s (%d%%)" % [s.hex_name(str(pk.from_id)), s.hex_name(to), "a " + w if w != OddsSaid.UNLIKELY else w, OddsSaid.pct(float(o.get("p", 0.0)))])
+	if said.is_empty():
+		return ""
+	return "And the attack%s you'd seal: %s." % ["" if said.size() == 1 else "s", "; ".join(PackedStringArray(said))]
+
+
 static func _list(names: Array) -> String:
 	if names.size() <= 1:
 		return "".join(names)
@@ -185,6 +207,13 @@ static func _show(gs: Control, fresh: Array, open: Array) -> void:
 		more.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		more.custom_minimum_size = Vector2(400, 0)
 		v.add_child(more)
+	var dl: String = doubts(s)
+	if dl != "":
+		var dlab := Style.label(dl, 16, Style.PARCH, "italic")
+		dlab.name = "Doubts"
+		dlab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dlab.custom_minimum_size = Vector2(400, 0)
+		v.add_child(dlab)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	v.add_child(row)

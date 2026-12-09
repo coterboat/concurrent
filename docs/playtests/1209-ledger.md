@@ -170,3 +170,44 @@ the pause's saved-war line. Proof is probe `v28h` (`tools/shots/v28h.gd`, 26 fac
   nothing. **Fixed** (`audio.gd`): each music player's fade is killed before the player is given a new one, and the same
   mood asked for over silence starts again. `v28h` music (2 facts). What changed the music twice in a second on his
   Quit is not pinned; the fix holds whatever did.
+
+## Round 4: a fourth first-time player finishes a war (9 Dec 2026, v2.8.3 at 6638a8f)
+
+Same brief, to the end: the Known World against Oren and Quill, six rounds, won 18 to 13 to 1; rounds 1 and 5 by hand,
+the rest on the advisor's plan; then the ending, the Service Record and the title. About 105 looks. His war is kept
+(`wars/20261209T112957-1796816431.json`) and probe `v28j` (24 facts) replays it to the moments below.
+
+| J | Finding | Reproduced? How | State | Proof |
+|---|---|---|---|---|
+| J2 | The call in Assault on Keep wouldn't move: PRESS ON, Space, PRESS ON, Space; only Auto-roll cleared it, then 50 s of nothing | **Yes, a bug, not the box.** His sheets hold no call in any round, and the plate's dead buttons ("No reserves", "Cut off") were the defaults of an empty `session.pending` (the round held 0 reserves and Fall back to Pass). He clicked NEXT five times during the swoop down to Keep; `cinema.advance()` moved on under the opening battle, settled it (`release_live`), and the battlefield then asked for a call that no longer existed. Reproduced from his round 5: NEXT once in the swoop, then the same plate, and Space recorded nothing | **Fixed.** NEXT waits while a battle opens; and a call whose only live choice is PRESS ON isn't asked (the battle says "Cut off, and no reserves at home: your men press on." and goes on). Space on a real call answers at once | `v28j` swoop, only, call |
+| J1 | Victory said Ensign with 2 medals; the record said Major and 6 | Yes, on the clock: the ceremony's tweens run on game time, which steps at most ~0.13 s a frame; his box drew the ending a frame every second or two, so 45 s held ~2 s of ceremony | **Fixed.** "Ensign to Major: three ranks." from the first frame; the ceremony ends by the clock after 8 s; medals past the shelf's room named beside it; each medal's name and reason on hover (that tooltip existed: one hover, one look, on that box) | `v28j` ending (4 facts) |
+| J6 | The score's (i) said nothing on the Final Reckoning; the rule only under the final standings; "Only land counts when this resolves" | The tooltip is on the header (2.8.2); not shown in one look on that box. The rule's place and the advisor's words: yes | **Made clearer.** The first round's report says the rule under the standings; the advisor's and the report's last-round words say "What you hold when this resolves is your final score". The voiced "Only land counts now" is the advisor's recorded line, unchanged | `v28j` report, `tests/test_v28j.gd` |
+| J3 | 42% against 17 on the card, 23% against 20 in the battle | Yes: Oren placed 3 at Keep | **Made clearer.** The battle's first line: "Captain Oren reinforced Keep: 17 became 20" | `v28j` opens |
+| J4 | 3D battle: troops and badges opposite the names and portraits | Partly: the badges follow their troops, and the troops stand where the map puts them (the attacker at the border it crossed); the portraits are fixed, attacker left. Which side a column lands on is the camera's | **For Alex** (camera or portrait placement; shots 075, 077, 080, 042) | |
+| J5 | Back from the Service Record went to the title; the war's report gone | Yes | **Fixed.** Back returns to the ending | `v28j` record; `v27r` |
+| J7 | Quill seemed to have two capitals | Yes: the report never said the court moved | **Fixed (words).** "…capital, Reef; the court fled to The Strait, the new capital." | `tests/test_v28j.gd` |
+| J8 | The walk-in card warned about Lagoon, not the 4% attack | Yes | **Made clearer (words, no new stop).** The card, when it's up, adds "And the attack you'd seal: Pass → Keep, a toss-up (42%)." | `v28j` seal |
+| J9 | Merit box's last line against its frame | Yes | **Fixed.** Room for the corners | `v28j` record |
+| J10 | Oren's name over the card-set marker | Yes | **Fixed.** Names move off any marker | `v28j` chart |
+| J11 | Fortune on the portrait, never offered | By design: offered only after an exchange that goes badly (his sheets record no Fortune offer) | **Made clearer.** "Fortune: offered when an exchange goes badly"; the tooltip says the call plate offers it, on Auto-roll too | `v28j` fortune |
+
+### Rounds 1 to 3, re-walked
+
+| | Round 4 |
+|---|---|
+| F1 (the plan sealed the round) | **Held** (four rounds on the plan, each looked over) |
+| F5 (odds in words) | **Held and praised** ("likely", "near certain") |
+| F10 (the ending's rank against the record's) | **Regressed as J1** (it was called by design); now fixed |
+| G1 (Auto-roll's line) | **Held** ("This battle rolls to its end on its own" read); the stall after it was J2 |
+| H9 (plates) | **Held** ("30 beats 15") |
+| H10 (the out turn-in) | **Held** ("A set takes 3 cards (you hold 2)" read as words; Pick the best set and Turn in worked) |
+| H11 (Service Record's wars) | **Held** (the finished war listed, "1-0 against Oren and Quill") |
+| H13 (the base is the side) | **Held in words**; the 3D sides are J4 |
+| The walk-in warning, the round report | **Held and praised** |
+| H2, H4, H6, H7, H8 and the rest | Not re-walked, or no complaint |
+
+### Sound, from the recording
+
+- **The ending film's eight bursts (2113–2121 s):** the box, not the film. The film's own track (`cut_victory.ogv`,
+  7.3 s) is continuous; the recording has ~0.8 s of sound, then ~1.6 s of silence, over and over: the video's audio is
+  fed as its frames are decoded, and this box decoded far slower than real time. Nothing changed.

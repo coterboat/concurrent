@@ -5,6 +5,8 @@
 ## silence told, and the round's best quip quoted at the foot.
 extends Control
 
+const COURT_SAID := "; the court fled to %s, the new capital."
+const SCORE_RULE := "Score: a point for each land you hold, and a region's bonus for each region you hold whole, counted the same way every round. Armies don't count."
 const SCORE_SAID := "Score: a point for every land you hold, and a region's bonus on top for every region you hold whole (+3 for a whole +3 region). Armies don't count: it is how much of the map is yours."
 
 const Style := preload("res://game/core/style.gd")
@@ -321,6 +323,14 @@ func _ready() -> void:
 				_since = Time.get_ticks_msec())
 
 
+static func court_fled_to(evs: Array, pid: String) -> String:
+	## v2.8.4 (J7): where a fallen capital's court went this round ("" if it found nowhere)
+	for e in evs:
+		if str(e.get("kind", "")) == Types.EVENT_CAPITAL_FOUNDED and str(e.get("playerId", "")) == pid and str(e.get("why", "")) == "fallen":
+			return str(e.get("terrId", ""))
+	return ""
+
+
 func lines_of_round() -> Array:
 	## every line of this round's report, in its order (the quote not among them)
 	var s = session
@@ -372,6 +382,14 @@ func show_round() -> void:
 	_box.add_child(list)
 	_box.add_child(HSeparator.new())
 	_box.add_child(_standings())
+	if s.rounds_log.size() == 1 and s.winner == "":
+		## v2.8.4 (J6): the first report says how the score is counted, where the score is first seen (a first-time
+		## player found the rule only under the final standings, and an (i) a slow box never showed him)
+		var rule := Style.label(SCORE_RULE, 15, Style.PARCH, "italic")
+		rule.name = "ScoreRule"
+		rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rule.custom_minimum_size = Vector2(560, 0)
+		_box.add_child(rule)
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
 	var label := "See who won" if s.winner != "" else ("Begin the final round" if s.world.round == s.rounds_total() and not s.conquest() else "Next round")
@@ -531,6 +549,10 @@ func _lines(evs: Array) -> Array:
 				var by: String = str(e.get("by", ""))
 				var lost: String = str(e.get("playerId", ""))
 				var txt: String = "%s took %s capital, %s." % [s.name_of(by), Style.owns(s.name_of(lost)), s.hex_name(str(e.get("terrId", "")))]
+				## v2.8.4 (J7): and where the court went (a first-time player read Reef, then The Strait, as two capitals)
+				var fled: String = court_fled_to(evs, lost)
+				if fled != "":
+					txt = txt.trim_suffix(".") + COURT_SAID % s.hex_name(fled)
 				if s.is_human(by):
 					out.append(_l("crown", txt, Style.GOLD, TRIUMPH, true))
 				else:

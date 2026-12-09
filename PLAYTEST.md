@@ -98,6 +98,14 @@ shown: fine" is as useful as a bug.
   click a land six times at the regroup; press Auto-roll in the first battle; hover a region's +3 and its dots; win a
   war on a slow machine and listen to the ending.
 
+- **A fourth first-time player (9 Dec, round 4, v2.8.4):** NEXT clicked while the camera swoops down to a battle no
+  longer settles it behind your back (a call that answered nothing); a call with only PRESS ON live isn't asked; the
+  ending says the promotion in words at once and finishes its ceremony within 8 s on a slow machine, naming the medals
+  the shelf can't hold; Back from the Service record returns to the ending; the first report says how score is counted;
+  a battle says what changed since your orders; a fallen capital's line says where the court fled; the walk-in card
+  names your long shots. **Poke:** at a battle you ordered, click NEXT repeatedly as the camera swoops down, then play
+  the call; win a war and open the Service record, then Back; attack a land its owner can reinforce.
+
 - **A third first-time player (9 Dec, round 3, v2.8.3):** Esc over the battles asks once a war before it skips them
   (a second Esc within 4 s does); "2 attacks on 1 land" in the bar; Review shows the orders first; a land's card counts
   the recruits just placed; the pause names the round on the plate and the round you'd come back to; nothing of one

@@ -53,6 +53,7 @@ const V28vTest = preload("res://tests/test_v28v.gd")
 const V28wTest = preload("res://tests/test_v28w.gd")
 const V28bTest = preload("res://tests/test_v28b.gd") ## v2.8, after the bots: B-019
 const V28hTest = preload("res://tests/test_v28h.gd") ## v2.8.3: a third first-time player's hour
+const V28jTest = preload("res://tests/test_v28j.gd") ## v2.8.4: a fourth first-time player's war
 
 const KNIFE7 := "res://maps/knife7.json"
 
@@ -166,6 +167,8 @@ func _initialize() -> void:
 	V28bTest.new().run(Callable(self, "_ok"), self)
 	_section("v2.8.3: a third first-time player (Esc asks once, the report's kinds, the music after Quit to title)")
 	V28hTest.new().run(Callable(self, "_ok"), self)
+	_section("v2.8.4: a fourth first-time player (where the court fled, the score's rule)")
+	V28jTest.new().run(Callable(self, "_ok"), self)
 	_section("ai commanders")
 	AiTest.new().run(Callable(self, "_ok"))
 	_section("v2.4 the map: a bare land's warning, and who is marching in")

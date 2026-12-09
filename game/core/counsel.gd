@@ -100,7 +100,7 @@ static func advice(s: Node) -> Array:
 		out.append(_item("cards", "We hold a set of cards. Open the Cards and turn them in for %d more troops this round." % s.set_value_now(), "pleased", "cards", [], 55))
 	## 7. the clock
 	if s.is_last_round() and not s.conquest():
-		out.append(_item("final", "Final round. Only land counts when this resolves: strike where you can take it, and keep enough at home to hold what you have.", "alarmed", "final", [], 90))
+		out.append(_item("final", "Final round. What you hold when this resolves is your final score, a point a land and a region's bonus: strike where you can take it, and keep enough at home to hold what you have.", "alarmed", "final", [], 90))
 	out.sort_custom(func(a, b): return int(a["rank"]) > int(b["rank"]))
 	return out
 

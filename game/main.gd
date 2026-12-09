@@ -73,6 +73,9 @@ func first_text_size(small_screen: bool) -> void:
 
 
 func _swap(next: Control, how: String = "fade") -> void:
+	if _parked != null and is_instance_valid(_parked) and next != _parked and str(next.get_script().resource_path if next.get_script() != null else "") != record_path:
+		_parked.queue_free() ## (gone somewhere else from the record: the parked ending isn't coming back)
+		_parked = null
 	var veil: _Veil = _picture() if arrives() else null
 	if current != null:
 		current.queue_free()
@@ -160,6 +163,30 @@ func show_tour() -> void:
 func show_record() -> void:
 	## v2.7: the service record (the record lane's screen)
 	_show_door(record_path)
+
+
+var _parked: Control ## v2.8.4 (J5): the war's ending, set aside (not freed) while its service record is open
+
+
+func show_record_from(screen: Control) -> void:
+	## v2.8.4 (J5): the ending's Service record. Back used to lead to the title, and the war's report, chart and
+	## chronicle were gone with it; now the ending waits out of the tree and Back brings it back as it was
+	if current == screen and screen != null:
+		remove_child(screen)
+		current = null
+		_parked = screen
+	show_record()
+
+
+func back_from_record() -> bool:
+	## the record's Back: to the ending it was opened from, if one is waiting (false: nothing parked)
+	if _parked == null or not is_instance_valid(_parked):
+		_parked = null
+		return false
+	var w: Control = _parked
+	_parked = null
+	_swap(w, "back")
+	return true
 
 
 func _show_door(path: String) -> void:

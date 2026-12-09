@@ -31,6 +31,9 @@ var _pages := {} ## page -> its body
 var _page_buttons := {} ## page -> its button
 
 
+const MERIT_PAD := 28
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -84,6 +87,8 @@ func _ready() -> void:
 
 func _back() -> void:
 	if main != null:
+		if main.has_method("back_from_record") and main.back_from_record():
+			return ## v2.8.4 (J5): back to the war's ending it was opened from
 		main.show_title()
 
 
@@ -289,7 +294,8 @@ func _ranks_page() -> Control:
 	## how merit comes
 	var side := PanelContainer.new()
 	side.name = "Merit"
-	side.add_theme_stylebox_override("panel", Style.panel_box(16))
+	## v2.8.4 (J9): room for the frame's corners (at 16 its last line ran into the bottom ones)
+	side.add_theme_stylebox_override("panel", Style.panel_box(MERIT_PAD))
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	side.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(side)

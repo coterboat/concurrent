@@ -177,7 +177,10 @@ func _on_clash_met() -> void:
 
 
 func advance() -> void:
-	if not _active:
+	## v2.8.4 (J2): not while a battle is opening. NEXT clicked during the swoop down to the Keep moved the report
+	## on under the battlefield, the next fight's beat settled the paused one behind the player's back, and the
+	## battlefield then asked for a call the round no longer held: PRESS ON and Space did nothing for a minute
+	if not _active or _waiting:
 		return
 	index += 1
 	if index >= beats.size() and not session.pending.is_empty():
@@ -397,7 +400,7 @@ func _build_beats() -> Array:
 		## v2.7: the war's last round says so as its orders open
 		var final_round: bool = _pre != null and Moments.last_round(_pre.round, session.rounds_total(), session.conquest())
 		if final_round:
-			sub2 = "The last round. Only land counts when the smoke clears."
+			sub2 = "The last round. What stands when the smoke clears is the final score."
 		if not emptied.is_empty():
 			sub2 = "%s left completely empty!" % ", ".join(emptied)
 		out.append({"upto": last_vac, "caption": ("The war's last orders — %d attack%s" if final_round else "Orders revealed — %d attack%s") % [count, "" if count == 1 else "s"], "sub": sub2, "sound": "reveal", "sound2": "march", "delay": 1.6, "reveal": true})

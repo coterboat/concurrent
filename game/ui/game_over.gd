@@ -40,6 +40,7 @@ func show_result() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_tweens.clear()
+	_shown_ms = Time.get_ticks_msec()
 	film = null
 	var s = session
 	var humans_won: bool = s.is_human(s.winner)
@@ -797,6 +798,8 @@ func _posting_name(id: String) -> String:
 	return str((p as Dictionary).get("name", id)) if typeof(p) == TYPE_DICTIONARY else id
 
 
+const CEREMONY_MS := 8000 ## the longest the ending's ceremony runs on the clock before it is shown at its end
+var _shown_ms := 0 ## when the ending was shown (0: its ceremony is over)
 var _rank_name: Label
 var _rank_board: Control ## v2.8: the rank's board on the plate, stepped through the ranks with its name
 var _rank_note: Label
@@ -827,7 +830,7 @@ func _rank_plate() -> Control:
 	(_rank_bar as _Progress).value = float(before.get("progress", 0.0))
 	(_rank_bar as _Progress).aim = float(before.get("progress", 0.0)) if promoted or unsaved else float(after.get("progress", 0.0))
 	v.add_child(_rank_bar)
-	_rank_note = Style.label(_merit_words() if promoted else _rank_words(after), 14, Style.PARCH, "italic")
+	_rank_note = Style.label(("%s %s" % [ranks_words(before, after).replace(" this war.", "."), _merit_words()]) if promoted else _rank_words(after), 14, Style.PARCH, "italic")
 	_rank_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_rank_note.custom_minimum_size = Vector2(200, 0)
 	v.add_child(_rank_note)
@@ -855,6 +858,16 @@ func _merit_words() -> String:
 	for m in career.get("merit", []):
 		gained += int(m["n"])
 	return "+%d merit this war." % gained
+
+
+static func ranks_words(before: Dictionary, after: Dictionary) -> String:
+	## v2.8.4 (J1): the promotion in words from the first frame, before the ceremony steps through it: "Ensign to
+	## Major: three ranks this war."
+	var n: int = int(after.get("index", 0)) - int(before.get("index", 0))
+	if n <= 0:
+		return ""
+	var count: Array = ["", "one rank", "two ranks", "three ranks", "four ranks", "five ranks", "six ranks"]
+	return "%s to %s: %s this war." % [str(before.get("name", "")), str(after.get("name", "")), count[n] if n < count.size() else "%d ranks" % n]
 
 
 static func next_words(r: Dictionary) -> String:
@@ -905,7 +918,7 @@ func _promotion_at(delay: float) -> void:
 				_promoted.text = "FIRST WAR · PROMOTED" if first else "PROMOTED"
 				(_rank_bar as _Progress).value = 0.0
 				(_rank_bar as _Progress).aim = float(after.get("progress", 0.0))
-				_rank_note.text = _rank_words(after)
+				_rank_note.text = "%s %s" % [ranks_words(before, after), next_words(after)]
 				_sfx("fanfare_order", -5.0)
 			else:
 				_sfx("drum_tap", -9.0))
@@ -921,6 +934,7 @@ func _pinned(id: String, fresh: bool, delay: float) -> Control:
 	var holder := _Holder.new()
 	holder.custom_minimum_size = Vector2(112, 108)
 	holder.tooltip_text = "%s\n%s%s" % [str(spec.get("name", id)), str(spec.get("for", "")), "" if fresh else "\n(Held before: once more.)"]
+	holder.set_meta("said", [str(spec.get("name", id)).trim_prefix("The "), str(spec.get("for", ""))]) ## (named by the count of the rest when the shelf can't hold it: J1)
 	holder.mouse_filter = Control.MOUSE_FILTER_PASS
 	var md: Control = Medal.new()
 	md.name = "Medal_" + id
@@ -1057,6 +1071,9 @@ func _go_record() -> void:
 	var mn: Node = _main()
 	if mn == null:
 		return
+	if mn.has_method("show_record_from") and mn.get("current") == get_parent():
+		mn.show_record_from(get_parent()) ## v2.8.4 (J5): and Back returns here
+		return
 	if mn.has_method("show_record"):
 		mn.show_record()
 		return
@@ -1090,6 +1107,13 @@ func _quiet_bubbles() -> void:
 func _process(_delta: float) -> void:
 	if visible and not _faces.is_empty():
 		_quiet_bubbles()
+	## v2.8.4 (J1): the ceremony takes its few seconds by the clock, however slowly the frames come. A first-time
+	## player's box drew the ending a frame every second or two (the game's time steps at most an eighth of a
+	## second a frame), so after 45 s on the Victory screen it still said Ensign with two medals of six pinned
+	## on, and the Service Record said Major: the promotions were the war's biggest news and he never saw them
+	if _shown_ms > 0 and visible and Time.get_ticks_msec() - _shown_ms > CEREMONY_MS:
+		_shown_ms = 0
+		finish()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -1147,7 +1171,20 @@ class _Shelf extends Container:
 			else:
 				fit_child_in_rect(items[i], Rect2(size.x + 2000.0, 0, w, size.y))
 		if more != null:
-			more.text = ("and %d more %s" % [left, "in your service record" if kept else "this war"]) if left > 0 else ""
+			## v2.8.4 (J1): the ones the shelf can't hold, by name (a first-time player saw two medals of six and never
+			## learned the rest were his), each with what it was for on hover
+			var rest: Array = []
+			var why: Array = []
+			for i in range(fit, items.size()):
+				if items[i].has_meta("said"):
+					rest.append(str(items[i].get_meta("said")[0]))
+					why.append("%s: %s" % items[i].get_meta("said"))
+			if left > 0 and rest.size() == left:
+				more.text = "and %s" % (", ".join(PackedStringArray(rest.slice(0, rest.size() - 1))) + " and " + str(rest[-1]) if rest.size() > 1 else str(rest[0]))
+				more.tooltip_text = "\n".join(PackedStringArray(why))
+				more.mouse_filter = Control.MOUSE_FILTER_STOP
+			else:
+				more.text = ("and %d more %s" % [left, "in your service record" if kept else "this war"]) if left > 0 else ""
 			fit_child_in_rect(more, Rect2(x + 4.0, 0, maxf(0.0, minf(126.0, size.x - x - 4.0)), size.y))
 
 	func _fit(widths: Array, room: float, gap: float) -> int:
@@ -1199,8 +1236,25 @@ class _Chart extends Control:
 	const Style := preload("res://game/core/style.gd")
 	var session: Node
 	var mode := "terr" ## terr | armies | score
+	var mark_rects: Array = [] ## v2.8.4 (J10): where the markers were drawn, and the names kept clear of them
+	var name_rects: Array = []
+
+	static func clear_of(r: Rect2, marks: Array, top: float, bottom: float) -> Rect2:
+		## a name's box moved up (or, at the top, down) until it sits on no marker
+		var out := r
+		for dir in [-1.0, 1.0]:
+			out = r
+			var tries := 0
+			while tries < 8 and marks.any(func(m): return (m as Rect2).intersects(out)):
+				out.position.y += dir * 9.0
+				tries += 1
+			if out.position.y >= top and out.end.y <= bottom and not marks.any(func(m): return (m as Rect2).intersects(out)):
+				return out
+		return r
 
 	func _draw() -> void:
+		mark_rects = []
+		name_rects = []
 		var h: Array = session.history
 		if h.size() < 2:
 			return
@@ -1251,6 +1305,7 @@ class _Chart extends Control:
 			stack[idx] = k + 1
 			var at := Vector2(x3 - 7, maxf(area.position.y + 2.0, y3 - 30 - k * 22))
 			var col2: Color = Style.seat_color(pid2).lightened(0.2)
+			mark_rects.append(Rect2(at - Vector2(2, 2), Vector2(18 + 8 + Style.font("bold").get_string_size("+%d" % int(c["value"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x, 23)))
 			draw_rect(Rect2(at, Vector2(14, 19)), Color(0.08, 0.05, 0.03), true)
 			draw_rect(Rect2(at + Vector2(1.5, 1.5), Vector2(11, 16)), col2, true)
 			draw_rect(Rect2(at + Vector2(3.5, 3.5), Vector2(7, 12)), Color(0.97, 0.93, 0.82, 0.9), false, 1.2)
@@ -1275,6 +1330,7 @@ class _Chart extends Control:
 			at2.y = clampf(at2.y, area.position.y + 14.0, area.end.y - 14.0)
 			var ring: Color = Style.seat_color(str(cl["by"])).lightened(0.2)
 			draw_line(Vector2(cx, cy), at2, Color(ring, 0.7), 2.0, true)
+			mark_rects.append(Rect2(at2 - Vector2(16, 16), Vector2(32, 32)))
 			draw_circle(at2, 14.0, Color(0.06, 0.04, 0.03, 0.95))
 			draw_arc(at2, 14.0, 0.0, TAU, 32, ring, 3.0, true)
 			if crown != null:
@@ -1290,5 +1346,8 @@ class _Chart extends Control:
 		for en in ends:
 			var nw: float = nf.get_string_size(str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 			var at_n := Vector2(minf(float(en["x"]) - nw - 8.0, size.x - nw - 4.0), clampf(float(en["y"]), area.position.y + 12.0, area.end.y - 2.0))
+			var box: Rect2 = clear_of(Rect2(at_n - Vector2(0, 13), Vector2(nw, 17)), mark_rects, 0.0, size.y)
+			at_n = box.position + Vector2(0, 13)
+			name_rects.append(box)
 			draw_string_outline(nf, at_n, str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(0, 0, 0, 0.8))
 			draw_string(nf, at_n, str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, en["col"])
