@@ -71,6 +71,12 @@ shown: fine" is as useful as a bug.
 - **B-019:** order an attack, lower how many go on its card, then click the same enemy land again (or drag the same
   arrow, or press the Attack chip if it shows). **Poke:** the log keeps one `Attack ordered` line, the card opens, and
   the number you chose stays. Probe `v28b` checks it through the board's own click.
+- **Your critic's notes on b2a5766, the words:** the weather plate's NEXT ROUND row now says "next round"; a storm's
+  report line says "It shut your ports at …" (not "your ships stayed in harbour"); a standing order to charge shows on
+  the order card as "⚔ If it turns: CHARGE" in crimson without opening More; a charge that broke is one report line
+  with the land held; the sealed Far Postings say "0 of 5 far postings won" and "(the Road: 4 of 5 won so far)", and
+  "Under seal" no longer looks like a button. **Poke:** a war with weather and the Charge on; set Charge on one attack
+  and look at the card; read the report after a storm and after a charge that fails.
 
 ## v2.8: weather, the Charge and the Globe
 

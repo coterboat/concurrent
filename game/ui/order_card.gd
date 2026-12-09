@@ -297,6 +297,15 @@ func rebuild() -> void:
 		var sc := _tall(Style.chip("then surge → %s (%s)" % [s.hex_name(p.surge_to), "all" if sn <= 0 else str(sn)], func(): gs.edit_order(to_id, p.surge_to), Style.GOLD, 15))
 		sc.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		_box.add_child(sc)
+	## v2.8.1: a standing order to charge is the card's loudest line, folded or not (the play critic on b2a5766: set
+	## once, the order is remembered for the next attack, and it sat under More in plain words; a charge on a sure
+	## thing is a gamble nobody chose)
+	if p.stance == Combat.STANCE_CHARGE and s.map.battle == Combat.MODE_VOLLEYS:
+		var ch := Style.label("⚔  If it turns: CHARGE", 17, Style.CRIMSON.lightened(0.35), "bold")
+		ch.name = "ChargeSet"
+		ch.tooltip_text = "Your officers' standing order on this attack (change it under More):\n" + Combat.stance_help(Combat.STANCE_CHARGE)
+		ch.mouse_filter = Control.MOUSE_FILTER_PASS
+		_box.add_child(ch)
 	## v2.7: the rest, folded under More
 	var mid := HBoxContainer.new()
 	mid.add_theme_constant_override("separation", 6)
@@ -353,14 +362,16 @@ func rebuild() -> void:
 		var stances: Array = Combat.stances_for(s.map) ## v2.8: and the Charge, where the table plays it
 		for i in stances.size():
 			var st: String = stances[i]
-			pick.add_item(Combat.stance_name(st), i)
+			pick.add_item(("⚔ " if st == Combat.STANCE_CHARGE else "") + Combat.stance_name(st), i)
 			pick.set_item_tooltip(i, Combat.stance_help(st))
 			if st == cur:
 				pick.select(i)
 		pick.tooltip_text = "What your officers do when you aren't watching the battle.\n" + Combat.stance_help(cur)
+		if cur == Combat.STANCE_CHARGE:
+			pick.add_theme_color_override("font_color", Style.CRIMSON.lightened(0.35))
 		pick.item_selected.connect(func(i: int):
 			s.set_stance(idx, stances[i])
-			Audio.sfx("click", -6.0))
+			Audio.sfx("click", -6.0)) ## (the session's changed rebuilds the card: its charge line comes and goes with the pick)
 		st_row.add_child(pick)
 		_box.add_child(st_row)
 	if p.surge_to == "" and s.map.surges:

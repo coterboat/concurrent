@@ -115,9 +115,12 @@ static func headline(s: Node, w: Dictionary) -> String:
 	return Weather.line(s.map, w)
 
 
-static func effect(kind: String) -> String:
-	## what it does, in a line the plate can hold (the engine's)
-	return Weather.rule_text(kind)
+static func effect(kind: String, ahead: bool = false) -> String:
+	## what it does, in a line the plate can hold (the engine's); ahead, for the forecast's row, it says "next round"
+	## where the engine's line says "this round" (the play critic on b2a5766: the NEXT ROUND row read as if the storm
+	## were already on)
+	var t: String = Weather.rule_text(kind)
+	return t.replace("this round", "next round") if ahead else t
 
 
 static func count_word(n: int) -> String:

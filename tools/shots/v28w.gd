@@ -341,6 +341,8 @@ func _charge() -> void:
 	await _to_orders()
 	var want: Array = Combat.stances_for(s.map).map(func(st): return Combat.stance_name(st))
 	p.ok(Combat.charge_on(s.map) and want.has("Charge"), "the Charge on: the table's standing orders are %s" % ", ".join(want))
+	## v2.8.1: the card's list marks the Charge with a ⚔ (the play critic on b2a5766: a charge set must be noticed)
+	var listed: Array = want.map(func(n): return "⚔ Charge" if n == "Charge" else n)
 	for sc in [SCREENS[1], SCREENS[2]]:
 		await _on(sc)
 		if s.packet_index(from, into) < 0:
@@ -355,10 +357,10 @@ func _charge() -> void:
 		if pick != null:
 			for i in pick.item_count:
 				names.append(pick.get_item_text(i))
-		p.ok(pick != null and names == want, "%s: the order card's standing orders offer the Charge (%s)" % [sc[2], ", ".join(names)])
+		p.ok(pick != null and names == listed, "%s: the order card's standing orders offer the Charge (%s)" % [sc[2], ", ".join(names)])
 		if pick == null:
 			continue
-		var at: int = names.find("Charge")
+		var at: int = names.find("⚔ Charge")
 		pick.select(at)
 		pick.item_selected.emit(at)
 		await p.frames(8)
@@ -371,7 +373,7 @@ func _charge() -> void:
 		for n in names:
 			widest = maxf(widest, f.get_string_size(str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
 		var shown: float = f.get_string_size(pick.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		p.ok(idx >= 0 and (s.sheet().packets[idx] as Types.Packet).stance == "charge" and pick.text == "Charge", "%s: picked, the attack stands under \"Charge\" and the picker says so" % sc[2])
+		p.ok(idx >= 0 and (s.sheet().packets[idx] as Types.Packet).stance == "charge" and pick.text == "⚔ Charge", "%s: picked, the attack stands under \"Charge\" and the picker says so, with its ⚔" % sc[2])
 		p.ok(Rect2(Vector2.ZERO, gs.size).encloses(card) and card.encloses(pick.get_global_rect()) and shown + 24.0 <= pick.size.x, "%s: the card stays in the window, and the picker holds its word whole (%.0f of %.0f px)" % [sc[2], shown, pick.size.x])
 		pick.show_popup()
 		await p.frames(6)

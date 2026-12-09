@@ -14,6 +14,23 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
   keeps the strength the player chose, held to what can still march, and an explicit strength still sets it. The
   screen's `order_attack` now opens an order already given (its card, a quiet click) and logs nothing. No rules gate:
   this is how a sheet is written before it is sealed, and the sealed sheet is what resolves and replays.
+- **The play critic's ui/ux notes on b2a5766** (words and legibility; each with its probe fact):
+  - *Foul weather:* the forecast plate's NEXT ROUND row said "No crossing by sea touching it this round", as if the
+    storm were on already; it says "next round" (`WeatherFacts.effect(kind, ahead)`; the engine's line is unchanged
+    and THIS ROUND's row keeps it; probe `v28b` "ahead", `tests/test_v28b.gd`). The report's storm sentence said
+    "Your ships at Reef and Steppe stayed in harbour" to a player who had ordered no ship anywhere; an order across a
+    storm is refused where it's given, so the sky only ever shut a way, never an order. It now says "It shut your
+    ports at Reef and Steppe." (`recap.gd`; `tests/test_v28v.gd`, probe `v28v`).
+  - *The Charge:* a standing order to charge is the order card's loudest line ("⚔ If it turns: CHARGE", crimson),
+    folded under More or not, and the ⚔ marks it in the list (`order_card.gd`; probe `v28b` "charge"). A charge that
+    broke was told in two lines with different numbers for one fight ("charged … 4 men left against 5, and the
+    charge broke" beside "held … 5 against 6"); it is one line now: "Dad held Throne against Grand Marshal Varek, 5
+    against 6, and broke Grand Marshal Varek's bayonet charge: 4 men left against 5." (`recap.gd`; `tests/test_v28v.gd`,
+    probe `v28v`). A charge that carried keeps its line before the land taken.
+  - *The Far Postings:* the sealed sheet's header said "0 of 5 won" over "(4 so far)", two counts of different things;
+    it says "0 of 5 far postings won" and "(the Road: 4 of 5 won so far)". A sealed posting's "Under seal" button
+    stands with no plate, its words dim, so it no longer looks pressable (`tour_screen.gd`; probe `v28t`).
+  - Left for the owner (they add or change behaviour): see PLAYTEST.md's v2.8.1 questions.
 
 ## v2.8 — 27 Nov 2026: weather, the Charge and the Globe (rules 25)
 

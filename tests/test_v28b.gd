@@ -7,10 +7,13 @@ extends RefCounted
 const Session := preload("res://game/core/session.gd")
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
+const Weather := preload("res://engine/weather.gd")
+const Facts := preload("res://game/ui/weather_facts.gd")
 
 
 func run(report: Callable, tree: SceneTree) -> void:
 	_b019(report, tree)
+	_forecast_words(report)
 
 
 func _b019(report: Callable, tree: SceneTree) -> void:
@@ -48,3 +51,15 @@ func _b019(report: Callable, tree: SceneTree) -> void:
 	report.call(cut == s.max_attack(from, to, s.packet_index(from, to)) and cut < 5,
 		"B-019: a kept column is still held to what can march (%d)" % cut)
 	s.queue_free()
+
+
+func _forecast_words(report: Callable) -> void:
+	## the play critic on b2a5766: the plate's NEXT ROUND row said "No crossing by sea touching it this round", as if
+	## the storm were already on. The forecast's row says "next round"; THIS ROUND's is the engine's line, unchanged
+	var ok := true
+	for k in ["storm", "mud", "snow"]:
+		var ahead: String = Facts.effect(k, true)
+		ok = ok and Facts.effect(k) == Weather.rule_text(k) and not ahead.contains("this round") and ahead != ""
+	report.call(ok and Facts.effect("storm", true) == "No crossing by sea touching it next round."
+		and Facts.effect("snow", true) == "No surge goes into its lands next round.",
+		"the forecast's row says next round (\"%s\"), this round's row the engine's own line (\"%s\")" % [Facts.effect("storm", true), Facts.effect("storm")])

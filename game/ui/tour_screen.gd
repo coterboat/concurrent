@@ -270,7 +270,7 @@ func _standing_line() -> String:
 		var far: Array = Tour.leg2()
 		var won2: int = int(Tour.medals_in(far, prog)["won"])
 		if not Tour.leg2_open(road_prog):
-			return "%d more postings, farther afield. Their seals break once %d postings of the Road are won (%d so far)." % [far.size(), Tour.LEG2_OPENS, int(Tour.medals(road_prog)["won"])]
+			return "%d more postings, farther afield. Their seals break once %d postings of the Road are won (the Road: %d of %d won so far)." % [far.size(), Tour.LEG2_OPENS, int(Tour.medals(road_prog)["won"]), Tour.LEG2_OPENS]
 		if Tour.leg2_done(prog):
 			return "Every one of %s is won. The medals can still be bettered." % Tour.LEG2_NAME
 		var nx: Dictionary = Tour.posting(_next())
@@ -289,7 +289,10 @@ func _fill_tally() -> void:
 		c.queue_free()
 	var list: Array = Tour.postings_of(leg)
 	var m: Dictionary = Tour.medals_in(list, prog)
-	_tally.add_child(Style.label("%d of %d won" % [int(m["won"]), list.size()], 19, Style.GOLD, "bold"))
+	## v2.8.1: the count names what it counts (the play critic on b2a5766: the sealed far sheet's "0 of 5 won" stood
+	## over "(4 so far)", two counts of different things side by side)
+	var of_what: String = "far postings" if leg == 2 else "postings"
+	_tally.add_child(Style.label("%d of %d %s won" % [int(m["won"]), list.size(), of_what], 19, Style.GOLD, "bold"))
 	for kind in ["gold", "silver", "bronze"]:
 		if int(m[kind]) == 0:
 			continue
@@ -338,6 +341,11 @@ func choose(id: String, by_hand: bool = false) -> void:
 	take_button = Style.button(words, func(): take(), 0, 24)
 	take_button.custom_minimum_size = Vector2(0, 66)
 	take_button.disabled = not can
+	if not open:
+		## v2.8.1: a sealed posting's button is no plate at all, just its words, dim (the play critic on b2a5766: the
+		## greyed plate still looked pressable)
+		take_button.add_theme_stylebox_override("disabled", Style.flat(Color(0, 0, 0, 0), Color(Style.MUTED, 0.3), 1, 6, 14))
+		take_button.add_theme_color_override("font_disabled_color", Color(Style.MUTED, 0.6))
 	if can:
 		take_button.icon = Style.icon("seal")
 		take_button.expand_icon = true
@@ -509,7 +517,7 @@ func _sealed_page() -> void:
 	var words := "These orders are under seal. Win one of the postings open to you, and the next seal on the Road breaks."
 	if leg == 2:
 		words = "These orders are under seal. Win one of the far postings open to you, and the next seal breaks." if Tour.leg2_open(road_prog) \
-			else "These orders are under seal until %d postings of the Road are won (%d so far)." % [Tour.LEG2_OPENS, int(Tour.medals(road_prog)["won"])]
+			else "These orders are under seal until %d postings of the Road are won (the Road: %d of %d won so far)." % [Tour.LEG2_OPENS, int(Tour.medals(road_prog)["won"]), Tour.LEG2_OPENS]
 	var why := Style.label(words, 18, Style.PARCH)
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

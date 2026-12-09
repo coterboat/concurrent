@@ -144,7 +144,7 @@ static func broken_said(s: Node, e: Dictionary, facts: Array) -> Dictionary:
 
 static func weather_said(s: Node, e: Dictionary) -> Array:
 	## v2.8 (rules 25, engine/weather.gd): the round's weather as lines of the report, one a region: what it did,
-	## naming the region, and where it touched the round of a commander at the table (his ships kept in harbour,
+	## naming the region, and where it touched the round of a commander at the table (his ports it shut,
 	## his columns into the mud held to six, no second wave behind his attack into the snow). The sky was known
 	## a round ahead and the orders were given under it (the order card refuses what it forbids), so it never
 	## undoes an order: the line says what it cost him. His, after his fights; else among the round's moments.
@@ -192,7 +192,9 @@ static func weather_touched(s: Node, before: Types.World, kind: String, region: 
 	var nm: String = s.name_of(pid)
 	var lands: Array = []
 	if kind == Weather.STORM:
-		## his lands at an end of a crossing the storm closed: his ships stayed in harbour there
+		## his lands at an end of a crossing the storm closed: it shut his ports there. (v2.8.1: it said his ships
+		## "stayed in harbour" there, which read as a loss when he had ordered no ship anywhere; the play critic on
+		## b2a5766. An order across a storm is refused where it's given, so the sky only ever shut a way, never an order)
 		for k in Weather.lanes_of(map).keys():
 			var pair: PackedStringArray = str(k).split("|")
 			if pair.size() != 2 or not map.is_adjacent(pair[0], pair[1]):
@@ -206,8 +208,8 @@ static func weather_touched(s: Node, before: Types.World, kind: String, region: 
 		if lands.is_empty():
 			return ""
 		if lands.size() > 2:
-			return "%s ships stayed in harbour in %d lands." % [Style.owns(nm, true), lands.size()]
-		return "%s ships at %s stayed in harbour." % [Style.owns(nm, true), _lands_said(s, lands)]
+			return "It shut %d of %s ports." % [lands.size(), Style.owns(nm)]
+		return "It shut %s %s at %s." % [Style.owns(nm), "port" if lands.size() == 1 else "ports", _lands_said(s, lands)]
 	## mud and snow: his attacks into its lands this round
 	for e in s.events:
 		var to: String = str(e.get("to", ""))
@@ -438,7 +440,7 @@ func _lines(evs: Array) -> Array:
 				var att: String = str(e["attackerId"])
 				var def: String = str(e["defenderId"])
 				var ch: Dictionary = charge_said(s, e) ## v2.8: a battle the attacker settled with the bayonet, told just before how it ended
-				if not ch.is_empty():
+				if not ch.is_empty() and bool(e["attackerWon"]):
 					out.append(ch)
 				if bool(e["attackerWon"]):
 					_fought(won_at, e)
@@ -447,9 +449,18 @@ func _lines(evs: Array) -> Array:
 					if bool(e.get("fellBack", false)):
 						fell = " (%d fell back to %s)" % [int(e.get("attackerLeft", 0)), s.hex_name(str(e.get("refuge", "")))]
 					var mine: bool = s.is_human(att) or s.is_human(def)
-					out.append(_l("shield", "%s held %s against %s, %d against %d%s." % [s.name_of(def), s.hex_name(str(e["to"])), Style.who(s.name_of(att)),
-						int(e.get("defenderSize", 0)), int(e.get("attackerSize", 0)) + int(e.get("reservesAdded", 0)), fell],
-						Style.GOOD if s.is_human(def) else (bad if s.is_human(att) else Style.PARCH), HIS if mine else OTHERS))
+					## v2.8.1: a charge that broke is told in the same line as the land held (the play critic on b2a5766:
+					## "charged … 6 men left against 2, and the charge broke" beside "held … 5 against 6" read as two fights)
+					var broke: String = ""
+					if not ch.is_empty():
+						var c: Dictionary = e["charge"]
+						broke = ", and broke %s bayonet charge: %d men left against %d" % [Style.owns(s.name_of(att)), int(c.get("a", 0)), int(c.get("d", 0))]
+					var held := _l("shield", "%s held %s against %s, %d against %d%s%s." % [s.name_of(def), s.hex_name(str(e["to"])), Style.who(s.name_of(att)),
+						int(e.get("defenderSize", 0)), int(e.get("attackerSize", 0)) + int(e.get("reservesAdded", 0)), fell, broke],
+						Style.GOOD if s.is_human(def) else (bad if s.is_human(att) else Style.PARCH), HIS if mine else OTHERS)
+					if not ch.is_empty():
+						held["charge"] = false
+					out.append(held)
 			Types.EVENT_MELEE:
 				## v1.13: several at once against one land
 				if int(e.get("defenderLeft", 0)) <= 0 and not bool(e.get("pending", false)):
