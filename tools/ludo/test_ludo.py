@@ -14,6 +14,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ludo  # noqa: E402
+from test_voice import RisingEnding, Levels, Words, Batch  # noqa: E402,F401 (v2.8.2: the voice pre-screen's tests run here, so check.sh runs them)
 
 
 class Fake:

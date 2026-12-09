@@ -71,6 +71,16 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
   - *Sound:* a film is closed 2.5 s after its own length, not at a 20 s guard: on a slow machine the victory film's
     picture outlasted its sound, and the ending sat silent for 12 s (1639 to 1651 s of the recording).
   - Not ours: G7 (the battle's words fade in over 0.35 s, 1.5 s of wall time on the box). With Alex: G3 (the plan).
+- **Voice takes are pre-screened (tools only; no game or audio file changed).** `tools/ludo/prescreen.py` measures
+  each take for clipping, a loud start or end (a possible crop), pauses, clicks and an ending that doesn't fall. With
+  `--words` it also compares an ElevenLabs speech-to-text transcript with the written line, one call per new file,
+  cached by hash. Its flags go first on the take's chip in the Review Table (`--batch`, and `v28t_content.py` after
+  it writes its batch), and flagged takes are listed last. It never drops a take or gives a verdict.
+  `voice_measure.py` gains `end_tail_st`: its old ending measure missed all four rising endings in the 9 Dec audio
+  eval (-4.57 -> -4.48 st) because the voicing gate drops a quiet last syllable. The old measure is unchanged.
+  Tests are in `tools/ludo/test_voice.py` (run by `test_ludo.py`, so by `check.sh`). The shipped lines' audit is
+  `docs/v28/voice-audit-1209.md`: 110 of 229 flagged, 58 still loud at the end, 4 with differing words. Nobody has
+  listened to them yet.
 - **The tests read the Road from a file of their own** (`tests/runner.gd`, `tools/test_one.gd`: `Tour.PATH` to
   `user://test_tour.json`). The rank counts the Road's medals, so on a machine where someone had walked the Road (the
   playtester, the same day) six of `test_v27r`'s rank facts went red ("an empty record is an ensign's …"): the suite
