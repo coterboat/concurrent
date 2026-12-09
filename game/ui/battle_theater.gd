@@ -93,6 +93,7 @@ var _shout: Label
 var _dial: Control
 var _progress: Label
 var _auto_btn: Button
+var _ctl: BattleControls ## v2.8.2: to say where the rest of the round goes (tell_skip)
 var _calls: HBoxContainer
 var _odds: Label
 var _btn_reserves: Button
@@ -316,6 +317,7 @@ func _ready() -> void:
 	ctl.skip_pressed.connect(func(): _skip())
 	_auto_btn = ctl.auto_btn
 	_dial = ctl.dial
+	_ctl = ctl
 	## the chief of staff, at your elbow
 	_advisor = LeaderFace.new()
 	_advisor.bubble_side = "top" ## above his ring, clear of the dice table
@@ -402,6 +404,9 @@ func play(p_session: Node, beats: Array, human_involved: bool) -> void:
 	DiceStage.warm_pieces()
 	manual = human_involved and bool(Settings.get_value("roll_yourself", true))
 	_auto_btn.text = "Auto-roll ▶" if manual else "Roll myself ✋"
+	_ctl.said_auto(manual)
+	if human_involved and not manual:
+		_ctl.tell_skip()
 	_layout()
 	_advisor.visible = human_involved
 	if human_involved:
@@ -508,6 +513,9 @@ func extend(beats: Array) -> void:
 func _set_manual(m: bool) -> void:
 	manual = m
 	_auto_btn.text = "Auto-roll ▶" if manual else "Roll myself ✋"
+	_ctl.said_auto(manual)
+	if not manual and _human:
+		_ctl.tell_skip()
 	_auto_t = 0.2
 	if not manual and _state == "call":
 		_call_plate.visible = false
@@ -1584,7 +1592,8 @@ static func plain_rule(melee: bool, scramble: bool, volleys: bool, walls: bool) 
 		return "Every front throws at the defenders at once; each higher throw kills a man."
 	if not volleys:
 		return "One throw each: the higher total wins."
-	return "The higher throw wins the volley; the loser loses a man." + (" Behind these walls one more defender fires." if walls else "")
+	## v2.8.2 (a second first-time player never learned what "33 vs 35" on the rail were): the rule names them
+	return "The higher total wins the volley (a die × 5 + the men firing: the numbers on the rail); the loser loses a man." + (" Behind these walls one more defender fires." if walls else "")
 
 
 func _bar_odds(np: float, a: String, b: String, head: String, edge: String) -> void:

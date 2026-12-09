@@ -17,6 +17,19 @@
 ##   road    F15 a war that broke III's seal while II waits names II as next on the Road
 ##   dice    F11 Hurry rolls the dice for the order along the felt too
 ##   land    F14 while the land is laid out, the chart says so beside the 3D/2D chip; once it's up, it doesn't
+## v2.8.2, a second first-time player (round 2 of the same day; G-numbers are his report's):
+##   full    G6  a click past a land's cap says no on the land itself, in a word over its token
+##   regroup G2  a click on a land in the regroup that marches nothing says what the phase is, and that recruits come next
+##   score   §4  the report's Score heading says how a score is counted
+##   road    G4  the card of an attack on a land whose men could march back says the columns can meet on the road
+##   turns   G9  "If it turns" says what the turn is
+##   ceiling §4  the tip of an enemy land wearing its ≤N says what the number is
+##   cards   G5  with one card, Pick the best set is drawn out, a press on it says why, and "not yours" says what it costs
+##   region  §4  the pointer on a region's bonus and its dots says what they are
+##   dice    G8  the plain line under the odds says what the numbers on the rail are
+##   auto    G1  Auto-roll pressed in a battle of yours: a line says the next battle asks again and where Skip battles is,
+##               once a war, and the Auto-roll chip's tooltip says the same
+##   sound       a film is closed 2.5 s after its own length (the victory film sat silent to the 20 s guard on a slow box)
 ##   SHOT_DIR=/dir ./scripts/shot.sh v28p
 extends RefCounted
 
@@ -29,6 +42,9 @@ const CardsDialog := preload("res://game/ui/cards_dialog.gd")
 const TourScreen := preload("res://game/ui/tour_screen.gd")
 const Tour := preload("res://game/tour/tour.gd")
 const LandTip := preload("res://game/ui/land_tip.gd")
+const Recap := preload("res://game/ui/recap.gd")
+const BattleTheater := preload("res://game/ui/battle_theater.gd")
+const BattleControls := preload("res://game/ui/battle_controls.gd")
 
 const MAP := "res://maps/known24.json"
 
@@ -36,6 +52,8 @@ var p
 var main: Control
 var gs: Control
 var s: Node
+var _told_regroup := false
+var _told_score := false
 
 
 func run(probe) -> void:
@@ -53,8 +71,12 @@ func run(probe) -> void:
 	Settings.data["map_land"] = false
 	await _plan()
 	await _war(4243)
+	await _full()
 	await _orders()
 	await _cards()
+	await _cards_one()
+	await _region()
+	await _auto()
 	await _bubble()
 	await _banner()
 	await _mark()
@@ -146,6 +168,22 @@ func _orders() -> void:
 	var against: Label = _shown(gs.order_card, "Against")
 	p.ok(against != null and against.text.contains("dug in") and against.text.contains("in the field"),
 		"F5: the card says what the odds are against, field and dug in (\"%s\")" % (against.text if against != null else ""))
+	## G4: the columns can meet on the road; G9: what "turns" means
+	var road: Label = _shown(gs.order_card, "RoadLine")
+	p.ok(road != null and road.text.contains("meet on the road") and road.tooltip_text.contains("border clash"),
+		"G4: %s's men could march on %s, and the card says the columns would meet on the road first (\"%s\")" % [s.hex_name(to), s.hex_name(from), road.text if road != null else ""])
+	var tl: Array = gs.order_card.find_children("TurnsLabel", "Label", true, false) ## (under More, folded)
+	var turns: Label = tl[0] if not tl.is_empty() else null
+	p.ok(turns != null and turns.text.contains("If it turns") and turns.tooltip_text.contains("after every exchange"),
+		"G9: \"If it turns\" says what the turn is (\"%s\")" % (turns.tooltip_text.get_slice(":", 0) if turns != null else ""))
+	## §4: the ≤N by an enemy land, in its tip
+	await p.frames(2)
+	if gs.board.drawn_ceilings.has(to):
+		var ct: Array = LandTip.lines(s, gs.board, to)
+		p.ok(ct.any(func(l): return str(l).begins_with("≤") and str(l).contains("the most")),
+			"§4: %s wears its ≤N on the map, and its tip says what the number is" % s.hex_name(to))
+	else:
+		p.fail("§4: %s, an enemy land beside ours with an attack on it, wears no ≤N to explain" % s.hex_name(to))
 	## F8 (the token): a land's tip says what the shield beside its count is
 	var tip: Array = LandTip.lines(s, gs.board, to)
 	p.ok(tip.any(func(l): return str(l).begins_with("The shield is the garrison")),
@@ -206,15 +244,154 @@ func _round_over() -> void:
 		if s.phase == Session.Phase.CINEMA and bool(gs.cinema.get("_active")):
 			gs.cinema.skip()
 		elif s.phase == Session.Phase.RECAP and gs.recap.visible:
+			if not _told_score:
+				_told_score = true
+				await p.frames(4)
+				var head: Label = _shown(gs.recap, "ScoreHead")
+				p.ok(head != null and head.tooltip_text == Recap.SCORE_SAID and head.mouse_filter == Control.MOUSE_FILTER_STOP,
+					"§4: the report's Score heading says how a score is counted (\"%s\")" % (head.tooltip_text.get_slice(":", 1).strip_edges().get_slice(",", 0) if head != null else ""))
 			gs.recap.visible = false
 			s.next_round()
 		elif s.phase == Session.Phase.MANEUVER and s.is_human(s.planner):
+			if not _told_regroup:
+				_told_regroup = true
+				await _regroup()
 			s.lock()
 		await p.frames(1)
 	await p.frames(20)
 
 
-# ------------------------------------------------------------------ F6
+# ------------------------------------------------------------------ G2, G6
+
+func _regroup() -> void:
+	await p.frames(6)
+	var own: Array = MapLib.player_territory_ids(s.world, "red")
+	gs._on_click(str(own[0]), MOUSE_BUTTON_LEFT)
+	await p.frames(3)
+	var t: Label = _toast_label()
+	p.ok(t != null and t.text == gs.REGROUP_SAID, "G2: a click on %s in the regroup says what the phase is (\"%s\")" % [s.hex_name(str(own[0])), t.text.get_slice(":", 0) if t != null else ""])
+	await _snap("regroup_said")
+	gs.select("")
+
+
+func _full() -> void:
+	## recruits to place: a land whose cap is under them, clicked past it
+	await p.frames(4)
+	var pick := ""
+	for t in MapLib.player_territory_ids(s.world, "red"):
+		if pick == "" and s.place_cap(str(t)) - s.placed_on(str(t)) < s.placeable_left():
+			pick = str(t)
+	if pick == "":
+		p.fail("G6: no land of ours whose cap is under the recruits left (%d)" % s.placeable_left())
+		return
+	var room: int = s.place_cap(pick) - s.placed_on(pick)
+	for i in room:
+		gs._on_click(pick, MOUSE_BUTTON_LEFT)
+		await p.frames(1)
+	var before: int = s.placed_on(pick)
+	gs._on_click(pick, MOUSE_BUTTON_LEFT)
+	await p.frames(2)
+	var said: Label = null
+	for c in gs.get_children():
+		if c is Label and str(c.name).begins_with("Refusal") and (c as Label).visible:
+			said = c
+	var a: Vector2 = gs.board.global_position - gs.global_position + gs.board.anchor(pick)
+	p.ok(s.placed_on(pick) == before and said != null and said.text == "Full: %d at most" % s.place_cap(pick)
+		and absf(said.position.x + said.size.x * 0.5 - a.x) < 4.0 and said.position.y < a.y,
+		"G6: a click past %s's cap of %d says \"%s\" over its token" % [s.hex_name(pick), s.place_cap(pick), said.text if said != null else ""])
+	await _snap("full_said")
+	for i in room:
+		gs.place(pick, -1)
+	gs.select("")
+	gs.land_card.visible = false
+	gs.order_card.visible = false
+	await p.frames(30)
+
+
+# ------------------------------------------------------------------ G5
+
+func _cards_one() -> void:
+	var foe := ""
+	for t in s.map.territory_ids():
+		if foe == "" and s.world.get_territory(str(t)).owner != "red":
+			foe = str(t)
+	s.world.players["red"].cards = PackedStringArray([Types.CARD_SUN + "@" + foe])
+	s.changed.emit()
+	gs.open_cards()
+	await p.frames(10)
+	var d: Control = null
+	for c in gs.get_children():
+		if c is CardsDialog:
+			d = c
+	if d == null:
+		p.fail("G5: the cards don't open")
+		return
+	var best: Button = d._best
+	var sb: StyleBox = best.get_theme_stylebox("disabled")
+	p.ok(best.disabled and sb is StyleBoxFlat and (sb as StyleBoxFlat).bg_color.a < 0.2,
+		"G5: with one card Pick the best set is drawn out, not as a chip to press (its fill's alpha %.2f)" % ((sb as StyleBoxFlat).bg_color.a if sb is StyleBoxFlat else -1.0))
+	d._status.text = ""
+	await _click(best)
+	await p.frames(2)
+	p.ok(d._status.text.begins_with("No set yet") and d._status.text.contains("you hold 1"),
+		"G5: a press on it says why (\"%s\")" % d._status.text.get_slice(":", 0))
+	var ll: Label = _shown(d, "LandLine")
+	p.ok(ll != null and ll.text == "not your land: no free soldier" and (ll.get_parent().get_parent() as Control).tooltip_text.contains("isn't yours"),
+		"G5: the card for %s, not ours, says what that costs (\"%s\")" % [s.hex_name(foe), ll.text if ll != null else ""])
+	await _snap("cards_out_said")
+	d._close()
+	await p.frames(6)
+
+
+# ------------------------------------------------------------------ §4: a region's dots
+
+func _region() -> void:
+	await p.frames(4)
+	var b = gs.board
+	var reg := ""
+	for r in b.drawn_bonus.keys():
+		if reg == "":
+			reg = str(r)
+	if reg == "":
+		p.fail("§4: no region bonus drawn to hover")
+		return
+	var at: Vector2 = b.get_global_transform() * (b.drawn_bonus[reg] as Rect2).get_center()
+	await _move(at)
+	await p.frames(4)
+	var rname: String = str(s.map.region_names.get(reg, reg))
+	p.ok(gs._hover_tip.visible and gs._hover_label.text.begins_with(rname + ": +") and gs._hover_label.text.contains("Each dot is one of its lands"),
+		"§4: the pointer on %s's bonus and dots says what they are (\"%s\")" % [rname, gs._hover_label.text.get_slice("\n", 0)])
+	await _snap("region_tip")
+	await _move(Vector2(4, 4))
+	await p.frames(3)
+
+
+# ------------------------------------------------------------------ G1, G8
+
+func _auto() -> void:
+	p.ok(BattleTheater.plain_rule(false, false, true, false).contains("the numbers on the rail"),
+		"G8: the plain line under the odds says what the numbers on the rail are")
+	var th = gs.theater
+	var ctl = th._ctl
+	th._human = true
+	th._set_manual(true)
+	p.ok(th._auto_btn.tooltip_text == BattleControls.AUTO_SAID, "G1: the Auto-roll chip says it is this battle's, and where the rest goes")
+	ctl.auto_pressed.emit()
+	await p.frames(2)
+	var hint: Label = ctl.skip_hint
+	var first: bool = not th.manual and hint != null and hint.visible and hint.text == BattleControls.SKIP_HINT
+	if hint != null:
+		hint.visible = false
+	th._set_manual(true)
+	ctl.auto_pressed.emit()
+	await p.frames(2)
+	p.ok(first and hint != null and not hint.visible, "G1: Auto-roll pressed, a line says the next battle asks again and Skip battles settles the rest, once a war")
+	th._set_manual(true)
+	th._human = false
+	## the recording: the victory film's picture crawled on a slow machine and the ending sat silent until the 20 s guard
+	var cs = gs.cutscene
+	p.ok(absi(cs.guard_ms(7.296) - 9796) <= 1 and cs.guard_ms(0.0) == 20000,
+		"sound: a 7.3 s film is closed 2.5 s after its length (%d ms), not at 20 s; a stream with no length keeps 20 s" % cs.guard_ms(7.296))
 
 func _cards() -> void:
 	s.world.players["red"].cards = PackedStringArray(["sun"])
@@ -346,18 +523,23 @@ func _road() -> void:
 # ------------------------------------------------------------------ F11
 
 func _dice() -> void:
+	## each throw's fall is its own (the stage seeds it afresh), so the fact compares a throw under Hurry with its own
+	## simulated time, not with another throw (v2.8.2: comparing two throws went red on a long fall)
 	var dice = gs._draft_dice
 	var spec := {"value": 4, "n": 9, "tint": Color.RED, "to": Vector2(0, 0.2), "drop": true}
 	gs.draft_fast = false
 	gs.draft_hurried()
 	var slow: float = dice.throw([spec])
+	var slow_own: float = dice._end + (dice._glide if dice.arrange else 0.0)
 	gs.draft_fast = true
 	gs.draft_hurried()
 	var fast: float = dice.throw([spec])
+	var fast_own: float = dice._end + (dice._glide if dice.arrange else 0.0)
 	dice.clear()
 	gs.draft_fast = false
 	gs.draft_hurried()
-	p.ok(fast < slow * 0.5, "F11: under Hurry the dice for the order come to rest in %.1f s, not %.1f s" % [fast, slow])
+	p.ok(absf(slow - slow_own) < 0.01 and fast < fast_own * 0.5,
+		"F11: under Hurry the dice for the order come to rest in %.1f s of a %.1f s fall (unhurried, a throw takes its whole fall)" % [fast, fast_own])
 
 
 # ------------------------------------------------------------------ F9 (the title)

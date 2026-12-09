@@ -55,6 +55,22 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
     3D/2D chip while the land builds. *F15:* the Road's header names the posting next when it isn't the one opened.
   - Not reproduced: F7 (the first SEAL after OK swallowed; two real clicks a frame apart seal every time here).
     By design: F10 (the rank steps up as a ceremony), F16 (the battle report; Skip and Esc are on screen).
+- **A second first-time player, the same day** (round 2 on 4ed701d; `docs/playtests/1209-ledger.md`, "Round 2"; each
+  with its fact in probe `v28p`). Words and marks only; battle pacing unchanged:
+  - *G5:* with one card, Pick the best set is drawn flat like the turn-in, a press on either says why in the status
+    line ("No set yet: … you hold 1. A card comes with the first land you take in a round."), and a card for a land
+    not held says "not your land: no free soldier".
+  - *G6:* a click past a land's recruit cap shakes the land and raises "Full: 4 at most" over its token.
+  - *G2:* a click in the regroup that marches nothing says what the regroup is and that recruits come after MARCH.
+  - *G1:* Auto-roll carried its battle to the end (the recording: 051 was the next fight); the first battle of a war
+    that runs on its own says the next asks again and that Skip battles ▶▶ settles the rest, and Skip battles glows.
+  - *G4:* an attack's card says when the columns can meet on the road first, and that its odds are for the walls.
+  - *G8, G9, section 4:* the plain line under the odds says what the rail's numbers are; "If it turns" has its tooltip;
+    an enemy land's ≤N is explained in its tip; a region's bonus and dots say what they are under the pointer; the
+    report's Score heading says how a score is counted.
+  - *Sound:* a film is closed 2.5 s after its own length, not at a 20 s guard: on a slow machine the victory film's
+    picture outlasted its sound, and the ending sat silent for 12 s (1639 to 1651 s of the recording).
+  - Not ours: G7 (the battle's words fade in over 0.35 s, 1.5 s of wall time on the box). With Alex: G3 (the plan).
 - **The tests read the Road from a file of their own** (`tests/runner.gd`, `tools/test_one.gd`: `Tour.PATH` to
   `user://test_tour.json`). The rank counts the Road's medals, so on a machine where someone had walked the Road (the
   playtester, the same day) six of `test_v27r`'s rank facts went red ("an empty record is an ensign's …"): the suite

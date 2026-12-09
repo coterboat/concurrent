@@ -43,3 +43,67 @@ Proof lives in probe `v28p` (`tools/shots/v28p.gd`, 26 facts at 1440×900) and `
 
 Sound (no sound card); feel and animation smoothness on a real GPU; the land in 3D at speed. The box renders in
 software, so every timing the player called slow was measured on the clock, not by eye.
+
+## Round 2 (a second first-time player, the same day, on 4ed701d)
+
+The same rules as above. His report numbers G1 to G10; proof is in probe `v28p` (its round-2 facts, `tools/shots/v28p.gd`
+header) unless named.
+
+| G | Finding | Reproduced? How | State | Proof |
+|---|---|---|---|---|
+| G1 | A round of rolled battles is slow; Auto-roll seemed to stop mid-fight; Skip battles found late | Mapped through the recording's timeline: Auto-roll at 045 carried the Assault on Mill to its end (049 shows it over); 051 is the next fight, the Assault on Ridge, which asked again. So Auto-roll works, but for one battle: `battle_theater.play()` reads "Roll yourself" from Settings for every fight | **Made clearer; pacing unchanged.** The first time a battle of yours runs on its own (Auto-roll pressed, or Roll yourself off), a line over the strip says "The next asks again: Skip battles ▶▶ settles the rest of the round", and Skip battles glows; once a war. The Auto-roll chip's tooltip says the same. Making Auto-roll stick for the round is for Alex | `v28p` G1 (2 facts) |
+| G2 | In the regroup, clicks on a land were silent | Yes: the MANEUVER click path only selected | **Fixed (words).** A click that marches nothing says: "The regroup: drag from one of your lands to another of yours beside it … No recruits now: they come after you press MARCH." | `v28p` G2 |
+| G3 | The advisor's plan left Cape on 1 against a threat it named | (F2's class) | **With Alex** (the plan's choices); its words already name the risk | (F2) |
+| G4 | The column met on the road, and the card had priced only the walls | Yes: the card's odds are for the assault | **Made clearer (words).** When the target's men could march back, the card says "If Quill marches on Rift this round, the columns meet on the road first: the odds above are for the walls, after.", with a tooltip on the border clash | `v28p` G4 |
+| G5 | "Pick the best set" lit and pressable with 1 card, a press said nothing; "not yours" unexplained | Yes: F6 had flattened the turn-in only; Pick the best set was disabled but drawn as a live chip | **Fixed.** Both out buttons are drawn flat; a press on either says why in the status line ("No set yet: a set is three cards alike, or one of each kind, and you hold 1. A card comes with the first land you take in a round."); the card says "not your land: no free soldier", with a tooltip | `v28p` G5 (3 facts) |
+| G6 | Clicks past the recruit cap made no mark on the land | Yes: the refusal was only a toast at the foot | **Fixed.** The land shakes and a word rises over its token ("Full: 4 at most"); the toast with the rule stays | `v28p` G6 |
+| G7 | The battle screen opens washed out | Measured in the recording (2 fps around 2266 to 2284 s): the battle's words fade in over 0.35 s on the clock after the land rises; on this box that took about 1.5 s of wall time. The 3D field's own look is unchanged | **Not ours: the box's frame rate.** No change | (recording) |
+| G8 | Numbers under the dice ("33 ⚔ 35") | Yes: the rail totals had a tooltip with the formula, but nothing said what they were | **Made clearer.** The plain line under the odds: "The higher total wins the volley (a die × 5 + the men firing: the numbers on the rail)" | `v28p` G8 |
+| G9 | "If it turns", "Surge onward", "Less ▲" | Surge, Fortune and More/Less had tooltips; "If it turns" had none | **Made clearer.** "If it turns" says what the call is and when the officers make it; Less says it folds the lines away | `v28p` G9 |
+| G10 | Not recorded by the player | | Nothing to do | |
+
+### Section 4, round 2
+
+| Icon or word | State | Proof |
+|---|---|---|
+| Numbers under the dice | See G8 | |
+| "If it turns", "Surge onward", "Less" | See G9 | |
+| The "≤8" tags | **Fixed:** an enemy land wearing one says in its tip, for example, "≤8 on the map: the most Quill could have here once this round's recruits are placed (5 now, and a land takes at most 3 new)." | `v28p` §4 (ceiling) |
+| The dot rows beside region bonuses | **Fixed:** the pointer on a bonus and its dots says what the bonus pays and that each dot is a land in its holder's colour, a hollow ring held by no one | `v28p` §4 (region) |
+| How Score is counted | **Fixed:** the report's Score heading (and the ending chart's Score chip) says "a point for every land you hold, and a region's bonus on top for every region you hold whole … Armies don't count" | `v28p` §4 (score) |
+| The shield badge | Unchanged: the shield sits on the token, so the pointer on it is on the land, whose tip already says what it is (F8) | `v28p` F8 |
+| Cards: "not yours", when a card comes | See G5 | |
+
+### Round 1's findings, re-walked
+
+| F | Round 2 |
+|---|---|
+| F1 | **Held.** The plan stayed on the sheet; ORDERS, then SEAL, in both wars |
+| F2 | **Held as words**; the plan itself is G3, with Alex |
+| F3 | **Held and praised** ("explains the rule in one sentence with the numbers for this land"); G6 adds the mark on the land |
+| F4 | Not re-walked (no drag to a land that doesn't border) |
+| F5 | **Held**; G4 is the same class at the road, now fixed in words |
+| F6 | **Half fixed**, the other half is G5 (now fixed) |
+| F7 | Not re-walked as such; every seal went through |
+| F8 | **Held**: the log read "Attack ordered: Rift → Sound with 4" after the change |
+| F9 | **Held and praised** (the red cross tooltip); the title's order not complained of |
+| F10 | Not re-walked |
+| F11 | Not re-walked (no long claim) |
+| F12 | Not complained of |
+| F13 | **Held**: no complaint (pause opened twice) |
+| F14 | Not re-walked (The Ring was opened only to its first reinforcement) |
+| F15 | **Held**: no complaint from the Road |
+| F16 | Its class is G1 |
+
+### Sound, from the recording
+
+- **The silence after the victory sting (about 1639 to 1651 s):** not by design. The victory film (7.3 s, with its own
+  track at -21.7 LUFS) played on this box's software decoder slower than its sound: the track ran out, the picture went
+  on, and the film was closed only by its 20 s guard; the ending's music came in at 1651 s. **Fixed:** a film is now
+  closed 2.5 s after its own length (`cutscene.gd` `guard_ms`), so on a slow machine the silence is at most about 2.5 s.
+  `v28p` (sound).
+- **True peak -0.5 dBFS:** every 10-minute stretch of the hour peaks at exactly -0.5 dBFS, which is the master bus's hard
+  limiter ceiling (`audio.gd`, `ceiling_db = -0.5`), so the limiter catches transients and nothing clips. The hot moments
+  are clicks (a third of the player's clicks peak above -1.5 dBFS) and musket shots and volleys (the files peak at
+  -1 dBFS), against a mix of -21.7 LUFS. No bus is hot; whether the click and the muskets sit too far forward is an ear
+  question for Alex.

@@ -5,6 +5,8 @@
 ## silence told, and the round's best quip quoted at the foot.
 extends Control
 
+const SCORE_SAID := "Score: a point for every land you hold, and a region's bonus on top for every region you hold whole (+3 for a whole +3 region). Armies don't count: it is how much of the map is yours."
+
 const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
 const Moments := preload("res://game/ui/moments.gd")
@@ -605,7 +607,14 @@ func _standings() -> Control:
 	g.add_theme_constant_override("h_separation", 22)
 	g.add_theme_constant_override("v_separation", 4)
 	for h in ["Commander", "Score", "Change", "Lands", "Armies", "Next income"]:
-		g.add_child(Style.label(h, 16, Style.GOLD, "bold"))
+		var hl: Label = Style.label(h, 16, Style.GOLD, "bold")
+		if h == "Score":
+			## v2.8.2 (a first-time player, 9 Dec, round 2: "how is Score counted?")
+			hl.name = "ScoreHead"
+			hl.text = "Score ⓘ"
+			hl.tooltip_text = SCORE_SAID
+			hl.mouse_filter = Control.MOUSE_FILTER_STOP
+		g.add_child(hl)
 	var prev: Dictionary = s.history[s.history.size() - 2]["score"] if s.history.size() >= 2 else {}
 	for r in s.standings():
 		var col: Color = Style.seat_color(r["id"]).lightened(0.35) if r["alive"] else Style.MUTED

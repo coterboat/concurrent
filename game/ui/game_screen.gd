@@ -858,8 +858,10 @@ func _on_click(id: String, button: int) -> void:
 		elif own:
 			select(id if selected != id else "")
 			Audio.sfx("click", -8.0)
+			_regroup_said()
 		else:
 			select(id)
+			_regroup_said()
 		return
 	if ph != Session.Phase.OPENING and ph != Session.Phase.PLANNING:
 		return
@@ -1094,7 +1096,10 @@ func _on_mark_hover(fate: String, at: Vector2) -> void:
 	if fate == "" or session.world == null or tip_covered() or land_card.visible or order_card.visible:
 		_on_hover(board.hovered)
 		return
-	LandTip.show(_hover_tip, _hover_label, LastRound.mark_words(fate), at,
+	var words: String = LastRound.mark_words(fate)
+	if fate.begins_with(board.REGION_MARK):
+		words = LandTip.region_words(session, board.world, fate.trim_prefix(board.REGION_MARK))
+	LandTip.show(_hover_tip, _hover_label, words, at,
 		Rect2(4, TOP, size.x - 8, size.y - BAR - TOP - 4), board.fate_mark_size() + 12.0)
 
 
@@ -1202,6 +1207,7 @@ func place(id: String, delta: int) -> void:
 	if err != "":
 		_toast(err)
 		Audio.sfx("error")
+		refuse_at(id, err)
 	else:
 		Audio.sfx("place" if delta > 0 else "unplace")
 		bar.bump_coin()
@@ -1217,6 +1223,43 @@ func place(id: String, delta: int) -> void:
 	if selected != id:
 		selected = id
 		_refresh()
+
+
+const REGROUP_SAID := "The regroup: drag from one of your lands to another of yours beside it (or click one, then the other) to march. No recruits now: they come after you press MARCH."
+
+
+func _regroup_said() -> void:
+	## v2.8.2 (a second first-time player clicked Crest six times at the regroup, to place recruits as the round
+	## before, and nothing answered): a click that marches nothing says what this phase is, and that recruits come next
+	_toast(REGROUP_SAID)
+
+
+func refuse_at(id: String, err: String) -> void:
+	## v2.8.2 (a second first-time player clicked Crest six times past its cap and saw nothing happen there:
+	## the reason was only at the foot of the map): the land itself says no, in a word over its token, and shakes
+	if board.art == null or id == "":
+		return
+	board.pulse_token(id, 0.35)
+	var word: String = "Full" if err.contains("at most") else ("Cut off" if err.contains("cut off") else "No")
+	if err.contains("at most"):
+		var m := RegEx.create_from_string("at most (\\d+)")
+		var r: RegExMatch = m.search(err)
+		if r != null:
+			word = "Full: %s at most" % r.get_string(1)
+	var l := Style.label(word, 18, Style.CRIMSON.lightened(0.45), "bold")
+	l.name = "Refusal"
+	l.add_theme_constant_override("outline_size", 7)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(l)
+	l.reset_size()
+	var a: Vector2 = board.global_position - global_position + board.anchor(id)
+	l.position = a - Vector2(l.size.x * 0.5, board.token_radius() + l.size.y + 6.0)
+	var tw := l.create_tween()
+	tw.tween_interval(0.9)
+	tw.tween_property(l, "position:y", l.position.y - 22.0, 0.6)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(l.queue_free)
 
 
 func order_attack(from_id: String, to_id: String) -> void:

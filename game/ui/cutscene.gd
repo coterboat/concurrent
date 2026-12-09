@@ -123,8 +123,15 @@ func _unhandled_input(e: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if _open:
 		_fit()
-		if Time.get_ticks_msec() - _started > 20000:
+		if Time.get_ticks_msec() - _started > guard_ms(_vp.get_stream_length()):
 			_close() ## a stuck stream never holds the game
+
+
+static func guard_ms(length: float) -> int:
+	## v2.8.2 (the second first-time player's recording, 9 Dec: on a slow machine the 7.3 s victory film's picture
+	## crawled, its sound ran out, and the ending sat in silence on a frozen frame until the 20 s guard). A film
+	## is closed 2.5 s after its own length; a stream that can't say its length keeps the old 20 s.
+	return int((length + 2.5) * 1000.0) if length > 0.0 else 20000
 
 
 func skip() -> void:

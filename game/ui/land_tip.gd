@@ -40,6 +40,12 @@ static func lines(s: Node, board: Control, id: String) -> Array:
 			moving.append("%d marching out" % outbound)
 		if not moving.is_empty():
 			out.append(" · ".join(moving))
+	## v2.8.2 (a first-time player, 9 Dec, round 2: "what is ≤8?"): an enemy land's ceiling on the map, in words
+	if board.show_ceiling and ts.owner != board.viewer and ts.owner != Types.UNOCCUPIED and ts.owner != Income.NEUTRAL_ID:
+		var held: int = ts.armies + ts.garrison
+		var most: int = held + Income.cap_of(w, s.map, id) * int(board.ceiling_mult)
+		if most > held:
+			out.append(ceiling_words(s.name_of(ts.owner), held, most))
 	if board.threats.has(id):
 		var th: Dictionary = board.threats[id]
 		if int(th["max"]) > 0:
@@ -149,3 +155,21 @@ static func stale(board: Control, hovered: Control, just_covered: bool) -> bool:
 	## report took the mouse)
 	var on_board: bool = hovered != null and (hovered == board or board.is_ancestor_of(hovered))
 	return just_covered or not on_board
+
+
+static func ceiling_words(who: String, held: int, most: int) -> String:
+	## the "≤N" by an enemy land: what it stands for (v2.8.2)
+	return "≤%d on the map: the most %s could have here once this round's recruits are placed (%d now, and a land takes at most %d new)." % [most, who, held, most - held]
+
+
+static func region_words(s: Node, w: Types.World, region: String) -> String:
+	## a region's bonus and its row of dots, hovered (v2.8.2: a first-time player asked what the dots were)
+	var rname: String = str(s.map.region_names.get(region, region))
+	var bonus: int = int(s.map.region_bonus.get(region, 0))
+	var sh: Dictionary = BoardFacts.shares(w, s.map).get(region, {})
+	var n: int = (sh["members"] as PackedStringArray).size() if not sh.is_empty() else 0
+	var out: String = "%s: +%d. Hold all %d of its lands when the recruits are counted and you get %d more recruits that round, every round you keep it." % [rname, bonus, n, bonus]
+	out += "\nEach dot is one of its lands, in its holder's colour, the biggest holder first; a hollow ring is a land no commander holds."
+	if not sh.is_empty() and str(sh["leader"]) != "":
+		out += "\n%s %d of %d." % [Style.says(s.name_of(str(sh["leader"])), "holds"), int(sh["led"]), n]
+	return out

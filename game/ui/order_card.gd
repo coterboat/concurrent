@@ -305,6 +305,17 @@ func rebuild() -> void:
 		against.tooltip_text = "The shield beside a land's number is its garrison: men dug in, who never march but defend with the rest (they fall last). A capital or a fortress fires a longer line. How to Play: Digging in, Capitals."
 		against.mouse_filter = Control.MOUSE_FILTER_PASS
 		_box.add_child(against)
+	## v2.8.2 (a second first-time player: "5%" priced the assault on Sound, and his column was beaten on the road
+	## by Quill's 7 coming the other way, a fight the card never named): when the land's owner has men who could march,
+	## the card says the road may come first
+	if tts != null and tts.owner != s.planner and tts.owner != Types.UNOCCUPIED and tts.armies >= 1:
+		var road := Style.label("If %s marches on %s this round, the columns meet on the road first: the odds above are for the walls, after." % [s.name_of(tts.owner), s.hex_name(from_id)], 15, Style.PARCH, "italic")
+		road.name = "RoadLine"
+		road.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		road.custom_minimum_size = Vector2(300, 0)
+		road.tooltip_text = "Two columns marching on each other across one border meet between the lands (a border clash) before either reaches the other's walls. Only what is left of the winner goes on (How to Play: Battles)."
+		road.mouse_filter = Control.MOUSE_FILTER_PASS
+		_box.add_child(road)
 	if total != p.strength:
 		var fronts: String = ("%d in all, from %d lands: each a front" % [total, int(o["fronts"])]) if int(o["fronts"]) > 1 and s.map.rules >= 21 else "%d in all with your other attacks" % total
 		_box.add_child(Style.label(fronts, 15, Style.PARCH, "italic"))
@@ -329,7 +340,7 @@ func rebuild() -> void:
 		more_open = not more_open
 		rebuild(), Style.PARCH, 15))
 	more.name = "More"
-	more.tooltip_text = "If they reinforce, the reserves at home, Fortune, what your officers do if it turns, and a surge onward"
+	more.tooltip_text = ("Fold the extra lines away again" if more_open else "If they reinforce, the reserves at home, Fortune, what your officers do if it turns, and a surge onward")
 	mid.add_child(more)
 	var rm := _tall(Style.chip("Cancel attack", func():
 		gs.edit_order("", "")
@@ -369,7 +380,12 @@ func rebuild() -> void:
 			_box.add_child(Style.label("With the %s thrown in: %s, %d%%" % ["1 reserve" if reserves == 1 else "%d reserves" % reserves, OddsSaid.of(o3), OddsSaid.pct(float(o3["p"]))], 15, Style.GOLD.darkened(0.1), "italic"))
 		var st_row := HBoxContainer.new()
 		st_row.add_theme_constant_override("separation", 6)
-		st_row.add_child(Style.label("If it turns:", 15, Style.PARCH))
+		## v2.8.2 (a second first-time player never learned what "turns" meant): the words say it on hover
+		var turns := Style.label("If it turns:", 15, Style.PARCH)
+		turns.name = "TurnsLabel"
+		turns.mouse_filter = Control.MOUSE_FILTER_PASS
+		turns.tooltip_text = "How your officers answer when the fight turns: after every exchange of three volleys there is a call (press on, throw in the reserves, charge or fall back), and when you aren't watching the battle they make it by this order. Watching it, you make each call yourself."
+		st_row.add_child(turns)
 		var pick := OptionButton.new()
 		pick.add_theme_font_size_override("font_size", 15)
 		pick.custom_minimum_size = Vector2(0, Style.CHIP_H)

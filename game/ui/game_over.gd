@@ -12,6 +12,7 @@ const Medal := preload("res://game/ui/medal.gd")
 const RankBadge := preload("res://game/ui/rank_badge.gd")
 const ServiceRecord := preload("res://game/ui/service_record.gd")
 const Lines := preload("res://game/core/lines.gd")
+const Recap := preload("res://game/ui/recap.gd")
 
 const TOUR := "res://game/tour/tour.gd"
 const TOUR_SCREEN := "res://game/ui/tour_screen.gd"
@@ -480,6 +481,8 @@ func _chart_panel() -> Control:
 			chart.queue_redraw()
 			Audio.sfx("click", -6.0), Style.CREAM, 14)
 		chip.custom_minimum_size = Vector2(0, 34)
+		if mkey == "score":
+			chip.tooltip_text = Recap.SCORE_SAID ## v2.8.2
 		chip.modulate = Color.WHITE if mkey == "terr" else Color(1, 1, 1, 0.55)
 		chips.append(chip)
 		ch_head.add_child(chip)

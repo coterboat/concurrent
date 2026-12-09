@@ -90,6 +90,14 @@ shown: fine" is as useful as a bug.
   **Poke:** play a first war with the Advisor's plan in round 2; drag to a land that isn't a neighbour; pause while a
   rival is talking; quit mid-war and look at the title; start a war on The Ring with the land on.
 
+- **A second first-time player (9 Dec, round 2):** Pick the best set with one card looks out and says why when
+  pressed; a card names what "not your land" costs; a click past a land's cap says "Full: N at most" on the land; a
+  click in the regroup says what the regroup is; the first battle that rolls on its own points at Skip battles; an
+  attack's card warns when the columns can meet on the road; tooltips for "If it turns", the ≤N tags, a region's dots
+  and Score; a film never outlasts its sound by more than 2.5 s. **Poke:** one card in hand, press Pick the best set;
+  click a land six times at the regroup; press Auto-roll in the first battle; hover a region's +3 and its dots; win a
+  war on a slow machine and listen to the ending.
+
 ## v2.8: weather, the Charge and the Globe
 
 **Rules 25** for new games. Its two new rules are a table's choice, off in Standard, and with both off a war is exactly

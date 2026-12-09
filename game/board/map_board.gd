@@ -20,6 +20,7 @@ signal empty_clicked
 signal arrow_clicked(from_id: String, to_id: String)
 signal clash_met ## v2.0.2: a clash's two columns have just met on the border
 signal mark_hovered(fate: String, at: Vector2) ## v2.8.1: the pointer came onto a fate mark ("" when it left one)
+const REGION_MARK := "region:" ## v2.8.2: mark_at's answer on a region's bonus and pips is this and the region
 
 var art: RefCounted
 var map: Types.MapDef
@@ -1779,6 +1780,11 @@ func mark_at(pos: Vector2) -> Array:
 	for f in drawn_fates:
 		if (f[1] as Vector2).distance_to(pos) <= r:
 			return [str(f[0]), f[1]]
+	## v2.8.2 (a first-time player, 9 Dec, round 2: "the dots beside +3 mean what?"): a region's bonus and its pips
+	for reg in drawn_bonus.keys():
+		var box: Rect2 = (drawn_bonus[reg] as Rect2).grow(4.0)
+		if box.has_point(pos):
+			return [REGION_MARK + str(reg), Vector2(box.get_center().x, box.end.y)]
 	return []
 
 
