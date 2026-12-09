@@ -61,6 +61,9 @@ var _failed := 0
 
 func _initialize() -> void:
 	load("res://game/core/session.gd").SAVE_PATH = "user://test_savegame.json"
+	## v2.8.1: and the Road read from a file of the tests' own. The rank counts the Road's medals, so on a machine
+	## where someone has walked the Road (a playtester, 9 Dec) the player's own user://tour.json put six of v27r's facts red
+	load("res://game/tour/tour.gd").PATH = "user://test_tour.json"
 	print("CONCURRENT v1 — kernel, AI, client session")
 	_section("map")
 	var map: EngineTypesScript.MapDef = _test_map()
