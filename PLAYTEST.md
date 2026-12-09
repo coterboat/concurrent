@@ -98,6 +98,14 @@ shown: fine" is as useful as a bug.
   click a land six times at the regroup; press Auto-roll in the first battle; hover a region's +3 and its dots; win a
   war on a slow machine and listen to the ending.
 
+- **A Road player (9 Dec, round 6, v2.8.6):** in a posting war the round's plate names the posting and its task;
+  point at it for the three medals and where each stands now, click it for the Rules, which open on them; a lost
+  war's promotion says why; an open posting says two stand open in any order; the record shows the Road (n of 10,
+  each posting's best medal) and names posting wars; no advisor prompt after the war is decided; the plan's buttons
+  stay put; Fight it again no longer wears the seal; the gold +N square is named. **Poke:** play Posting II and
+  watch the plate's walk-in counts after each round; lose a posting and read the rank line; open the record after
+  two postings; take the advisor's plan every round and click where its button was.
+
 - **A second-evening player (9 Dec, round 5, v2.8.5):** with your claim standing, the advisor names the claim's lands
   an enemy can out-number however you place, and the cap, and Auto-place fills them first; the last round says the
   claim decides first, then the points; a refusal's note goes when the orders open or a card opens over it; Cancel

@@ -14,12 +14,14 @@ const Style := preload("res://game/core/style.gd")
 const Career := preload("res://game/core/career.gd")
 const Medal := preload("res://game/ui/medal.gd")
 const RankBadge := preload("res://game/ui/rank_badge.gd")
+const Tour := preload("res://game/tour/tour.gd")
 
 const WARS_SHOWN := 12
 const HOW := {"points": "on points", "conquest": "the last standing", "domination": "holding the world", "capitals": "by the capitals", "orders": "by sealed orders"}
 
 var main: Control
 var record: Dictionary = {} ## Career.read(), on _ready (a probe may hand one in)
+var road_prog: Variant = null ## v2.8.6: the Road's progress (Tour.progress()), on _ready (a probe may hand one in)
 var picked := "" ## the decoration shown in the plate under the case
 var _cells := {} ## id -> its button in the case
 var _plate_name: Label
@@ -74,6 +76,7 @@ func _ready() -> void:
 	right.add_theme_constant_override("separation", 12)
 	row.add_child(right)
 	right.add_child(_rivals())
+	right.add_child(_road())
 	right.add_child(_wars())
 	_pages["record"] = row
 	_pages["ranks"] = _ranks_page()
@@ -640,6 +643,47 @@ func _score_color(vs: Dictionary) -> Color:
 	return Style.CREAM
 
 
+# ================================================================ the Marshal's Road (v2.8.6)
+
+## v2.8.6 (round 6, L4: a player eight postings into the Road found nothing of it on its own record): the Road
+## as the record keeps it, in a line a posting: every posting fought, by its number and name, with its best medal,
+## and how many of the ten are won (a medal held, as Tour.medals counts them)
+static func road_lines(prog: Dictionary) -> Array:
+	var out: Array = []
+	for p in Tour.POSTINGS:
+		var e: Dictionary = prog.get(str(p["id"]), {}) if typeof(prog.get(str(p["id"]))) == TYPE_DICTIONARY else {}
+		var medal: String = str(e.get("medal", ""))
+		if medal == "" and int(e.get("tries", 0)) == 0:
+			continue
+		out.append("%s  %s: %s" % [Tour.number_of(str(p["id"])), str(p["name"]),
+			str(Tour.MEDAL_NAMES.get(medal, medal)).to_lower() if medal != "" else "not won yet (%s)" % Style.plural(int(e.get("tries", 0)), "try", "tries")])
+	return out
+
+
+static func road_head(prog: Dictionary) -> String:
+	return "The Marshal's Road: %d of %d won" % [int(Tour.medals(prog)["won"]), Tour.POSTINGS.size()]
+
+
+func _road() -> Control:
+	var prog: Dictionary = road_prog if typeof(road_prog) == TYPE_DICTIONARY else Tour.progress()
+	var panel := PanelContainer.new()
+	panel.name = "Road"
+	panel.add_theme_stylebox_override("panel", Style.panel_box(14))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	panel.add_child(v)
+	var head := Style.label(road_head(prog), 22, Style.GOLD, "display")
+	head.name = "RoadHead"
+	v.add_child(head)
+	var lines: Array = road_lines(prog)
+	var body := Style.label("   ·   ".join(PackedStringArray(lines)) if not lines.is_empty() else "No posting fought yet. The Road is on the title, above New War.", 15, Style.CREAM if not lines.is_empty() else Style.MUTED, "body")
+	body.name = "RoadLines"
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(200, 0)
+	v.add_child(body)
+	return panel
+
+
 # ================================================================ the wars fought
 
 func _wars() -> Control:
@@ -704,6 +748,10 @@ func _wars() -> Control:
 
 func _war_words(e: Dictionary) -> String:
 	var map_name: String = str(e.get("map_name", e.get("map", "")))
+	## v2.8.6 (round 6, L4): a war fought as a posting is named as that posting, on its ground
+	var post: Dictionary = Tour.posting(str(e.get("posting", ""))) if str(e.get("posting", "")) != "" else {}
+	if not post.is_empty():
+		map_name = "Posting %s, %s (%s)" % [Tour.number_of(str(post["id"])), str(post["name"]), map_name]
 	var rounds: int = int(e.get("rounds", 0))
 	if bool(e.get("table", false)):
 		return "%s, at one table with %s: %s won in %d rounds" % [map_name, ", ".join(PackedStringArray(e.get("names", []))), str(e.get("winner", "nobody")), rounds]

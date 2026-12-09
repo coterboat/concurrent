@@ -8,6 +8,8 @@ const LeaderFace := preload("res://game/ui/leader_face.gd")
 var session: Node
 var _sheet
 var _box: VBoxContainer
+const PLAN_H := 420.0 ## the plan's room at most (L6): the longest plans seen run ~360 at 1440×900; past it, it scrolls
+const BOTTOM := 180.0 ## the dialog's foot above the screen's (L6): the buttons stand at one height
 
 
 func _ready() -> void:
@@ -21,13 +23,20 @@ func _ready() -> void:
 		if e is InputEventMouseButton and e.pressed:
 			queue_free())
 	add_child(dim)
-	var c := CenterContainer.new()
-	c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(c)
+	## v2.8.6 (round 6, L6): the dialog stands on one line, its foot BOTTOM above the screen's foot, and grows upward
+	## with the plan, so its buttons are where they were whatever the plan's length
 	var p := PanelContainer.new()
+	p.name = "Plan"
 	p.add_theme_stylebox_override("panel", Style.flat(Color(0.93, 0.87, 0.74, 0.98), Color(0.36, 0.26, 0.14), 3, 10, 22))
-	c.add_child(p)
+	p.anchor_left = 0.5
+	p.anchor_right = 0.5
+	p.anchor_top = 1.0
+	p.anchor_bottom = 1.0
+	p.offset_top = -BOTTOM
+	p.offset_bottom = -BOTTOM
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(p)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 18)
 	p.add_child(h)
@@ -43,6 +52,19 @@ func _ready() -> void:
 	h.add_child(_box)
 	_sheet = Counsel.draft(session)
 	_box.add_child(Style.label("Here is what I would do, Commander.", 26, Color(0.25, 0.12, 0.06), "display"))
+	## v2.8.6 (round 6, L6): "Use this plan" stood anywhere from y 530 to 643 as the plan ran longer or shorter, and a
+	## hand going back to where it was missed it. The dialog's foot stands still (above), and the plan's lines take
+	## the room they need up to PLAN_H, scrolling past it
+	var room := ScrollContainer.new()
+	room.name = "PlanRoom"
+	room.custom_minimum_size = Vector2(520, 0)
+	room.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_box.add_child(room)
+	var lines_box := VBoxContainer.new()
+	lines_box.add_theme_constant_override("separation", 8)
+	lines_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room.add_child(lines_box)
+	lines_box.minimum_size_changed.connect(func(): room.custom_minimum_size.y = minf(lines_box.get_combined_minimum_size().y, PLAN_H))
 	for line in Counsel.explain(session, _sheet):
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 10)
@@ -56,7 +78,7 @@ func _ready() -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(l)
-		_box.add_child(r)
+		lines_box.add_child(r)
 	_box.add_child(Style.label("It replaces what you have drafted this round. You can still change anything before sealing.", 15, Color(0.35, 0.25, 0.15), "italic"))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)

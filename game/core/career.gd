@@ -111,18 +111,19 @@ const MEDALS := [
 		"ribbon": ["1f3558", "d9b45a", "2a6a70", "d9b45a", "1f3558"], "metal": "gold", "shape": "cross", "device": "flag", "once": true},
 	{"id": "six_standards", "name": "The Six Standards", "for": "For every commander beaten at least once.", "hint": "Beat all six commanders.",
 		"ribbon": ["9c2b22", "1f3558", "d9b45a", "1f3558", "9c2b22"], "metal": "gold", "shape": "star", "device": "VI", "once": true},
-	## the trophies: something of his, taken off each commander the first time he is beaten
-	{"id": "trophy_oren", "name": "The Captain's Spurs", "for": "Taken from Captain Oren, beaten in the field.", "hint": "Win a war with Captain Oren at the table.",
+	## the trophies: something of his, taken off each commander the first time he is beaten (v2.8.5, round 6: "The
+	## Governor's Ledger" read as a posting's; each trophy's line now says first what it is for)
+	{"id": "trophy_oren", "name": "The Captain's Spurs", "for": "For a war won with Captain Oren at the table: taken from him, beaten in the field.", "hint": "Win a war with Captain Oren at the table.",
 		"ribbon": ["2f6b3c", "e6dcc4"], "metal": "silver", "shape": "disc", "device": "spur", "trophy": "oren"},
-	{"id": "trophy_hask", "name": "The Commodore's Pennant", "for": "Struck from Commodore Hask's mast, the day he lost.", "hint": "Win a war with Commodore Hask at the table.",
+	{"id": "trophy_hask", "name": "The Commodore's Pennant", "for": "For a war won with Commodore Hask at the table: struck from his mast, the day he lost.", "hint": "Win a war with Commodore Hask at the table.",
 		"ribbon": ["1f3558", "9c2b22"], "metal": "bronze", "shape": "disc", "device": "pennant", "trophy": "hask"},
-	{"id": "trophy_quill", "name": "The Governor's Ledger", "for": "Governor Quill's own book, closed for him.", "hint": "Win a war with Governor Quill at the table.",
+	{"id": "trophy_quill", "name": "The Governor's Ledger", "for": "For a war won with Governor Quill at the table: his own book, closed for him.", "hint": "Win a war with Governor Quill at the table.",
 		"ribbon": ["5a3b22", "d9b45a"], "metal": "bronze", "shape": "disc", "device": "book", "trophy": "quill"},
-	{"id": "trophy_varek", "name": "The Marshal's Baton", "for": "Grand Marshal Varek's baton, handed over without a word.", "hint": "Win a war with Grand Marshal Varek at the table.",
+	{"id": "trophy_varek", "name": "The Marshal's Baton", "for": "For a war won with Grand Marshal Varek at the table: his baton, handed over without a word.", "hint": "Win a war with Grand Marshal Varek at the table.",
 		"ribbon": ["9c2b22", "d9b45a"], "metal": "gold", "shape": "disc", "device": "baton", "trophy": "varek"},
-	{"id": "trophy_ysolde", "name": "The Viceroy's Seal", "for": "Viceroy Ysolde's seal, off her own hand.", "hint": "Win a war with Viceroy Ysolde at the table.",
+	{"id": "trophy_ysolde", "name": "The Viceroy's Seal", "for": "For a war won with Viceroy Ysolde at the table: her seal, off her own hand.", "hint": "Win a war with Viceroy Ysolde at the table.",
 		"ribbon": ["5b3a7e", "16161a"], "metal": "gold", "shape": "disc", "device": "signet", "trophy": "ysolde"},
-	{"id": "trophy_imre", "name": "The Admiral's Glass", "for": "Admiral Imre's spyglass. She saw it coming, and it came.", "hint": "Win a war with Admiral Imre at the table.",
+	{"id": "trophy_imre", "name": "The Admiral's Glass", "for": "For a war won with Admiral Imre at the table: her spyglass. She saw it coming, and it came.", "hint": "Win a war with Admiral Imre at the table.",
 		"ribbon": ["2a6a70", "d9b45a"], "metal": "gold", "shape": "disc", "device": "glass", "trophy": "imre"},
 ]
 

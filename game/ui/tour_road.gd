@@ -82,7 +82,7 @@ func refresh() -> void:
 		var p: Dictionary = st.p
 		st.tooltip_text = "%s %s: %s
 %s" % [st.num, str(p["name"]), str(p["task"]),
-			("Under seal." if not st.open else ("%s won here." % str(Tour.MEDAL_NAMES[st.medal]) if st.medal != "" else "Not won yet."))]
+			("Under seal." if not st.open else ("%s won here." % str(Tour.MEDAL_NAMES[st.medal]) if st.medal != "" else "Open, not won yet. " + Tour.open_rule_words(leg == 2)))]
 		st.wake()
 	queue_redraw()
 

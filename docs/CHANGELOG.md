@@ -81,6 +81,44 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
   Tests are in `tools/ludo/test_voice.py` (run by `test_ludo.py`, so by `check.sh`). The shipped lines' audit is
   `docs/v28/voice-audit-1209.md`: 110 of 229 flagged, 58 still loud at the end, 4 with differing words. Nobody has
   listened to them yet.
+- **A Road player's evening (v2.8.6)** (round 6 on 753f95a: round 5's profile, Postings I to III on the Marshal's
+  Road, First Command lost, The Open Door won with gold, The Company's Ledger lost on purpose;
+  `docs/playtests/1209-ledger.md`, "Round 6"; probe `v28l` and `tests/test_v28l.gd`). Words and the screen; no rule
+  changed, new games are still rules 25, every kept war replays as it was:
+  - *L1, the posting gone from the war:* the round's plate (top left) now names it, "POSTING II · THE OPEN DOOR",
+    over the map and the task under the phase ("Punish the walk-in. · point here for the medals, click for the
+    Rules"). A look at it shows the three medals, each condition with where it stands this round ("walked into empty
+    lands: 1 of 3", "walked in on: 1 of 1 allowed", "The Heartlands held whole: no", "capitals taken: 0 of 1"); a
+    condition only the end can settle says so. Every yes or no is `Tour._holds`, the ending's own evaluator
+    (`Tour.standing`, `term_now`); nothing judges a second time. A click opens the Rules, which in a posting war
+    open on the same in two lines above the rules (`howto_screen.gd` `posting_note`; the page's room allows for
+    it). The bottom bar is untouched. Peeled: `game/ui/posting_plate.gd`.
+  - *L2, a lost war that promoted:* a promotion after a lost war says why, after the merit to the next rank: "Merit
+    counts every war, lost or won." (short, so the ending's buttons stay on the screen at Large text; `game_over.gd`; the rule, `Career.MERIT_WAR`, unchanged;
+    whether it should promote is the owner's question 23).
+  - *L3, two postings open:* by design (`Tour.OPEN_AHEAD` = 2: every posting won and the first two not yet won). An
+    open posting's page and its station's tip say it: "Two postings stand open at a time, in any order: win one, and
+    the next seal breaks." Both open stations already looked open and the red trail runs to the further one.
+  - *L4, the record and the Road:* "The record" has a Marshal's Road block: "The Marshal's Road: 1 of 10 won" and
+    every posting fought, by number and name, with its best medal ("II The Open Door: gold", "I First Command: not
+    won yet (2 tries)"). A war fought as a posting is listed as that posting ("Posting II, The Open Door (The Ring)
+    against Hask, Oren…"; the career's log already kept the posting's id). "The Governor's Ledger" was a correct
+    award (his round-4 war on The Known World, won with Governor Quill at the table) that never said so: every
+    trophy's line now says what it is for first ("For a war won with Governor Quill at the table: his own book,
+    closed for him.").
+  - *L5, a prompt after the end:* the last round's "…make it the capital: this round only" stayed in the advisor's
+    box over the final reckoning and behind the war's end. Once the war is decided the box says "The war is decided,
+    Commander. There are no more orders to give." (`game_screen.gd` `war_over_words`; probe `v28l` plants the stale
+    prompt first and goes red without the fix).
+  - *L6, the plan's buttons moving:* "Use this plan" stood anywhere from y 530 to 643. The dialog's foot now stands at
+    one height and it grows upward with the plan (its lines scroll past 420 px), so the buttons stay put: y 647 with
+    2 lines and with 12 (`plan_dialog.gd` `BOTTOM`, `PLAN_H`).
+  - *L7:* "Fight it again" wore the wax seal the sealed postings wear; it wears the posting's own mark.
+  - *The map's marks (a two-player finding: rounds 2 and 5 asked about the shield and the ≤N, which have had tips
+    since v2.8.2 and v2.8.5):* the gold "+N" square now has its line in the land's tip ("The gold +2 is recruits you
+    are placing here this round."), and Reading the map in the Rules names the token's marks (the shield's number,
+    the gold +N, the dashed +N) and what the +N by a region's name pays.
+  - With the owner: L8 (the plan and the medals, question 24).
 - **A second-evening player's Secret-orders war (v2.8.5)** (round 5 on 07ae053: the round-4 player's profile, a
   Major, eight rounds on Breckenridge and Vail against Hask and Oren, his claim broken in the last round;
   `docs/playtests/1209-ledger.md`, "Round 5"; probe `v28k`, 18 facts, and `tests/test_v28k.gd`). Words, layout and

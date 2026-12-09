@@ -258,3 +258,39 @@ same map, a Capital war of the same three, and `tests/test_v28k.gd` holds the wo
 | J7, J9, J10 | No complaint |
 | J4 | Still for Alex |
 
+
+## Round 6: a Road player's evening (9 Dec 2026, v2.8.5 at 753f95a)
+
+Round 5's profile, the Marshal's Road from the title: Posting I, First Command (lost), Posting II, The Open Door (won,
+gold, which broke the seal on III), Posting III, The Company's Ledger (lost on purpose, the Heartlands given up), the
+Service record between postings. 140 shots, no crash, no error line, sound heard throughout. In the later rounds he
+mostly took the advisor's plan and Auto-place. Probe `v28l` stages the moments on Posting II, and `tests/test_v28l.gd`
+holds the words.
+
+| L | Finding | Reproduced? How | State | Proof |
+|---|---|---|---|---|
+| L1 | The posting's task and medals nowhere in the war: the plate said "THE RING / Round 7 of 10", the Rules the general help; "never be walked in on more than once" with no count of walk-ins against him | Yes | **Fixed.** The round's plate names the posting and its task; a look at it shows the three medals, each condition with where it stands now ("walked in on: 1 of 1 allowed"), every yes or no from `Tour._holds`, the ending's own evaluator; a click opens the Rules, which in a posting war open on the same above the rules. The bottom bar is untouched | `v28l` plate (7 facts), `tests/test_v28l.gd` L1 (11) |
+| L2 | Lost Posting I and was promoted Colonel on the same screen | Yes: merit counts every war seen through (`MERIT_WAR` 1, won or lost) | **Made clearer.** The promotion after a lost war says why in one line. Whether a lost war should promote is **for Alex** (question 23) | `v28l` lost, `tests/test_v28l.gd` L2 |
+| L3 | Posting II open though Posting I was lost; the trail read as a strict order | By design: `OPEN_AHEAD` = 2, every posting won and the first two not yet won stand open. Both open stations already looked open (the boot of II beside the flag of I, the red trail to II) | **Said where he looks.** The open posting's page and each open station's tip: "Two postings stand open at a time, in any order: win one, and the next seal breaks." | `v28l` road (3 facts), `tests/test_v28l.gd` L3 |
+| L4 | The record had nothing of the Road; a posting listed as an ordinary war; "The Governor's Ledger" tied to nothing | Yes for the record. The Ledger was a correct award: round 4's war on The Known World (20261209T112957), won with Governor Quill at the table, in the profile this player inherited. Its line never said what it was for | **Fixed.** A Marshal's Road block on "The record" ("1 of 10 won", each posting fought with its best medal); a posting's war named as that posting; every trophy's line says first what it is for | `v28l` record (3 facts), `tests/test_v28l.gd` L4 (5) |
+| L5 | "…make it the capital: this round only" on the final reckoning and behind the war's end | Yes: the advisor's words are only refreshed while orders are given | **Fixed.** Once the war is decided the box says there are no more orders to give. The probe plants the stale prompt first; with the fix taken out it goes red | `v28l` over (2 facts) |
+| L6 | "Use this plan" anywhere from y 530 to 643; two missed clicks | Yes: the dialog grew with the plan | **Fixed.** The dialog's foot stands at one height and it grows upward with the plan (scrolling past 420 px of lines): the buttons stay put, y 647 with 2 lines and with 12 | `v28l` plan (2 facts) |
+| L7 | "Fight it again" wore the wax seal of a sealed posting | Yes | **Fixed.** It wears the posting's own mark | `v28l` road, `tests/test_v28l.gd` L7 |
+| L8 | The advisor's plan said "Hold" while the medals hung on the Heartlands | By design today: the plan weighs the war, not the posting | **For Alex** (question 24); the medals' standing is now on the plate | |
+| marks | The shield's small number, "≤5"/"≤11", the "+2" squares: "played through them without being sure" | The shield and the ≤N: a two-player finding (rounds 2 and 5 asked; both have had a line in the land's tip since v2.8.2 and v2.8.5, and he didn't hover). The gold +2 (recruits being placed, here by Auto-place) had no line at all | **Made clearer.** The land's tip names the gold square; Reading the map in the Rules names the token's marks (the shield's number, the gold +N, the dashed +N) and the +N by a region's name | `v28l` marks (2 facts), `tests/test_v28l.gd` |
+
+### Round 5, re-walked on 753f95a
+
+He took the advisor's plan and Auto-place most rounds and fought no Secret-orders or Capital war, so most of round 5's
+fixes weren't in his path.
+
+| | Round 6 |
+|---|---|
+| K1, K2, K5 (a claim standing, its last round, a rival's claim) | **Not exercised**: no claim in any of his wars |
+| K3 (a refusal's note outliving the recruits) | **Not exercised**: Auto-place never refuses |
+| K4 (Cancel attack logged) | **Not exercised**: he adopted plans whole |
+| K6 (Auto-place keeps its place in the last round) | **Held**: Auto-place pressed in last rounds, no stray Cards |
+| K7 (the Score note) | **Held**: the report's score table praised ("Change and Next income"); the (i) note not mentioned |
+| K8 ("You's") | **Not exercised**: no Secret orders |
+| K9 (one count of cards) | **Held**: no complaint; never more than a card or two |
+| tips (the shield, the ≤N, the dice, the Road's card) | **Partly**: the Road was read right ("each posting is a set-up war… winning it opens the next one"); the shield and the ≤N were not hovered (see marks above) |

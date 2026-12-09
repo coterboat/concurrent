@@ -329,6 +329,12 @@ func choose(id: String, by_hand: bool = false) -> void:
 	task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dispatch.add_child(task)
 	chart = null
+	if open and str(mine.get("medal", "")) == "":
+		## v2.8.6 (round 6, L3): an open posting not yet won says the Road's rule: more than one stands open, in any order
+		var rule := Style.label(Tour.open_rule_words(leg == 2), 15, Style.MUTED, "italic")
+		rule.name = "OpenRule"
+		rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dispatch.add_child(rule)
 	if open:
 		_page(p, mine)
 		dispatch.add_child(_chart(p))
@@ -352,12 +358,19 @@ func choose(id: String, by_hand: bool = false) -> void:
 		take_button.add_theme_stylebox_override("disabled", Style.flat(Color(0, 0, 0, 0), Color(Style.MUTED, 0.3), 1, 6, 14))
 		take_button.add_theme_color_override("font_disabled_color", Color(Style.MUTED, 0.6))
 	if can:
-		take_button.icon = Style.icon("seal")
+		## v2.8.6 (round 6, L7): the wax seal is what a sealed posting wears; an open one's button wears the posting's own
+		## mark, so "Fight it again" never reads as locked
+		take_button.icon = Style.icon(take_icon(p))
 		take_button.expand_icon = true
 		take_button.add_theme_constant_override("icon_max_width", 42)
 	dispatch.add_child(take_button)
 	if by_hand and open:
 		_speak(id)
+
+
+static func take_icon(p: Dictionary) -> String:
+	var ic: String = str(p.get("icon", ""))
+	return ic if ic != "" and ic != "seal" else "flag"
 
 
 func _page(p: Dictionary, mine: Dictionary) -> void:

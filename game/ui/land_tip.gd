@@ -40,6 +40,10 @@ static func lines(s: Node, board: Control, id: String) -> Array:
 			moving.append("%d marching out" % outbound)
 		if not moving.is_empty():
 			out.append(" · ".join(moving))
+		## v2.8.6 (round 6: a player who placed by auto-place "played through" the "+2" squares): the gold square named
+		var queued: int = int(board.placements.get(id, 0)) if ts.owner == board.viewer else 0
+		if queued > 0:
+			out.append(queued_words(queued))
 	## v2.8.2 (a first-time player, 9 Dec, round 2: "what is ≤8?"): an enemy land's ceiling on the map, in words
 	if board.show_ceiling and ts.owner != board.viewer and ts.owner != Types.UNOCCUPIED and ts.owner != Income.NEUTRAL_ID:
 		var held: int = ts.armies + ts.garrison
@@ -160,6 +164,10 @@ static func stale(board: Control, hovered: Control, just_covered: bool) -> bool:
 static func shield_words(g: int) -> String:
 	## v2.8.5 (a second-evening player: "the shield and garrison numbers... dug in"): the mark named as it is drawn
 	return "The small number on the shield (%d) is the garrison: men dug in. They never march, and they defend with the rest." % g
+
+
+static func queued_words(n: int) -> String:
+	return "The gold +%d is %s you are placing here this round." % [n, "the recruit" if n == 1 else "recruits"]
 
 
 static func ceiling_words(who: String, held: int, most: int) -> String:

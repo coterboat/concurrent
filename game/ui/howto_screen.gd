@@ -7,6 +7,8 @@ const Rules := preload("res://game/core/rules.gd")
 var main: Control
 var overlay := false
 var start_page := 0
+var _note: Control ## the posting's note, when there is one (its height comes off the page's room)
+var posting_note := "" ## v2.8.6 (round 6, L1): in a posting war, its task and medals as they stand, above the rules
 var page := 0
 var pages: Array = [] ## v2.7: the pages this build has (pages_here)
 ## (probe v27s: every page, whatever the build holds, to see that each one fits)
@@ -80,7 +82,7 @@ const PAGES := [
 	"charge"],
 	["Reading the map", "howto_draft",
 	"While you plan, the map says what it knows. Hover any land to read it in words.\n\n•  LAST ROUND'S COLUMNS stay on the map, faint. One that failed ends in a mark where it was stopped: a red cross, thrown back; a pale chevron, fell back (it points the way they went); a broken banner, beaten in a scramble. One beaten in a border clash stops halfway, where the columns met.\n•  A SWORD PLATE on a land of yours: the most one enemy could bring against it next round, when that could clearly outnumber you, and only where it matters: on your capital before the first battles; while you place recruits, on the two lands in the worst danger and your capital; while you give orders, on the lands your orders march out of. Your capital rings crimson as soon as it could be outnumbered at all. Place recruits or keep men home, and it updates.\n•  ≤N on an enemy land that borders yours: the most it could hold once its commander places recruits. Hover any other enemy land to see its ceiling too.
-•  AN AMBER RING (maps with supply): this land holds the road home for others. Lose it and they're cut off.\n•  THE PIPS beside a region's bonus: one per land, in its holder's colour. A pulsing ring marks the last land someone needs.\n•  THE LAND IN 3D (L, or the 3D chip): the map can stand on its own ground: hills, woods and rivers, a village in every land, every land's garrison beside its token, and in the battle report the columns marching their arrows. Everything above still reads the same; L puts the chart back.\n\nThe roster shows what each commander raises next round (+N)."],
+•  AN AMBER RING (maps with supply): this land holds the road home for others. Lose it and they're cut off.\n•  ON A TOKEN: the big number can march; the small one on the shield is the garrison, dug in. A gold +N square: recruits you are placing there this round. A dashed +N: men marching in during the regroup.\n•  +N BY A REGION'S NAME: what holding every land of it pays each round. THE PIPS beside it: one per land, in its holder's colour. A pulsing ring marks the last land someone needs.\n•  THE LAND IN 3D (L, or the 3D chip): the map can stand on its own ground: hills, woods and rivers, a village in every land, every land's garrison beside its token, and in the battle report the columns marching their arrows. Everything above still reads the same; L puts the chart back.\n\nThe roster shows what each commander raises next round (+N)."],
 	["The Marshal's Road", "howto_pass",
 	"Between wars there is the Road, on the title: ten postings, each a war with a task of its own, from a first command against Captain Oren to Varek, Ysolde and Imre at one table. Your advisor's dispatch says what each one asks.\n\n•  THREE MEDALS — bronze is for doing what a posting asks; silver and gold ask more on top. The best you have earned is kept, and you can go back for a better one.\n•  TWO STAND OPEN — win a posting and the next seal on the Road breaks. Two are always open, so a posting that beats you can wait.\n•  THE BATON — win all ten and the marshal's baton is yours.\n\nA posting is saved and picked up like any other war, from Continue on the title.", "tour"],
 	["The service record", "victory",
@@ -116,6 +118,17 @@ func _ready() -> void:
 				main.start_tutorial(), true), 0))
 	head.add_child(Style.button("Close" if overlay else "Back", func(): _close(), 140))
 	v.add_child(head)
+	if posting_note != "":
+		var note := PanelContainer.new()
+		note.name = "PostingNote"
+		note.add_theme_stylebox_override("panel", Style.flat(Color(0.05, 0.07, 0.11, 0.95), Color(Style.GOLD, 0.5), 1, 8, 12))
+		var nl := Style.label(posting_note, 15, Style.CREAM, "body")
+		nl.name = "Words"
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nl.custom_minimum_size = Vector2(400, 0)
+		note.add_child(nl)
+		v.add_child(note)
+		_note = note
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 30)
@@ -277,7 +290,7 @@ func _fit() -> void:
 	if not is_instance_valid(_body):
 		return
 	var room: float = get_viewport_rect().size.y - 96.0 - _head.get_combined_minimum_size().y - _nav.get_combined_minimum_size().y \
-		- 32.0 - _title.get_combined_minimum_size().y - 14.0
+		- 32.0 - _title.get_combined_minimum_size().y - 14.0 - (_note.get_combined_minimum_size().y + 16.0 if _note != null else 0.0)
 	var fs: int = BODY_SIZE
 	while fs > 16 and body_height() > room:
 		fs -= 1

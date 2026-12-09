@@ -830,7 +830,7 @@ func _rank_plate() -> Control:
 	(_rank_bar as _Progress).value = float(before.get("progress", 0.0))
 	(_rank_bar as _Progress).aim = float(before.get("progress", 0.0)) if promoted or unsaved else float(after.get("progress", 0.0))
 	v.add_child(_rank_bar)
-	_rank_note = Style.label(("%s %s" % [ranks_words(before, after).replace(" this war.", "."), _merit_words()]) if promoted else _rank_words(after), 14, Style.PARCH, "italic")
+	_rank_note = Style.label((("%s %s" % [ranks_words(before, after).replace(" this war.", "."), _merit_words()]) + _lost_too()) if promoted else _rank_words(after), 14, Style.PARCH, "italic")
 	_rank_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_rank_note.custom_minimum_size = Vector2(200, 0)
 	v.add_child(_rank_note)
@@ -847,6 +847,17 @@ func _rank_plate() -> Control:
 	elif bool(career.get("first", false)):
 		_promoted.text = "YOUR SERVICE RECORD BEGINS"
 	return v
+
+
+func _lost_too() -> String:
+	## v2.8.6 (round 6: "PROMOTED COLONEL" on a lost war read as a contradiction): on a loss, why
+	var s = session
+	if s == null or str(s.winner) == "" or s.is_human(str(s.winner)):
+		return ""
+	return " " + LOST_MERIT
+
+
+const LOST_MERIT := "Merit counts every war, lost or won."
 
 
 func _rank_words(r: Dictionary) -> String:
@@ -918,7 +929,7 @@ func _promotion_at(delay: float) -> void:
 				_promoted.text = "FIRST WAR · PROMOTED" if first else "PROMOTED"
 				(_rank_bar as _Progress).value = 0.0
 				(_rank_bar as _Progress).aim = float(after.get("progress", 0.0))
-				_rank_note.text = "%s %s" % [ranks_words(before, after), next_words(after)]
+				_rank_note.text = "%s %s%s" % [ranks_words(before, after), next_words(after), _lost_too()]
 				_sfx("fanfare_order", -5.0)
 			else:
 				_sfx("drum_tap", -9.0))

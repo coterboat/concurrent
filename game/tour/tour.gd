@@ -604,6 +604,13 @@ static func won(prog: Dictionary, id: String) -> bool:
 	return str((prog.get(id, {}) as Dictionary).get("medal", "")) != ""
 
 
+static func open_rule_words(far: bool = false) -> String:
+	## v2.8.6 (round 6, L3: a player who lost the first posting found the second open, and the trail read as a strict
+	## order): the rule, as _open_in keeps it, in a line
+	return "%s postings stand open at a time, in any order: win one, and the next seal breaks." % ("Two" if OPEN_AHEAD == 2 else str(OPEN_AHEAD)) if not far \
+		else "Two far postings stand open at a time, in any order: win one, and the next seal breaks."
+
+
 static func open_ids(prog: Dictionary) -> Array:
 	## the postings whose seals are broken: every one won, and the first two not yet won
 	return _open_in(POSTINGS, prog)
@@ -725,6 +732,129 @@ static func judge(session: Node) -> Dictionary:
 		if holding:
 			medal = str(term["medal"])
 	return {"posting": str(p["id"]), "medal": medal, "rounds": rounds_played(session), "met": met}
+
+
+# ================================================================ the medals as they stand (v2.8.6)
+
+## v2.8.6 (round 6, L1: a player on its eighth posting couldn't see, in the war, what it was fighting for). The
+## posting's medals with where each condition stands now, for the war's plate and its Rules. Every yes or no is
+## `_holds`, the ending's own evaluator; this only adds the counts and the words. A condition only the end can
+## settle (the win, how, by when) says so.
+
+static func standing(s: Node) -> Array:
+	## [{"medal", "text", "now": [lines]}] for the war's posting (each medal's own conditions); [] for any other war
+	var p: Dictionary = posting(posting_of(s.config))
+	if p.is_empty():
+		return []
+	var out: Array = []
+	for term in p.get("terms", []):
+		var now: Array = []
+		for c in term.get("all", []):
+			now.append(term_now(c, s))
+		out.append({"medal": str(term["medal"]), "text": str(term["text"]), "now": now})
+	return out
+
+
+static func standing_words(s: Node) -> String:
+	## the posting's task and medals, a line each, for a tooltip or a page
+	var p: Dictionary = posting(posting_of(s.config))
+	if p.is_empty():
+		return ""
+	var lines: Array = ["Posting %s, %s: %s" % [number_of(str(p["id"])), str(p["name"]), str(p.get("task", ""))]]
+	for t in standing(s):
+		lines.append("%s: %s" % [str(MEDAL_NAMES.get(str(t["medal"]), t["medal"])).to_upper(), str(t["text"])])
+		for n in t["now"]:
+			lines.append("    now: " + str(n))
+	lines.append("Each medal asks its own and those below it. They are judged when the war ends.")
+	return "\n".join(PackedStringArray(lines))
+
+
+static func standing_brief(s: Node) -> String:
+	## the same in two or three lines, for the Rules' head (a page's words have to fit under it at 1440×900)
+	var p: Dictionary = posting(posting_of(s.config))
+	if p.is_empty():
+		return ""
+	var medals: Array = []
+	for t in standing(s):
+		medals.append("%s: %s (now: %s)" % [str(MEDAL_NAMES.get(str(t["medal"]), t["medal"])), str(t["text"]).trim_suffix("."), "; ".join(PackedStringArray(t["now"]))])
+	return "Posting %s, %s: %s\n%s.   Each medal asks its own and those below it, judged when the war ends." % [number_of(str(p["id"])), str(p["name"]), str(p.get("task", "")),
+		".   ".join(PackedStringArray(medals))]
+
+
+static func _yes(b: bool) -> String:
+	return "yes" if b else "no"
+
+
+static func _land_name(s: Node, id: String) -> String:
+	var td: Variant = s.map.get_territory(id)
+	return str(td.display_name) if td != null and str(td.display_name) != "" else id
+
+
+static func term_now(c: Array, s: Node) -> String:
+	## one condition as it stands this round, in words
+	var st: Dictionary = s.stats.get(YOU, {})
+	var played: int = rounds_played(s)
+	match str(c[0]):
+		"win":
+			return "settled when the war ends"
+		"alive":
+			return "still on the map: " + _yes(_holds(c, s))
+		"early":
+			return "settled when the war ends (won before round %d)" % int(s.rounds_total())
+		"by_round":
+			return "won by round %d; %s played so far" % [int(c[1]), "1 round" if played == 1 else "%d rounds" % played]
+		"walkins":
+			return "walked into empty lands: %d of %d" % [int(st.get("walkins", 0)), int(c[1])]
+		"unwalked":
+			return "walked in on: %d of %d allowed" % [int(st.get("walked", 0)), int(c[1]) if c.size() > 1 else 0]
+		"land":
+			return "%s yours: %s" % [_land_name(s, str(c[1])), _yes(_holds(c, s))]
+		"lands":
+			return "lands held: %d of %d" % [MapLib.player_territory_ids(s.world, YOU).size(), int(c[1])]
+		"region":
+			return "%s held whole: %s" % [str(s.map.region_names.get(str(c[1]), str(c[1]).capitalize())), _yes(_holds(c, s))]
+		"regions":
+			return "whole regions held: %d of %d" % [_regions(s, YOU), int(c[1])]
+		"rival_regions":
+			var pid: String = _seat_of(s, str(c[1]))
+			return "%s's whole regions: %d (at most %d)" % [Career.commander_name(str(c[1])), _regions(s, pid) if pid != "" else 0, int(c[2])]
+		"capitals":
+			var n := 0
+			for e in s.capital_log:
+				if str(e.get("by", "")) == YOU:
+					n += 1
+			return "capitals taken: %d of %d" % [n, int(c[1])]
+		"capital_safe":
+			return "your capital never fallen: " + _yes(_holds(c, s))
+		"kept":
+			return "%s yours every round so far: %s" % [_land_name(s, str(c[1])), _yes(_holds(c, s))]
+		"region_from":
+			if played < int(c[2]):
+				return "%s held whole from round %d (round %d now)" % [str(s.map.region_names.get(str(c[1]), str(c[1]).capitalize())), int(c[2]), played + 1]
+			return "%s held whole from round %d: %s so far" % [str(s.map.region_names.get(str(c[1]), str(c[1]).capitalize())), int(c[2]), _yes(_holds(c, s))]
+		"land_from":
+			if played < int(c[2]):
+				return "%s yours from round %d (round %d now)" % [_land_name(s, str(c[1])), int(c[2]), played + 1]
+			return "%s yours from round %d: %s so far" % [_land_name(s, str(c[1])), int(c[2]), _yes(_holds(c, s))]
+		"out":
+			return "%s put out by your hand: %s so far" % ["a rival" if int(c[1]) == 1 else "%d rivals" % int(c[1]), _yes(_holds(c, s))]
+		"patient":
+			return "no rival's land taken before round %d: %s so far" % [int(c[1]), _yes(_holds(c, s))]
+		"spread":
+			var where := {}
+			for t in MapLib.player_territory_ids(s.world, YOU):
+				var td: Variant = s.map.get_territory(str(t))
+				if td != null:
+					where[str(td.region)] = true
+			return "regions with a land of yours: %d of %d" % [where.size(), int(c[1])]
+		"spared":
+			return "no land taken from %s: %s so far" % [Career.commander_name(str(c[1])), _yes(_holds(c, s))]
+		"how":
+			return "settled when the war ends"
+		"order":
+			var o: Dictionary = s.call("orders_of", YOU) if s.has_method("orders_of") else {}
+			return "secret order: %d of %d done" % [int(o.get("done", 0)), int(o.get("of", 0))] if int(o.get("of", 0)) > 0 else "secret order: not dealt yet"
+	return "settled when the war ends"
 
 
 static func rounds_played(session: Node) -> int:

@@ -35,6 +35,7 @@ const Land := preload("res://game/world3d/land.gd")
 const LandBoard := preload("res://game/world3d/land_board.gd")
 const WarWatch := preload("res://game/ui/war_watch.gd") ## v2.7 (the war lane): a beaten commander's way on
 const SealWarning := preload("res://game/ui/seal_warning.gd") ## v2.7: the walk-in, said once before the seal
+const PostingPlate := preload("res://game/ui/posting_plate.gd") ## v2.8.6 (L1): the posting, its task and medals, on the round's plate
 const ObjectivePlate := preload("res://game/ui/objective_plate.gd") ## v2.7: your sealed order, or the crowns
 const WeatherPlate := preload("res://game/ui/weather_plate.gd") ## v2.8 (the war lane): the forecast, and the region wearing it
 const Tutorial := preload("res://game/core/tutorial.gd") ## v2.7 (first): the designed war's guard at the seal and its regroup words
@@ -76,6 +77,9 @@ var talk: Node ## v2.7: the rivals' grudges, their quarrels, and the turns that 
 var _plate_map: Label
 var _plate_round: Label
 var _plate_phase: Label
+var _plate: PanelContainer ## v2.8.6: the round's plate (top left)
+var _plate_post: Label ## v2.8.6 (L1): "POSTING II · THE OPEN DOOR", in a posting war
+var _plate_task: Label ## v2.8.6 (L1): the posting's task, and where to look for its medals
 var _cover: Control
 var _modal: Control
 var _claim_wait := false ## v1.14: a land was just claimed; the next turn hasn't been announced yet
@@ -253,16 +257,32 @@ func _build_plate() -> void:
 	p.offset_left = 12
 	p.offset_top = 12
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.name = "RoundPlate"
+	_plate = p
 	add_child(p)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", -2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(v)
+	_plate_post = Style.label("", 14, Style.GOLD, "display")
+	_plate_post.name = "Posting"
+	_plate_post.visible = false
+	v.add_child(_plate_post)
 	_plate_map = Style.label("", 14, Style.GOLD, "display")
 	v.add_child(_plate_map)
 	_plate_round = Style.label("", 28, Style.CREAM, "display")
 	v.add_child(_plate_round)
 	_plate_phase = Style.label("", 16, Style.PARCH, "bold")
 	v.add_child(_plate_phase)
+	_plate_task = Style.label("", 14, Style.PARCH, "italic")
+	_plate_task.name = "PostingTask"
+	_plate_task.visible = false
+	v.add_child(_plate_task)
+	## v2.8.6 (L1): in a posting war the plate answers a look with the medals as they stand, and a click with the Rules
+	## (which open on the posting's task); in any other war it lets the pointer through, as it always has
+	p.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and _plate.mouse_filter == Control.MOUSE_FILTER_STOP:
+			open_rules())
 
 
 func _build_zoom() -> void:
@@ -630,6 +650,11 @@ func _refresh() -> void:
 	elif ph != Session.Phase.CINEMA:
 		land_card.show_for("")
 		order_card.visible = false
+		## v2.8.6 (round 6, L5): the last round's "select another of our lands and make it the capital: this round only"
+		## stayed in the advisor's box on the Final Reckoning and behind the war's end. Once the war is decided no
+		## word asks for an action
+		if war_over_words(str(session.winner), ph == Session.Phase.GAME_OVER) != "":
+			bar.set_message(war_over_words(str(session.winner), ph == Session.Phase.GAME_OVER))
 		board.interactive = false
 		board.viewer = ""
 		board.world = session.world
@@ -672,6 +697,13 @@ func pause_words() -> String:
 func _refresh_plate() -> void:
 	var s = session
 	_plate_map.text = s.map.display_name.to_upper()
+	var post: String = PostingPlate.head(s)
+	_plate_post.visible = post != ""
+	_plate_post.text = post
+	_plate_task.visible = post != ""
+	_plate_task.text = PostingPlate.task(s)
+	_plate.mouse_filter = Control.MOUSE_FILTER_STOP if post != "" else Control.MOUSE_FILTER_IGNORE
+	_plate.tooltip_text = PostingPlate.tip(s)
 	var total: int = s.rounds_total()
 	if s.phase == Session.Phase.OPENING or s.setup_dict.is_empty() or (s.phase == Session.Phase.CINEMA and bool(s.get_meta("opening_cinema", false))):
 		_plate_round.text = "Deployment"
@@ -1323,6 +1355,11 @@ func order_attack(from_id: String, to_id: String) -> void:
 
 func attack_line(from_id: String, to_id: String, n: int) -> String:
 	return "Attack ordered: %s ➜ %s with %d." % [session.hex_name(from_id), session.hex_name(to_id), n]
+
+
+static func war_over_words(winner: String, over: bool) -> String:
+	## the advisor's box once the war is decided ("" while it isn't)
+	return "The war is decided, Commander. There are no more orders to give." if winner != "" or over else ""
 
 
 func attack_called_off(idx: int) -> void:
@@ -2775,6 +2812,7 @@ func _open_rules(page: int) -> void:
 	h.main = null
 	h.overlay = true
 	h.start_page = page
+	h.posting_note = PostingPlate.brief(session) ## v2.8.6 (L1): in a posting war the Rules open on its task and medals
 	add_child(h)
 
 
