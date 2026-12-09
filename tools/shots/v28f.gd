@@ -70,7 +70,13 @@ func run(probe) -> void:
 		await p.frames(1)
 	p.ok(th.visible, "the battlefield opens for the assault")
 	var view0 = th.view
+	## (v2.8.3: watched under steady. A count's pop lasts 0.22 to 0.32 s and eases back past its size by half-way, so
+	## a box drawing 7.5 frames a second (0.13 s a frame: llvmpipe, software GL) sampled it after it was over, every
+	## time: "0 of 21 hits". A frame now moves the battle on 1/60 s at most; a box drawing 60 a second is unchanged)
+	p.steady(true)
+	await p.frames(1)
 	var live: Dictionary = await _watch(true, "0")
+	p.steady(false)
 	p.ok(not bool(live.get("charge_seen", false)), "a war without the Charge never offers it at a call")
 	p.ok(not bool(live.get("sky_seen", false)) and th.feel.sky_kind == "" and th.feel.drops() == 0 and th.feel._sky_tint.color.a == 0.0,
 		"a war without weather fights under a clear sky: no rain, no snow, no tint, as before")
