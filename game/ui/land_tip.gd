@@ -174,6 +174,11 @@ static func men_words(march: int, home: int) -> String:
 	return a if home <= 0 else "%s + %d in the garrison = %d in all" % [a, home, march + home]
 
 
+static func threat_words(land: String, most: int) -> String:
+	## v2.9.1 (round 9, G): the sword plate beside a land, said
+	return "The sword plate: up to %d could come against %s next round (everyone beside it who can march, with the most they could place there). Hover the land for whose." % [most, land]
+
+
 static func shield_words(g: int) -> String:
 	## v2.8.5 (a second-evening player: "the shield and garrison numbers... dug in"): the mark named as it is drawn
 	return "The big number on the token is who can march; the small one on the shield (%d) is the garrison: men dug in. They never march, and they defend with the rest." % g

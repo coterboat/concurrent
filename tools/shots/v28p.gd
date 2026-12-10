@@ -250,7 +250,7 @@ func _round_over() -> void:
 				await p.frames(4)
 				var head: Label = _shown(gs.recap, "ScoreHead")
 				var said: String = str(head.get_meta("said", "")) if head != null else ""
-				p.ok(head != null and said == Recap.SCORE_SAID and head.mouse_filter == Control.MOUSE_FILTER_STOP,
+				p.ok(head != null and said == Recap.score_said(gs.session.map) and head.mouse_filter == Control.MOUSE_FILTER_STOP,
 					"§4: the report's Score heading says how a score is counted (\"%s\")" % said.get_slice(":", 1).strip_edges().get_slice(",", 0))
 			gs.recap.visible = false
 			s.next_round()

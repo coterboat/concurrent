@@ -212,6 +212,10 @@ func _ending(war: Dictionary) -> void:
 	_rm(RECORD) ## (the ending as it first came up, the war not yet in the record)
 	go.show_result()
 	await p.frames(1)
+	## v2.9.1 (round 9, F): from its first frame the ending covers the war: only the tally over the painting fades in
+	var art0: Control = go.get_node_or_null("Backdrop")
+	p.ok(is_equal_approx(go.modulate.a, 1.0) and art0 != null and art0.visible and is_equal_approx(art0.modulate.a, 1.0) and go.content != null and go.content.modulate.a < 0.99,
+		"round 9 F: the ending's first frame covers the war (the ending drawn at %.2f, its painting at %.2f; the tally fading in at %.2f)" % [go.modulate.a, art0.modulate.a if art0 else -1.0, go.content.modulate.a if go.content else -1.0])
 	p.ok(go._rank_note.text.begins_with("Ensign to Major: three ranks."), "J1: from its first frame the plate says \"%s\"" % go._rank_note.text)
 	var t0: int = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < GameOver.CEREMONY_MS + 1500:
@@ -233,11 +237,36 @@ func _ending(war: Dictionary) -> void:
 		var on_shelf: bool = md2 != null and md2.modulate.a >= 0.99 and shelf.get_global_rect().encloses(md2.get_global_rect())
 		var named: bool = more != null and more.modulate.a >= 0.99 and more.text.contains(str(Career.medal(str(id)).get("name", "?")).trim_prefix("The "))
 		told += 1 if on_shelf or named else 0
-	p.ok(medals.size() == 6 and shown == 6 and told == 6, "J1: all %d decorations pinned on the shelf or named beside it (%d): \"%s\"" % [medals.size(), told, more.text if more else ""])
+	## (six until v2.9.1: round 8's F3 counts a walk-in only where nobody stood, as the Latchkey's own words say, "each
+	## left without a man to hold it", and this war's walk-ins all had a man in them)
+	p.ok(medals.size() == 5 and not medals.has("latchkey") and shown == 5 and told == 5, "J1: all %d decorations pinned on the shelf or named beside it (%d; %s): \"%s\"" % [medals.size(), told, ", ".join(PackedStringArray(medals.map(func(x): return str(x)))), more.text if more else ""])
 	var holder: Control = go.find_child("Medal_ribbon", true, false).get_parent() if go.find_child("Medal_ribbon", true, false) != null else null
 	var spec: Dictionary = Career.medal("ribbon")
 	p.ok(holder != null and holder.tooltip_text.contains(str(spec.get("name", "?"))) and holder.tooltip_text.contains(str(spec.get("for", "?"))) and holder.mouse_filter != Control.MOUSE_FILTER_IGNORE,
 		"J1: a medal says its name and what it was for on hover (\"%s\")" % (holder.tooltip_text.replace("\n", " / ") if holder else ""))
+	## v2.9.1 (round 9, F: "hovering the medals on the end screen showed nothing"): a real pointer over a medal finds
+	## its words, as the engine looks for a tooltip (the control under the pointer, then up through those that pass)
+	var md3: Control = go.find_child("Medal_ribbon", true, false)
+	var tip_found := ""
+	if md3 != null:
+		var vp3: Viewport = p.get_viewport()
+		var pos3: Vector2 = vp3.get_final_transform() * md3.get_global_rect().get_center()
+		var mv3 := InputEventMouseMotion.new()
+		mv3.position = pos3
+		mv3.global_position = pos3
+		vp3.push_input(mv3)
+		await p.frames(3)
+		var hc: Control = vp3.gui_get_hovered_control()
+		while hc != null and tip_found == "":
+			tip_found = hc.get_tooltip(hc.get_local_mouse_position())
+			if hc.mouse_filter == Control.MOUSE_FILTER_STOP:
+				break
+			hc = hc.get_parent() as Control
+	p.ok(tip_found.contains(str(spec.get("name", "?"))), "round 9 F: the pointer on a medal finds its words (\"%s\")" % tip_found.replace("\n", " / "))
+	## the standings wear the rank the war ended at (the plate says the promotion)
+	var after_r: Dictionary = go.career.get("rank_after", {})
+	p.ok(not after_r.is_empty() and str(GameOver.rank_shown(go.career, true).get("id", "")) == str(after_r.get("id", "?")) and str(GameOver.rank_shown(go.career, false).get("id", "")) == str((go.career.get("rank_before", {}) as Dictionary).get("id", "?")),
+		"round 9 F: the standings wear the rank he was promoted to (%s), the headline the rank he fought at" % str(after_r.get("name", after_r.get("id", "?"))))
 	p.steady(false)
 	await p.frames(4)
 	await _snap("v28j_ending")
@@ -254,6 +283,14 @@ func _ending(war: Dictionary) -> void:
 					clash += 1
 	p.ok(chart != null and chart.name_rects.size() == 3 and chart.mark_rects.size() >= 3 and clash == 0,
 		"J10: the commanders' names on the chart sit on none of its %d markers" % (chart.mark_rects.size() if chart else 0))
+	## v2.9.1 (round 9, F: "Governor Qyou"): nor on each other
+	var on_names := 0
+	if chart != null:
+		for i in chart.name_rects.size():
+			for j in range(i + 1, chart.name_rects.size()):
+				if (chart.name_rects[i] as Rect2).intersects(chart.name_rects[j]):
+					on_names += 1
+	p.ok(chart != null and on_names == 0, "round 9 F: no commander's name on the chart sits on another's (%d overlaps)" % on_names)
 	## record (J5, J9)
 	await _click(_button(go, "Service record"))
 	await p.frames(20)

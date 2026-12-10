@@ -18,11 +18,13 @@ const PlanPreview := preload("res://game/ui/plan_preview.gd") ## v2.9 (pitch 4):
 signal territory_clicked(id: String, button: int)
 signal territory_hovered(id: String)
 signal drag_order(from_id: String, to_id: String)
+signal drag_lost(from_id: String) ## v2.9.1 (round 8, F11): an order dragged and let go over no land (the sea)
 signal drag_began(from_id: String) ## v2.8.8 (pitch 2): an order is being dragged from this land; the game screen answers with drag_reach
 signal empty_clicked
 signal arrow_clicked(from_id: String, to_id: String)
 signal clash_met ## v2.0.2: a clash's two columns have just met on the border
 signal mark_hovered(fate: String, at: Vector2) ## v2.8.1: the pointer came onto a fate mark ("" when it left one)
+const THREAT_MARK := "threat:" ## v2.9.1 (round 9, G): mark_at's answer on a land's sword plate is this and the land
 const REGION_MARK := "region:" ## v2.8.2: mark_at's answer on a region's bonus and pips is this and the region
 
 var art: RefCounted
@@ -93,7 +95,11 @@ var doors: Array = [] ## v2.9: OpenDoors.of: [{land, from, by, max, left}], the 
 var drawn_doors: Dictionary = {} ## v2.9: land -> {from, by, max, text, alpha} drawn this frame (the probe reads it)
 var plan_notes: Array = [] ## v2.9: PlanPreview.of's notes while the advisor's plan is shown: [{n, from, to, short, line}]
 var plan_clear: Control = null ## v2.9: the plan's dialog, which its notes keep clear of
+var plan_bar: Control = null ## v2.9.1: the command bar over the board's foot, which they keep above too
 var drawn_plan: Dictionary = {} ## v2.9: land attacked -> {n, text, rect} drawn this frame (the probe reads it)
+var plan_open: Array = [] ## v2.9.1: PlanPreview.of's open_notes while the plan is shown: [{land, text, left, max}]
+var drawn_open: Dictionary = {} ## v2.9.1: ringed land -> {text, rect} drawn this frame (the probe reads it)
+var drawn_threat_boxes: Dictionary = {} ## v2.9.1: land -> its sword plate's rect this frame (mark_at)
 var drawn_threats: Dictionary = {} ## v2.7: land -> the sword plate's number this frame (the probe reads it)
 var drawn_numbers: Dictionary = {} ## v2.8.7: land -> the number drawn on its token's face ("" when the shield stands there)
 var drawn_face_fill: Dictionary = {} ## v2.8.7 (M2): land -> the fill of the shield on its token's face
@@ -687,6 +693,8 @@ func _gui_input(event: InputEvent) -> void:
 					overlay.queue_redraw()
 					if id != "" and id != from and interactive:
 						drag_order.emit(from, id) ## (a dim land: the game screen makes no order, and says why)
+					elif id == "" and interactive:
+						drag_lost.emit(from)
 					return
 				if not interactive:
 					return
@@ -889,6 +897,8 @@ func _draw_overlay() -> void:
 		return
 	var ci := overlay
 	_label_hits.clear()
+	drawn_badges.clear()
+	_badge_keep_off = []
 	_late.clear()
 	drawn_ceilings.clear()
 	drawn_fates.clear()
@@ -900,6 +910,7 @@ func _draw_overlay() -> void:
 	drawn_arriving.clear()
 	drawn_shields.clear()
 	drawn_threats.clear()
+	drawn_threat_boxes.clear()
 	drawn_home_face.clear()
 	drawn_numbers.clear()
 	drawn_face_fill.clear()
@@ -1657,6 +1668,7 @@ func _draw_threat(ci: CanvasItem, id: String, p: Vector2, r: float, f: Font) -> 
 	var tw: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var ic: float = 14.0
 	var box := Rect2(p + Vector2(r * 0.55, r * 0.45), Vector2(ic + tw + 12.0, 20.0))
+	drawn_threat_boxes[id] = box
 	ci.draw_rect(Rect2(box.position + Vector2(1.5, 2.0), box.size), Color(0, 0, 0, 0.4))
 	ci.draw_rect(box, Color(0.38, 0.06, 0.05, 0.95))
 	ci.draw_rect(box, Color(0.98, 0.55, 0.45, 0.9), false, 1.5)
@@ -1805,6 +1817,11 @@ func mark_at(pos: Vector2) -> Array:
 	for f in drawn_fates:
 		if (f[1] as Vector2).distance_to(pos) <= r:
 			return [str(f[0]), f[1]]
+	## v2.9.1 (round 9, G: hovering the sword plate by Shoal showed nothing of its own): what the plate counts
+	for tid in drawn_threat_boxes.keys():
+		var tb: Rect2 = (drawn_threat_boxes[tid] as Rect2).grow(3.0)
+		if tb.has_point(pos):
+			return [THREAT_MARK + str(tid), Vector2(tb.get_center().x, tb.end.y)]
 	## v2.8.2 (a first-time player, 9 Dec, round 2: "the dots beside +3 mean what?"): a region's bonus and its pips
 	for reg in drawn_bonus.keys():
 		var box: Rect2 = (drawn_bonus[reg] as Rect2).grow(4.0)
@@ -1917,16 +1934,54 @@ func _draw_arrow(ci: CanvasItem, from_id: String, to_id: String, strength: int, 
 		_surges_drawn[owner + to_id + surge] = true
 		_draw_arrow(ci, to_id, surge, -1 if surge_n <= 0 else -(surge_n + 1), owner, "", kind, alpha, labeled, grow)
 	if labeled and grow >= 1.0:
-		var m: Vector2 = pts[mini(11, pts.size() - 1)]
-		_label_hits.append({"pos": m, "from": from_id, "to": to_id}) ## a surge's label opens its card too
 		var txt := str(strength) if strength >= 0 else ("all" if strength == -1 else "≤%d" % (-strength - 1))
 		var f := Style.font("bold")
 		var tw: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 		var rad: float = maxf(12.0, tw * 0.5 + 7.0)
+		var m: Vector2 = badge_spot(pts, rad)
+		drawn_badges.append(Rect2(m - Vector2(rad + 2.0, rad + 2.0), Vector2(rad + 2.0, rad + 2.0) * 2.0))
+		_label_hits.append({"pos": m, "from": from_id, "to": to_id}) ## a surge's label opens its card too
 		ci.draw_circle(m, rad + 2.0, dark)
 		ci.draw_circle(m, rad, Color(0.96, 0.92, 0.82, alpha))
 		ci.draw_string(f, m + Vector2(-tw * 0.5, 6), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.1, 0.08, 0.06, alpha))
 	return tip ## the head's base: at a land's edge, just outside its token
+
+
+var drawn_badges: Array = [] ## v2.9.1: the rect of each arrow's count this frame (the probe reads it)
+var _badge_keep_off: Array = [] ## this frame's tokens and names (token_boxes), measured once
+
+
+func badge_spot(pts: PackedVector2Array, rad: float) -> Vector2:
+	## v2.9.1 (round 9, G: "a round 17 badge sat on Vale's token, so I couldn't read Vale's own number"): an arrow's
+	## count stands on its line where it covers no land's token or name, as the plan's notes do (plan_preview
+	## _placed: names and tokens first): from the twelfth point out along the line both ways, then the point that
+	## covers least
+	if pts.is_empty():
+		return Vector2.ZERO
+	if _badge_keep_off.is_empty():
+		_badge_keep_off = token_boxes(true, true)
+	var start: int = mini(11, pts.size() - 1)
+	var least := INF
+	var best: Vector2 = pts[start]
+	for k in range(0, pts.size()):
+		for sgn in ([1] if k == 0 else [1, -1]):
+			var i: int = start + sgn * k
+			if i < 0 or i >= pts.size():
+				continue
+			var box := Rect2(pts[i] - Vector2(rad + 2.0, rad + 2.0), Vector2(rad + 2.0, rad + 2.0) * 2.0)
+			var cost := 0.0
+			for o in _badge_keep_off:
+				if (o as Rect2).intersects(box):
+					cost += (o as Rect2).intersection(box).get_area()
+			for o in drawn_badges:
+				if (o as Rect2).intersects(box):
+					cost += (o as Rect2).intersection(box).get_area()
+			if cost <= 0.0:
+				return pts[i]
+			if cost < least:
+				least = cost
+				best = pts[i]
+	return best
 
 
 ## v2.8: which half of an arrow across the Globe's seam _draw_arrow is drawing (0: an arrow that doesn't cross it)

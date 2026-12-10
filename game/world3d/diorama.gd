@@ -653,9 +653,11 @@ func _aim(f: Dictionary, target: Vector2) -> void:
 		f["face"] = d.normalized()
 
 
-func set_count(ai: int, n: int, from_foe: int = -1) -> void:
+func set_count(ai: int, n: int, from_foe: int = -1, revive: bool = false) -> void:
 	## casualties (or reserves): topple what's gone, bring up what's new. A loss comes off the
 	## group that was just fired on; the man falls when the shot lands.
+	## v2.9.1 (round 8, F9: "fallen figures lay under standing ones" after Fortune): `revive`, the exchange never
+	## happened: the men who fell in it stand up where they lay, before any new man is brought up
 	if ai < 0 or ai >= armies.size():
 		return
 	n = maxi(0, n)
@@ -665,6 +667,28 @@ func set_count(ai: int, n: int, from_foe: int = -1) -> void:
 		return
 	a["n"] = n
 	var gs: Array = a["groups"]
+	if diff > 0 and revive:
+		var touched := {}
+		for f in figs:
+			if diff <= 0:
+				break
+			if int(f["army"]) == ai and not f["alive"] and str(f["state"]) == "fall" and bool(f["counts"]) and str(f["kind"]) == "inf":
+				f["alive"] = true
+				f["state"] = "stand"
+				f["t"] = 0.0
+				f["dusted"] = false
+				_pose(f, _rest("inf"))
+				var gi: int = int(f["group"])
+				gs[gi]["share"] = int(gs[gi]["share"]) + 1
+				touched[gi] = true
+				diff -= 1
+		a["n0"] = maxi(int(a["n0"]), n)
+		if diff > 0:
+			gs[0]["share"] = int(gs[0]["share"]) + diff
+			touched[0] = true
+		for gi in touched.keys():
+			_form(ai, int(gi), false)
+		return
 	if diff > 0:
 		a["n0"] = maxi(int(a["n0"]), n)
 		gs[0]["share"] = int(gs[0]["share"]) + diff

@@ -235,12 +235,14 @@ static func offences(events: Array, pre: Types.World, map: Types.MapDef) -> Arra
 	## story (history[i]["story"], engine/story.gd: docs/V27_PLAN.md, contract 2), for a war whose
 	## session keeps none: [{kind, by, from, land, region}]
 	##   took:    by took a land of from; "region" when that broke a region from held whole
-	##   walkin:  the same, when from had marched men out of the land this round (the tallies' walk-in)
+	##   walkin:  the same, when from had marched men out of the land this round and nobody stood to fight for it
+	##            (v2.9.1: a land that fell with men in it was told "left nobody behind")
 	##   capital: by took the capital of from        out: by took the last land of from
 	var out: Array = []
 	if pre == null or map == null:
 		return out
 	var vacated := {} ## land -> the commander who marched men out of it this round
+	var stood := {} ## land -> how many stood in it when it was fought for this round
 	var emptied := {} ## land -> who held it when it was emptied this round
 	var last_loss := {} ## commander -> [by, land]
 	var broken := {}
@@ -248,6 +250,9 @@ static func offences(events: Array, pre: Types.World, map: Types.MapDef) -> Arra
 		var k: String = str(e.get("kind", ""))
 		if k == Types.EVENT_VACATED:
 			vacated[str(e.get("from", ""))] = str(e.get("playerId", ""))
+		elif k == Types.EVENT_INVASION or k == Types.EVENT_MELEE:
+			## v2.9.1 (round 8, F3): who stood in the land when it was taken; a walk-in is only one nobody fought
+			stood[str(e.get("to", ""))] = int(e.get("defenderSize", 0))
 		elif k == Types.EVENT_BECAME_UNOCCUPIED:
 			emptied[str(e.get("terrId", ""))] = str(e.get("previousOwner", ""))
 		elif k == Types.EVENT_OCCUPIED:
@@ -258,7 +263,7 @@ static func offences(events: Array, pre: Types.World, map: Types.MapDef) -> Arra
 			emptied.erase(land)
 			if not _real(from) or from == by or not _real(by):
 				continue
-			var f := {"kind": "walkin" if str(vacated.get(land, "")) == from else "took", "by": by, "from": from, "land": land}
+			var f := {"kind": "walkin" if str(vacated.get(land, "")) == from and int(stood.get(land, 0)) == 0 else "took", "by": by, "from": from, "land": land}
 			var td: Types.TerritoryDef = map.get_territory(land)
 			if td != null and td.region != "" and not broken.has(td.region) and region_holder(pre, map, td.region) == from:
 				broken[td.region] = true

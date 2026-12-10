@@ -42,6 +42,7 @@ static func threat_on(w: Types.World, map: Types.MapDef, pid: String, t: String,
 	## no more than its column from each land (with the rule off, as before)
 	var by_owner := {}
 	var from := {}
+	var lands := {} ## owner -> [[land, punch]]
 	var wx: bool = Weather.on(map)
 	for n in MapLib.neighbors(map, t):
 		var ns: Types.TerritoryState = w.get_territory(n)
@@ -57,16 +58,35 @@ static func threat_on(w: Types.World, map: Types.MapDef, pid: String, t: String,
 		by_owner[o] = int(by_owner.get(o, 0)) + punch
 		if not from.has(o) or punch > int(from[o][1]):
 			from[o] = [n, punch]
+		## v2.9.1 (round 8, F6): every land the punch is summed over ("up to 5 from Ridge" was Ridge's and Mill's men)
+		if not lands.has(o):
+			lands[o] = []
+		(lands[o] as Array).append([n, punch])
 	var best := {}
 	for o in by_owner.keys():
 		if best.is_empty() or int(by_owner[o]) > int(best["max"]):
-			best = {"owner": o, "max": int(by_owner[o]), "from": from[o][0]}
+			var ls: Array = lands[o]
+			ls.sort_custom(func(a, b): return int(a[1]) > int(b[1]) if int(a[1]) != int(b[1]) else str(a[0]) < str(b[0]))
+			best = {"owner": o, "max": int(by_owner[o]), "from": from[o][0], "froms": ls.map(func(x): return str(x[0]))}
 	return best
+
+
+static func froms_said(froms: Array, hex_name: Callable) -> String:
+	## "Beacon", "Beacon and Mill", "Beacon, Mill and Sound": every land a "could bring up to N" is summed over
+	var names: Array = froms.map(func(x): return str(hex_name.call(str(x))))
+	if names.size() <= 1:
+		return "".join(names)
+	return ", ".join(names.slice(0, names.size() - 1)) + " and " + str(names[-1])
 
 
 static func in_danger(punch: int, held: int, capital: bool) -> bool:
 	## the map's threat line (threats, above): a punch that clearly outnumbers the land; a capital, any that could
 	return (punch > held) if capital else (punch >= held + 3 and float(punch) >= float(held) * 1.5)
+
+
+static func could_take(punch: int, held: int) -> bool:
+	## v2.9.1: a land a rival could take: more could come at it than stand in it (the dice decide the rest)
+	return punch > held
 
 
 static func walk_ins(after: Types.World, map: Types.MapDef, pid: String, sheet: Types.Sheet) -> Array:
@@ -76,8 +96,8 @@ static func walk_ins(after: Types.World, map: Types.MapDef, pid: String, sheet: 
 	## `after` is the world as it will stand when the sheet is sealed (session.projected_world: recruits placed,
 	## columns gone). A land counts when a neighbour it isn't marching on (v2.4, the owner: only "another adjacent
 	## region that you could be attacked by outside of the one you're invading") could bring enough against what
-	## stays: two or more against a single man, or a punch over the threat line that the men sent would have kept
-	## it under. `by` is the commander with the biggest punch, `from` the land of theirs that brings most of it,
+	## stays: two or more against a single man, or more than stays where the men sent would have held it
+	## (could_take; v2.7 to v2.9 asked for a punch over the threat line). `by` is the commander with the biggest punch, `from` the land of theirs that brings most of it,
 	## `max` the punch (threat_on: everyone who can march, and the most they could place), `cut` the lands this
 	## one holds the road home for.
 	var out: Array = []
@@ -85,9 +105,12 @@ static func walk_ins(after: Types.World, map: Types.MapDef, pid: String, sheet: 
 		return out
 	var marched := {}
 	var struck := {}
+	var sent := {} ## "from>to" -> men
+	var road_open := {} ## lands open by the road they march on (below)
 	for raw in sheet.packets:
 		var p: Types.Packet = raw
 		marched[p.from_id] = int(marched.get(p.from_id, 0)) + p.strength
+		sent[p.from_id + ">" + p.to_id] = int(sent.get(p.from_id + ">" + p.to_id, 0)) + p.strength
 		if not struck.has(p.from_id):
 			struck[p.from_id] = {}
 		struck[p.from_id][p.to_id] = true
@@ -100,17 +123,40 @@ static func walk_ins(after: Types.World, map: Types.MapDef, pid: String, sheet: 
 		if ts == null or ts.owner != pid:
 			continue
 		var th: Dictionary = threat_on(after, map, pid, str(land), struck[land])
+		var left: int = ts.armies + ts.garrison
+		## v2.9.1 (round 9, A: the advisor's "Attack Wold with 10 from Cairn and Moor and Shoal" left Cairn 2 dug in and
+		## sent its 2 down the Wold road; Quill's Wold column beat those 2 on the road and walked into Cairn, and
+		## nothing had said so). A land it marches on can still come the other way: on the road it meets only this
+		## land's own column, then what stays. The owner's v2.4 rule leaves that land out while the column from here
+		## and what stays would hold it (as when a land marches out in strength); where they wouldn't, it counts
+		for tgt in (struck[land] as Dictionary).keys():
+			var tt: Types.TerritoryState = after.get_territory(str(tgt))
+			if tt == null or tt.owner == pid:
+				continue
+			var others := {}
+			for n in MapLib.neighbors(map, str(land)):
+				if str(n) != str(tgt):
+					others[str(n)] = true
+			var th_t: Dictionary = threat_on(after, map, pid, str(land), others)
+			if th_t.is_empty() or not could_take(int(th_t["max"]), left + int(sent.get(str(land) + ">" + str(tgt), 0))):
+				continue
+			road_open[str(land)] = true
+			if th.is_empty() or int(th_t["max"]) > int(th["max"]) or not could_take(int(th["max"]), left):
+				th = th_t
 		if th.is_empty():
 			continue
-		var left: int = ts.armies + ts.garrison
 		var mx: int = int(th["max"])
 		var is_cap: bool = str(land) == cap
 		var bare: bool = left <= 1 and mx >= 2
-		var opened: bool = in_danger(mx, left, is_cap) and not in_danger(mx, left + int(marched[land]), is_cap)
+		## v2.9.1 (round 8, F4): "could take" is the test, as the plan's ring and the doors say it: more could come
+		## than stay, where those who marched would have held it. The threat line (in_danger: a clear 3 over and half
+		## again) let the advisor's last-round plan leave Ridge 3 against Mill's 5 with no ring and no stop, and Oren
+		## took it 4 against 3
+		var opened: bool = (could_take(mx, left) and not could_take(mx, left + int(marched[land]))) or road_open.has(str(land))
 		if not (bare or opened):
 			continue
 		out.append({"land": str(land), "left": left, "marched": int(marched[land]), "by": str(th["owner"]), "from": str(th["from"]),
-			"max": mx, "capital": is_cap, "cut": road.get(str(land), [])})
+			"froms": th.get("froms", [str(th["from"])]), "max": mx, "capital": is_cap, "cut": road.get(str(land), [])})
 	out.sort_custom(func(a, b):
 		if bool(a["capital"]) != bool(b["capital"]):
 			return bool(a["capital"])

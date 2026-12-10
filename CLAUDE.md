@@ -195,7 +195,8 @@ points as noise.
   its next war in round 2's report). `v27w`'s `_settle()` waits it out. A player can't start a war that fast.
 - **The top of `game_screen.gd` `_seal` is lane-owned stops** (v2.7): the tutorial's `Tutorial.stop(self)` first,
   then the war's walk-in warning (`SealWarning.stop`), which stands aside in a tutorial war so the tutorial asks
-  once, in the advisor's words. A new stop at the seal goes among them, in that order.
+  once, in the advisor's words, then (v2.9.1) the recruits a traded set would send home (`SealRecruits.stop`). A new stop
+  at the seal goes among them, in that order.
 - **The war's bar is full** at 1440×900 with Large text (1252 design px wide). Its chips stand `Style.CHIP_H` (v2.6,
   Alex's C17), and `command_bar.gd` `_fit` shrinks the advisor's words to hold them; probe `v26` checks four screens.
   Don't flip an autowrap Label's `text_overrun_behavior` or `max_lines_visible` and then set its font size in one

@@ -153,11 +153,15 @@ func show_result() -> void:
 		btns.add_child(b)
 	v.add_child(btns)
 	visible = true
-	modulate.a = 0.0
+	## v2.9.1 (round 9, F: "for a few seconds the results panel was half-transparent over the board, with the map,
+	## tokens and advisor bar all showing through"): the painting and its shade cover the war from the first frame;
+	## only the tally fades in over them
+	content = m
+	m.modulate.a = 0.0
 	## (the fade in is the ceremony's too: finish() brings it to its end with the rest, so a click while it fades
-	## settles the whole ending at once, opaque over the war)
+	## settles the whole ending at once)
 	var fade := create_tween()
-	fade.tween_property(self, "modulate:a", 1.0, 0.6)
+	fade.tween_property(m, "modulate:a", 1.0, 0.6)
 	_tweens.append(fade)
 	set_process(true)
 
@@ -239,6 +243,9 @@ func _sentence(t: String) -> String:
 
 # ================================================================ the table and the chart
 
+var content: Control ## v2.9.1: the tally over the painting (it fades in; the painting doesn't)
+
+
 func worn_name(pid: String, name: String, prose: bool = false) -> String:
 	## v2.8: the player's rank before their name, the rank the war was fought at (the promotion is the plate's to tell).
 	## Only the record's own player, at a war that isn't their first, on their own save slot (Career.on: never a probe's)
@@ -248,7 +255,16 @@ func worn_name(pid: String, name: String, prose: bool = false) -> String:
 		return name
 	if prose and name.strip_edges().to_lower() == "you":
 		return name
-	return Career.worn(name, career["rank_before"])
+	return Career.worn(name, rank_shown(career, not prose))
+
+
+static func rank_shown(rec: Dictionary, now: bool) -> Dictionary:
+	## v2.9.1 (round 9, F: "my row in Final Standings says Captain (you), while the same screen says I was promoted to
+	## MAJOR"): the standings wear the rank the war ends at; the prose (the headline) the rank it was fought at
+	var after: Dictionary = rec.get("rank_after", {})
+	if now and not after.is_empty():
+		return after
+	return rec.get("rank_before", {})
 
 
 func _standings() -> Control:
@@ -274,7 +290,7 @@ func _standings() -> Control:
 		"Points": "A point for every land held, and each region's bonus once it is all yours.",
 		"Lands taken": "Lands taken from another commander, or from nobody, over the whole war.",
 		"Walked into": "Lands taken because their own commander had marched every man out.",
-		"Battles won": "Battles won, of all the battles fought.",
+		"Battles won": "Battles won, of the battles that commander fought: a battle between two commanders is in both their counts, one against the neutral lands in one.",
 		"The dice": "Did the dice give a commander more battles than the odds said, or fewer?",
 	}
 	for h in cols:
@@ -307,6 +323,15 @@ func _standings() -> Control:
 			g.add_child(_dice(str(r["id"])))
 		place += 1
 	lv.add_child(g)
+	## v2.9.1 (round 8, F6): "Battles won 5 of 8 / 4 of 8" read as nine wins of eight battles. Each count is that
+	## commander's own; in a two-commander war the line under them says how they add up
+	var bl: String = Career.battles_said(s, Career.annals(s).get("rounds", [])) if s.seats.size() == 2 else ""
+	if bl != "":
+		var bll := Style.label(bl, 14, Style.PARCH, "italic")
+		bll.name = "BattlesLine"
+		bll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bll.custom_minimum_size = Vector2(200, 0)
+		lv.add_child(bll)
 	var key := Style.label("Points: a land each, and a region's bonus once all of it is yours." + ("" if short else " The dice: kinder or crueller than the odds."), 14, Style.MUTED, "italic")
 	key.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	key.custom_minimum_size = Vector2(200, 0)
@@ -485,7 +510,7 @@ func _chart_panel() -> Control:
 			Audio.sfx("click", -6.0), Style.CREAM, 14)
 		chip.custom_minimum_size = Vector2(0, 34)
 		if mkey == "score":
-			chip.tooltip_text = Recap.SCORE_SAID ## v2.8.2
+			chip.tooltip_text = Recap.score_said(session.map) ## v2.8.2; v2.9.1: this map's figure
 		chip.modulate = Color.WHITE if mkey == "terr" else Color(1, 1, 1, 0.55)
 		chips.append(chip)
 		ch_head.add_child(chip)
@@ -1250,6 +1275,8 @@ class _Chart extends Control:
 	var session: Node
 	var mode := "terr" ## terr | armies | score
 	var mark_rects: Array = [] ## v2.8.4 (J10): where the markers were drawn, and the names kept clear of them
+	var grid_lines: Array = [] ## v2.9.1: [value, y] of each line drawn (the probe reads it)
+	var first_points: Dictionary = {} ## v2.9.1: pid -> [value, y] of the first round's point
 	var name_rects: Array = []
 
 	static func clear_of(r: Rect2, marks: Array, top: float, bottom: float) -> Rect2:
@@ -1279,10 +1306,15 @@ class _Chart extends Control:
 			for pid in series.keys():
 				max_v = maxi(max_v, int(series[pid]))
 		var f := Style.font("body")
-		for k in 5:
-			var y: float = area.position.y + area.size.y * (1.0 - float(k) / 4.0)
+		## v2.9.1 (round 8, F11): the lines at whole steps, the top on one (Recap.chart_grid)
+		var grid: Array = Recap.chart_grid(max_v)
+		max_v = int(grid[1])
+		grid_lines = []
+		for k in range(0, max_v + 1, int(grid[0])):
+			var y: float = area.end.y - area.size.y * float(k) / float(max_v)
 			draw_line(Vector2(area.position.x, y), Vector2(area.end.x, y), Color(1, 1, 1, 0.08), 1.0)
-			draw_string(f, Vector2(4, y + 5), str(int(round(max_v * k / 4.0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Style.MUTED)
+			draw_string(f, Vector2(4, y + 5), str(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Style.MUTED)
+			grid_lines.append([k, y])
 		var ends: Array = []
 		for seat in session.seats:
 			var pid: String = seat["id"]
@@ -1291,6 +1323,8 @@ class _Chart extends Control:
 				var x: float = area.position.x + area.size.x * float(i) / float(h.size() - 1)
 				var v: float = float((h[i] as Dictionary).get(mode, h[i]["terr"]).get(pid, 0))
 				pts.append(Vector2(x, area.end.y - area.size.y * v / float(max_v)))
+				if i == 0:
+					first_points[pid] = [v, pts[0].y]
 			var col: Color = Style.seat_color(pid).lightened(0.2)
 			draw_polyline(pts, Color(0, 0, 0, 0.5), 6.0, true)
 			draw_polyline(pts, col, 3.5, true)
@@ -1355,11 +1389,19 @@ class _Chart extends Control:
 		for k in range(1, ends.size()):
 			if float(ends[k]["y"]) - float(ends[k - 1]["y"]) < 17.0:
 				ends[k]["y"] = float(ends[k - 1]["y"]) + 17.0
+		## v2.9.1 (round 9, F: "Governor Quill" and "You" printed on each other, "Governor Qyou"): a stack pushed past the
+		## chart's foot moves up whole, rather than the foot pressing its last names back onto each other
+		if not ends.is_empty():
+			var over: float = float(ends[-1]["y"]) - (area.end.y - 2.0)
+			if over > 0.0:
+				for en0 in ends:
+					en0["y"] = float(en0["y"]) - over
 		var nf := Style.font("bold")
 		for en in ends:
 			var nw: float = nf.get_string_size(str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 			var at_n := Vector2(minf(float(en["x"]) - nw - 8.0, size.x - nw - 4.0), clampf(float(en["y"]), area.position.y + 12.0, area.end.y - 2.0))
-			var box: Rect2 = clear_of(Rect2(at_n - Vector2(0, 13), Vector2(nw, 17)), mark_rects, 0.0, size.y)
+			## (and off the names already written: a name moved off a marker had landed on the name above it)
+			var box: Rect2 = clear_of(Rect2(at_n - Vector2(0, 13), Vector2(nw, 17)), mark_rects + name_rects, 0.0, size.y)
 			at_n = box.position + Vector2(0, 13)
 			name_rects.append(box)
 			draw_string_outline(nf, at_n, str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(0, 0, 0, 0.8))

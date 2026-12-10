@@ -207,7 +207,20 @@ func _set_move(v: int) -> void:
 	Audio.sfx("place", -8.0)
 
 
+var _sliding := false ## v2.9.1: the count's slider is being dragged: the card waits for the hand to let go
+var _sliding_key := "" ## (the order it was dragged on: another order's card is built as ever)
+var _count: Label = null
+
+
 func rebuild() -> void:
+	if _sliding and _sliding_key == from_id + ">" + to_id and visible and _slider != null and is_instance_valid(_slider) and kind == "attack":
+		## v2.9.1 (round 8, F11: "a slow drag on the attack-card slider didn't move it; the +/- buttons worked"): every
+		## step of the drag rebuilt the card, and the new slider was not the one under the hand, so the drag ended at
+		## its first step. While the hand is on it, only the count changes; the card is rebuilt when it lets go
+		var i0: int = session.packet_index(from_id, to_id)
+		if i0 >= 0 and _count != null and is_instance_valid(_count):
+			_count.text = "%d" % (session.sheet().packets[i0] as Types.Packet).strength
+		return
 	if kind == "move":
 		_rebuild_move()
 		return
@@ -246,9 +259,16 @@ func rebuild() -> void:
 	_slider.value_changed.connect(func(v):
 		if not _building:
 			_set_strength(int(v)))
+	_slider.drag_started.connect(func():
+		_sliding = true
+		_sliding_key = from_id + ">" + to_id)
+	_slider.drag_ended.connect(func(_changed: bool):
+		_sliding = false
+		rebuild())
 	row.add_child(_slider)
 	row.add_child(_tall(Style.chip(" + ", func(): _set_strength(p.strength + 1), Style.CREAM, 18)))
 	var n := Style.label("%d" % p.strength, 26, Style.GOLD, "display")
+	_count = n
 	n.custom_minimum_size = Vector2(40, 0)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(n)
@@ -276,7 +296,7 @@ func rebuild() -> void:
 	_box.add_child(piles(p.strength, home, Style.seat_color(s.planner), not open.is_empty())) ## v2.9 (pitch 1)
 	_danger_line = null
 	if not open.is_empty():
-		_danger_line = Style.label("%s could bring up to %d from %s." % [s.name_of(str(open["by"])), int(open["max"]), s.hex_name(str(open["from"]))], 16, Style.CRIMSON.lightened(0.5), "italic")
+		_danger_line = Style.label(reach_said(s, from_id, to_id, open), 16, Style.CRIMSON.lightened(0.5), "italic")
 		_danger_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_danger_line.custom_minimum_size = Vector2(300, 0)
 		_box.add_child(_danger_line)
@@ -285,7 +305,7 @@ func rebuild() -> void:
 		## the biggest force that could reach the land left behind this round, beside what stays
 		var th: Dictionary = BoardFacts.threat_on(s.world, s.map, s.planner, from_id, {to_id: true})
 		if not th.is_empty() and int(th["max"]) > 0:
-			var reach := Style.label("%s could bring up to %d against %s this round." % [s.name_of(str(th["owner"])), int(th["max"]), s.hex_name(from_id)], 15, Style.PARCH, "italic")
+			var reach := Style.label(reach_said(s, from_id, to_id, th), 15, Style.PARCH, "italic")
 			reach.name = "ReachLine"
 			reach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			reach.custom_minimum_size = Vector2(300, 0)
@@ -442,6 +462,14 @@ func rebuild() -> void:
 			Audio.sfx("click", -6.0)) ## (the session's changed rebuilds the card: its charge line comes and goes with the pick)
 		st_row.add_child(pick)
 		_box.add_child(st_row)
+		## v2.9.1 (round 8, F7: "the options have no explanations, and picking one changed nothing on the card"; and
+		## "Officer's judgment threw in my home reserves", The Gate left at 0): the pick's meaning stands on the card,
+		## and where it may call the reserves, from where and what that land would keep
+		var ml := Style.label(stance_said(s, cur, from_id), 14, Style.PARCH, "italic")
+		ml.name = "StanceLine"
+		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ml.custom_minimum_size = Vector2(300, 0)
+		_box.add_child(ml)
 	if p.surge_to == "" and s.map.surges:
 		var sb := _tall(Style.chip("Surge onward…", func(): gs.begin_surge_pick(idx), Style.PARCH, 15))
 		sb.tooltip_text = "If this wins, the men who took %s push on into a land next to it — after every other battle. Or drag from %s to the next land." % [s.hex_name(to_id), s.hex_name(to_id)]
@@ -494,12 +522,40 @@ func piles(go: int, stay: int, colour: Color, open: bool) -> Control:
 	return h
 
 
+static func stance_said(s: Node, stance: String, from_id: String) -> String:
+	## the standing order's meaning, in a line; and when it may throw in the reserves, which and what stays
+	var out: String = Combat.stance_help(stance)
+	if not (stance in [Combat.STANCE_BOLD, Combat.STANCE_JUDGMENT, Combat.STANCE_CHARGE]):
+		return out
+	var reserves: int = s.reserves_at(from_id)
+	if reserves <= 0:
+		return out + " %s has no reserves left to send." % s.hex_name(from_id)
+	var ts: Types.TerritoryState = s.projected_world().get_territory(from_id)
+	var keeps: int = (ts.armies + ts.garrison - reserves) if ts != null else 0
+	return out + " Its reserves are the %d still in %s: called, they march, and %s keeps %d." % [reserves, s.hex_name(from_id), s.hex_name(from_id), keeps]
+
+
+static func reach_said(s: Node, from_id: String, to_id: String, th: Dictionary) -> String:
+	## v2.9.1 (round 8, F6: "the Ridge badge showed ⚔6 while the attack card said 'could bring up to 3 from Beacon'",
+	## and "up to 5 from Ridge" didn't say which land it threatened): the land threatened, every land the number is
+	## summed over, and, where the map's ⚔ counts more, why: it counts the land this column marches on too
+	var who: String = s.name_of(str(th.get("by", th.get("owner", ""))))
+	var froms: String = BoardFacts.froms_said(th.get("froms", [str(th.get("from", ""))]), s.hex_name)
+	var out: String = "%s could bring up to %d against %s, from %s." % [who, int(th["max"]), s.hex_name(from_id), froms]
+	var all: Dictionary = BoardFacts.threat_on(s.projected_world(), s.map, s.planner, from_id)
+	if not all.is_empty() and int(all["max"]) > int(th["max"]) and str(all["owner"]) == str(th.get("by", th.get("owner", ""))):
+		out += " Counting %s too, the land this column marches on: up to %d (the map's ⚔)." % [s.hex_name(to_id), int(all["max"])]
+	return out
+
+
 static func home_words(land: String, march: int, garrison: int) -> String:
 	## what a land keeps once its columns are gone: its garrison alone, or the garrison and men who could still march
 	if garrison > 0 and march <= 0:
 		return "%s keeps its garrison of %d at home" % [land, garrison]
 	if garrison > 0:
-		return "%s keeps %d at home: %d who could march + %d in the garrison" % [land, march + garrison, march, garrison]
+		## v2.9.1 (round 8, F6: the badge read 5 and the card "keeps 6"): the token's own two numbers first, in its
+		## order (the big number, then the shield), and their sum named as what it is
+		return "%s keeps %d who could march + %d in the garrison: %d at home" % [land, march, garrison, march + garrison]
 	return ""
 
 
@@ -526,4 +582,4 @@ static func fortune_words(mine: int, them: String, theirs: int) -> String:
 	var held: Array = ["you hold ✦%d" % mine]
 	if them != "":
 		held.append("%s %s ✦%d" % [them, "holds", theirs])
-	return w + "\nFor this fight: " + ", ".join(held) + "."
+	return Style.tip_lines(w + "\nFor this fight: " + ", ".join(held) + ".")

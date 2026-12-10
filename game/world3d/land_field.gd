@@ -271,6 +271,9 @@ func _board_rig() -> Dictionary:
 	return {"target": Vector3(c.x, 0.0, c.y), "pitch": 90.0, "yaw": 0.0, "fov": 1.2, "span": span}
 
 
+var _left_at := Vector2.INF ## (spots_for) where the army under the left-hand portrait stands
+
+
 func _battle_rig(land_id: String, spots: Array, frame: Array = []) -> Dictionary:
 	## The camera for a fight. The battle's words leave a band of screen clear between the title
 	## and the dice tray, wide and short, so the camera stands on the side from which the armies
@@ -311,8 +314,12 @@ func _battle_rig(land_id: String, spots: Array, frame: Array = []) -> Dictionary
 		var need_w: float = (lat.y - lat.x + Diorama.FIG * 6.0) * size.y / band_w
 		var need_h: float = ((dep.y - dep.x) * sin(deg_to_rad(r["pitch"])) + Diorama.FIG * 3.5) * size.y / band_h
 		var span: float = maxf(maxf(need_w, need_h), 150.0) * (1.0 + (float(r["pitch"]) - 36.0) / 60.0)
-		if span < best_span - 0.5:
-			best_span = span
+		var rank: float = span
+		if _left_at != Vector2.INF and (_left_at - c).dot(right) > 0.0:
+			rank *= 10.0 ## (the left-hand army on the right of the screen: only if no other way will do)
+		r["left_ok"] = rank == span
+		if rank < best_span - 0.5:
+			best_span = rank
 			r["span"] = clampf(span, 150.0, 900.0)
 			best = r
 	## the fight in the middle of the band; wider only if it still doesn't fit
@@ -400,7 +407,22 @@ func _in_band(r: Dictionary, spots: Array) -> bool:
 
 func spots_for(land: String, e: Dictionary, b: Dictionary) -> Array:
 	## where the armies of this fight will stand (before they're placed: the camera's brief)
-	return (_plan(land, e, b, [])["spots"] as Array)
+	var plan: Dictionary = _plan(land, e, b, [])
+	## v2.9.1 (round 8, F2): the theater's first army is the one under the left-hand portrait, so the camera stands
+	## where that army is on the left of the screen. The rig had two equal answers, a yaw and the one opposite, and
+	## took the first: a defender at the land's heart could stand on the left under his enemy's portrait, and a
+	## first-time player read his own men as the enemy's
+	_left_at = Vector2.INF
+	var armies: Array = plan["armies"]
+	if armies.size() >= 2:
+		var sum := Vector2.ZERO
+		var k := 0
+		for g in (armies[0]["groups"] as Array):
+			sum += g["at"]
+			k += 1
+		if k > 0:
+			_left_at = sum / float(k)
+	return (plan["spots"] as Array)
 
 
 func setup(list: Array) -> void:
@@ -613,9 +635,9 @@ func _fort_guns(foe: int) -> void:
 
 # ------------------------------------------------------------------ BattleField's calls
 
-func set_count(ai: int, n: int) -> void:
+func set_count(ai: int, n: int, revive: bool = false) -> void:
 	if dio != null:
-		dio.set_count(ai, n, int(_last_foe.get(ai, -1)))
+		dio.set_count(ai, n, int(_last_foe.get(ai, -1)), revive)
 
 
 func volley(ai: int, foe: int = -1) -> String:

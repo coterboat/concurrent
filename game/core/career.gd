@@ -397,6 +397,77 @@ static var _annals_key := ""
 static var _annals := {}
 
 
+static func battle_ledger(rounds: Array, a: String, b: String) -> Dictionary:
+	## v2.9.1 (round 8, F6: "Battles won: You 5 of 8, Oren 4 of 8", nine wins of eight battles): the two commanders'
+	## battles split as a reader adds them up: {"shared", "won": {a, b}, "own": {pid: [won, fought]}} where `shared`
+	## are the battles they fought each other (won[a] + won[b] == shared) and `own` each one's against anyone else
+	## (the neutral lands). Counted as the standings count them (session.gd: a commander on two fronts fights once)
+	var out := {"shared": 0, "won": {a: 0, b: 0}, "own": {a: [0, 0], b: [0, 0]}}
+	for rec in rounds:
+		for e in (rec as Dictionary).get("events", []):
+			if typeof(e) != TYPE_DICTIONARY:
+				continue
+			var who := {} ## commander -> won
+			match str(e.get("kind", "")):
+				Types.EVENT_INVASION:
+					var won: bool = bool(e.get("attackerWon", false))
+					who[str(e.get("attackerId", ""))] = won
+					who[str(e.get("defenderId", ""))] = not won
+				Types.EVENT_MELEE:
+					var held: bool = int(e.get("defenderLeft", 0)) > 0
+					who[str(e.get("defenderId", ""))] = held
+					for f in e.get("fronts", []):
+						var ap: String = str(f.get("attackerId", ""))
+						var w: bool = not held and int(f.get("left", 0)) > 0 and not bool(f.get("fellBack", false))
+						who[ap] = bool(who.get(ap, false)) or w
+				Types.EVENT_SCRAMBLE:
+					for f in e.get("fronts", []):
+						who[str(f.get("playerId", ""))] = str(f.get("playerId", "")) == str(e.get("winnerId", ""))
+				Types.EVENT_CLASH, Types.EVENT_SPOILS:
+					for pid in [str(e.get("playerA", "")), str(e.get("playerB", ""))]:
+						who[pid] = pid == str(e.get("winnerId", ""))
+				_:
+					continue
+			if who.has(a) and who.has(b):
+				out["shared"] = int(out["shared"]) + 1
+				for pid in [a, b]:
+					if bool(who[pid]):
+						out["won"][pid] = int(out["won"][pid]) + 1
+			else:
+				for pid in [a, b]:
+					if who.has(pid):
+						out["own"][pid][1] = int(out["own"][pid][1]) + 1
+						if bool(who[pid]):
+							out["own"][pid][0] = int(out["own"][pid][0]) + 1
+	return out
+
+
+static func battles_said(s: Node, rounds: Array) -> String:
+	## "You and Captain Oren fought 7 battles against each other: you won 4, he won 3. Against the neutral lands:
+	## you won 1 of 1, Oren 1 of 1." (a two-commander war; "" otherwise)
+	if s.seats.size() != 2:
+		return ""
+	var a: String = str(s.seats[0]["id"])
+	var b: String = str(s.seats[1]["id"])
+	var l: Dictionary = battle_ledger(rounds, a, b)
+	var na: String = str(s.name_of(a))
+	var nb: String = str(s.name_of(b))
+	var out: String = "%s and %s fought %d %s against each other: %s won %d, %s %d." % [na, nb, int(l["shared"]), "battle" if int(l["shared"]) == 1 else "battles",
+		_who(na), int(l["won"][a]), _who(nb), int(l["won"][b])]
+	var own: Array = []
+	for pid in [a, b]:
+		var o: Array = l["own"][pid]
+		if int(o[1]) > 0:
+			own.append("%s won %d of %d" % [_who(str(s.name_of(pid))), int(o[0]), int(o[1])])
+	if not own.is_empty():
+		out += " Against the neutral lands, %s." % ", ".join(PackedStringArray(own))
+	return out
+
+
+static func _who(name: String) -> String:
+	return "you" if name.strip_edges().to_lower() == "you" else name
+
+
 static func annals(session: Node) -> Dictionary:
 	## The war round by round, for the chronicle, the map played back and the decorations:
 	##   {"ok": bool, "rounds": [{"round", "own": {land: pid}, "story": [facts], "world", "events", "told"}]}
@@ -472,16 +543,20 @@ static func _story(before: Types.World, after: Types.World, evs: Array, map: Typ
 	## "land", "region", "n"}): what the chronicle draws on when the session keeps no story of its own
 	var out: Array = []
 	var vacated := {}
+	var stood := {} ## v2.9.1 (round 8, F3): land -> how many stood in it when it was fought for this round
 	var last_from := {} ## who last took a land off whom, for the commander who is driven out
 	for e in evs:
 		match str(e.get("kind", "")):
 			Types.EVENT_VACATED:
 				vacated[str(e.get("from", ""))] = str(e.get("playerId", ""))
+			Types.EVENT_INVASION, Types.EVENT_MELEE:
+				stood[str(e.get("to", ""))] = int(e.get("defenderSize", 0))
 			Types.EVENT_OCCUPIED:
 				var who: String = str(e.get("playerId", ""))
 				var prev: String = str(e.get("previousOwner", ""))
 				var land: String = str(e.get("terrId", ""))
-				if vacated.has(land) and str(vacated[land]) != who:
+				## a walk-in is a land nobody stood to fight for ("left nobody behind" was told of Ridge with 3 in it)
+				if vacated.has(land) and str(vacated[land]) != who and int(stood.get(land, 0)) == 0:
 					out.append({"kind": "walkin", "by": who, "from": str(vacated[land]), "land": land})
 					last_from[str(vacated[land])] = who
 				elif prev != who and prev != "" and prev != Types.UNOCCUPIED:

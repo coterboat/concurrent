@@ -59,7 +59,7 @@ static func advice(s: Node) -> Array:
 			var rank: int = 70 + mini(20, int(th["max"]) - have)
 			if _in_held_region(w, map, pid, t):
 				rank += 10
-			out.append(_item("threat_" + t, "%s could bring up to %d against %s. We will have %d there." % [s.name_of(th["owner"]), th["max"], s.hex_name(t), have], "alarmed", "", [t, th["from"]], rank))
+			out.append(_item("threat_" + t, "%s could bring up to %d against %s. We will have %s there." % [s.name_of(th["owner"]), th["max"], s.hex_name(t), held_said(proj.get_territory(t))], "alarmed", "", [t, th["from"]], rank))
 	## 3. vacate warnings from the sheet itself
 	for wtxt in s.warnings():
 		if wtxt.contains("walk right in"):
@@ -149,14 +149,63 @@ static func draft(s: Node) -> Types.Sheet:
 	var prof: Dictionary = Ai.profile_for("veteran")
 	prof["caution"] = 0.38
 	prof["noise"] = 0.0
-	return Ai.plan(s.world, s.map, s.planner, rng, prof)
+	var sheet: Types.Sheet = Ai.plan(s.world, s.map, s.planner, rng, prof)
+	_keep_cards(s, sheet)
+	return sheet
+
+
+static func trade_fit(s: Node, sheet: Types.Sheet) -> Dictionary:
+	## {trade, base, room, home, fit_of_trade}: a sheet's traded set against the room on the planner's lands ({} when
+	## it trades none). `home`: the recruits that would have nowhere to stand and go home at the seal
+	if s == null or s.world == null or sheet == null or sheet.cash_set.is_empty():
+		return {}
+	var w: Types.World = s._post_regroup()
+	var base: int = Income.income_of(w, s.map, s.planner)
+	var trade: int = s.set_value_now()
+	var room := 0
+	for t in MapLib.player_territory_ids(s.world, s.planner):
+		room += Income.cap_of(w, s.map, t)
+	var home: int = maxi(0, base + trade - room)
+	return {"trade": trade, "base": base, "room": room, "home": home, "fit_of_trade": maxi(0, trade - home)}
+
+
+static func _keep_cards(s: Node, sheet: Types.Sheet) -> void:
+	## v2.9.1 (round 9, B: his plan traded a set for 15 in the last round and 9 went home; for 8 in round 5 and 5 did):
+	## the advisor keeps the cards when the recruits they buy would go home, and trades them anyway only in the last
+	## round, where the cards are worth nothing after it, and only if some of the set still fits (explain says so).
+	## The AI seats plan with Ai.plan directly (session.gd); this is the advisor's sheet only, so their play is as it was
+	var g: Dictionary = trade_fit(s, sheet)
+	if g.is_empty() or int(g["home"]) <= 0:
+		return
+	if s.is_last_round() and int(g["fit_of_trade"]) > 0:
+		return
+	sheet.cash_set = PackedStringArray()
+	var allowed: int = mini(int(g["base"]), int(g["room"]))
+	var total := 0
+	for k in sheet.placements.keys():
+		total += int(sheet.placements[k])
+	while total > allowed and not sheet.placements.is_empty():
+		## a recruit off the land given most (the plan's shape kept), the first in name order among equals
+		var keys: Array = sheet.placements.keys()
+		keys.sort_custom(func(a, b): return int(sheet.placements[a]) > int(sheet.placements[b]) if int(sheet.placements[a]) != int(sheet.placements[b]) else str(a) < str(b))
+		var k0: String = str(keys[0])
+		sheet.placements[k0] = int(sheet.placements[k0]) - 1
+		if int(sheet.placements[k0]) <= 0:
+			sheet.placements.erase(k0)
+		total -= 1
 
 
 static func explain(s: Node, sheet: Types.Sheet) -> Array:
 	## Human sentences for each line of a drafted sheet.
 	var lines: Array = []
 	if sheet.cash_set.size() > 0:
-		lines.append(["coins", "Trade in a card set for %d troops." % s.set_value_now()])
+		## v2.9.1 (round 9, B): what will not fit is said on the card ("15 placed · 9 can't fit" came only after)
+		var g: Dictionary = trade_fit(s, sheet)
+		if not g.is_empty() and int(g["home"]) > 0:
+			lines.append(["coins", "Trade in a card set for %d troops: %d of them fit on our lands, %d would go home.%s" % [int(g["trade"]), int(g["fit_of_trade"]), int(g["home"]),
+				" It is the last round, and the cards are worth nothing after it." if s.is_last_round() else ""]])
+		else:
+			lines.append(["coins", "Trade in a card set for %d troops." % s.set_value_now()])
 	if not sheet.placements.is_empty():
 		var parts: Array = []
 		var keys: Array = sheet.placements.keys()
@@ -207,8 +256,8 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 	## and his plan marched Reef's men off without a word. Where his plan leaves a land for the taking, he says so,
 	## and that it is a risk he would take (the plan is his judgment, the AI's: it isn't changed here)
 	for o in left_open(s, sheet):
-		lines.append(["shield", "It leaves %s with %d, and %s could bring up to %d against it. A risk I would take; keep more there if you won't." % [
-			s.hex_name(str(o["land"])), int(o["left"]), s.name_of(str(o["by"])), int(o["max"])]])
+		lines.append(["shield", "It leaves %s with %s, and %s could bring up to %d against it. A risk I would take; keep more there if you won't." % [
+			s.hex_name(str(o["land"])), str(o.get("said", str(o["left"]))), s.name_of(str(o["by"])), int(o["max"])]])
 	return lines
 
 
@@ -227,7 +276,29 @@ static func left_open(s: Node, sheet: Types.Sheet) -> Array:
 		var ts: Types.TerritoryState = w.get_territory(p.from_id)
 		if ts != null and ts.owner == s.planner:
 			ts.armies = maxi(0 if ts.garrison >= 1 else 1, ts.armies - p.strength)
-	return BoardFacts.walk_ins(w, s.map, s.planner, sheet)
+	var found: Array = BoardFacts.walk_ins(w, s.map, s.planner, sheet)
+	for o in found:
+		o["said"] = held_said(w.get_territory(str(o["land"])))
+	return found
+
+
+static func held_said(ts: Types.TerritoryState) -> String:
+	## v2.9.1 (round 9, C: "the advisor said 4 there; the token said 2 and a shield of 2"): a land's men said as its
+	## token draws them (Income.home_split): who can march, then who stays home on the shield
+	if ts == null or ts.owner == Types.UNOCCUPIED:
+		return "nobody"
+	var sp: Array = Income.home_split(ts)
+	var march: int = int(sp[0])
+	var home: int = int(sp[1])
+	var stays: String = ("%d dug in" % home) if ts.garrison >= 1 else "the 1 who stays"
+	if home <= 0:
+		return "%d" % march
+	if march <= 0:
+		return stays
+	return "%d and %s" % [march, stays]
+
+
+const ADOPTED := "counsel_adopted" ## the round the advisor's plan was last put on the sheet (a session meta)
 
 
 static func adopt(s: Node, sheet: Types.Sheet) -> void:
@@ -253,6 +324,7 @@ static func adopt(s: Node, sheet: Types.Sheet) -> void:
 		r.strength = sheet.regroup.strength
 		mine.regroup = r
 	s.drafts[s.planner] = mine
+	s.set_meta(ADOPTED, int(s.world.round)) ## v2.9.1 (round 8, F5): the tutorial's words follow the plan once it's taken
 	s.clamp_packets()
 	s.changed.emit()
 

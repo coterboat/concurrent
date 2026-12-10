@@ -46,6 +46,7 @@ var _active := false
 var theater: Control ## the battlefield scene, if the game screen provides one
 var theater_hook: Callable ## beat -> bool: open the battlefield for this fight?
 var beat_hook: Callable ## beat -> void: reactions (walk-ins, eliminations…)
+var said_hook: Callable ## v2.9.1: beat -> void: the bar's words for a fight the battlefield shows (beat_hook isn't called for it)
 var bottom_margin := 20.0
 var _waiting := false
 var _theater_off := false
@@ -257,7 +258,13 @@ func toggle_pause() -> void:
 func progress_text() -> String:
 	if index < 0 or beats.is_empty():
 		return ""
-	return "%d of %d" % [mini(index + 1, beats.size()), beats.size()]
+	## v2.9.1 (round 8, F11: "4 of 5", then "8 of 8"): while a battle waits on a call, the round hasn't resolved
+	## past it and more moments may come: the count says so
+	return progress_words(mini(index + 1, beats.size()), beats.size(), not session.pending.is_empty())
+
+
+static func progress_words(at: int, n: int, more: bool) -> String:
+	return ("%d of %d so far" % [at, n]) if more else ("%d of %d" % [at, n])
 
 
 func _toggle_pause() -> void:
@@ -691,6 +698,10 @@ func _show(b: Dictionary) -> void:
 	for k in range(0, mini(index, beats.size())):
 		_settle_arrows(beats[k], k)
 	if bool(b.get("fight", false)) and not _theater_off and theater != null and theater_hook.is_valid() and bool(theater_hook.call(b)):
+		## v2.9.1 (round 8, F11: the bar kept "Assault on Beacon" while the battlefield fought Quarry): the words
+		## under the map name the fight being shown
+		if said_hook.is_valid():
+			said_hook.call(b)
 		_open_theater(b)
 		return
 	if bool(b.get("fight", false)) and bool((b.get("event", {}) as Dictionary).get("pending", false)):
@@ -705,7 +716,7 @@ func _show(b: Dictionary) -> void:
 	_caption.text = str(b.get("caption", ""))
 	_sub.text = str(b.get("sub", ""))
 	_sub.visible = _sub.text != ""
-	_progress.text = "%d / %d" % [index + 1, beats.size()]
+	_progress.text = ("%d / %d…" if not session.pending.is_empty() else "%d / %d") % [index + 1, beats.size()]
 	var s: String = str(b.get("sound", ""))
 	if s != "":
 		Audio.sfx(s)
@@ -857,6 +868,8 @@ func _open_theater(first: Dictionary) -> void:
 		_sub.text = str(lb.get("sub", ""))
 		_sub.visible = _sub.text != ""
 		_banner.visible = true
+		if said_hook.is_valid():
+			said_hook.call(lb)
 		for g in grp:
 			if str(g.get("resolves", "")) != "":
 				_resolved[str(g["resolves"])] = true
@@ -890,6 +903,7 @@ func _open_theater(first: Dictionary) -> void:
 	var go := func():
 		if _waiting and _active:
 			theater.set("view", board.world) ## v1.9: Fortune's counts as these fights begin
+			theater.set("on_beat", said_hook) ## v2.9.1: the bar names each fight as the battlefield opens it
 			theater.play(session, group, human)
 	if tw != null:
 		tw.finished.connect(go, CONNECT_ONE_SHOT)

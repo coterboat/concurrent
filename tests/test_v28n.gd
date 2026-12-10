@@ -27,13 +27,13 @@ func _words(report: Callable) -> void:
 	## M1: what an attack leaves at home, the garrison named when men are dug in
 	var OC: Script = load("res://game/ui/order_card.gd")
 	report.call(str(OC.home_words("Highcourt", 0, 4)) == "Highcourt keeps its garrison of 4 at home", "M1: every marcher sent: \"%s\"" % OC.home_words("Highcourt", 0, 4))
-	report.call(str(OC.home_words("Highcourt", 3, 4)) == "Highcourt keeps 7 at home: 3 who could march + 4 in the garrison", "M1: some kept back: \"%s\"" % OC.home_words("Highcourt", 3, 4))
+	report.call(str(OC.home_words("Highcourt", 3, 4)) == "Highcourt keeps 3 who could march + 4 in the garrison: 7 at home", "M1: some kept back: \"%s\"" % OC.home_words("Highcourt", 3, 4))
 	report.call(str(OC.home_words("Highcourt", 0, 0)) == "", "M1: a land with none dug in keeps the old words (\"keeps 1 at home\")")
 	## the hovers: Fortune's favour, what it is, when it is spent, by whom, and what each side holds
-	var fw: String = OC.fortune_words(2, "Captain Oren", 1)
+	var fw: String = OC.fortune_words(2, "Captain Oren", 1).replace("\n", " ") ## (v2.9.1: its lines are broken to fit the screen)
 	report.call(fw.contains("banked by bad luck") and fw.contains("press Fortune (T)") and fw.contains("once a battle") and fw.contains("spent only by you") and fw.ends_with("For this fight: you hold ✦2, Captain Oren holds ✦1."),
-		"why: Fortune's line under the pointer: \"%s\"" % fw.get_slice("\n", 2))
-	report.call(str(OC.fortune_words(1, "", 0)).ends_with("For this fight: you hold ✦1."), "why: ...against neutral land, the player's alone")
+		"why: Fortune's line under the pointer: \"%s\"" % fw.right(60))
+	report.call(str(OC.fortune_words(1, "", 0)).replace("\n", " ").ends_with("For this fight: you hold ✦1."), "why: ...against neutral land, the player's alone")
 	## M3: the banner's hold is the wall clock's
 	var GS: Script = load("res://game/ui/game_screen.gd")
 	var k: Dictionary = GS.get_script_constant_map()
