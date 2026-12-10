@@ -5,6 +5,7 @@ const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
+const LandTip := preload("res://game/ui/land_tip.gd") ## v2.8.7 (M1)
 const Cards := preload("res://engine/cards.gd")
 const Session := preload("res://game/core/session.gd")
 ## v2.7 (the gate's pre-walk): the odds word from the number the player is shown, as the order card says it
@@ -272,9 +273,8 @@ func _selected() -> void:
 	## own land
 	var placed: int = session.placed_on(id)
 	var cap: int = session.place_cap(id)
-	var info := Style.plural(ts.armies, "army", "armies")
-	if int(Income.home_split(ts)[1]) > 0:
-		info += " + %d in the garrison" % int(Income.home_split(ts)[1])
+	## v2.8.7 (M1): it said "5 armies + 1 in the garrison" of a land of 5 (the armies counted the man held back twice)
+	var info: String = LandTip.men_words(int(Income.home_split(ts)[0]), int(Income.home_split(ts)[1]))
 	box.add_child(Style.label(info, 18, Style.CREAM, "bold"))
 	var pr := HBoxContainer.new()
 	pr.add_theme_constant_override("separation", 8)

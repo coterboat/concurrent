@@ -638,8 +638,13 @@ func _banner_wait(n: int) -> void:
 	## a phase banner stands 2.3 s of the game's time. 20 frames are a third of a second at 60 a second, and 2.6 s on a
 	## box drawing 7 a second (the game's clock steps up to an eighth of a second a frame), where the banner was gone
 	## before it was read. Under steady the frames are sixtieths of a second on any box, as on a fast one
+	## (v2.8.7: the banner now holds 2 s of the wall clock, however slow the frames: the wait stops short of that)
 	p.steady(true)
-	await p.frames(n + 1)
+	var t0: int = Time.get_ticks_msec()
+	for i in n + 1:
+		if Time.get_ticks_msec() - t0 > 1200:
+			break
+		await p.frames(1)
 	p.steady(false)
 
 

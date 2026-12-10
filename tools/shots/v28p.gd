@@ -186,7 +186,7 @@ func _orders() -> void:
 		p.fail("§4: %s, an enemy land beside ours with an attack on it, wears no ≤N to explain" % s.hex_name(to))
 	## F8 (the token): a land's tip says what the shield beside its count is
 	var tip: Array = LandTip.lines(s, gs.board, to)
-	p.ok(tip.any(func(l): return str(l).begins_with("The small number on the shield")),
+	p.ok(tip.any(func(l): return str(l).contains("the small one on the shield") and str(l).contains("is the garrison")), ## (v2.8.7: the line now starts with the big number)
 		"F8: the tip of %s, which has men dug in, says what the shield is" % s.hex_name(to))
 	## F8: the strength changed on the card is the log's
 	gs.order_card._set_strength(5)

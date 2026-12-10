@@ -11,6 +11,7 @@ const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
 const Weather := preload("res://engine/weather.gd")
+const Style := preload("res://game/core/style.gd")
 
 
 static func threats(w: Types.World, map: Types.MapDef, pid: String) -> Dictionary:
@@ -166,6 +167,30 @@ static func shares(w: Types.World, map: Types.MapDef) -> Dictionary:
 		var led: int = int(by.get(leader, 0))
 		out[str(r)] = {"members": members, "by": by, "leader": leader, "led": led, "to_go": members.size() - led}
 	return out
+
+
+static func missing(w: Types.World, map: Types.MapDef, region: String, pid: String) -> Array:
+	## v2.8.7 (round 7, M6): the region's lands `pid` doesn't hold, in the map's order: [[land, owner], ...]
+	var out: Array = []
+	for t in MapLib.region_members(map, region):
+		var o: String = w.get_territory(t).owner
+		if o != pid:
+			out.append([str(t), o])
+	return out
+
+
+static func missing_words(w: Types.World, map: Types.MapDef, region: String, pid: String, name_of: Callable, hex_name: Callable, most: int = 3) -> String:
+	## "Redfield is Captain Oren's", "Redfield is Captain Oren's, Kelwell is empty": the lands still wanting, by
+	## whom, when there are `most` or fewer ("" otherwise, or when none is wanting)
+	var gone: Array = missing(w, map, region, pid)
+	if gone.is_empty() or gone.size() > most:
+		return ""
+	var bits: Array = []
+	for g in gone:
+		var o: String = str(g[1])
+		var whose: String = "empty" if o == Types.UNOCCUPIED else ("neutral" if o == Income.NEUTRAL_ID else Style.owns(str(name_of.call(o))))
+		bits.append("%s is %s" % [str(hex_name.call(str(g[0]))), whose])
+	return ", ".join(bits)
 
 
 static func ways_in(map: Types.MapDef, region: String) -> Array:

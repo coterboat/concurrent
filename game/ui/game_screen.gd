@@ -7,6 +7,8 @@ const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
 const Session := preload("res://game/core/session.gd")
+const EscSkip := preload("res://game/ui/esc_skip.gd")
+const PhaseBanner := preload("res://game/ui/phase_banner.gd")
 const Counsel := preload("res://game/core/counsel.gd")
 const Lines := preload("res://game/core/lines.gd")
 const Board := preload("res://game/board/map_board.gd")
@@ -122,6 +124,7 @@ var _chest_taken := false
 
 
 func _ready() -> void:
+	EscSkip.reset(session) ## v2.8.7: "that war, one Esc skips" was every war after, in one sitting (one session)
 	board = Board.new()
 	board.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	board.pad_top = TOP
@@ -977,71 +980,37 @@ func border_line(land: String) -> String:
 
 
 var _banner_node: Control
+## v2.8.7 (round 7, M3): the banner is built, sent away and timed on the wall clock in game/ui/phase_banner.gd
+const BANNER_HOLD_MS := PhaseBanner.HOLD_MS
+const BANNER_GONE_MS := PhaseBanner.GONE_MS
+
+
+func banner_up() -> bool:
+	return PhaseBanner.up(_banner_node)
+
+
+func _banner_clock() -> void:
+	if PhaseBanner.tick(_banner_node):
+		_banner_node = null
 
 
 func phase_banner(title: String, sub: String = "", quiet: bool = false) -> void:
-	## v1.5: every phase opens with a banner across the map and a drum-and-brass sting,
-	## so it is always clear when a new phase begins
+	## v1.5: every phase opens with a banner across the map and a drum-and-brass sting
 	if _banner_node != null and is_instance_valid(_banner_node):
 		_banner_node.queue_free()
-	var root := Control.new()
-	root.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
-	root.offset_top = TOP + 170 ## over the heart of the map, clear of the report's caption
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var root: Control = PhaseBanner.make(title, sub, TOP + 170)
 	add_child(root)
 	if theater != null:
 		move_child(root, theater.get_index()) ## over the map, under the battlefield
 	_banner_node = root
-	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", Style.flat(Color(0.05, 0.035, 0.03, 0.9), Color(Style.GOLD, 0.85), 2, 6, 22))
-	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(pc)
-	var v := VBoxContainer.new()
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 2)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE ## the banner never eats a click meant for the map
-	pc.add_child(v)
-	var t := Style.label(title, 46, Style.GOLD, "display")
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_constant_override("outline_size", 10)
-	t.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	v.add_child(t)
-	if sub != "":
-		var sl := Style.label(sub, 19, Style.PARCH, "italic")
-		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(sl)
-	pc.reset_size()
-	pc.position = Vector2(-pc.size.x * 0.5, 0)
-	pc.pivot_offset = pc.size * 0.5
-	pc.scale = Vector2(1.25, 1.25)
-	pc.modulate.a = 0.0
-	var tw := pc.create_tween()
-	tw.tween_property(pc, "modulate:a", 1.0, 0.18)
-	tw.parallel().tween_property(pc, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(1.6)
-	tw.tween_property(pc, "modulate:a", 0.0, 0.5)
-	tw.tween_callback(root.queue_free)
+	PhaseBanner.arrive(root)
 	if not quiet:
 		Audio.sfx("phase_sting", -5.0)
 
 
 func _clear_banner() -> void:
-	## v2.0.2: the phase banner goes up and out of the way (it sat over the fights the report was
-	## leaning in on: "THE ASSAULTS" across Wold through its whole assault)
-	if _banner_node == null or not is_instance_valid(_banner_node) or _banner_node.has_meta("leaving"):
-		return
-	var root: Control = _banner_node
-	root.set_meta("leaving", true)
-	if root.get_child_count() == 0:
-		root.queue_free()
-		return
-	var pc: Control = root.get_child(0)
-	var tw := root.create_tween()
-	tw.tween_property(pc, "modulate:a", 0.0, 0.22)
-	tw.parallel().tween_property(pc, "position:y", pc.position.y - 26.0, 0.22).set_ease(Tween.EASE_IN)
-	tw.tween_callback(root.queue_free)
+	## v2.0.2: the phase banner goes up and out of the way (phase_banner.gd)
+	PhaseBanner.leave(_banner_node)
 
 
 func _placing() -> bool:
@@ -1262,6 +1231,7 @@ func _process(_d: float) -> void:
 	if land_wait != null:
 		land_wait.visible = land_board != null and land_board.on and board.art != null and land != null and not land.prepared and _veil == null
 	_tip_watch()
+	_banner_clock()
 	_seat_tick()
 	## cards follow the map when it pans or zooms
 	if land_card.visible and land_card.land != "":
@@ -2817,6 +2787,10 @@ func _open_rules(page: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	## v2.8.7 (M3): the first click or key anywhere sends the phase's banner away (it takes nothing: the click or
+	## key goes on to whatever it was for)
+	if ((event is InputEventMouseButton and (event as InputEventMouseButton).pressed) or (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo)) and banner_up():
+		_clear_banner()
 	## v2.8.1 (a first-time player, 9 Dec): "REGROUP PHASE" sat over Ridge, Throne and Marsh while he looked for them.
 	## The pointer moving onto the phase's banner sends it up and away, as a click on the map does (it eats nothing)
 	## (a pointer that moved: the engine re-sends a resting pointer's place, and a banner that came up under it stays)
@@ -2844,8 +2818,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			drawer.visible = false
 		elif selected != "":
 			select("")
-		elif session.phase != Session.Phase.CINEMA:
-			open_menu()
+		elif session.phase != Session.Phase.CINEMA and not EscSkip.late(session):
+			open_menu() ## (v2.8.7, M4: not the second of an "Esc twice" whose report ended between the two)
 		get_viewport().set_input_as_handled()
 	elif _overlay_open():
 		return ## v1.14: a dialog or page over the table takes the keys (the seal key sealed behind the pause menu)

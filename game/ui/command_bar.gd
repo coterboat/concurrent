@@ -465,6 +465,11 @@ func refresh() -> void:
 	for l in lines:
 		var lab := Style.label("· " + str(l[0]), 14, Color(l[1]).darkened(0.35), "italic")
 		lab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS ## (v2.6: beside his plan on a narrow bar, cut with …)
+		## v2.8.7 (a wargame veteran: "Your rivals marched 34 soldiers toward their fronts (the pale arro…"): the
+		## whole line under the pointer, cut or not
+		lab.tooltip_text = str(l[0])
+		lab.mouse_filter = Control.MOUSE_FILTER_PASS
+		lab.name = "LogLine"
 		_log.add_child(lab)
 	## tally + dial
 	for c in _tally_row.get_children():

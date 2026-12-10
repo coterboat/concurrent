@@ -8,6 +8,7 @@ extends PanelContainer
 const BoardFacts := preload("res://game/core/board_facts.gd")
 const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
+const Income := preload("res://engine/income.gd")
 const Combat := preload("res://engine/combat.gd")
 const MapLib := preload("res://engine/map.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
@@ -23,6 +24,7 @@ var _slider: HSlider
 var _building := false
 var kind := "attack" ## attack | move (a march in the regroup phase) | surge (on from a land being taken)
 static var more_open := false ## v2.7: the folded part of the attack card, open or shut, for the rest of the session
+var _odds_reinf: Label ## v2.8.7 (M7): the reinforced odds, in the headline
 var _home_line: Label ## v2.7: "5 go · Wold keeps 1 at home" (the probe reads it)
 var _danger_line: Label ## ...and, when a rival could walk in, who and with how many
 var _more_box: VBoxContainer
@@ -261,7 +263,14 @@ func rebuild() -> void:
 		if (raw as Types.Packet).from_id == from_id:
 			sent_all += (raw as Types.Packet).strength
 	var go_txt: String = ("%d go" % p.strength) if sent_all == p.strength else ("%d go here, %d in all" % [p.strength, sent_all])
-	_home_line = Style.label("%s · %s keeps %d at home" % [go_txt, s.hex_name(from_id), home], 19, Style.CRIMSON.lightened(0.42) if not open.is_empty() else Style.CREAM, "bold")
+	## v2.8.7 (round 7, M1: "11 go · Highcourt keeps 4 at home" beside a token of 11 read as 11 of 11 going and 4
+	## staying): what stays is named for what it is: the garrison (the shield), when nobody who could march stays
+	## v2.8.7 (M1): what stays, named as the garrison when men are dug in there (a land with none dug in keeps its one
+	## man back, as ever: "keeps 1 at home")
+	var left_ts: Types.TerritoryState = s.projected_world().get_territory(from_id)
+	var left: Array = Income.home_split(left_ts)
+	var keep_txt: String = home_words(s.hex_name(from_id), int(left[0]), left_ts.garrison if left_ts != null else 0)
+	_home_line = Style.label("%s · %s" % [go_txt, keep_txt] if keep_txt != "" else "%s · %s keeps %d at home" % [go_txt, s.hex_name(from_id), home], 19, Style.CRIMSON.lightened(0.42) if not open.is_empty() else Style.CREAM, "bold")
 	_box.add_child(_home_line)
 	_danger_line = null
 	if not open.is_empty():
@@ -301,6 +310,17 @@ func rebuild() -> void:
 	if int(d["now"]) > 0:
 		_odds_pct = Style.label("%d%%" % OddsSaid.pct(float(o["p"])), 17, OddsSaid.colour(said, Style.CREAM), "bold")
 		odds_row.add_child(_odds_pct)
+	## v2.8.7 (round 7, M7: "LIKELY 87%" big, "If they reinforce fully (9): likely, 70%" small two lines down, and
+	## the player lost to the second): the reinforced figure stands in the headline, at its size
+	_odds_reinf = null
+	if int(d["ceiling"]) > int(d["now"]) and int(d["now"]) > 0:
+		var o_full: Dictionary = s.odds_into(to_id, int(d["ceiling"]))
+		var said_full: String = OddsSaid.of(o_full)
+		_odds_reinf = Style.label("· %d%% if reinforced to %d" % [OddsSaid.pct(float(o_full["p"])), int(d["ceiling"])], 17, OddsSaid.colour(said_full, Style.CREAM), "bold")
+		_odds_reinf.name = "OddsReinforced"
+		_odds_reinf.tooltip_text = "If %s puts every recruit possible on %s before the battle (%d there): %s, %d%%. The first figure is against the %d there now." % [s.name_of(s.world.get_territory(to_id).owner), s.hex_name(to_id), int(d["ceiling"]), said_full, OddsSaid.pct(float(o_full["p"])), int(d["now"])]
+		_odds_reinf.mouse_filter = Control.MOUSE_FILTER_PASS
+		odds_row.add_child(_odds_reinf)
 	_box.add_child(odds_row)
 	## v2.8.1 (a first-time player, 9 Dec: "10 against 7" read as a toss-up for no reason): what the odds are against,
 	## the men dug in and the walls that fire a longer line counted out, when there are any
@@ -382,7 +402,8 @@ func rebuild() -> void:
 			bits.append("%s ✦%d" % [s.name_of(owner).get_slice(" ", s.name_of(owner).get_slice_count(" ") - 1), theirs])
 		if not bits.is_empty():
 			var fl := Style.label("Fortune: " + "  ·  ".join(bits), 15, Style.GOLD.lightened(0.2), "italic")
-			fl.tooltip_text = "Favours from Fortune: after an exchange that goes badly for them, a commander may have it thrown again, once a battle."
+			fl.tooltip_text = fortune_words(mine, s.name_of(owner) if owner != "neutral" else "", theirs)
+			fl.name = "FortuneLine"
 			fl.mouse_filter = Control.MOUSE_FILTER_PASS
 			_box.add_child(fl)
 	## standing orders for the battle calls you don't make yourself
@@ -444,6 +465,15 @@ func _ok_button() -> Button:
 	return ok
 
 
+static func home_words(land: String, march: int, garrison: int) -> String:
+	## what a land keeps once its columns are gone: its garrison alone, or the garrison and men who could still march
+	if garrison > 0 and march <= 0:
+		return "%s keeps its garrison of %d at home" % [land, garrison]
+	if garrison > 0:
+		return "%s keeps %d at home: %d who could march + %d in the garrison" % [land, march + garrison, march, garrison]
+	return ""
+
+
 static func _tall(b: Button) -> Button:
 	## v2.7: the card's buttons stand as tall as the bar's chips (Style.CHIP_H)
 	b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, Style.CHIP_H)
@@ -458,3 +488,13 @@ func _set_strength(v: int) -> void:
 	Audio.sfx("place", -8.0)
 	if gs != null and gs.has_method("attack_restated"):
 		gs.attack_restated(from_id, to_id) ## v2.8.1: the log's line for this order says the number it now has
+
+
+static func fortune_words(mine: int, them: String, theirs: int) -> String:
+	## v2.8.7 (a wargame veteran: "Fortune: you ✦2 · Oren ✦2", never understood): what a favour is, how one is
+	## earned, when it can be spent and by whom (engine/fortune.gd), and what each side holds for this fight
+	var w := "Fortune ✦ is a favour banked by bad luck: when the dice have robbed a commander of about half a battle, Fortune owes them one (everyone starts with one, and holds three at most).\nIn a battle you watch, after an exchange that went badly for you, press Fortune (T) and that whole exchange is thrown again: once a battle for each side. Your favours are spent only by you; a rival's officers spend theirs when an exchange swings the fight."
+	var held: Array = ["you hold ✦%d" % mine]
+	if them != "":
+		held.append("%s %s ✦%d" % [them, "holds", theirs])
+	return w + "\nFor this fight: " + ", ".join(held) + "."

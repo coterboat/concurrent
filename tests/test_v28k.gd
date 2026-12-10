@@ -50,7 +50,7 @@ func _words(report: Callable) -> void:
 	report.call(str(BT.tier_said(1)).begins_with("Lone holdout dice: what an army of 1 to 2 men throws") and str(BT.tier_said(40)).contains("30 or more men"),
 		"legibility: \"%s\"" % BT.tier_said(1))
 	var LT: Script = load("res://game/ui/land_tip.gd")
-	report.call(str(LT.shield_words(2)).begins_with("The small number on the shield (2) is the garrison: men dug in"), "legibility: the shield, named as drawn")
+	report.call(str(LT.shield_words(2)).contains("the small one on the shield (2) is the garrison: men dug in"), "legibility: the shield, named as drawn")
 	var TS: Script = load("res://game/ui/title_screen.gd")
 	report.call(str(TS.ROAD_GIVES).contains("briefing") and str(TS.ROAD_GIVES).contains("medals") and str(TS.ROAD_GIVES).contains("opens the next"), "legibility: the Road's card says what following it gives")
 	## (a): a war seen through is enough to put the tutorial two to a row, opened or not

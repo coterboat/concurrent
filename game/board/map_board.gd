@@ -87,6 +87,8 @@ var weather := {} ## v2.8: land -> "storm" | "mud" | "snow", this round's (weath
 var weather_closed: Array = [] ## v2.8: the sea lanes the storm closes this round, [a, b]
 var drawn_weather: Dictionary = {} ## v2.8: what the weather drew this frame (the probe reads it)
 var drawn_threats: Dictionary = {} ## v2.7: land -> the sword plate's number this frame (the probe reads it)
+var drawn_numbers: Dictionary = {} ## v2.8.7: land -> the number drawn on its token's face ("" when the shield stands there)
+var drawn_face_fill: Dictionary = {} ## v2.8.7 (M2): land -> the fill of the shield on its token's face
 var drawn_home_face: Dictionary = {} ## v2.7: lands whose men all stay home, the shield on the token's face (the probe reads it)
 var ceiling_mult := 1 ## deployment folds two capped passes into one
 var drag_from := ""
@@ -880,6 +882,8 @@ func _draw_overlay() -> void:
 	drawn_shields.clear()
 	drawn_threats.clear()
 	drawn_home_face.clear()
+	drawn_numbers.clear()
+	drawn_face_fill.clear()
 	names_over.clear()
 	_names_now = []
 	_draw_ornaments(ci)
@@ -1990,10 +1994,14 @@ func _shield_body(ci: CanvasItem, at: Vector2, r: float, fill: Color, edge: Colo
 	Style.draw_shape(ci, "shield", at, r, fill, edge, w)
 
 
-func _draw_shield(ci: CanvasItem, id: String, at: Vector2, gr: float, home: int, dug: int, f: Font) -> void:
-	## the garrison's shield: who stays home (shield_style says how it shows their depth)
+func _draw_shield(ci: CanvasItem, id: String, at: Vector2, gr: float, home: int, dug: int, f: Font, face: Color = Color(0, 0, 0, 0)) -> void:
+	## the garrison's shield: who stays home (shield_style says how it shows their depth). `face`: on the token's face
+	## (v2.8.7, M2) the shield is filled in its commander's colour, its rim still the depth's (a crimson capital's
+	## four, drawn over a rival's green token, read as the player's red)
+	if face.a > 0.0:
+		drawn_face_fill[id] = face
 	if shield_style == "number":
-		_shield_body(ci, at, gr, Color(0.36, 0.24, 0.08), Color(1.0, 0.84, 0.45), 2.0, true)
+		_shield_body(ci, at, gr, face if face.a > 0.0 else Color(0.36, 0.24, 0.08), Color(1.0, 0.84, 0.45), 2.0, true)
 		_shield_number(ci, at, gr, home, Color(1, 0.94, 0.72), f)
 		drawn_shields[id] = ["number", -1, home]
 		return
@@ -2002,8 +2010,8 @@ func _draw_shield(ci: CanvasItem, id: String, at: Vector2, gr: float, home: int,
 	var chev: bool = shield_style == "chevrons" and dug <= 4
 	var sr: float = gr * float(look["size"]) * (1.1 if chev else 1.0)
 	## (its glow one soft disc: every shape drawn costs, and the board draws thirty tokens a frame on the land)
-	_shield_body(ci, at, sr, look["fill"], look["edge"], float(look["w"]), true, float(look.get("glow", 0.0)))
-	var ink: Color = look["ink"]
+	_shield_body(ci, at, sr, face if face.a > 0.0 else look["fill"], look["edge"], float(look["w"]), true, float(look.get("glow", 0.0)))
+	var ink: Color = look["ink"] if face.a <= 0.0 else Color(1, 0.98, 0.92)
 	if not chev:
 		_shield_number(ci, at, sr, home, ink, f)
 		drawn_shields[id] = [shield_style, tier, home]
@@ -2145,8 +2153,16 @@ func _draw_token(ci: CanvasItem, id: String) -> void:
 	## v2.7 (first): a land whose men all stay home wears its shield on its face, the count in it, instead of a
 	## big "0" with the shield on its shoulder (the walk of Dad's first hour: "his capital reads a big 0 with
 	## four men in it")
-	var all_home: bool = marching == 0 and home > 0
+	## v2.8.7 (round 7, M1): not a land whose columns are on their way out this round: its token read 11 before the
+	## order and 4 after it, the garrison's count standing where the marchers' had been. It keeps its "0" (dim), and
+	## its shield on the shoulder, as before the order
+	var sent_out := false
+	for o in orders:
+		if str((o as Dictionary).get("from", "")) == id:
+			sent_out = true
+	var all_home: bool = marching == 0 and home > 0 and not sent_out
 	var txt := "" if all_home else str(marching)
+	drawn_numbers[id] = txt
 	var fs := 22 if marching < 100 else 18
 	var num_col := Color(1, 0.98, 0.92) if marching > 0 else Color(1, 0.98, 0.92, 0.5)
 	if _count_fx.has(id):
@@ -2160,12 +2176,14 @@ func _draw_token(ci: CanvasItem, id: String) -> void:
 	## the garrison's shield, on the token's left shoulder (v2.7: on its face when nobody there can march)
 	var gp: Vector2 = p + Vector2(-r * 1.05, -r * 0.55)
 	var gr: float = clampf(r * 0.52, 9.0, 14.0)
+	var face := Color(0, 0, 0, 0)
 	if all_home:
 		gp = p + Vector2(0, -r * 0.04)
-		gr = clampf(r * 0.74, 12.0, 19.0)
+		gr = clampf(r * 0.6, 11.0, 16.0) ## (v2.8.7, M2: a rim of the token shows round it)
 		drawn_home_face[id] = home
+		face = Style.seat_color(owner).darkened(0.3)
 	if home > 0:
-		_draw_shield(ci, id, gp, gr, home, ts.garrison, f)
+		_draw_shield(ci, id, gp, gr, home, ts.garrison, f, face)
 	elif owner != "neutral":
 		## nobody dug in yet: a faint empty shield, so the absence reads too
 		_shield_body(ci, gp, gr * 0.8, Color(0, 0, 0, 0.0), Color(0.95, 0.9, 0.78, 0.28), 1.2, false)

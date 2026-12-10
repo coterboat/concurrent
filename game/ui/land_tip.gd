@@ -24,7 +24,7 @@ static func lines(s: Node, board: Control, id: String) -> Array:
 		## v2.4: the men there now; in the regroup phase those marching in, and those marching out, apart
 		var inbound: int = int(board.arriving.get(id, 0)) if ts.owner == board.viewer else 0
 		var sp: Array = board.shown_split(ts, inbound)
-		out.append("%s · %s · %d in the garrison" % [s.name_of(ts.owner), Style.plural(int(sp[0]), "army", "armies"), int(sp[1])])
+		out.append("%s · %s" % [s.name_of(ts.owner), men_words(int(sp[0]), int(sp[1]))])
 		## v2.8.1 (a first-time player, 9 Dec, never knew the small shield's number): every tip of a land with a garrison says it
 		if int(sp[1]) > 0:
 			out.append(shield_words(int(sp[1])))
@@ -84,6 +84,10 @@ static func _region(s: Node, w: Types.World, region: String, here: String = "") 
 			line += " · %s it all" % Style.says(s.name_of(str(sh["leader"])), "holds")
 		else:
 			line += " · %s %d of %d" % [Style.says(s.name_of(str(sh["leader"])), "holds"), int(sh["led"]), n]
+			## v2.8.7 (round 7, M6: "You hold 5 of 6" and a hunt for the sixth): the lands still wanting, by name
+			var want: String = BoardFacts.missing_words(w, s.map, region, str(sh["leader"]), s.name_of, s.hex_name)
+			if want != "":
+				line += ": " + want
 	var ways: Array = BoardFacts.ways_in(s.map, region)
 	if ways.size() <= 3:
 		var bits: Array = []
@@ -161,9 +165,18 @@ static func stale(board: Control, hovered: Control, just_covered: bool) -> bool:
 	return just_covered or not on_board
 
 
+static func men_words(march: int, home: int) -> String:
+	## v2.8.7 (round 7, M1: a by-hand player couldn't tell whether the token's number took in the garrison). The two
+	## numbers a land shows, said as the sum they are: the big number on the token (who can march) and the shield's
+	## (who stays home). Every place that counts a land's men says it this way: the tip, the land's card, the orders
+	## list
+	var a: String = Style.plural(march, "army", "armies")
+	return a if home <= 0 else "%s + %d in the garrison = %d in all" % [a, home, march + home]
+
+
 static func shield_words(g: int) -> String:
 	## v2.8.5 (a second-evening player: "the shield and garrison numbers... dug in"): the mark named as it is drawn
-	return "The small number on the shield (%d) is the garrison: men dug in. They never march, and they defend with the rest." % g
+	return "The big number on the token is who can march; the small one on the shield (%d) is the garrison: men dug in. They never march, and they defend with the rest." % g
 
 
 static func queued_words(n: int) -> String:

@@ -215,6 +215,10 @@ func _hide_words(b: Button) -> void:
 		b.add_theme_color_override(c, Color(0, 0, 0, 0))
 
 
+const ROAD_PAD_TOP := 19.0
+const ROAD_PAD_BOTTOM := 21.0
+
+
 func _road_card(state: Dictionary) -> Button:
 	## The Marshal's Road: the game's centrepiece, so a card rather than a button: its name in the display
 	## face, where the player stands on it, and its postings as a row of medals. The button keeps its text
@@ -225,8 +229,11 @@ func _road_card(state: Dictionary) -> Button:
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	row.offset_left = 22
 	row.offset_right = -22
-	row.offset_top = 10
-	row.offset_bottom = -12
+	## v2.8.7 (the director, rounds 6 and 7: the name sat on the crimson line at 1440×900, the medals on the one below):
+	## the words stand inside the plate's painted frame (the gilt edge and the crimson line inside it reach about 16 px
+	## in from the card's rect: measured on the shot), not on it
+	row.offset_top = ROAD_PAD_TOP
+	row.offset_bottom = -ROAD_PAD_BOTTOM
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 14)
 	b.add_child(row)
@@ -273,9 +280,9 @@ func _road_card(state: Dictionary) -> Button:
 
 
 func _road_height(b: Button, row: Control) -> void:
-	## the Road's card stands 100 high, or as tall as its words need (the row's 10 px above and 12 below)
+	## the Road's card stands 100 high, or as tall as its words need (the row's padding above and below)
 	if is_instance_valid(b) and is_instance_valid(row):
-		b.custom_minimum_size.y = maxf(100.0, ceilf(row.get_combined_minimum_size().y) + 22.0)
+		b.custom_minimum_size.y = maxf(100.0, ceilf(row.get_combined_minimum_size().y) + ROAD_PAD_TOP + ROAD_PAD_BOTTOM)
 
 
 static func road_state(tour_data: String) -> Dictionary:

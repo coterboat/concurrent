@@ -81,6 +81,43 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
   Tests are in `tools/ludo/test_voice.py` (run by `test_ludo.py`, so by `check.sh`). The shipped lines' audit is
   `docs/v28/voice-audit-1209.md`: 110 of 229 flagged, 58 still loud at the end, 4 with differing words. Nobody has
   listened to them yet.
+- **A by-hand wargame veteran's evening (v2.8.7)** (round 7 on ff83fa4: a new profile who placed and ordered every
+  man himself, never the plan or Auto-place; Posting I to the end, Posting III to round 6; `docs/playtests/1209-ledger.md`,
+  "Round 7"; probe `v28n`, `tests/test_v28n.gd`). Words and the screen; no rule changed, new games are still rules 25,
+  every kept war replays as it was. Each fix was planted broken once and its probe fact went red by its message:
+  - *M1, one count:* a land's token disc is who can march; the shield is the garrison. The tip and the land card now
+    say the total once, "11 armies + 3 in the garrison = 14 in all" (`LandTip.men_words`; the tip's shield line says
+    which number is which). The attack box names what stays as the garrison when men are dug in: "Highcourt keeps its
+    garrison of 4 at home", "keeps 6 at home: 3 who could march + 3 in the garrison" (`order_card.gd` `home_words`;
+    a land with none dug in still "keeps 1 at home"). The disc no longer changes what it counts when an order is
+    given: with every marcher sent it read the garrison's count on its face (11, then 4); a land whose columns are
+    leaving keeps its dim 0 and the shield on its shoulder (`map_board.gd`). The orders drawer's own land line counted
+    the man held back twice ("5 armies + 1 in the garrison" of 5); it says it the same way now (no screen draws it).
+  - *M2:* a land held only by its garrison wore the garrison's tier colour on its face, and the fourth tier is crimson:
+    a rival's capital with four dug in read as the player's. The face is its owner's colour now, for every seat.
+  - *M3:* the phase banner's hold was a tween in the game's time, which a slow box stretches to many seconds. It holds
+    2 s of the wall clock and leaves within 0.4 s more; any click or key sends it away and still does what it was for.
+    Peeled: `game/ui/phase_banner.gd` (`game_screen.gd` keeps `_banner_node` and thin calls).
+  - *M4:* "Esc twice: skip the battles" opened the pause: after a war's first pair one Esc skips, so the second of the
+    pair landed on the round's report; and an Esc that asked, with the report ending before the next, did the same.
+    An Esc within 4 s of one over the battles is now spent finishing that pair (`EscSkip.late`), and a new war asks
+    again (`EscSkip.reset`: the session outlives a war, so "from then on, that war" had meant every war after).
+    Probed with real key events, and a real click on Resume.
+  - *M5:* with one card, "Pick the best set" (already disabled) is drawn with no plate or edge, its words dim.
+  - *M6:* a region three lands short or fewer names them: in the medal standing ("The Heartlands held whole: no:
+    Millbrook is Captain Oren's") and the land tip's region line (`BoardFacts.missing_words`).
+  - *M7:* the odds headline carries the reinforced figure at its size: "LIKELY 87% · 70% if reinforced to 9".
+    Nothing is computed differently.
+  - *What he never understood:* Fortune's line in the attack box says what a favour is, how it is earned, when and by
+    whom it is spent and what each side holds (`order_card.gd` `fortune_words`); the commanders' stars say "These
+    stars are Fortune's favours" under the pointer; a log line cut with "…" gives its whole sentence to the pointer.
+    "If it turns" and "Surge onward…" had tips already (his pointer never went there; the probe's finds them).
+  - *The title (the director's own):* the Road card's name sat on the crimson line of its painted frame at 1440×900;
+    its words stand inside the frame now and the card grows to hold them.
+  - *Reading the map at Large text* (probe `v27s`, red on ff83fa4 too: v2.8.6's two new bullets ran the page off the
+    screen): the sword plate's and the 3D land's lines say the same in fewer words, and ON A TOKEN says the two numbers
+    together are everyone there.
+  - Left: M8 (the score's change, by ruling).
 - **A Road player's evening (v2.8.6)** (round 6 on 753f95a: round 5's profile, Postings I to III on the Marshal's
   Road, First Command lost, The Open Door won with gold, The Company's Ledger lost on purpose;
   `docs/playtests/1209-ledger.md`, "Round 6"; probe `v28l` and `tests/test_v28l.gd`). Words and the screen; no rule

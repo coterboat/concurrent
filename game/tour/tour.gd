@@ -19,6 +19,7 @@ const Rules := preload("res://game/core/rules.gd")
 const Ai := preload("res://engine/ai.gd")
 const Setup := preload("res://engine/setup.gd")
 const Career := preload("res://game/core/career.gd")
+const BoardFacts := preload("res://game/core/board_facts.gd") ## v2.8.7 (M6): a region's lands still wanting
 
 static var _places := {} ## a map -> its name
 const DEFAULT_PATH := "user://tour.json"
@@ -785,6 +786,19 @@ static func _yes(b: bool) -> String:
 	return "yes" if b else "no"
 
 
+static func _yes_but(held: bool, s: Node, region: String) -> String:
+	## "yes", or "no: Redfield is Captain Oren's" (v2.8.7, M6: the lands still wanting, when three or fewer)
+	if held:
+		return "yes"
+	var want: String = BoardFacts.missing_words(s.world, s.map, region, YOU, s.name_of, s.hex_name)
+	return "no" if want == "" else "no: " + want
+
+
+static func _wanting(s: Node, region: String) -> String:
+	var want: String = BoardFacts.missing_words(s.world, s.map, region, YOU, s.name_of, s.hex_name)
+	return "" if want == "" else "; now " + want
+
+
 static func _land_name(s: Node, id: String) -> String:
 	var td: Variant = s.map.get_territory(id)
 	return str(td.display_name) if td != null and str(td.display_name) != "" else id
@@ -812,7 +826,7 @@ static func term_now(c: Array, s: Node) -> String:
 		"lands":
 			return "lands held: %d of %d" % [MapLib.player_territory_ids(s.world, YOU).size(), int(c[1])]
 		"region":
-			return "%s held whole: %s" % [str(s.map.region_names.get(str(c[1]), str(c[1]).capitalize())), _yes(_holds(c, s))]
+			return "%s held whole: %s" % [str(s.map.region_names.get(str(c[1]), str(c[1]).capitalize())), _yes_but(_holds(c, s), s, str(c[1]))]
 		"regions":
 			return "whole regions held: %d of %d" % [_regions(s, YOU), int(c[1])]
 		"rival_regions":
@@ -830,8 +844,8 @@ static func term_now(c: Array, s: Node) -> String:
 			return "%s yours every round so far: %s" % [_land_name(s, str(c[1])), _yes(_holds(c, s))]
 		"region_from":
 			if played < int(c[2]):
-				return "%s held whole from round %d (round %d now)" % [str(s.map.region_names.get(str(c[1]), str(c[1]).capitalize())), int(c[2]), played + 1]
-			return "%s held whole from round %d: %s so far" % [str(s.map.region_names.get(str(c[1]), str(c[1]).capitalize())), int(c[2]), _yes(_holds(c, s))]
+				return "%s held whole from round %d (round %d now)%s" % [str(s.map.region_names.get(str(c[1]), str(c[1]).capitalize())), int(c[2]), played + 1, _wanting(s, str(c[1]))]
+			return "%s held whole from round %d, so far: %s" % [str(s.map.region_names.get(str(c[1]), str(c[1]).capitalize())), int(c[2]), _yes_but(_holds(c, s), s, str(c[1]))]
 		"land_from":
 			if played < int(c[2]):
 				return "%s yours from round %d (round %d now)" % [_land_name(s, str(c[1])), int(c[2]), played + 1]

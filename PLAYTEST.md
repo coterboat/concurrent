@@ -98,6 +98,16 @@ shown: fine" is as useful as a bug.
   click a land six times at the regroup; press Auto-roll in the first battle; hover a region's +3 and its dots; win a
   war on a slow machine and listen to the ending.
 
+- **A by-hand veteran (9 Dec, round 7, v2.8.7):** a land's tip and card say its men once ("11 armies + 3 in the
+  garrison = 14 in all"); the token's disc keeps counting who can march after you order them out (a dim 0, the shield
+  on its shoulder); the attack box says what stays is the garrison; a land held only by its garrison wears its
+  owner's colour; the phase banner goes after 2 s of real time, or at your first click or key; Esc twice over the
+  battles never leaves the pause open; Pick the best set looks out with one card; a region one to three lands short
+  names them in the tip and the medal standing; the odds line shows the reinforced figure beside the headline; the
+  Fortune line, the commanders' stars and a cut log line explain themselves under the pointer; the title's Road card
+  holds its words inside its frame. **Poke:** order every marcher out of a dug-in land and watch its disc; look at a
+  rival's capital with nobody but its garrison; press Esc, Esc over the report in round 3 of a war; hover the stars.
+
 - **A Road player (9 Dec, round 6, v2.8.6):** in a posting war the round's plate names the posting and its task;
   point at it for the three medals and where each stands now, click it for the Rules, which open on them; a lost
   war's promotion says why; an open posting says two stand open in any order; the record shows the Road (n of 10,

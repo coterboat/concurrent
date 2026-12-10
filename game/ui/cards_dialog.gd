@@ -75,8 +75,10 @@ func _ready() -> void:
 	_best = Style.chip("Pick the best set", func(): _pick_best(), Style.CREAM, 17)
 	## v2.8.2 (a second first-time player: lit with one card, and a press said nothing): out, it is drawn as
 	## the turn-in is, and a press on either while it's out says why in the status line
-	_best.add_theme_stylebox_override("disabled", Style.flat(Color(0, 0, 0, 0), Color(Style.MUTED, 0.3), 1, 5, 8))
-	_best.add_theme_color_override("font_disabled_color", Color(Style.MUTED, 0.75))
+	## v2.8.7 (round 7, M5: with one card its faint edge still read as a live button): out, it has no edge at all and
+	## its words are dimmer than the line beside it that says what a set takes
+	_best.add_theme_stylebox_override("disabled", Style.flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 5, 8))
+	_best.add_theme_color_override("font_disabled_color", Color(Style.MUTED, 0.42))
 	act.add_child(_best)
 	_turn_in = Style.button("Turn in", func(): _turn()) as Button
 	## v2.8.1 (a first-time player, 9 Dec: "Turn in for +4" with one card looked live and did nothing): disabled, it is

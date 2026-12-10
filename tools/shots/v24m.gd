@@ -290,7 +290,7 @@ func _orders(main: Control) -> void:
 	p.ok(int(shown[0]) == s.can_move_from("moor") and int(shown[0]) == 1, "5: and its number is who is there and can march: %d (the rules agree: %d)" % [int(shown[0]), s.can_move_from("moor")])
 	gs._on_hover("moor")
 	var tip: String = gs._hover_label.text
-	p.ok(tip.contains("1 army · 1 in the garrison") and tip.contains("5 marching in"), "5: Moor's tooltip says who is there and who is marching in (\"%s\")" % tip.replace("\n", " | "))
+	p.ok(tip.contains("1 army + 1 in the garrison = 2 in all") and tip.contains("5 marching in"), "5: Moor's tooltip says who is there and who is marching in (\"%s\")" % tip.replace("\n", " | "))
 	gs._on_hover("wold")
 	p.ok(gs._hover_label.text.contains("5 marching out"), "5: Wold's, who is marching out (\"%s\")" % gs._hover_label.text.replace("\n", " | "))
 	gs._on_hover("")
@@ -305,7 +305,7 @@ func _orders(main: Control) -> void:
 	for c in gs.land_card._box.get_children():
 		if c is Label:
 			lines.append((c as Label).text)
-	p.ok(" / ".join(lines).contains("1 army  ·  1 in the garrison  ·  +5 marching in"), "5: Moor's card, the same (%s)" % " / ".join(lines))
+	p.ok(" / ".join(lines).contains("1 army + 1 in the garrison = 2 in all  ·  +5 marching in"), "5: Moor's card, the same (%s)" % " / ".join(lines))
 	gs.land_card.show_for("")
 	main.show_title()
 	await p.frames(6)

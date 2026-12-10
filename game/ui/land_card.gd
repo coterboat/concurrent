@@ -3,6 +3,7 @@ extends PanelContainer
 
 const Style := preload("res://game/core/style.gd")
 const Income := preload("res://engine/income.gd")
+const LandTip := preload("res://game/ui/land_tip.gd") ## v2.8.7 (M1): a land's men, said as the sum they are
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Combat := preload("res://engine/combat.gd")
@@ -71,7 +72,7 @@ func rebuild() -> void:
 		var d: Dictionary = s.expected_defense(land)
 		if ts.owner != Types.UNOCCUPIED:
 			var sp: Array = Income.home_split(ts)
-			var line := "%s  ·  %d in the garrison" % [Style.plural(int(sp[0]), "army", "armies"), int(sp[1])]
+			var line: String = LandTip.men_words(int(sp[0]), int(sp[1]))
 			if int(d["ceiling"]) > int(d["now"]):
 				line += "  ·  could reach %d" % d["ceiling"]
 			_box.add_child(Style.label(line, 17, Style.CREAM, "bold"))
@@ -101,7 +102,7 @@ func rebuild() -> void:
 	## v2.8.3 (a third first-time player: "0 armies · 1 in the garrison (+3 arriving)" beside a token of 3): the
 	## card counts the recruits placed in, as the token does, and says how many of them are new
 	var sp2: Array = Income.home_split(with_placed(ts, placed))
-	var line2 := "%s  ·  %d in the garrison" % [Style.plural(int(sp2[0]), "army", "armies"), int(sp2[1])]
+	var line2: String = LandTip.men_words(int(sp2[0]), int(sp2[1]))
 	if placed > 0:
 		line2 += "  (%d of them just placed)" % placed
 	_box.add_child(Style.label(line2, 17, Style.CREAM, "bold"))
@@ -174,7 +175,7 @@ func _rebuild_maneuver(ts: Types.TerritoryState, td: Types.TerritoryDef, mine: b
 			if str(m["to"]) == land:
 				inbound += int(m["n"])
 	var sp3: Array = gs.board.shown_split(now, inbound)
-	var line := "%s  ·  %d in the garrison" % [Style.plural(int(sp3[0]), "army", "armies"), int(sp3[1])]
+	var line: String = LandTip.men_words(int(sp3[0]), int(sp3[1]))
 	if inbound > 0:
 		line += "  ·  +%d marching in" % inbound
 	_box.add_child(Style.label(line, 17, Style.CREAM, "bold"))

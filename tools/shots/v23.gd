@@ -286,7 +286,7 @@ func _orders(r: int) -> void:
 		await _order("gate", "ridge")
 		var card: Control = gs.order_card
 		var line: Label = card.get("_home_line")
-		p.ok(card.visible and line != null and line.text.contains("The Gate keeps 1"), "the order card leads with what stays home (\"%s\")" % (line.text if line else "none"))
+		p.ok(card.visible and line != null and line.text.contains("The Gate keeps its garrison of 1 at home"), "the order card leads with what stays home (v2.8.7: named as the garrison, the one man dug in there) (\"%s\")" % (line.text if line else "none"))
 		var agree: Array = _odds_agree(card)
 		p.ok(bool(agree[0]), "round 1's card: the odds word is the number's (\"%s\"; a toss-up only 40 to 60, never \"lock\")" % agree[1])
 		await p.frames(3)
