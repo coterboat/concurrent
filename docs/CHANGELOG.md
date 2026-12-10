@@ -76,6 +76,10 @@ that was the report's own arithmetic (F3, round 5). None is a game bug.
   rises over the land into the report". The "CAPTURED" in the same shot is not explained by this; not reproduced.
 - The Rules dialog's Weather row read "Fair skies" beside a help that described storms (shot 011); the Charge row the
   same. Both helps begin "When on, …". Not run windowed (the dialog's fit at 1440×900 is unchecked here).
+- **The Fortune line over a battle ran off both edges** (shot 111): round 10's words for "owed" were the whole
+  tooltip's, and told the one owed "it costs you nothing more". Over the battle it says "— you are owed for it: half
+  its worth, toward a favour of your own"; the Fortune button's tooltip keeps the whole of it. `v22`'s fact "in a
+  line that fits between the faces" covers it (not run windowed here).
 - **"Fortune for me was never offered"** (finding 11): in round 1 the engine did offer it, on the exchange that ended
   Peak's defence (shot 058), and his sheet answered it "let it stand": the offer came up on the same big dial he had
   been pressing to go on, which then read LET IT STAND. The rule worked as written (`test_v29e` F11); in round 6 no

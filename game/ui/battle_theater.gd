@@ -2553,8 +2553,10 @@ func _show_call(c: Dictionary) -> void:
 				## v2.3: "— you are owed for it" for the seat called You (it read "You is owed")
 				var owed_names: Array = owed_to.map(func(nm): return Style.who(str(nm)))
 				_sub.text += " — %s owed for it" % (Style.says(str(owed_names[0]), "is") if owed_names.size() == 1 else " and ".join(owed_names) + " are")
-				## v2.9.2 (round 10, F9: "I did not know what 'owed' would cost me"): what owed is, said where it is said
-				_sub.text += Moments.OWED_SAID
+				## v2.9.2 (round 10, F9: "I did not know what 'owed' would cost me"): what owed is, said where it is said.
+				## v2.9.3 (round 11, F13: the line ran off both edges, and "it costs you nothing more" spoke to the one owed):
+				## short, and to the one owed; the Fortune button's tooltip keeps the whole of it for the one calling
+				_sub.text += ": half its worth, toward a favour of %s own" % ("your" if owed_names.size() == 1 and str(owed_names[0]) == "you" else "their")
 			_fit_sub()
 			Audio.sfx("fortune" if Audio.has_sfx("fortune") else "war_chest", -3.0)
 			get_tree().create_timer(0.4).timeout.connect(func(): Audio.sfx("dice_shake", -2.0))
