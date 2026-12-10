@@ -60,8 +60,11 @@ static func reason(s: Node, to: String, by_from: Dictionary) -> Array:
 	## v2.9.1 (round 8): "LIKELY 86%" pinned to the map read as a promise. The map's words are a chance, and say
 	## what it hangs on: a rival may still reinforce the land before the columns arrive
 	var odds: String = chance_said(pr, real) if d > 0 else "nobody holds it"
+	## v2.9.3 (round 11, F8: "94% against the 2 there" at Haven, and Oren marched on it too: a scramble, all 5 fell):
+	## where a third commander's men stand beside it, the dialog's line says what the chance hangs on
+	var also: String = ", and if nobody else marches on it" if d > 0 and rival_beside(s, to, owner) else ""
 	if real and MapLib.capital_of(s.world, s.map, owner) == to:
-		return ["%s's capital · %s" % [_short(s.name_of(owner)), odds], "%s is %s's capital: take it and his court flees. %d against the %d there: %s." % [nm, s.name_of(owner), n, d, odds]]
+		return ["%s's capital · %s" % [_short(s.name_of(owner)), odds], "%s is %s's capital: take it and his court flees. %d against the %d there: %s%s." % [nm, s.name_of(owner), n, d, odds, also]]
 	var region: String = s.map.get_territory(to).region
 	if region != "" and s.map.region_bonus.has(region):
 		var rest := 0
@@ -69,10 +72,21 @@ static func reason(s: Node, to: String, by_from: Dictionary) -> Array:
 			if str(m) != to and s.world.get_territory(str(m)).owner != s.planner:
 				rest += 1
 		if rest == 0:
-			return ["completes %s · %s" % [region_name(s, region), odds], "%s is the last of %s we lack: hold it all and it pays %d a round. %d against the %d there: %s." % [nm, region_name(s, region), int(s.map.region_bonus[region]), n, d, odds]]
+			return ["completes %s · %s" % [region_name(s, region), odds], "%s is the last of %s we lack: hold it all and it pays %d a round. %d against the %d there: %s%s." % [nm, region_name(s, region), int(s.map.region_bonus[region]), n, d, odds, also]]
 	if d <= 0:
 		return ["nobody holds it", "Nobody holds %s: %d walk in." % [nm, n]]
-	return ["%d against %d · %s" % [n, d, odds], "%d against the %d in %s: %s." % [n, d, nm, odds]]
+	return ["%d against %d · %s" % [n, d, odds], "%d against the %d in %s: %s%s." % [n, d, nm, odds, also]]
+
+
+static func rival_beside(s: Node, to: String, owner: String) -> bool:
+	## a commander other than us and the land's owner has men beside it who could march this round
+	for nb in MapLib.neighbors(s.map, to):
+		var ts: Types.TerritoryState = s.world.get_territory(str(nb))
+		if ts == null or ts.owner == s.planner or ts.owner == owner or ts.owner == "" or ts.owner == Types.UNOCCUPIED or ts.owner == Income.NEUTRAL_ID:
+			continue
+		if ts.armies > 0:
+			return true
+	return false
 
 
 static func chance_said(pr: float, may_reinforce: bool) -> String:

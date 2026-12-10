@@ -66,6 +66,9 @@ that was the report's own arithmetic (F3, round 5). None is a game bug.
 - **"Won the scramble for Haven" never said what a scramble is** (round 5, shot 099): the line says it ("…: its
   defenders fell, and the columns left standing turned on each other", or "it stood empty, and both marched on it at
   once"). `test_v29e` F8.
+- **The plan's "94% against the 2 there" at Haven** (round 5) while Oren's men stood beside it: where a third
+  commander's men stand beside the land, the plan's line says what the chance hangs on ("…: 94% if he doesn't
+  reinforce, and if nobody else marches on it"). `test_v29e` F8 (Haven, and no land without a third neighbour).
 - **The order card under Officer's judgment** says, in words, that he may send men beyond the slider ("Beyond the men
   on the slider, he may call up the 4 still in Pass…"). `v29b` plan "reserves" (beyond the slider).
 - **The recruit cap was said only when he hit it** (round 6, shot 103): the plan's recruits line marks a land it fills
