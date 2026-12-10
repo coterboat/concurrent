@@ -430,7 +430,7 @@ func _battle_line(th: Control) -> void:
 	var line: Label = th.get("_score")
 	var k: float = vp.get_final_transform().get_scale().y
 	var px: float = line.get_theme_font_size("font_size") * k
-	p.ok(line.text.begins_with("The higher throw wins the volley; the loser loses a man") and px >= 15.0 and line.tooltip_text.contains("pips × 5"),
+	p.ok(line.text.begins_with("The higher total wins the volley") and px >= 15.0 and line.tooltip_text.contains("pips × 5"),
 		"his first battle explains itself in one plain line at %.1f px (\"%s\"; the formula in its tooltip)" % [px, line.text])
 	## ...and "How a throw is scored" waits for ? Dice: it used to open by itself in the first two battles (a fresh
 	## install's dice_help_seen 0, as here) and cover Captain Oren's name, count and dice
