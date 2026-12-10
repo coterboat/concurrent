@@ -22,6 +22,7 @@ extends Node
 
 const ClaimGuard := preload("res://game/core/claim_guard.gd")
 const Style := preload("res://game/core/style.gd")
+const AssetHooks := preload("res://game/core/asset_hooks.gd") ## v2.8.8: the hooks for assets in review
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Session := preload("res://game/core/session.gd")
@@ -841,7 +842,7 @@ func _cross(s: Node) -> void:
 	tw.tween_interval(4.2 if str(b["kind"]) == "claim" else 3.4)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(root.queue_free)
-	Audio.sfx("banner" if mine else "drum_boom", -3.0)
+	Audio.sfx(AssetHooks.claim_sfx(str(b["kind"]), mine, Audio.has_sfx), -3.0) ## (v2.8.8: a claim staked or broken, its own once installed)
 	for land in (b["lands"] as Array).slice(0, 12):
 		gs.board.pulse_token(str(land), 2.6)
 		if mode == "crowns":

@@ -132,6 +132,9 @@ func _ready() -> void:
 	add_child(board)
 	board.territory_clicked.connect(_on_click)
 	board.drag_order.connect(_on_drag)
+	board.drag_began.connect(func(from_id: String):
+		board.drag_reach = drag_reach(from_id)
+		board.refresh())
 	board.empty_clicked.connect(func(): select(""))
 	board.territory_hovered.connect(_on_hover)
 	board.mark_hovered.connect(_on_mark_hover)
@@ -1050,6 +1053,37 @@ func _no_room_note() -> void:
 
 
 var _no_room_said := ""
+
+
+func drag_reach(from_id: String) -> Dictionary:
+	## v2.8.8 (pitch 2): the lands an order dragged from from_id can be dropped on, by the rules `_on_drag` sends it
+	## by (who holds what, which lands border which, the regroup's own roads). They glow while it is dragged, the rest
+	## dim, and a drop on a dim land makes no order (it says why). A drop on a lit one may still be refused, in words (a storm on that
+	## border, nobody left who can march). Empty: nothing to say, and the drag works as before
+	var t := {}
+	if session.world == null or _seating_now():
+		return t
+	var mine: bool = session.world.get_territory(from_id) != null and session.world.get_territory(from_id).owner == session.planner
+	if session.phase == Session.Phase.MANEUVER:
+		if mine:
+			for n in MapLib.supply_links(session.world, session.map, from_id): ## (session.marches_to: ports cross the sea)
+				if session.world.get_territory(n).owner == session.planner:
+					t[n] = true
+		return t
+	if session.phase != Session.Phase.PLANNING:
+		return t
+	if not mine:
+		var idx: int = _attack_into(from_id)
+		if idx >= 0:
+			var pk: Types.Packet = session.sheet().packets[idx]
+			for n in MapLib.neighbors(session.map, from_id):
+				if n != pk.from_id and session.world.get_territory(n).owner != session.planner:
+					t[n] = true
+		return t
+	for n in MapLib.neighbors(session.map, from_id):
+		if session.world.get_territory(n).owner != session.planner or not session.map.maneuvers:
+			t[n] = true
+	return t
 
 
 func _on_drag(from_id: String, to_id: String) -> void:

@@ -16,6 +16,7 @@ const WeatherMarks := preload("res://game/board/weather_marks.gd") ## v2.8 (the 
 signal territory_clicked(id: String, button: int)
 signal territory_hovered(id: String)
 signal drag_order(from_id: String, to_id: String)
+signal drag_began(from_id: String) ## v2.8.8 (pitch 2): an order is being dragged from this land; the game screen answers with drag_reach
 signal empty_clicked
 signal arrow_clicked(from_id: String, to_id: String)
 signal clash_met ## v2.0.2: a clash's two columns have just met on the border
@@ -92,6 +93,11 @@ var drawn_face_fill: Dictionary = {} ## v2.8.7 (M2): land -> the fill of the shi
 var drawn_home_face: Dictionary = {} ## v2.7: lands whose men all stay home, the shield on the token's face (the probe reads it)
 var ceiling_mult := 1 ## deployment folds two capped passes into one
 var drag_from := ""
+## v2.8.8 (pitch 2, the first player's F4: "showing the valid targets while dragging would be better"): while an order is
+## dragged, the lands it can be dropped on glow and the rest dim; a drop on a dim land makes no order (the game screen says why:
+## the lands that land does border). The game screen fills
+## it from the same rules its drop obeys (game_screen.gd `drag_reach`); empty, a drag works as it always did
+var drag_reach: Dictionary = {}
 var fx: Array = [] ## floating texts {map, text, color, t, dur, size}
 var shake := {} ## id -> seconds of token pulse
 var interactive := true
@@ -223,9 +229,9 @@ func refresh() -> void:
 		if _ink.has(id):
 			col = _ink_now(id)
 		var flags := 0
-		if targets.has(id):
+		if targets.has(id) or (drag_from != "" and drag_reach.has(id)):
 			flags |= 1
-		if dimmed.has(id):
+		if dimmed.has(id) or (drag_from != "" and not drag_reach.is_empty() and id != drag_from and not drag_reach.has(id)):
 			flags |= 2
 		if battle.has(id):
 			flags |= 4
@@ -626,8 +632,11 @@ func _gui_input(event: InputEvent) -> void:
 		if _pressing and _press_id == "" and event.position.distance_to(_press_pos) > 6:
 			_panning = true
 			return
-		if _pressing and _press_id != "" and event.position.distance_to(_press_pos) > 12:
+		if _pressing and _press_id != "" and event.position.distance_to(_press_pos) > 12 and drag_from != _press_id:
 			drag_from = _press_id
+			drag_reach = {}
+			drag_began.emit(drag_from)
+			refresh()
 		var id: String = land_at(event.position)
 		if id != hovered:
 			hovered = id
@@ -655,6 +664,7 @@ func _gui_input(event: InputEvent) -> void:
 				_press_pos = mb.position
 				_press_id = land_at(mb.position)
 				drag_from = ""
+				drag_reach = {}
 			else:
 				var was_pan := _panning
 				_pressing = false
@@ -665,9 +675,11 @@ func _gui_input(event: InputEvent) -> void:
 				if drag_from != "":
 					var from := drag_from
 					drag_from = ""
+					drag_reach = {}
+					refresh()
 					overlay.queue_redraw()
 					if id != "" and id != from and interactive:
-						drag_order.emit(from, id)
+						drag_order.emit(from, id) ## (a dim land: the game screen makes no order, and says why)
 					return
 				if not interactive:
 					return
@@ -1939,7 +1951,7 @@ func _draw_drag(ci: CanvasItem) -> void:
 	## v2.0.2: an order being dragged is drawn as the arrow it will be, in the commander's colours
 	## (a march dashed), snapped onto the bordering land under the cursor; off any land it reaches
 	## for the cursor
-	var to: String = hovered if hovered != drag_from and art.anchors.has(hovered) and map.is_adjacent(drag_from, hovered) else ""
+	var to: String = hovered if hovered != drag_from and art.anchors.has(hovered) and (drag_reach.has(hovered) if not drag_reach.is_empty() else map.is_adjacent(drag_from, hovered)) else ""
 	if to != "":
 		var ts: Types.TerritoryState = world.get_territory(to)
 		var kind: String = "move" if ts != null and ts.owner == viewer and viewer != "" else "attack"

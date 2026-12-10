@@ -14,6 +14,7 @@
 extends RefCounted
 
 const Style := preload("res://game/core/style.gd")
+const AssetHooks := preload("res://game/core/asset_hooks.gd") ## v2.8.8: the hooks for assets in review
 const Session := preload("res://game/core/session.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
 const Counsel := preload("res://game/core/counsel.gd")
@@ -176,7 +177,7 @@ static func _show(gs: Control, fresh: Array, open: Array) -> void:
 	board.float_text(land, "WALK-IN?", Style.CRIMSON.lightened(0.3), 2.6, 30)
 	gs.land_card.show_for("")
 	gs.order_card.visible = false
-	Audio.sfx("walkin", -9.0) ## (the report's own sting, under its breath)
+	Audio.sfx(AssetHooks.sfx_or("seal_warning", "walkin", Audio.has_sfx), -9.0) ## (the report's own sting, under its breath)
 	gs._say_once("vacate_warn", "alarm", "vacate")
 	## the card, beside the land
 	var root := Control.new()

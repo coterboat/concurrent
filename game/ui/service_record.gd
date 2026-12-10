@@ -11,6 +11,7 @@ extends Control
 ## counts as met when a war with him ends, and the words say so
 const NOT_MET := "no war together finished yet"
 const Style := preload("res://game/core/style.gd")
+const AssetHooks := preload("res://game/core/asset_hooks.gd") ## v2.8.8: the hooks for assets in review
 const Career := preload("res://game/core/career.gd")
 const Medal := preload("res://game/ui/medal.gd")
 const RankBadge := preload("res://game/ui/rank_badge.gd")
@@ -36,9 +37,20 @@ var _page_buttons := {} ## page -> its button
 const MERIT_PAD := 28
 
 
+var _music_was := "" ## v2.8.8: the music playing before the Road's took over ("" when it didn't)
+
+
+func _exit_tree() -> void:
+	AssetHooks.road_music_out(Audio, _music_was)
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	## v2.8.8: its own sound and the Road's music once they're installed (silent and the music playing, until then)
+	if Audio.has_sfx("record_open"):
+		Audio.sfx("record_open", -4.0)
+	_music_was = AssetHooks.road_music_in(Audio)
 	if record.is_empty():
 		record = Career.read()
 	var bg := TextureRect.new()

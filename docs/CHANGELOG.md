@@ -81,6 +81,34 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
   Tests are in `tools/ludo/test_voice.py` (run by `test_ludo.py`, so by `check.sh`). The shipped lines' audit is
   `docs/v28/voice-audit-1209.md`: 110 of 229 flagged, 58 still loud at the end, 4 with differing words. Nobody has
   listened to them yet.
+- **Polish from the pitch book (v2.8.8)** (the owner read the pitches, 10 Dec: "no notes, these are all good"; probe
+  `v28q`, `tests/test_v28q.gd`). The screen and the words; no rule changed, new games are still rules 25, every kept war
+  replays as it was.
+  - *Borders light up as you drag* (pitch 2; the first player's F4, "showing the valid targets while dragging would be
+    better", answered in v2.8.1 with words only): while an order is dragged, the lands it can be dropped on glow and
+    the rest dim, on the chart and on the land (the same state flags the selection's targets use). The lit lands come
+    from the rules the drop obeys (`game_screen.gd` `drag_reach`: a land's borders; in the regroup your own lands by
+    its own roads, ports across the sea; a surge, the lands beyond the one attacked), so the map never offers a drop
+    the screen refuses for want of a border. A drop on a dim land makes no order and still says why (the lands it does
+    border). Let go, the map is as it was.
+  - *Every call shows its odds* (pitch 3; round 7's M7: "the attack box said LIKELY 87% ... and I lost 11 against 9"):
+    on the call plate PRESS ON carries its odds on the dial in the order card's form ("LIKELY 62%"), Reserves theirs
+    ("⚑ Reserves +3 from Docks · 81%"; its tip and the plate's line say what home keeps), and Fall back the men it
+    brings home ("↩ Fall back to Pass · saves 5"). One number a button. Peeled: `game/ui/call_words.gd`.
+  - *Hooks for the v2.8 assets in review* (the assets lane's batches on `claude/concurrent-assets-1210`: nothing is
+    installed until the owner's verdict): the rank boards, a Capital or Secret Orders war's own ending, the
+    promotion, a medal pinned, a claim staked and broken, the seal warning, a posting's seal broken, the Service
+    Record opening, each posting's own icon, and the Road's music. Each asks for its file and, while it is absent,
+    does what the game does today (`game/core/asset_hooks.gd`; `tests/test_v28q.gd` holds every fallback with no file
+    on disk, and the Road's music giving back what played before).
+  - *Tools:* `tools/ludo/ludo.py`'s default video model was "griffin", which Ludo retired: "griffin-hd".
+    `scripts/repo_size.sh` counted uncommitted bytes with BSD `stat -f %z`, which fails on Linux; `wc -c` works on both.
+  - *Three probes red on the build box, red on ff83fa4 too* (so the box, not v2.8.7; settled 10 Dec, load ~6 on 4 shared
+    cores): `v23` plays its whole war in a 40000-frame loop and was killed at 1500 s after round 4's report, still
+    moving, on this tree and on ff83fa4 alike; `v24m`'s seating facts (6) and its deployment banner fail the same seven
+    ways on both (the seats run on the wall clock while the film's skip waits); `v27s`'s "the fade is over in 5 frames"
+    fails on both. Not rerun again here; they want a quiet machine. One `v23` fact was ours: it still expected v2.8.2's
+    old words ("The higher throw wins the volley") and now reads the game's ("The higher total wins the volley").
 - **A by-hand wargame veteran's evening (v2.8.7)** (round 7 on ff83fa4: a new profile who placed and ordered every
   man himself, never the plan or Auto-place; Posting I to the end, Posting III to round 6; `docs/playtests/1209-ledger.md`,
   "Round 7"; probe `v28n`, `tests/test_v28n.gd`). Words and the screen; no rule changed, new games are still rules 25,

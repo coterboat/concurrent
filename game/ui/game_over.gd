@@ -6,6 +6,7 @@
 extends Control
 
 const Style := preload("res://game/core/style.gd")
+const AssetHooks := preload("res://game/core/asset_hooks.gd") ## v2.8.8: the hooks for assets in review
 const Career := preload("res://game/core/career.gd")
 const Chronicle := preload("res://game/ui/chronicle.gd")
 const Medal := preload("res://game/ui/medal.gd")
@@ -61,8 +62,9 @@ func show_result() -> void:
 	var good: bool = humans_won or not any_human or medal_led()
 	var art: Control = load("res://game/ui/living_painting.gd").new()
 	art.name = "Backdrop"
-	art.setup("res://assets/art/victory.webp" if good else "res://assets/art/defeat.webp",
-		"res://assets/video/victory_loop.ogv" if good else "res://assets/video/defeat_loop.ogv", Color(0.55, 0.55, 0.6))
+	## (v2.8.8: a Capital war's and a Secret Orders war's own ending once installed: asset_hooks.gd)
+	var ending: Array = AssetHooks.ending(str((s.config as Dictionary).get("victory", "")), good)
+	art.setup(str(ending[0]), str(ending[1]), Color(0.55, 0.55, 0.6))
 	add_child(art)
 	var shade := ColorRect.new()
 	shade.name = "Shade"
@@ -930,7 +932,7 @@ func _promotion_at(delay: float) -> void:
 				(_rank_bar as _Progress).value = 0.0
 				(_rank_bar as _Progress).aim = float(after.get("progress", 0.0))
 				_rank_note.text = "%s %s%s" % [ranks_words(before, after), next_words(after), _lost_too()]
-				_sfx("fanfare_order", -5.0)
+				_sfx(AssetHooks.sfx_or("promotion", "fanfare_order", Audio.has_sfx), -5.0) ## (v2.8.8: its own once installed)
 			else:
 				_sfx("drum_tap", -9.0))
 		if not final:
@@ -970,7 +972,7 @@ func _pinned(id: String, fresh: bool, delay: float) -> Control:
 	if fresh:
 		md.scale = Vector2(1.9, 1.9)
 		md.rotation = -0.3
-		tw.tween_callback(func(): _sfx("drum_boom", -7.0))
+		tw.tween_callback(func(): _sfx(AssetHooks.sfx_or("medal_pin", "drum_boom", Audio.has_sfx), -7.0))
 		tw.tween_property(md, "modulate:a", 1.0, 0.12)
 		tw.parallel().tween_property(md, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.parallel().tween_property(md, "rotation", 0.0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -1023,7 +1025,7 @@ func _road_medal(delay: float) -> Control:
 	tw.tween_interval(delay)
 	if medal != "":
 		md.scale = Vector2(2.1, 2.1)
-		tw.tween_callback(func(): _sfx("drum_boom", -5.0))
+		tw.tween_callback(func(): _sfx(AssetHooks.sfx_or("medal_pin", "drum_boom", Audio.has_sfx), -5.0))
 		tw.tween_property(md, "modulate:a", 1.0, 0.12)
 		tw.parallel().tween_property(md, "scale", Vector2.ONE, 0.36).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(nm, "modulate:a", 1.0, 0.25)

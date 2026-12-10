@@ -23,6 +23,7 @@ const FrontMarks := preload("res://game/ui/front_marks.gd")
 const BattleControls := preload("res://game/ui/battle_controls.gd")
 const EscSkip := preload("res://game/ui/esc_skip.gd")
 const OddsSaid := preload("res://game/ui/odds_said.gd")
+const CallWords := preload("res://game/ui/call_words.gd") ## v2.8.8: what each call leaves you with, one number a button
 const BattleFeel := preload("res://game/ui/battle_feel.gd")
 const FeelRules := preload("res://game/ui/feel_rules.gd")
 
@@ -715,6 +716,28 @@ func _beat_has_human(b: Dictionary) -> bool:
 		if session.is_human(str(f.get("attackerId", f.get("playerId", "")))):
 			return true
 	return false
+
+
+var press_words := "" ## v2.8.8: what the dial says under PRESS ON at the last call (probes read it)
+
+
+func pr2_for(a: int, d: int, res: int, together: bool, mine: Array, d_all: int) -> float:
+	## the odds to take the land with the reserves thrown in (a melee's columns together, as the plate quotes them)
+	if together:
+		var more: Array = mine.duplicate()
+		more[0] = int(more[0]) + res
+		return Combat.fronts_capture_rate(more, d_all, Combat.MODE_VOLLEYS, _fort_bonus())
+	return Combat.capture_rate(a + res, d, Combat.MODE_VOLLEYS, _fort_bonus())
+
+
+func _home_keeps(src: Array) -> int:
+	## what the reserves' home keeps once they march (Income.max_send: its garrison if it has dug in, else one man)
+	if src.is_empty() or session.world == null:
+		return -1
+	var ts: Types.TerritoryState = session.world.get_territory(str(src[0]["from"]))
+	if ts == null:
+		return -1
+	return ts.garrison if ts.garrison >= 1 else 1
 
 
 func _fort_bonus() -> int:
@@ -2046,18 +2069,22 @@ func _ask() -> void:
 		_btn_fortune.modulate = Color.WHITE
 		_hint.text = CALL_HINT
 	if res > 0:
-		var pr2: float = Combat.capture_rate(a + res, d, Combat.MODE_VOLLEYS, _fort_bonus())
-		if together:
-			var more: Array = mine.duplicate()
-			more[0] = int(more[0]) + res
-			pr2 = Combat.fronts_capture_rate(more, d_all, Combat.MODE_VOLLEYS, _fort_bonus())
-		_odds.text += "   ·   with the reserves: %d%%" % int(round(pr2 * 100.0))
+		var keeps: int = _home_keeps(p.get("reserveFrom", []))
+		_odds.text += "   ·   with the reserves: %d%%%s" % [int(round(pr2_for(a, d, res, together, mine, d_all) * 100.0)),
+			(" (%s keeps %d)" % [session.hex_name(str((p.get("reserveFrom", []) as Array)[0]["from"])), keeps]) if keeps >= 0 else ""]
 	var src: Array = p.get("reserveFrom", [])
 	var from_name: String = session.hex_name(str(src[0]["from"])) if not src.is_empty() else ""
-	_btn_reserves.text = "⚑ Reserves  +%d from %s   (R)" % [res, from_name] if res > 0 else "No reserves at home"
+	## v2.8.8 (pitch 3, round 7's M7: "the attack box said LIKELY 87% ... and I lost 11 against 9"): every call says what
+	## it leaves you with, in the order card's form and one number a button: pressing on its odds (on the dial), the
+	## reserves theirs and what home keeps (its tip), falling back the men it saves (call_words.gd)
+	var cw: Dictionary = CallWords.words(pr, pr2_for(a, d, res, together, mine, d_all) if res > 0 else -1.0, res, from_name, _home_keeps(src), session.hex_name(refuge) if refuge != "" else "", a)
+	_btn_reserves.text = str(cw["reserves"])
+	_btn_reserves.tooltip_text = str(cw["reserves_tip"])
 	_btn_reserves.disabled = res <= 0
-	_btn_fall.text = "↩ Fall back to %s   (F)" % session.hex_name(refuge) if refuge != "" else "Cut off — no retreat!"
+	_btn_fall.text = str(cw["fall"])
+	_btn_fall.tooltip_text = str(cw["fall_tip"])
 	_btn_fall.disabled = refuge == ""
+	press_words = str(cw["press"])
 	## v2.8 (rules 25, the table's "charge"): the bayonet, at the odds the engine gives it, beside pressing on's
 	var can_charge: bool = bool(p.get("charge", false)) and not only_fortune
 	_btn_charge.visible = can_charge
@@ -2079,7 +2106,7 @@ func _ask() -> void:
 		if seen < 4 and not fortune:
 			Settings.remember("calls_seen", seen + 1)
 		_call_plate.visible = true
-		_dial.set_label("LET IT STAND" if only_fortune else "PRESS ON", "Space")
+		_dial.set_label("LET IT STAND" if only_fortune else "PRESS ON", "Space" if only_fortune else press_words)
 		var war_key: String = "%d|%d" % [session.get_instance_id(), int(session.get("match_seed"))]
 		if can_charge and _offered_in != war_key and _advisor.visible and session.is_human(str(p.get("attacker", ""))) and Lines.has("advisor", "charge_offer"):
 			_offered_in = war_key ## v2.8: once a war, the first time the Charge is his to call (the battle is waiting on him)

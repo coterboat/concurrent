@@ -98,6 +98,11 @@ shown: fine" is as useful as a bug.
   click a land six times at the regroup; press Auto-roll in the first battle; hover a region's +3 and its dots; win a
   war on a slow machine and listen to the ending.
 
+- **Polish from the pitch book (10 Dec, v2.8.8):** drag an order and the lands it can land on glow while the rest dim;
+  in a battle's call, PRESS ON shows its odds on the dial, Reserves theirs and Fall back the men it saves. **Poke:**
+  drag from a land to one it doesn't border and let go (no order, and the toast names its borders); drag in the
+  regroup from a port; take a battle to a call with reserves at home and read the three buttons at Large text.
+
 - **A by-hand veteran (9 Dec, round 7, v2.8.7):** a land's tip and card say its men once ("11 armies + 3 in the
   garrison = 14 in all"); the token's disc keeps counting who can march after you order them out (a dim 0, the shield
   on its shoulder); the attack box says what stays is the garrison; a land held only by its garrison wears its

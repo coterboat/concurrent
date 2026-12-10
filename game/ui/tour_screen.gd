@@ -9,6 +9,7 @@
 extends Control
 
 const Style := preload("res://game/core/style.gd")
+const AssetHooks := preload("res://game/core/asset_hooks.gd") ## v2.8.8: the hooks for assets in review
 const Tour := preload("res://game/tour/tour.gd")
 const Road := preload("res://game/ui/tour_road.gd")
 const Medal := preload("res://game/ui/tour_medal.gd")
@@ -38,7 +39,15 @@ var _touched := false ## the player has chosen a posting themselves since the sc
 var _spoken := {} ## briefings already heard on this visit
 
 
+var _music_was := "" ## v2.8.8: the music playing before the Road's took over ("" when it didn't)
+
+
+func _exit_tree() -> void:
+	AssetHooks.road_music_out(Audio, _music_was)
+
+
 func _ready() -> void:
+	_music_was = AssetHooks.road_music_in(Audio) ## v2.8.8: the Road's music once installed (asset_hooks.gd)
 	Tour.credit_tutorial() ## v2.8: a tutorial won before the Road counted it, credited the once (and shown as a war's result is)
 	road_prog = Tour.progress()
 	result = Tour.fresh()
@@ -214,7 +223,7 @@ func _ceremony() -> void:
 			road.break_seal(str(o), wait)
 			wait += 0.35
 		if not (result.get("opened", []) as Array).is_empty():
-			get_tree().create_timer(0.75 if raised else 0.05).timeout.connect(func(): Audio.sfx("seal", -5.0))
+			get_tree().create_timer(0.75 if raised else 0.05).timeout.connect(func(): Audio.sfx(AssetHooks.sfx_or("seal_break", "seal", Audio.has_sfx), -5.0))
 		if bool(result.get("baton", false)):
 			get_tree().create_timer(1.0).timeout.connect(func():
 				road.hand_baton()
@@ -370,7 +379,7 @@ func choose(id: String, by_hand: bool = false) -> void:
 
 static func take_icon(p: Dictionary) -> String:
 	var ic: String = str(p.get("icon", ""))
-	return ic if ic != "" and ic != "seal" else "flag"
+	return AssetHooks.posting_icon(p, ic if ic != "" and ic != "seal" else "flag") ## (v2.8.8: its own icon once installed)
 
 
 func _page(p: Dictionary, mine: Dictionary) -> void:
