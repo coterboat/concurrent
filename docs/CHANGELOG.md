@@ -70,7 +70,7 @@ that was the report's own arithmetic (F3, round 5). None is a game bug.
   commander's men stand beside the land, the plan's line says what the chance hangs on ("…: 94% if he doesn't
   reinforce, and if nobody else marches on it"). `test_v29e` F8 (Haven, and no land without a third neighbour).
 - **The order card under Officer's judgment** says, on the card at rest, that his officers may send men beyond the
-  slider: "If it turns, his officers may call up the 1 still in Crest, beyond the slider (the order is under More)",
+  slider: "If it turns, your officers may call up the 1 still in Crest, beyond the slider (the order is under More)",
   shown when the order calls reserves, the land keeps some and the target is held. (Until 77cf563 the words were only
   under More, which round 11's player never needed to press: the director's window found it.) `v29b` plan "reserves":
   at rest, More folded, the line under Officer's judgment and not under To the last man or Fall back, the card inside

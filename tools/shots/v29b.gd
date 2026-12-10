@@ -565,7 +565,7 @@ func _order_cards(at: String) -> void:
 						## player sees it without pressing anything
 						if OrderCard.more_open:
 							await _press_more()
-						said_under[st + "_rest"] = _has_label_with(gs.order_card, "beyond the slider")
+						said_under[st + "_rest"] = _has_label_with(gs.order_card, "your officers may call up") and _has_label_with(gs.order_card, "beyond the slider")
 						if st == Combat.STANCE_JUDGMENT:
 							await _snap("reserves_rest_%s" % at.replace(" ", "_"))
 						var screen := Rect2(Vector2.ZERO, gs.get_viewport_rect().size)
@@ -579,7 +579,7 @@ func _order_cards(at: String) -> void:
 							await _snap("reserves_more_%s" % at.replace(" ", "_"))
 						await _press_more()
 					p.ok(bool(said_under[Combat.STANCE_JUDGMENT + "_rest"]) and not bool(said_under[Combat.STANCE_HOLD + "_rest"]) and not bool(said_under[Combat.STANCE_CAREFUL + "_rest"]) and card_in,
-						"reserves %s: at rest, More folded, under Officer's judgment the card says his officers may call up the %d still at home beyond the slider; under To the last man and Fall back it doesn't; the card inside the screen (%s)" % [at, s.reserves_at(t), card_in])
+						"reserves %s: at rest, More folded, under Officer's judgment the card says your officers may call up the %d still at home beyond the slider; under To the last man and Fall back it doesn't; the card inside the screen (%s)" % [at, s.reserves_at(t), card_in])
 					## (picking an order makes it the one new columns start with, Session.set_stance: so the card names each
 					## order so as it is picked; the fact reads the first, before any pick of the probe's has moved it)
 					p.ok(bool(said_under[Combat.STANCE_JUDGMENT + "_first"]),

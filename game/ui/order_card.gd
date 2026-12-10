@@ -394,7 +394,8 @@ func rebuild() -> void:
 	if s.map.battle == Combat.MODE_VOLLEYS and p.stance not in ["", Combat.STANCE_HOLD, Combat.STANCE_CAREFUL] and int(d["now"]) > 0:
 		var res_rest: int = s.reserves_at(from_id)
 		if res_rest > 0:
-			var rl := Style.label("If it turns, his officers may call up the %d still in %s, beyond the slider (the order is under More)." % [res_rest, s.hex_name(from_id)], 15, Style.GOLD.darkened(0.1), "italic")
+			var rl := Style.label("If it turns, your officers may call up the %d still in %s, beyond the slider (the order is under More)." % [res_rest, s.hex_name(from_id)], 15, Style.GOLD.darkened(0.1), "italic")
+			## ("your", not "his": the line above this one is about the enemy marshal, and "his officers" read as that marshal's)
 			rl.name = "ReservesAtRest"
 			rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			rl.custom_minimum_size = Vector2(300, 0) ## (as the card's other wrapped lines: without a width it stood 2256 px tall)
