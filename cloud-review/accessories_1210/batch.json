@@ -1,0 +1,210 @@
+{
+ "batch": "accessories_1210",
+ "title": "Ludo accessories experiment (10 Dec): drummer, officer, colour-bearer; not installed, no actions",
+ "items": [
+  {
+   "id": "acc.drummer.march",
+   "kind": "image",
+   "group": "figures the theater lacks",
+   "label": "drummer, marching (Crimson, beside today's soldier_idle)",
+   "text": "A rigged tin body with a side drum on the hips (turn.forward 90) and a shako, a generated 'drummer marches beating a drum' move, horizon camera facing east.",
+   "file": "strips/drummer.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.drummer.sheet",
+   "kind": "image",
+   "group": "figures the theater lacks",
+   "label": "drummer, play_drum sheet (Ludo 5x5, untinted)",
+   "text": "play_drum preset, 25 frames at 384 px.",
+   "file": "sheets/drummer2.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.drummer.march_sheet",
+   "kind": "image",
+   "group": "figures the theater lacks",
+   "label": "drummer, march sheet (Ludo 5x5, untinted)",
+   "text": "generated drummer's march, 25 frames.",
+   "file": "sheets/drummer_march.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.officer.march",
+   "kind": "image",
+   "group": "figures the theater lacks",
+   "label": "officer, marching with sword at the slope (Crimson)",
+   "text": "Bicorne and sabre; a generated officer's march. Side-on, the bicorne reads as a bearskin.",
+   "file": "strips/officer.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.officer.sheet",
+   "kind": "image",
+   "group": "figures the theater lacks",
+   "label": "officer, 'point' sheet (untinted)",
+   "text": "point preset: sword levelled forward.",
+   "file": "sheets/officer.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.officer.march_sheet",
+   "kind": "image",
+   "group": "figures the theater lacks",
+   "label": "officer, march sheet (untinted)",
+   "text": "generated officer's march.",
+   "file": "sheets/officer_march.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.colour.march",
+   "kind": "image",
+   "group": "figures the theater lacks",
+   "label": "colour-bearer, marching (Crimson)",
+   "text": "Regimental colour on a pike as a rigid item; it cannot flutter and is carried low.",
+   "file": "strips/colour_bearer.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.colour.sheet",
+   "kind": "image",
+   "group": "figures the theater lacks",
+   "label": "colour-bearer, idle_staff sheet (untinted)",
+   "text": "The flag covers the bearer's head.",
+   "file": "sheets/ensign2.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.colour.march_sheet",
+   "kind": "image",
+   "group": "figures the theater lacks",
+   "label": "colour-bearer, march sheet (untinted)",
+   "text": "generated colour-bearer's march.",
+   "file": "sheets/ensign_march.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.line.charge",
+   "kind": "image",
+   "group": "line soldier (not proposed: today's is better)",
+   "label": "bayonet charge (Crimson)",
+   "text": "Musket fitted for this clip (turn.forward 60, size 230, too long).",
+   "file": "strips/line_charge.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.line.charge_sheet",
+   "kind": "image",
+   "group": "line soldier (not proposed: today's is better)",
+   "label": "bayonet charge sheet (untinted)",
+   "text": "generated charge.",
+   "file": "sheets/line_charge.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.line.volley_sheet",
+   "kind": "image",
+   "group": "line soldier (not proposed: today's is better)",
+   "label": "volley sheet (untinted)",
+   "text": "generated volley; stock behind the shoulder, off hand open.",
+   "file": "sheets/line_volley.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.line.death_sheet",
+   "kind": "image",
+   "group": "line soldier (not proposed: today's is better)",
+   "label": "fall sheet (untinted)",
+   "text": "death_backward preset; ends flat.",
+   "file": "sheets/line_death.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.cmp.overview",
+   "kind": "image",
+   "group": "comparisons",
+   "label": "today's soldier beside officer, colour, drummer (same scale)",
+   "text": "Still, then marching, untinted.",
+   "file": "compare/figures_overview.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.cmp.tinted",
+   "kind": "image",
+   "group": "comparisons",
+   "label": "the three, tinted Crimson and Azure, beside today's man",
+   "text": "As battle_field.gd tints.",
+   "file": "compare/figures_tinted.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.cmp.side",
+   "kind": "image",
+   "group": "comparisons",
+   "label": "shipped keyframed soldier vs the accessory soldier",
+   "text": "Top: today's sheets. Middle: accessory line soldier. Bottom: kit swaps and a second body.",
+   "file": "compare/compare_side.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  },
+  {
+   "id": "acc.cmp.presets",
+   "kind": "image",
+   "group": "comparisons",
+   "label": "one musket fit across ten presets",
+   "text": "Why each clip needs its own fit.",
+   "file": "compare/presets_aimfit.webp",
+   "meta": {
+    "context": "Experiment only: Ludo Directional Sprites with accessories (one rigged tin body, kit as separate 3D items). Nothing installs from this batch.",
+    "experiment": "docs/v28/accessories-experiment.md"
+   }
+  }
+ ]
+}
