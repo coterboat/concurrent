@@ -388,6 +388,17 @@ func rebuild() -> void:
 		ch.tooltip_text = "Your officers' standing order on this attack (change it under More):\n" + Combat.stance_help(Combat.STANCE_CHARGE)
 		ch.mouse_filter = Control.MOUSE_FILTER_PASS
 		_box.add_child(ch)
+	## v2.9.3 (round 11, F5: "5 sent and 1 reserve called up" surprised him; the director's window at 77cf563 found
+	## the words for it only under More): where his officers may call reserves, the one line that matters stands on
+	## the card at rest
+	if s.map.battle == Combat.MODE_VOLLEYS and p.stance not in ["", Combat.STANCE_HOLD, Combat.STANCE_CAREFUL] and int(d["now"]) > 0:
+		var res_rest: int = s.reserves_at(from_id)
+		if res_rest > 0:
+			var rl := Style.label("If it turns, his officers may call up the %d still in %s, beyond the slider (the order is under More)." % [res_rest, s.hex_name(from_id)], 15, Style.GOLD.darkened(0.1), "italic")
+			rl.name = "ReservesAtRest"
+			rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rl.custom_minimum_size = Vector2(300, 0) ## (as the card's other wrapped lines: without a width it stood 2256 px tall)
+			_box.add_child(rl)
 	## v2.7: the rest, folded under More
 	var mid := HBoxContainer.new()
 	mid.add_theme_constant_override("separation", 6)

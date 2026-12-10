@@ -69,8 +69,12 @@ that was the report's own arithmetic (F3, round 5). None is a game bug.
 - **The plan's "94% against the 2 there" at Haven** (round 5) while Oren's men stood beside it: where a third
   commander's men stand beside the land, the plan's line says what the chance hangs on ("…: 94% if he doesn't
   reinforce, and if nobody else marches on it"). `test_v29e` F8 (Haven, and no land without a third neighbour).
-- **The order card under Officer's judgment** says, in words, that he may send men beyond the slider ("Beyond the men
-  on the slider, he may call up the 4 still in Pass…"). `v29b` plan "reserves" (beyond the slider).
+- **The order card under Officer's judgment** says, on the card at rest, that his officers may send men beyond the
+  slider: "If it turns, his officers may call up the 1 still in Crest, beyond the slider (the order is under More)",
+  shown when the order calls reserves, the land keeps some and the target is held. (Until 77cf563 the words were only
+  under More, which round 11's player never needed to press: the director's window found it.) `v29b` plan "reserves":
+  at rest, More folded, the line under Officer's judgment and not under To the last man or Fall back, the card inside
+  the screen at both sizes; seen red with the line switched off.
 - **The recruit cap was said only when he hit it** (round 6, shot 103): the plan's recruits line marks a land it fills
   ("1 on Shoal (all it can take)") and gives the rule once. `test_v29e` F6.
 - **"STALEMATE?" over the report's first frame** (round 2, shot 071): round 10's "SEALED AS WARNED", risen over the

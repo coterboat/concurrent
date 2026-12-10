@@ -37,6 +37,7 @@ const GameScreen := preload("res://game/ui/game_screen.gd")
 const GameOver := preload("res://game/ui/game_over.gd")
 const Cinema := preload("res://game/ui/cinema.gd")
 const Counsel := preload("res://game/core/counsel.gd")
+const OrderCard := preload("res://game/ui/order_card.gd")
 
 ## [text size, a name]
 const SCALES := [[1.0, "1440"], [1.15, "1440 Large"]]
@@ -556,20 +557,36 @@ func _order_cards(at: String) -> void:
 					## card says what the reserves would do only under an order whose officers call them
 					reserve_checked = true
 					var said_under := {}
+					var card_in := true
 					for st in [Combat.STANCE_JUDGMENT, Combat.STANCE_CAREFUL, Combat.STANCE_HOLD]:
 						s.set_stance(s.packet_index(t, n), st)
 						await p.frames(4)
+						## round 11 (F5), the director's window at 77cf563: what the card says at rest, More folded, as a
+						## player sees it without pressing anything
+						if OrderCard.more_open:
+							await _press_more()
+						said_under[st + "_rest"] = _has_label_with(gs.order_card, "beyond the slider")
+						if st == Combat.STANCE_JUDGMENT:
+							await _snap("reserves_rest_%s" % at.replace(" ", "_"))
+						var screen := Rect2(Vector2.ZERO, gs.get_viewport_rect().size)
+						card_in = card_in and screen.encloses(gs.order_card.get_global_rect())
+						p.log("reserves %s %s at rest: card %s in screen %s" % [at, st, str(gs.order_card.get_global_rect()), str(screen)])
+						## ...and under More, once pressed
+						await _press_more()
 						said_under[st] = _has_label_with(gs.order_card, "thrown in:")
 						said_under[st + "_first"] = _has_label_with(gs.order_card, "the order every new column starts with")
-						said_under[st + "_beyond"] = _has_label_with(gs.order_card, "Beyond the men on the slider, he may call up")
-					p.ok(bool(said_under[Combat.STANCE_JUDGMENT + "_first"]) and not bool(said_under[Combat.STANCE_CAREFUL + "_first"]),
-						"reserves %s: Officer's judgment is named on the card as the order every new column starts with, and Fall back isn't" % at)
-					## round 11 (F5: "5 sent and 1 reserve called up" surprised him): the order's line says, in words, that
-					## its officers may send men beyond the slider; a hold order's doesn't
-					p.ok(bool(said_under[Combat.STANCE_JUDGMENT + "_beyond"]) and not bool(said_under[Combat.STANCE_HOLD + "_beyond"]) and not bool(said_under[Combat.STANCE_CAREFUL + "_beyond"]),
-						"reserves %s: under Officer's judgment the card says he may call up men beyond the slider; under To the last man and Fall back it doesn't" % at)
+						if st == Combat.STANCE_JUDGMENT:
+							await _snap("reserves_more_%s" % at.replace(" ", "_"))
+						await _press_more()
+					p.ok(bool(said_under[Combat.STANCE_JUDGMENT + "_rest"]) and not bool(said_under[Combat.STANCE_HOLD + "_rest"]) and not bool(said_under[Combat.STANCE_CAREFUL + "_rest"]) and card_in,
+						"reserves %s: at rest, More folded, under Officer's judgment the card says his officers may call up the %d still at home beyond the slider; under To the last man and Fall back it doesn't; the card inside the screen (%s)" % [at, s.reserves_at(t), card_in])
+					## (picking an order makes it the one new columns start with, Session.set_stance: so the card names each
+					## order so as it is picked; the fact reads the first, before any pick of the probe's has moved it)
+					p.ok(bool(said_under[Combat.STANCE_JUDGMENT + "_first"]),
+						"reserves %s: under More, Officer's judgment is named as the order every new column starts with" % at)
+					s.set_stance(s.packet_index(t, n), Combat.STANCE_JUDGMENT) ## (and new columns start with it again)
 					p.ok(bool(said_under[Combat.STANCE_JUDGMENT]) and not bool(said_under[Combat.STANCE_CAREFUL]) and not bool(said_under[Combat.STANCE_HOLD]),
-						"reserves %s: the attack card says what %d reserves would do under Officer's judgment (%s), not under Fall back (%s) or To the last man (%s)" % [at, s.reserves_at(t), said_under[Combat.STANCE_JUDGMENT], said_under[Combat.STANCE_CAREFUL], said_under[Combat.STANCE_HOLD]])
+						"reserves %s: under More, the card says what %d reserves would do under Officer's judgment (%s), not under Fall back (%s) or To the last man (%s)" % [at, s.reserves_at(t), said_under[Combat.STANCE_JUDGMENT], said_under[Combat.STANCE_CAREFUL], said_under[Combat.STANCE_HOLD]])
 			var i: int = s.packet_index(t, n)
 			if i >= 0:
 				s.remove_packet(i)
@@ -579,6 +596,15 @@ func _order_cards(at: String) -> void:
 	if not reserve_checked:
 		p.ok(false, "reserves %s: no attack card from a land with reserves to read" % at)
 	p.ok(tried >= 4 and over.is_empty(), "F8 %s: %d attack cards opened, none over the land it targets (%s)" % [at, tried, ", ".join(PackedStringArray(over)) if not over.is_empty() else "none over"])
+
+
+func _press_more() -> void:
+	## the card's More ▾ / Less ▴, pressed as a player presses it
+	for c in gs.order_card.find_children("More", "BaseButton", true, false):
+		if (c as Control).is_visible_in_tree():
+			(c as BaseButton).pressed.emit()
+			break
+	await p.frames(4)
 
 
 func _has_label_with(root: Node, words: String) -> bool:
