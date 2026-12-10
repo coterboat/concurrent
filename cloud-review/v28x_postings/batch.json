@@ -1,0 +1,404 @@
+{
+ "batch": "v28x_postings",
+ "title": "v2.8.6 assets lane: an emblem for each of the Road's fifteen postings",
+ "items": [
+  {
+   "id": "postings_first_command",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: I First Command",
+   "text": "I First Command: win your first war (borrows the flag). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_first_command once one is installed.",
+   "prompt": "A young officer's sabre in its scabbard crossed with a rolled parchment commission tied with a red ribbon and a red wax seal, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_first_command.png",
+   "file": "takes/first_command_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/first_command_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "I First Command: win your first war (borrows the flag). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_first_command once one is installed.",
+    "take_info": {
+     "takes/first_command_a.webp": "Claude ranks first; clean (second look)",
+     "takes/first_command_b.webp": "a flag again: too close to today's flag icon"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_open_door",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: II The Open Door",
+   "text": "II The Open Door: punish the walk-in (borrows the march boot). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_open_door once one is installed.",
+   "prompt": "A heavy iron-studded oak door standing half open, a shaft of warm light falling through it onto flagstones, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_open_door.png",
+   "file": "takes/open_door_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/open_door_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "II The Open Door: punish the walk-in (borrows the march boot). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_open_door once one is installed.",
+    "take_info": {
+     "takes/open_door_a.webp": "Claude ranks first; clean (second look)",
+     "takes/open_door_b.webp": "the boot is the march order's icon again"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_company_ledger",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: III The Company's Ledger",
+   "text": "III The Company's Ledger: keep a region to the end (borrows the coins). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_company_ledger once one is installed.",
+   "prompt": "An open leather-bound account ledger with columns of figures, a quill pen across it and a small stack of gold coins, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_company_ledger.png",
+   "file": "takes/company_ledger_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/company_ledger_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "III The Company's Ledger: keep a region to the end (borrows the coins). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_company_ledger once one is installed.",
+    "take_info": {
+     "takes/company_ledger_a.webp": "Claude ranks first; clean (second look)",
+     "takes/company_ledger_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_highford",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: IV The Pass at Highford",
+   "text": "IV The Pass at Highford: hold a pass against the odds (borrows the pass). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_highford once one is installed.",
+   "prompt": "A narrow stone bridge over a mountain ford between two rocky crags, a small crimson flag planted on the bridge, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_highford.png",
+   "file": "takes/highford_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/highford_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "IV The Pass at Highford: hold a pass against the odds (borrows the pass). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_highford once one is installed.",
+    "take_info": {
+     "takes/highford_a.webp": "Claude ranks first; clean (second look)",
+     "takes/highford_b.webp": "the musket and two flags tangle at small size"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_crown_for_taking",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: V A Crown for the Taking",
+   "text": "V A Crown for the Taking: win a Capital war (borrows the crown). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_crown_for_taking once one is installed.",
+   "prompt": "A gold royal crown set on a crimson velvet cushion with gold tassels, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_crown_for_taking.png",
+   "file": "takes/crown_for_taking_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/crown_for_taking_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "V A Crown for the Taking: win a Capital war (borrows the crown). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_crown_for_taking once one is installed.",
+    "take_info": {
+     "takes/crown_for_taking_a.webp": "Claude ranks first; clean (second look)",
+     "takes/crown_for_taking_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_duel",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: VI The Duel",
+   "text": "VI The Duel: beat a hard commander, one against one (borrows the attack). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_duel once one is installed.",
+   "prompt": "Two cavalry sabres crossed blade to blade, a leather gauntlet hanging between them, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_duel.png",
+   "file": "takes/duel_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/duel_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "VI The Duel: beat a hard commander, one against one (borrows the attack). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_duel once one is installed.",
+    "take_info": {
+     "takes/duel_a.webp": "Claude ranks first; clean (second look)",
+     "takes/duel_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_sealed_orders",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: VII Sealed Orders",
+   "text": "VII Sealed Orders: carry out secret orders (borrows the scroll). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_sealed_orders once one is installed.",
+   "prompt": "A folded military dispatch tied with black ribbon and sealed with a large red wax seal stamped with a star, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_sealed_orders.png",
+   "file": "takes/sealed_orders_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/sealed_orders_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "VII Sealed Orders: carry out secret orders (borrows the scroll). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_sealed_orders once one is installed.",
+    "take_info": {
+     "takes/sealed_orders_a.webp": "Claude ranks first; clean (second look)",
+     "takes/sealed_orders_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_third_of_map",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: VIII A Third of the Map",
+   "text": "VIII A Third of the Map: win a war begun from behind (borrows the shield). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_third_of_map once one is installed.",
+   "prompt": "A rolled campaign map partly open with a pair of brass map dividers standing on it, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_third_of_map.png",
+   "file": "takes/third_of_map_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/third_of_map_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "VIII A Third of the Map: win a war begun from behind (borrows the shield). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_third_of_map once one is installed.",
+    "take_info": {
+     "takes/third_of_map_a.webp": "Claude ranks first; clean (second look)",
+     "takes/third_of_map_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_crown_besieged",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: IX The Crown Besieged",
+   "text": "IX The Crown Besieged: outlast a coalition (borrows the fort). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_crown_besieged once one is installed.",
+   "prompt": "A gold crown inside a ring of star-shaped stone fortress walls seen from above, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_crown_besieged.png",
+   "file": "takes/crown_besieged_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/crown_besieged_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "IX The Crown Besieged: outlast a coalition (borrows the fort). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_crown_besieged once one is installed.",
+    "take_info": {
+     "takes/crown_besieged_a.webp": "Claude ranks first; clean (second look)",
+     "takes/crown_besieged_b.webp": "the cannons blur into the wall at small size"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_baton",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: X The Marshal's Baton",
+   "text": "X The Marshal's Baton: beat the three hard commanders together (borrows the horn). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_baton once one is installed.",
+   "prompt": "A field marshal's baton of deep blue velvet studded with small gold stars, gold end caps, lying diagonally, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_baton.png",
+   "file": "takes/baton_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/baton_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "X The Marshal's Baton: beat the three hard commanders together (borrows the horn). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_baton once one is installed.",
+    "take_info": {
+     "takes/baton_a.webp": "Claude ranks first; clean (second look)",
+     "takes/baton_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_quarrel",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: Far",
+   "text": "Far: The Quarrel: let two rivals bleed each other (borrows the skull). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_quarrel once one is installed.",
+   "prompt": "Two rival battle standards, one blue and one green, their poles crossed and splintering where they clash, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_quarrel.png",
+   "file": "takes/quarrel_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/quarrel_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Far: The Quarrel: let two rivals bleed each other (borrows the skull). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_quarrel once one is installed.",
+    "take_info": {
+     "takes/quarrel_a.webp": "Claude ranks first; clean (second look)",
+     "takes/quarrel_b.webp": "two dogs and a crown: striking, but off the house's objects"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_treaty",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: Far",
+   "text": "Far: The Treaty: win with one hand tied (borrows the book). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_treaty once one is installed.",
+   "prompt": "A treaty parchment with two red wax seals and a ribbon, a quill pen across it, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_treaty.png",
+   "file": "takes/treaty_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/treaty_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Far: The Treaty: win with one hand tied (borrows the book). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_treaty once one is installed.",
+    "take_info": {
+     "takes/treaty_a.webp": "Claude ranks first; clean (second look)",
+     "takes/treaty_b.webp": "its second seal is blue and whole (B asked for one cracked)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_crown_retaken",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: Far",
+   "text": "Far: The Crown Retaken: come back from a fallen capital (borrows the recruit). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_crown_retaken once one is installed.",
+   "prompt": "A dented gold crown held high in a soldier's gauntleted fist, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_crown_retaken.png",
+   "file": "takes/crown_retaken_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/crown_retaken_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Far: The Crown Retaken: come back from a fallen capital (borrows the recruit). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_crown_retaken once one is installed.",
+    "take_info": {
+     "takes/crown_retaken_a.webp": "Claude ranks first; clean (second look)",
+     "takes/crown_retaken_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_long_retreat",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: Far",
+   "text": "Far: The Long Retreat: give ground, keep what matters (borrows the hourglass). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_long_retreat once one is installed.",
+   "prompt": "A tattered crimson regimental colour on a broken pole planted in snow, a line of footprints leading away, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_long_retreat.png",
+   "file": "takes/long_retreat_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/long_retreat_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Far: The Long Retreat: give ground, keep what matters (borrows the hourglass). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_long_retreat once one is installed.",
+    "take_info": {
+     "takes/long_retreat_a.webp": "Claude ranks first; the footprints in the snow read faintly",
+     "takes/long_retreat_b.webp": "busy: the hourglass and the shako compete at small size"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "postings_ocean_road",
+   "kind": "image",
+   "group": "Postings",
+   "label": "Posting: Far",
+   "text": "Far: The Ocean Road: win across the oceans, in any weather (borrows the port). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_ocean_road once one is installed.",
+   "prompt": "A ship of the line under full sail heeling in a storm wave, lightning above, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/posting_ocean_road.png",
+   "file": "takes/ocean_road_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/ocean_road_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "Far: The Ocean Road: win across the oceans, in any weather (borrows the port). Its station on the Road's chart and its page. game/tour/tour.gd names an icon per posting: point it at posting_ocean_road once one is installed.",
+    "take_info": {
+     "takes/ocean_road_a.webp": "a ship on a compass rose: no weather in it",
+     "takes/ocean_road_b.webp": "Claude ranks first; clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take to its target (a painting's film too, as Theora); nothing else. Most of these need a hook in game code before they show: see each item's text.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v28x_content.py",
+    "--install",
+    "--batch-name",
+    "v28x_postings"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

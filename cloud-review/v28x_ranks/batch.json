@@ -1,0 +1,244 @@
+{
+ "batch": "v28x_ranks",
+ "title": "v2.8.6 assets lane: the rank boards (Ensign to Marshal)",
+ "items": [
+  {
+   "id": "ranks_ensign",
+   "kind": "image",
+   "group": "Ranks",
+   "label": "Rank: Ensign",
+   "text": "The Ensign's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool, edged all round with gold lace, a small polished gilt button at its narrow top end, and across its middle one broad flat horizontal band of bright gold lace from edge to edge, nothing else on it, front view, bold dark outline, isolated on plain white background",
+   "target": "assets/ranks/ensign.webp",
+   "file": "takes/ensign_c.webp",
+   "take_label": "take C: shoulder board, the lace made plain",
+   "takes": [
+    {
+     "file": "takes/ensign_a.webp",
+     "label": "take A: shoulder board"
+    },
+    {
+     "file": "takes/ensign_b.webp",
+     "label": "take B: fringed epaulette"
+    }
+   ],
+   "meta": {
+    "context": "The Ensign's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+    "take_info": {
+     "takes/ensign_a.webp": "the lace band is a thin vertical stripe, not across: reads as a seam at 44 px",
+     "takes/ensign_b.webp": "no device: the lace band isn't on it, a plain epaulette",
+     "takes/ensign_c.webp": "Claude ranks first; clean: one broad band across, the device the code draws"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "ranks_lieutenant",
+   "kind": "image",
+   "group": "Ranks",
+   "label": "Rank: Lieutenant",
+   "text": "The Lieutenant's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool plain and smooth, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it one embroidered gold five-pointed star, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background",
+   "target": "assets/ranks/lieutenant.webp",
+   "file": "takes/lieutenant_a.webp",
+   "take_label": "take A: shoulder board",
+   "takes": [
+    {
+     "file": "takes/lieutenant_b.webp",
+     "label": "take B: fringed epaulette"
+    }
+   ],
+   "meta": {
+    "context": "The Lieutenant's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+    "take_info": {
+     "takes/lieutenant_a.webp": "Claude ranks first; clean (second look)",
+     "takes/lieutenant_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "ranks_captain",
+   "kind": "image",
+   "group": "Ranks",
+   "label": "Rank: Captain",
+   "text": "The Captain's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool plain and smooth, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it two embroidered gold five-pointed stars, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background",
+   "target": "assets/ranks/captain.webp",
+   "file": "takes/captain_a.webp",
+   "take_label": "take A: shoulder board",
+   "takes": [
+    {
+     "file": "takes/captain_b.webp",
+     "label": "take B: fringed epaulette"
+    }
+   ],
+   "meta": {
+    "context": "The Captain's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+    "take_info": {
+     "takes/captain_a.webp": "Claude ranks first; clean (second look)",
+     "takes/captain_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "ranks_major",
+   "kind": "image",
+   "group": "Ranks",
+   "label": "Rank: Major",
+   "text": "The Major's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool plain and smooth, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it one embroidered gold royal crown, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background",
+   "target": "assets/ranks/major.webp",
+   "file": "takes/major_a.webp",
+   "take_label": "take A: shoulder board",
+   "takes": [
+    {
+     "file": "takes/major_b.webp",
+     "label": "take B: fringed epaulette"
+    }
+   ],
+   "meta": {
+    "context": "The Major's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+    "take_info": {
+     "takes/major_a.webp": "Claude ranks first; a narrower strap than the others (trimmed taller)",
+     "takes/major_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "ranks_colonel",
+   "kind": "image",
+   "group": "Ranks",
+   "label": "Rank: Colonel",
+   "text": "The Colonel's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool plain and smooth, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it an embroidered gold royal crown above one gold star, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background",
+   "target": "assets/ranks/colonel.webp",
+   "file": "takes/colonel_a.webp",
+   "take_label": "take A: shoulder board",
+   "takes": [
+    {
+     "file": "takes/colonel_b.webp",
+     "label": "take B: fringed epaulette"
+    },
+    {
+     "file": "takes/colonel_c.webp",
+     "label": "take C: fringed epaulette, no crescent moon"
+    }
+   ],
+   "meta": {
+    "context": "The Colonel's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+    "take_info": {
+     "takes/colonel_a.webp": "Claude ranks first; clean (second look)",
+     "takes/colonel_b.webp": "the crescent turned into a moon around the crown",
+     "takes/colonel_c.webp": "clean: crown and star on the pad (an epaulette, family B)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "ranks_brigadier",
+   "kind": "image",
+   "group": "Ranks",
+   "label": "Rank: Brigadier",
+   "text": "The Brigadier's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool plain and smooth, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it an embroidered gold royal crown above two gold stars, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background",
+   "target": "assets/ranks/brigadier.webp",
+   "file": "takes/brigadier_a.webp",
+   "take_label": "take A: shoulder board",
+   "takes": [
+    {
+     "file": "takes/brigadier_b.webp",
+     "label": "take B: fringed epaulette"
+    }
+   ],
+   "meta": {
+    "context": "The Brigadier's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+    "take_info": {
+     "takes/brigadier_a.webp": "Claude ranks first; clean (second look)",
+     "takes/brigadier_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "ranks_general",
+   "kind": "image",
+   "group": "Ranks",
+   "label": "Rank: General",
+   "text": "The General's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+   "prompt": "A single Napoleonic-era general's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool edged with a thick twisted gold cord, a gilt button at its narrow top end, and on its plain navy centre two bold gold cavalry sabres crossed in an X, blades curving up, hilts down, clearly separate from the edging, front view, bold dark outline, isolated on plain white background",
+   "target": "assets/ranks/general.webp",
+   "file": "takes/general_c.webp",
+   "take_label": "take C: shoulder board, the sabres made plain",
+   "takes": [
+    {
+     "file": "takes/general_a.webp",
+     "label": "take A: shoulder board"
+    },
+    {
+     "file": "takes/general_b.webp",
+     "label": "take B: fringed epaulette"
+    }
+   ],
+   "meta": {
+    "context": "The General's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+    "take_info": {
+     "takes/general_a.webp": "the bullion cords tangle with the sabres: reads as a lyre at 44 px",
+     "takes/general_b.webp": "the sabres read, but in the epaulette family (B), not the board",
+     "takes/general_c.webp": "Claude ranks first; clean: the sabres clear of the edging, in the board family"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "ranks_marshal",
+   "kind": "image",
+   "group": "Ranks",
+   "label": "Rank: Marshal",
+   "text": "The Marshal's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool covered in heavy gold bullion embroidery, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it two crossed field marshal's batons inside a gold laurel wreath, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background",
+   "target": "assets/ranks/marshal.webp",
+   "file": "takes/marshal_a.webp",
+   "take_label": "take A: shoulder board",
+   "takes": [
+    {
+     "file": "takes/marshal_b.webp",
+     "label": "take B: fringed epaulette"
+    }
+   ],
+   "meta": {
+    "context": "The Marshal's board, worn on the title, the roster, the setup card, the ending's promotion and the service record's ladder. game/ui/rank_badge.gd draws it in code today: it needs a few lines there to show a picture when one is installed.",
+    "take_info": {
+     "takes/marshal_a.webp": "Claude ranks first; the wreath and batons read even at 44 px",
+     "takes/marshal_b.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take to its target (a painting's film too, as Theora); nothing else. Most of these need a hook in game code before they show: see each item's text.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v28x_content.py",
+    "--install",
+    "--batch-name",
+    "v28x_ranks"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

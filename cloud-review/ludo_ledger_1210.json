@@ -1,0 +1,2134 @@
+{
+ "v28x_concept_aging_commander": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_concepts/raw/aging_commander.webp",
+  "id": "v28x_concept_aging_commander",
+  "job": "50a0b234-010e-4af7-a103-0f68d64779ae",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Three oil portraits of the same officer hung side by side in gilt frames on a dark panelled wall: on the left a young ensign of twenty in a plain crimson coat carrying the colours, in the middle the same man at forty as a colonel with gold epaulettes and a scar on his cheek, on the right the same man grey-haired at sixty as a field marshal in a gold-embroidered crimson coat holding a baton, the same face aging. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/751788193f2e83ec35e3490388fcab75.webp",
+  "v": 1
+ },
+ "v28x_concept_baton_ceremony": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_concepts/raw/baton_ceremony.webp",
+  "id": "v28x_concept_baton_ceremony",
+  "job": "60586fea-5299-4f8d-8f20-7baf8529cff3",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A grand palace hall lined with grenadiers in tall bearskins presenting arms, an emperor in a white and gold uniform handing a blue velvet field marshal's baton studded with gold stars to a kneeling officer in a crimson coat, crimson-and-gold standards dipped in salute, golden light through tall windows, triumphant. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/b1028a3cf42e5a970256ad53382ee0ae.webp",
+  "v": 1
+ },
+ "v28x_concept_medal_coat": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_concepts/raw/medal_coat.webp",
+  "id": "v28x_concept_medal_coat",
+  "job": "0fcd7bbe-f06a-4b9f-a83f-dbcecb1f1206",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A crimson officer's coat on a tailor's stand in a candlelit room, its breast covered in rows of campaign medals and crosses on coloured ribbons, a gold epaulette on the shoulder, a sabre leaning beside it, an open leather service record on the table in front with a quill. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/9fc17d7607636657099decc2833b3738.webp",
+  "v": 1
+ },
+ "v28x_concept_posting_vignette": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_concepts/raw/posting_vignette.webp",
+  "id": "v28x_concept_posting_vignette",
+  "job": "d8f6de18-7338-4b55-8b79-1a278eeea765",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A sealed military dispatch lying open on a campaign table, beside it a small painted vignette in an oval gilt frame showing a narrow isthmus between two seas with two small armies facing each other across it, a red wax seal, a quill and a pair of brass dividers, warm lamplight. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/aeae8a4dbd4def0541dd06da15e6fe12.webp",
+  "v": 1
+ },
+ "v28x_concept_road_map": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_concepts/raw/road_map.webp",
+  "id": "v28x_concept_road_map",
+  "job": "637f0ea8-62aa-4779-a3c4-22bfc716f08d",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A painted campaign map of a whole imaginary continent on an old parchment spread across a general's table, a winding red road drawn across it linking ten small painted vignettes of places: an isthmus, a ring of islands, a mountain pass, a walled capital, a coastal port, each vignette a tiny scene with soldiers in crimson coats, brass dividers and a candle at the edge, warm lamplight, seen from above. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/4a53b1e732a2c015fcdef0d5e78c5056.webp",
+  "v": 1
+ },
+ "v28x_endings_capitals_defeat_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/capitals_defeat_a.webp",
+  "id": "v28x_endings_capitals_defeat_a",
+  "job": "0826cf75-bdf9-49b1-8278-9743ff11abf7",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Our own palace throne room at night, the enemy's dark blue standards hung over ours, our torn crimson-and-gold standard trampled on the marble floor, enemy grenadiers in blue coats guarding the throne where a gold crown sits on the seat, firelight through the broken windows, sombre. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/b9e6a52b5f96d8d823766cbf2f644f8e.webp",
+  "v": 1
+ },
+ "v28x_endings_capitals_defeat_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/capitals_defeat_b.webp",
+  "id": "v28x_endings_capitals_defeat_b",
+  "job": "8105a74c-e7a8-4eee-8219-ab28f524dc35",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Our capital's walls breached at dusk, a column of enemy infantry in blue coats pouring through the burning gate, an enemy officer holding up our gold crown on the point of his sword, our crimson standard fallen in the rubble, smoke and embers, sombre. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/0562b29cbc1fce91e3235eed890b8d16.webp",
+  "v": 1
+ },
+ "v28x_endings_capitals_defeat_c": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/capitals_defeat_c.webp",
+  "id": "v28x_endings_capitals_defeat_c",
+  "job": "16e63df2-7c36-4064-81f1-c2856ceea820",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Our capital's palace courtyard at dusk after its fall, a single enemy general in a dark blue coat on a grey horse holding our gold crown high on the point of his raised sword, his blue-coated infantry cheering around him, our torn crimson-and-gold standard lying in the rubble at his horse's feet, smoke and burning gate behind, sombre. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/fd8a36450c8b3e3a5509efebc68b96a7.webp",
+  "v": 1
+ },
+ "v28x_endings_capitals_victory_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/capitals_victory_a.webp",
+  "id": "v28x_endings_capitals_victory_a",
+  "job": "aba455cd-40a5-4ca3-8458-caf2f78f16b0",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Inside a captured enemy palace throne room at golden evening light, our crimson-and-gold imperial standards hung from the gallery, grenadiers in tall bearskins and crimson coats presenting arms in two ranks, three gold crowns set side by side on the steps of the empty throne, smoke drifting through the tall broken windows, triumphant. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/4da3742c0ec8e7f257f122a6e3d14136.webp",
+  "v": 1
+ },
+ "v28x_endings_capitals_victory_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/capitals_victory_b.webp",
+  "id": "v28x_endings_capitals_victory_b",
+  "job": "70ff681a-4c4e-4d5d-866f-1e517441f00c",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "The great square before a conquered capital's cathedral at sunset, our crimson-and-gold standard raised over the palace gate, columns of infantry in crimson coats and white crossbelts marching in under a triumphal arch, three royal crowns carried before them on cushions by mounted officers, cheering crowds, cannon smoke, triumphant. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/38378e9c5df0dc78c19b053356be9dd8.webp",
+  "v": 1
+ },
+ "v28x_endings_capitals_victory_c": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/capitals_victory_c.webp",
+  "id": "v28x_endings_capitals_victory_c",
+  "job": "d5602bd2-2b6e-4261-8676-a40fd74afe73",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A marshal in a crimson coat with gold epaulettes standing on the battlements of a captured citadel at dawn, one gloved hand resting on a gold crown set on the parapet, our crimson-and-gold standard streaming above him, the enemy city spread out below with its own banners torn down, triumphant. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/7a43ee994301f803f00fa2e45920b68c.webp",
+  "v": 1
+ },
+ "v28x_endings_orders_defeat_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/orders_defeat_a.webp",
+  "id": "v28x_endings_orders_defeat_a",
+  "job": "421d4ba9-24ba-4a4e-b8fb-b7a18bc1d564",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A captured courier's satchel lying in the mud of a rainy road, our sealed orders spilled from it with the red wax seal broken, an enemy officer in a blue coat on horseback reading them, our crimson column retreating in the rain beyond, sombre. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/f9aa45d2dcae2621b0773b25ce07fe8d.webp",
+  "v": 1
+ },
+ "v28x_endings_orders_defeat_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/orders_defeat_b.webp",
+  "id": "v28x_endings_orders_defeat_b",
+  "job": "596f35e6-da42-40d6-b4c0-e6bbf3d61322",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "An enemy general in a dark blue coat in our own command tent, pinning his blue flags onto the map at every place our secret orders named, his officers smiling, our broken red wax seal on the floor, candlelight, sombre. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/bdf12103d615cf34e4fa983219e87912.webp",
+  "v": 1
+ },
+ "v28x_endings_orders_defeat_c": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/orders_defeat_c.webp",
+  "id": "v28x_endings_orders_defeat_c",
+  "job": "83f8ade5-c595-4f25-b6db-d0bb4f7a4f75",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "One enemy general in a dark blue coat with gold epaulettes standing alone at a campaign table in our captured command tent at night, pushing a blue flag into the last place on the map our secret orders named, our broken red wax seal and the opened orders beside his hand, a single candle, our crimson standard folded on a chair, sombre. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/4fa2e7cddde3af33a0df4805f91c2b39.webp",
+  "v": 1
+ },
+ "v28x_endings_orders_victory_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/orders_victory_a.webp",
+  "id": "v28x_endings_orders_victory_a",
+  "job": "a4035840-eae7-4a77-9d48-a7e493fe30bb",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A field commander's tent at night lit by one lantern, a dispatch of secret orders lying open on a campaign table beside a broken red wax seal and a map with every objective circled in red, through the open tent flap our crimson-and-gold standard flies over a taken hilltop fortress in the dawn, triumphant. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/b2acd50194f055a0d8880ac6727915a8.webp",
+  "v": 1
+ },
+ "v28x_endings_orders_victory_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/orders_victory_b.webp",
+  "id": "v28x_endings_orders_victory_b",
+  "job": "4a5a3bcc-2c60-4451-93ab-0df57f6692c8",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A dispatch rider in a crimson hussar's uniform galloping up a hill road at dawn toward our victorious army drawn up in lines, a sealed letter held high in his hand, our crimson-and-gold standards over the taken town behind him, triumphant. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/46a436e66f199da43ba9bb6cd5b63a4d.webp",
+  "v": 1
+ },
+ "v28x_endings_orders_victory_c": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_endings/raw/orders_victory_c.webp",
+  "id": "v28x_endings_orders_victory_c",
+  "job": "e6a9b482-5aef-4618-ad63-c2a3082831f9",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "An officer in a crimson coat holding open a letter with a broken red wax seal, standing on a hilltop beside our planted crimson-and-gold standard, below him the very bridge, town and fort the orders named, all flying our colours, golden morning light, triumphant. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/2ed9b10a426aeb8fb64709fc5ddad213.webp",
+  "v": 1
+ },
+ "v28x_film_capitals_defeat_a": {
+  "credits": 10,
+  "endpoint": "/assets/video",
+  "file": "review/v28x_endings/raw/film_capitals_defeat_a.mp4",
+  "id": "v28x_film_capitals_defeat_a",
+  "job": "bed27cbe-5123-4865-bb85-ab6a772d1a6d",
+  "params": {
+   "augment_prompt": true,
+   "duration": 5,
+   "final_image": "data:image/webp;base64,UklGRg65AgBXRUJQV...(base64)",
+   "image": "data:image/webp;base64,UklGRg65AgBXRUJQV...(base64)",
+   "model": "griffin-hd",
+   "prompt": "A living oil painting, the camera stays completely still. Firelight flickers across the marble, smoke rolls slowly through the broken windows, the enemy standards stir, embers drift. Crackling fire, wind, a distant tolling bell, no music."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/19dcbf3a65a308e77cc16c6c539cff2d.mp4",
+  "v": 1
+ },
+ "v28x_film_capitals_victory_b": {
+  "credits": 10,
+  "endpoint": "/assets/video",
+  "file": "review/v28x_endings/raw/film_capitals_victory_b.mp4",
+  "id": "v28x_film_capitals_victory_b",
+  "job": "3a2260bb-8b25-413f-837f-59d2e9a2f6c2",
+  "params": {
+   "augment_prompt": true,
+   "duration": 5,
+   "final_image": "data:image/webp;base64,UklGRiYCAwBXRUJQV...(base64)",
+   "image": "data:image/webp;base64,UklGRiYCAwBXRUJQV...(base64)",
+   "model": "griffin-hd",
+   "prompt": "A living oil painting, the camera stays completely still. The standards stir and ripple in a slow breeze through the broken windows, smoke drifts gently across the hall, candle and sunset light flicker on the gold crowns, the grenadiers stand motionless at present arms. Wind, distant bells and far-off cheering, no music."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/3f3c1cbf20d6037e2618fd526bef49d3.mp4",
+  "v": 1
+ },
+ "v28x_film_orders_defeat_a": {
+  "credits": 10,
+  "endpoint": "/assets/video",
+  "file": "review/v28x_endings/raw/film_orders_defeat_a.mp4",
+  "id": "v28x_film_orders_defeat_a",
+  "job": "476005d6-8899-4fd5-bf3a-1067c483d209",
+  "params": {
+   "augment_prompt": true,
+   "duration": 5,
+   "final_image": "data:image/webp;base64,UklGRn4DAwBXRUJQV...(base64)",
+   "image": "data:image/webp;base64,UklGRn4DAwBXRUJQV...(base64)",
+   "model": "griffin-hd",
+   "prompt": "A living oil painting, the camera stays completely still. Rain falls steadily, the loose pages stir in the wind, the enemy officer's horse shifts and breathes, the retreating column moves slowly away in the rain. Rain, wind, a horse's snort, distant drums, no music."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/c194ef28dfcf7e6cdc3b9c22808b83f8.mp4",
+  "v": 1
+ },
+ "v28x_film_orders_victory_a": {
+  "credits": 10,
+  "endpoint": "/assets/video",
+  "file": "review/v28x_endings/raw/film_orders_victory_a.mp4",
+  "id": "v28x_film_orders_victory_a",
+  "job": "54461f4f-b2f0-46f3-8693-06eb8f611957",
+  "params": {
+   "augment_prompt": true,
+   "duration": 5,
+   "final_image": "data:image/webp;base64,UklGRk4KAgBXRUJQV...(base64)",
+   "image": "data:image/webp;base64,UklGRk4KAgBXRUJQV...(base64)",
+   "model": "griffin-hd",
+   "prompt": "A living oil painting, the camera stays completely still. The lantern flame flickers, the tent flap stirs in the wind, the standard over the distant fortress ripples, dawn light slowly brightens. Wind, a lantern's hiss, a far bugle call, no music."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/2189aa970fbc3b614b3c3d6d6bd5ad09.mp4",
+  "v": 1
+ },
+ "v28x_film_orders_victory_a2": {
+  "credits": 10,
+  "endpoint": "/assets/video",
+  "file": "review/v28x_endings/raw/film_orders_victory_a2.mp4",
+  "id": "v28x_film_orders_victory_a2",
+  "job": "cff004e4-820a-4a17-b77d-d76dc92f007e",
+  "params": {
+   "augment_prompt": true,
+   "duration": 5,
+   "final_image": "data:image/webp;base64,UklGRk4KAgBXRUJQV...(base64)",
+   "image": "data:image/webp;base64,UklGRk4KAgBXRUJQV...(base64)",
+   "model": "griffin-hd",
+   "prompt": "A living oil painting, the camera stays completely still and the light stays exactly the same from the first frame to the last. Only small things move: the lantern flame flickers gently, the tent flap stirs a little in the breeze, the distant standard ripples. The book and the papers lie still. Sound: a steady night wind against canvas, a lantern's soft hiss, a far-off bugle call once, crickets, no music."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/d5a18b6ba2f24b34b541cb06d320242e.mp4",
+  "v": 1
+ },
+ "v28x_music_road_a": {
+  "credits": 2,
+  "endpoint": "/audio/transform",
+  "file": "review/v28x_music/raw/road_a.mp3",
+  "id": "v28x_music_road_a",
+  "job": "eecdc94b-ad0b-47a4-90ef-17c03e70d628",
+  "params": {
+   "augment_prompt": true,
+   "duration": 90,
+   "modification_strength": 0.6,
+   "prompt": "the same melody played as a period fife and drum corps march, wooden fifes carrying the tune over snare and bass drums, steady walking tempo, around 1800, outdoors",
+   "sample": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU...(base64)"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-87b576354fe57e92a92fb06d175e6b3c.mp3",
+  "v": 1
+ },
+ "v28x_music_road_b": {
+  "credits": 2,
+  "endpoint": "/audio/transform",
+  "file": "review/v28x_music/raw/road_b.mp3",
+  "id": "v28x_music_road_b",
+  "job": "7dd78ccc-8e65-46bf-aecb-a351ed51ae35",
+  "params": {
+   "augment_prompt": true,
+   "duration": 90,
+   "modification_strength": 0.55,
+   "prompt": "the same melody, intimate and reflective, a small chamber group of harpsichord, solo violin and a soft field drum, a general's map room at night, around 1800",
+   "sample": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU...(base64)"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-c70ccdcaadf0449b9407917e516f883c.mp3",
+  "v": 1
+ },
+ "v28x_music_road_c": {
+  "credits": 2,
+  "endpoint": "/audio/music",
+  "file": "review/v28x_music/raw/road_c.mp3",
+  "id": "v28x_music_road_c",
+  "job": "b1ca43c6-4113-4667-9c06-0e357b344a26",
+  "params": {
+   "augment_prompt": true,
+   "description": "a stately period military march of the Napoleonic era for fifes and drums with a solo bugle answering, measured walking tempo, proud and a little weary, a long campaign road, instrumental",
+   "duration": 90
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-ab40d0f19195c9c054c522b8f9f6450c.mp3",
+  "v": 1
+ },
+ "v28x_postings_baton_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "3b52bf39-c6f3-4834-aafb-adad98be8993"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "74c02b80-de0a-4553-af7a-a89c7569d046"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/baton_a.png",
+  "id": "v28x_postings_baton_a",
+  "job": "3b52bf39-c6f3-4834-aafb-adad98be8993",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A field marshal's baton of deep blue velvet studded with small gold stars, gold end caps, lying diagonally, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/8425d5b0b58e391277201a4d0bd10356.png",
+  "v": 1
+ },
+ "v28x_postings_baton_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "780d5dc4-f8dc-45f0-b636-858011953798"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "3a23d1d5-7c10-4510-88f7-424b4a734f60"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/baton_b.png",
+  "id": "v28x_postings_baton_b",
+  "job": "780d5dc4-f8dc-45f0-b636-858011953798",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A field marshal's baton of deep blue velvet studded with gold stars, held upright in a white-gloved fist, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/cd3762fa07bbfbcfe8a3b2f78f189d12.png",
+  "v": 1
+ },
+ "v28x_postings_company_ledger_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "e371a0d5-953b-4374-8083-a9a53d986f9f"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "ecade6ef-9c9b-45e4-bbb7-0f4895c76e71"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/company_ledger_a.png",
+  "id": "v28x_postings_company_ledger_a",
+  "job": "e371a0d5-953b-4374-8083-a9a53d986f9f",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "An open leather-bound account ledger with columns of figures, a quill pen across it and a small stack of gold coins, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/6111d25dca3c8955c547ab1dd05e0f78.png",
+  "v": 1
+ },
+ "v28x_postings_company_ledger_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "b80f9f21-50f0-4832-ab20-15c7406612bd"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "ac1f6022-e332-453d-8c21-fa3c4b5f371b"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/company_ledger_b.png",
+  "id": "v28x_postings_company_ledger_b",
+  "job": "b80f9f21-50f0-4832-ab20-15c7406612bd",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A closed leather ledger fastened with a brass clasp, a gold coin and a brass key resting on it, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/91bd7eaf47d0ca7c5ccd82144c2f5712.png",
+  "v": 1
+ },
+ "v28x_postings_crown_besieged_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "c47b53f5-0de5-4813-8872-c71edec77005"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "52ad7b75-039d-4f0e-a442-477b33e54948"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/crown_besieged_a.png",
+  "id": "v28x_postings_crown_besieged_a",
+  "job": "c47b53f5-0de5-4813-8872-c71edec77005",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A gold crown inside a ring of star-shaped stone fortress walls seen from above, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/01cb29bd9f7c83c11d33ea705074a522.png",
+  "v": 1
+ },
+ "v28x_postings_crown_besieged_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "0e2f2763-609a-4d46-862e-4f5350d06f6d"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "75f7725e-5b06-4dfa-8a35-1926c6c55cc6"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/crown_besieged_b.png",
+  "id": "v28x_postings_crown_besieged_b",
+  "job": "0e2f2763-609a-4d46-862e-4f5350d06f6d",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A gold crown on a stone rampart with three enemy cannons pointed at it from three sides, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/daf80d3569d98edbc47eb933fc6d2dfd.png",
+  "v": 1
+ },
+ "v28x_postings_crown_for_taking_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "f20fcc17-b5f9-424e-87b5-72e8c8548f0f"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "9bea6433-57fb-4651-bb0b-a73d916ccf07"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/crown_for_taking_a.png",
+  "id": "v28x_postings_crown_for_taking_a",
+  "job": "f20fcc17-b5f9-424e-87b5-72e8c8548f0f",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A gold royal crown set on a crimson velvet cushion with gold tassels, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/51145ee5c5687c91c13fc7674b400313.png",
+  "v": 1
+ },
+ "v28x_postings_crown_for_taking_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "3b080788-c38c-4a7b-a4ec-2331067b2d79"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "11cb2480-12d8-4eed-b4ea-149358f0ef25"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/crown_for_taking_b.png",
+  "id": "v28x_postings_crown_for_taking_b",
+  "job": "3b080788-c38c-4a7b-a4ec-2331067b2d79",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A gold royal crown resting on top of a military drum, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/1ed044d997d0a318293d8fc47cd76c0a.png",
+  "v": 1
+ },
+ "v28x_postings_crown_retaken_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "4af7ef5e-e979-4ee6-9005-df63805e936e"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "7ad21c04-37e6-494c-8be2-201d8848066d"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/crown_retaken_a.png",
+  "id": "v28x_postings_crown_retaken_a",
+  "job": "4af7ef5e-e979-4ee6-9005-df63805e936e",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A dented gold crown held high in a soldier's gauntleted fist, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/909734374ab8fb9269668c7d9727149f.png",
+  "v": 1
+ },
+ "v28x_postings_crown_retaken_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "b547fb03-c5d7-4f3f-a88c-1cde90d33213"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "a1f2f469-84a0-4ff8-9a76-84846264104a"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/crown_retaken_b.png",
+  "id": "v28x_postings_crown_retaken_b",
+  "job": "b547fb03-c5d7-4f3f-a88c-1cde90d33213",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A dented gold crown lifted out of rubble and broken stones, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/e4b95405b76156398adba9442ae6753a.png",
+  "v": 1
+ },
+ "v28x_postings_duel_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "5d7d233c-38d7-4c48-97f1-586fc800c072"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "db4be33c-5cad-41f9-8e72-03dd1d8c800e"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/duel_a.png",
+  "id": "v28x_postings_duel_a",
+  "job": "5d7d233c-38d7-4c48-97f1-586fc800c072",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Two cavalry sabres crossed blade to blade, a leather gauntlet hanging between them, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/6827c47137486bfdc2ad34ddaba8046b.png",
+  "v": 1
+ },
+ "v28x_postings_duel_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "ff15b070-5a7a-4832-88aa-3be2b1637d15"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "28479ac3-002b-47d8-835a-3c63146d2940"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/duel_b.png",
+  "id": "v28x_postings_duel_b",
+  "job": "ff15b070-5a7a-4832-88aa-3be2b1637d15",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Two flintlock duelling pistols crossed, their barrels pointing up, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/6697a272344a1c16852caf09aafd2400.png",
+  "v": 1
+ },
+ "v28x_postings_first_command_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "471c872e-c3aa-4849-a8e9-2caa9c55cb81"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "00aa3d0e-8fdc-4182-85dc-bc56cd60d42a"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/first_command_a.png",
+  "id": "v28x_postings_first_command_a",
+  "job": "471c872e-c3aa-4849-a8e9-2caa9c55cb81",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A young officer's sabre in its scabbard crossed with a rolled parchment commission tied with a red ribbon and a red wax seal, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/4b2a3f171d7c2777dadd17588ebbf7b8.png",
+  "v": 1
+ },
+ "v28x_postings_first_command_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "66a0733b-064b-480e-9982-8a809c8c5dc4"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "0c630f4d-3cc5-4435-8eaa-91add97d8f2c"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/first_command_b.png",
+  "id": "v28x_postings_first_command_b",
+  "job": "66a0733b-064b-480e-9982-8a809c8c5dc4",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A crimson regimental colour on a pike, newly unfurled, its gold fringe catching the light, a drum at its foot, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/92f3042a1a6abe0c69448209b37a07a7.png",
+  "v": 1
+ },
+ "v28x_postings_highford_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "e1c75d65-1457-4f2b-b934-a1c545f5a81a"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "267d25dc-ae09-40ec-8a0e-bde5ab0be794"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/highford_a.png",
+  "id": "v28x_postings_highford_a",
+  "job": "e1c75d65-1457-4f2b-b934-a1c545f5a81a",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A narrow stone bridge over a mountain ford between two rocky crags, a small crimson flag planted on the bridge, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/539ae189ca7d4e7c6deb64f3f4f5d3a7.png",
+  "v": 1
+ },
+ "v28x_postings_highford_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "48cd2dfd-a463-4a9a-a338-c321eb343b65"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "21e902c9-f5e6-408d-b3b2-83e7b98aebd9"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/highford_b.png",
+  "id": "v28x_postings_highford_b",
+  "job": "48cd2dfd-a463-4a9a-a338-c321eb343b65",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A low stone breastwork across a narrow rocky mountain pass, a musket and a crimson flag behind it, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/b81544f1db9d9ea430dd98fd51b8a340.png",
+  "v": 1
+ },
+ "v28x_postings_long_retreat_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "0e92c5ff-31c2-41ac-a24b-e6c676b9ef3e"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "202e182f-0e04-40a3-831f-d5fe194ebecb"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/long_retreat_a.png",
+  "id": "v28x_postings_long_retreat_a",
+  "job": "0e92c5ff-31c2-41ac-a24b-e6c676b9ef3e",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A tattered crimson regimental colour on a broken pole planted in snow, a line of footprints leading away, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/8ad3a361cc657cf479345c60944b352d.png",
+  "v": 1
+ },
+ "v28x_postings_long_retreat_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "d7cf88ae-881e-47ef-b61f-8aeb36efe7fc"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "5cb9633f-0d6b-4363-b51c-cd12139fda6e"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/long_retreat_b.png",
+  "id": "v28x_postings_long_retreat_b",
+  "job": "d7cf88ae-881e-47ef-b61f-8aeb36efe7fc",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "An hourglass half run out standing in snow beside a fallen soldier's shako, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/8a82dcd6f45dd1294655da002767d60a.png",
+  "v": 1
+ },
+ "v28x_postings_ocean_road_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "3774e0d3-0fd0-444e-9c2d-54a897a345ab"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "1d605990-159c-4126-bd8d-dd39a45dd27e"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/ocean_road_a.png",
+  "id": "v28x_postings_ocean_road_a",
+  "job": "3774e0d3-0fd0-444e-9c2d-54a897a345ab",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A ship of the line under full sail on a compass rose, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/07ee2a93a15682a5e69ee5a5f9bb334e.png",
+  "v": 1
+ },
+ "v28x_postings_ocean_road_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "5b59b561-f266-4517-9648-a3dba7c12111"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "1f6a6bbe-7041-45db-9736-9e2ff78563a4"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/ocean_road_b.png",
+  "id": "v28x_postings_ocean_road_b",
+  "job": "5b59b561-f266-4517-9648-a3dba7c12111",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A ship of the line under full sail heeling in a storm wave, lightning above, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/dba431296a5739780be028fb0a389e32.png",
+  "v": 1
+ },
+ "v28x_postings_open_door_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "ac4384c4-d52f-403e-8b0b-bc510b96ad94"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "2f752651-0b68-4ae7-acf0-db6bfd94545b"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/open_door_a.png",
+  "id": "v28x_postings_open_door_a",
+  "job": "ac4384c4-d52f-403e-8b0b-bc510b96ad94",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A heavy iron-studded oak door standing half open, a shaft of warm light falling through it onto flagstones, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/0b84c78bbfc9318f67ae5367b765b5c3.png",
+  "v": 1
+ },
+ "v28x_postings_open_door_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "3899805b-f13e-426f-bf38-3877765242c2"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "e9f4b933-7545-4ccb-80fd-9481da587cb4"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/open_door_b.png",
+  "id": "v28x_postings_open_door_b",
+  "job": "3899805b-f13e-426f-bf38-3877765242c2",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A marching soldier's black boot stepping over a threshold of an open wooden gate, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/5f4c4953efe5269b92bc9457e71d78b6.png",
+  "v": 1
+ },
+ "v28x_postings_quarrel_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "a50bdef5-e1c3-4469-8c9c-cd2490d763c5"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "d0c559d5-2598-4ad7-a271-b448c77e83ac"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/quarrel_a.png",
+  "id": "v28x_postings_quarrel_a",
+  "job": "a50bdef5-e1c3-4469-8c9c-cd2490d763c5",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Two rival battle standards, one blue and one green, their poles crossed and splintering where they clash, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/932296d58390bc649552dc8cc9b396ac.png",
+  "v": 1
+ },
+ "v28x_postings_quarrel_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "3c4b43f7-8797-4890-91e2-8d3dd39ee707"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "62caa6dc-cc5c-4e3a-8367-93c9964de3be"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/quarrel_b.png",
+  "id": "v28x_postings_quarrel_b",
+  "job": "3c4b43f7-8797-4890-91e2-8d3dd39ee707",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Two snarling hunting dogs fighting over a gold crown between them, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/b1c4aa8b15449078ec82998dae28a35d.png",
+  "v": 1
+ },
+ "v28x_postings_sealed_orders_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "51677ee4-cd98-4d3b-8057-2d095c8003c5"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "f8d737f9-4fe8-4ee0-8718-75a5e8c960cc"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/sealed_orders_a.png",
+  "id": "v28x_postings_sealed_orders_a",
+  "job": "51677ee4-cd98-4d3b-8057-2d095c8003c5",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A folded military dispatch tied with black ribbon and sealed with a large red wax seal stamped with a star, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/50e0f09ad64aa019d7af44ce03323952.png",
+  "v": 1
+ },
+ "v28x_postings_sealed_orders_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "ecb5c80e-b5f0-4920-99f4-21f2a6b70802"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "14289ac5-9e0c-41e3-a47e-69d0ce76b5dc"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/sealed_orders_b.png",
+  "id": "v28x_postings_sealed_orders_b",
+  "job": "ecb5c80e-b5f0-4920-99f4-21f2a6b70802",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A dispatch rider's leather satchel with a sealed letter sticking out of it, red wax seal, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/3569eca17c31c642b0119ef91a13a6ef.png",
+  "v": 1
+ },
+ "v28x_postings_third_of_map_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "c9a648f3-3e6a-43d6-b5d5-e5f30a041197"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "0619d63f-4547-4464-9c52-726b5c276f34"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/third_of_map_a.png",
+  "id": "v28x_postings_third_of_map_a",
+  "job": "c9a648f3-3e6a-43d6-b5d5-e5f30a041197",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A rolled campaign map partly open with a pair of brass map dividers standing on it, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/a8629e7b2cef4f13dc319c79d9cfb90f.png",
+  "v": 1
+ },
+ "v28x_postings_third_of_map_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "148cbb5e-a2db-4682-9952-6a19274e8928"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "19d860dd-4ac7-42bf-ae71-daf60814d2f7"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/third_of_map_b.png",
+  "id": "v28x_postings_third_of_map_b",
+  "job": "148cbb5e-a2db-4682-9952-6a19274e8928",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A torn corner of a parchment campaign map with a red pin pushed into it, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/d5674049f38dacb42103263a06e56f2e.png",
+  "v": 1
+ },
+ "v28x_postings_treaty_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "f176cb21-3320-43f0-b472-4856c9276ba9"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "d16283d1-4526-411a-8111-2b0444053c58"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/treaty_a.png",
+  "id": "v28x_postings_treaty_a",
+  "job": "f176cb21-3320-43f0-b472-4856c9276ba9",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A treaty parchment with two red wax seals and a ribbon, a quill pen across it, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/2344d1a427286e1c90e18e593ff2ef7e.png",
+  "v": 1
+ },
+ "v28x_postings_treaty_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "aa385377-3049-4055-9d9f-c7d36dc2b498"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "977123f6-1177-460c-876b-d42c3aa2aee9"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_postings/raw/treaty_b.png",
+  "id": "v28x_postings_treaty_b",
+  "job": "aa385377-3049-4055-9d9f-c7d36dc2b498",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_1_1",
+   "augment_prompt": true,
+   "image_type": "icon",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A treaty parchment bound with a red cord, one of its two wax seals cracked in half, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/5c44311fe2a79ddcfa742260ff33976e.png",
+  "v": 1
+ },
+ "v28x_ranks_brigadier_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "31cf100f-8b3f-4133-b18a-a71d428589d7"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "560aa1c2-424d-4940-9a7a-de2d7a3a2ca9"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/brigadier_a.png",
+  "id": "v28x_ranks_brigadier_a",
+  "job": "31cf100f-8b3f-4133-b18a-a71d428589d7",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool plain and smooth, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it an embroidered gold royal crown above two gold stars, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/71602ab70a6e6a670b776a19b3a72ab6.png",
+  "v": 1
+ },
+ "v28x_ranks_brigadier_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "5807c8b7-0c60-4ac2-a5b1-4ceeed137445"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "18f60b47-e3c9-4205-964c-ee3e06381747"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/brigadier_b.png",
+  "id": "v28x_ranks_brigadier_b",
+  "job": "5807c8b7-0c60-4ac2-a5b1-4ceeed137445",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's epaulette seen flat from above, upright, its strap of deep navy blue wool plain and smooth with a gilt button at the narrow top and a round crescent at the bottom hung with a full fringe of gold bullion, and on the crescent an embroidered gold royal crown above two gold stars, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/ecaaf0cf4718ce57d7452cacbc39e76f.png",
+  "v": 1
+ },
+ "v28x_ranks_captain_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "5bb0ace0-e79b-4dc5-b107-e8cb134a75a8"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "6dcfb638-fc72-4617-bad0-36a7b150e754"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/captain_a.png",
+  "id": "v28x_ranks_captain_a",
+  "job": "5bb0ace0-e79b-4dc5-b107-e8cb134a75a8",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool plain and smooth, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it two embroidered gold five-pointed stars, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/ad7dd26b0b255c846c51be0e934fff65.png",
+  "v": 1
+ },
+ "v28x_ranks_captain_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "713b83ba-e010-47f9-a344-2bd511db78d3"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "54e53307-57c7-4391-8086-985bfecb02c7"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/captain_b.png",
+  "id": "v28x_ranks_captain_b",
+  "job": "713b83ba-e010-47f9-a344-2bd511db78d3",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's epaulette seen flat from above, upright, its strap of deep navy blue wool plain and smooth with a gilt button at the narrow top and a round crescent at the bottom hung with a full fringe of gold bullion, and on the crescent two embroidered gold five-pointed stars, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/680cb75dca0450875aaf404948a98aef.png",
+  "v": 1
+ },
+ "v28x_ranks_colonel_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "97032123-a47d-4def-b006-af8c3cf25bba"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "5544c9cf-f5c2-4eb8-a787-ce49999eceee"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/colonel_a.png",
+  "id": "v28x_ranks_colonel_a",
+  "job": "97032123-a47d-4def-b006-af8c3cf25bba",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool plain and smooth, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it an embroidered gold royal crown above one gold star, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/6253add775914dfdffb35cf59aa581bf.png",
+  "v": 1
+ },
+ "v28x_ranks_colonel_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "8b8e217a-ab0b-4b61-9743-f3910a125cf5"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "bedc8a3b-1db8-4965-8164-6f442ffddbe4"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/colonel_b.png",
+  "id": "v28x_ranks_colonel_b",
+  "job": "8b8e217a-ab0b-4b61-9743-f3910a125cf5",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's epaulette seen flat from above, upright, its strap of deep navy blue wool plain and smooth with a gilt button at the narrow top and a round crescent at the bottom hung with a full fringe of gold bullion, and on the crescent an embroidered gold royal crown above one gold star, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/12f4cf060878e5d002611e5dd5eb6f3c.png",
+  "v": 1
+ },
+ "v28x_ranks_colonel_c": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "5ca8f3fa-c52d-4c60-8907-11aa4f0b5b36"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "fa91c8cc-b82a-4597-be50-0d9e5357ba6d"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/colonel_c.png",
+  "id": "v28x_ranks_colonel_c",
+  "job": "5ca8f3fa-c52d-4c60-8907-11aa4f0b5b36",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's epaulette seen flat from above, upright, its strap of deep navy blue wool with a gilt button at the narrow top and a round navy pad at the bottom hung with a full fringe of gold bullion, and on the round pad an embroidered gold royal crown above one gold star, centred, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/b42966f5fd1abae343299424421cb4e2.png",
+  "v": 1
+ },
+ "v28x_ranks_ensign_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "848df121-3b08-49da-9157-3844f8229e8c"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "8a4c12ad-d2a8-49ae-b5ef-a596eb46244f"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/ensign_a.png",
+  "id": "v28x_ranks_ensign_a",
+  "job": "848df121-3b08-49da-9157-3844f8229e8c",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool plain and smooth, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it a single narrow band of gold lace across it, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/7344b9a0bb99c8425fdaf9cc15fe1d62.png",
+  "v": 1
+ },
+ "v28x_ranks_ensign_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "4b0acb1d-bdff-4eb2-a591-0dea5701e461"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "4f0a0d7a-5bb0-47fe-9458-82097f9c7752"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/ensign_b.png",
+  "id": "v28x_ranks_ensign_b",
+  "job": "4b0acb1d-bdff-4eb2-a591-0dea5701e461",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's epaulette seen flat from above, upright, its strap of deep navy blue wool plain and smooth with a gilt button at the narrow top and a round crescent at the bottom hung with a full fringe of gold bullion, and on the crescent a single narrow band of gold lace across it, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/1e4f99f070ccda4c49e2be90e233b88b.png",
+  "v": 1
+ },
+ "v28x_ranks_ensign_c": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "0d5cd107-812d-4b6d-bb98-bf295205f9ed"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "01479400-1399-4610-9755-38e2dc77f90f"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/ensign_c.png",
+  "id": "v28x_ranks_ensign_c",
+  "job": "0d5cd107-812d-4b6d-bb98-bf295205f9ed",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool, edged all round with gold lace, a small polished gilt button at its narrow top end, and across its middle one broad flat horizontal band of bright gold lace from edge to edge, nothing else on it, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/dee7071dd46ca4b6b5b6a79aa21cc6c8.png",
+  "v": 1
+ },
+ "v28x_ranks_general_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "b57c7e4f-3076-4dd7-b3c4-e38a30885339"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "14a9490b-cb69-46b0-8856-05ce8320dc8c"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/general_a.png",
+  "id": "v28x_ranks_general_a",
+  "job": "b57c7e4f-3076-4dd7-b3c4-e38a30885339",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool covered in heavy gold bullion embroidery, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it two crossed gold sabres, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/8c52a7f2dacd20f6d0665255fc20143c.png",
+  "v": 1
+ },
+ "v28x_ranks_general_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "81b9f09a-eb4e-4d99-974b-c9f21eb72f71"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "194f12bb-3204-4f11-8604-9830e5f3abb3"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/general_b.png",
+  "id": "v28x_ranks_general_b",
+  "job": "81b9f09a-eb4e-4d99-974b-c9f21eb72f71",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's epaulette seen flat from above, upright, its strap of deep navy blue wool covered in heavy gold bullion embroidery with a gilt button at the narrow top and a round crescent at the bottom hung with a full fringe of gold bullion, and on the crescent two crossed gold sabres, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/04be4be80f710ee2f775247ac290005f.png",
+  "v": 1
+ },
+ "v28x_ranks_general_c": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "af4dae7a-c643-4bea-8ec8-27b40cfed342"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "d72efc6f-6eaa-4d3d-89dd-70c53d65388d"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/general_c.png",
+  "id": "v28x_ranks_general_c",
+  "job": "af4dae7a-c643-4bea-8ec8-27b40cfed342",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era general's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool edged with a thick twisted gold cord, a gilt button at its narrow top end, and on its plain navy centre two bold gold cavalry sabres crossed in an X, blades curving up, hilts down, clearly separate from the edging, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/895349d8496d104c39ce0466954bf638.png",
+  "v": 1
+ },
+ "v28x_ranks_lieutenant_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "612c807a-3e0f-4168-99f3-36251825f883"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "07fd9459-203f-4386-a500-cbdadbe741a7"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/lieutenant_a.png",
+  "id": "v28x_ranks_lieutenant_a",
+  "job": "612c807a-3e0f-4168-99f3-36251825f883",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool plain and smooth, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it one embroidered gold five-pointed star, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/0e9b13a804b0b8067e36ba193ef1f623.png",
+  "v": 1
+ },
+ "v28x_ranks_lieutenant_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "f4dd930e-e0c6-4408-b545-265043a8223f"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "0047d37f-1047-4c0d-8e7f-49ccd60edd6a"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/lieutenant_b.png",
+  "id": "v28x_ranks_lieutenant_b",
+  "job": "f4dd930e-e0c6-4408-b545-265043a8223f",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's epaulette seen flat from above, upright, its strap of deep navy blue wool plain and smooth with a gilt button at the narrow top and a round crescent at the bottom hung with a full fringe of gold bullion, and on the crescent one embroidered gold five-pointed star, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/65fef6dea493acf0a075de2e127eef75.png",
+  "v": 1
+ },
+ "v28x_ranks_major_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "7f4c3620-addd-4919-b1f6-23c9e024c3c4"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "c2641687-1976-4a8e-81cb-d9791085e36e"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/major_a.png",
+  "id": "v28x_ranks_major_a",
+  "job": "7f4c3620-addd-4919-b1f6-23c9e024c3c4",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool plain and smooth, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it one embroidered gold royal crown, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/faaee1a1891aabdb80113f1a78d36079.png",
+  "v": 1
+ },
+ "v28x_ranks_major_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "8636ffce-39f9-49e2-9cf7-5b5138e70dc9"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "90e7e0ef-54b7-45a4-923a-b743cd78f813"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/major_b.png",
+  "id": "v28x_ranks_major_b",
+  "job": "8636ffce-39f9-49e2-9cf7-5b5138e70dc9",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's epaulette seen flat from above, upright, its strap of deep navy blue wool plain and smooth with a gilt button at the narrow top and a round crescent at the bottom hung with a full fringe of gold bullion, and on the crescent one embroidered gold royal crown, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/4cdb44c17f54e2e5efaaeb838ef1c1ed.png",
+  "v": 1
+ },
+ "v28x_ranks_marshal_a": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "362d8b89-c0b1-4fc7-9ca0-770803e07164"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "9baa4a5e-2f6f-4fff-9cc0-125136a9c17c"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/marshal_a.png",
+  "id": "v28x_ranks_marshal_a",
+  "job": "362d8b89-c0b1-4fc7-9ca0-770803e07164",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's shoulder board seen flat from above, upright, a long rounded strap of deep navy blue wool covered in heavy gold bullion embroidery, edged all round with gold lace, a small polished gilt button at its narrow top end, and on it two crossed field marshal's batons inside a gold laurel wreath, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/74012d4104def14e1c45bdbc59b7ae3f.png",
+  "v": 1
+ },
+ "v28x_ranks_marshal_b": {
+  "calls": [
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image",
+    "job": "969813b0-ac76-465d-b213-9867deb7648c"
+   },
+   {
+    "credits": 0.5,
+    "endpoint": "/assets/image/remove-background",
+    "job": "55c4d796-00ad-492a-9862-fbff2d76c13b"
+   }
+  ],
+  "credits": 1.0,
+  "endpoint": "/assets/image",
+  "file": "review/v28x_ranks/raw/marshal_b.png",
+  "id": "v28x_ranks_marshal_b",
+  "job": "969813b0-ac76-465d-b213-9867deb7648c",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_3_4",
+   "augment_prompt": true,
+   "image_type": "ui_asset",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A single Napoleonic-era officer's epaulette seen flat from above, upright, its strap of deep navy blue wool covered in heavy gold bullion embroidery with a gilt button at the narrow top and a round crescent at the bottom hung with a full fringe of gold bullion, and on the crescent two crossed field marshal's batons inside a gold laurel wreath, centred, crisp embroidery, front view, bold dark outline, isolated on plain white background. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/ef7358d893f3fe40906b0e418cd02887.png",
+  "v": 1
+ },
+ "v28x_stingers_claim_broken_a": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/claim_broken_a.mp3",
+  "id": "v28x_stingers_claim_broken_a",
+  "job": "a3a61c0f-cc8a-41c8-840e-6320e07f55ad",
+  "params": {
+   "augment_prompt": true,
+   "description": "a wooden flagpole cracks and splinters and a heavy flag falls to the ground with a thud, a crowd of soldiers gasps",
+   "duration": 2.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-064d7da86286feb8e8436f6767436160.mp3",
+  "v": 1
+ },
+ "v28x_stingers_claim_broken_b": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/claim_broken_b.mp3",
+  "id": "v28x_stingers_claim_broken_b",
+  "job": "b9fe7a94-a198-4c8d-add0-77218448b38f",
+  "params": {
+   "augment_prompt": true,
+   "description": "a heavy timber snapping and crashing down, then a dismayed murmur of many soldiers, outdoors",
+   "duration": 2.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-9f9650d78835fc11e7a3cd2c27c66016.mp3",
+  "v": 1
+ },
+ "v28x_stingers_claim_staked_a": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/claim_staked_a.mp3",
+  "id": "v28x_stingers_claim_staked_a",
+  "job": "2aa60612-62d3-40e9-be5b-7c3bb156b9f6",
+  "params": {
+   "augment_prompt": true,
+   "description": "a regimental side drum rolls for one second and a large heavy silk flag snaps open in a strong wind, outdoors",
+   "duration": 2.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-ee90f71fc6cb396e997f6d59503ba485.mp3",
+  "v": 1
+ },
+ "v28x_stingers_claim_staked_b": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/claim_staked_b.mp3",
+  "id": "v28x_stingers_claim_staked_b",
+  "job": "2b1bfca6-47fa-4e31-84a3-6dd1cafdf817",
+  "params": {
+   "augment_prompt": true,
+   "description": "a single deep war drum boom followed by a heavy flag cracking in the wind and a short distant cheer of soldiers",
+   "duration": 2.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-35564197f8aeae6722ff199e8614326b.mp3",
+  "v": 1
+ },
+ "v28x_stingers_medal_pin_a": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/medal_pin_a.mp3",
+  "id": "v28x_stingers_medal_pin_a",
+  "job": "06cc104b-505c-4da6-a23c-0e735a1d1e58",
+  "params": {
+   "augment_prompt": true,
+   "description": "a heavy bronze medal on its ribbon pinned to a wool coat: a small bright metallic clink and the soft snap of a clasp, close up, quiet room",
+   "duration": 1.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-221caac2429c91987cbb511914586f7e.mp3",
+  "v": 1
+ },
+ "v28x_stingers_medal_pin_b": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/medal_pin_b.mp3",
+  "id": "v28x_stingers_medal_pin_b",
+  "job": "65de239b-ae5b-456a-93d3-e3065772f5dc",
+  "params": {
+   "augment_prompt": true,
+   "description": "two metal medals chinking together on a uniform as they are pinned on, a bright small clink, close up",
+   "duration": 1.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-d0b025bdc7afc7a73b780efb25db92f0.mp3",
+  "v": 1
+ },
+ "v28x_stingers_promotion_a": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/promotion_a.mp3",
+  "id": "v28x_stingers_promotion_a",
+  "job": "0eed759e-b783-4dd2-954b-37b64910bf76",
+  "params": {
+   "augment_prompt": true,
+   "description": "a short bright military bugle fanfare of four rising notes ending on a held proud note, a single bass drum stroke under the last note, outdoors, one bugle",
+   "duration": 3.0,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-31e9324aa6d42022a2e9411243875983.mp3",
+  "v": 1
+ },
+ "v28x_stingers_promotion_b": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/promotion_b.mp3",
+  "id": "v28x_stingers_promotion_b",
+  "job": "832639dd-ed33-40fc-81a9-fea6d21f2c13",
+  "params": {
+   "augment_prompt": true,
+   "description": "a brass military fanfare of trumpets, a quick rising call ending in a bright held chord with a timpani roll, ceremonial, short",
+   "duration": 3.0,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-0db4e254dc9fa7e15b726c22d4c04b9e.mp3",
+  "v": 1
+ },
+ "v28x_stingers_promotion_c": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/promotion_c.mp3",
+  "id": "v28x_stingers_promotion_c",
+  "job": "3aad4fe1-64ca-4370-b825-c1a6c3cfac0c",
+  "params": {
+   "augment_prompt": true,
+   "description": "a military side drum roll swelling for one second, then two wooden fifes play a short bright rising flourish of six notes ending on a long held note, a bass drum stroke on the last note, outdoors, ceremonial",
+   "duration": 4.0,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-2e80b9841e23bc006373929fe5405346.mp3",
+  "v": 1
+ },
+ "v28x_stingers_record_open_a": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/record_open_a.mp3",
+  "id": "v28x_stingers_record_open_a",
+  "job": "4af39c71-abbf-492b-bfb8-69dc01ab3971",
+  "params": {
+   "augment_prompt": true,
+   "description": "a heavy leather-bound regimental ledger set down on a wooden desk and opened, the creak of its spine and a page turned, quiet room",
+   "duration": 2.0,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-c5d30883427b24d2a2498e7595250939.mp3",
+  "v": 1
+ },
+ "v28x_stingers_record_open_b": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/record_open_b.mp3",
+  "id": "v28x_stingers_record_open_b",
+  "job": "a436ad15-488e-4ad4-bc2e-7e261083e70f",
+  "params": {
+   "augment_prompt": true,
+   "description": "a wooden campaign chest unlatched and its lid lifted, medals inside chinking softly, quiet room",
+   "duration": 2.0,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-e45ddca2d6ed9c0adbfe244ef5513f32.mp3",
+  "v": 1
+ },
+ "v28x_stingers_seal_break_a": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/seal_break_a.mp3",
+  "id": "v28x_stingers_seal_break_a",
+  "job": "e6378514-e9bc-4e1a-a497-1ff4c7ae34a6",
+  "params": {
+   "augment_prompt": true,
+   "description": "a stiff red wax seal snapped by hand on a folded letter, a sharp crack and crumble of wax and the rustle of thick paper opening, close up",
+   "duration": 1.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-7f384179c49ff3c2c597e55ee6d4d8b7.mp3",
+  "v": 1
+ },
+ "v28x_stingers_seal_break_b": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/seal_break_b.mp3",
+  "id": "v28x_stingers_seal_break_b",
+  "job": "e0626bcf-4015-4b5d-97c4-55ced676567c",
+  "params": {
+   "augment_prompt": true,
+   "description": "a wax seal cracked open and heavy parchment unfolded on a wooden desk, close up, quiet room",
+   "duration": 1.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-a58dcc4669d60b2ceb7f465ac4aae702.mp3",
+  "v": 1
+ },
+ "v28x_stingers_seal_warning_a": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/seal_warning_a.mp3",
+  "id": "v28x_stingers_seal_warning_a",
+  "job": "5ba17357-35d1-4cad-933f-27db73d6e1f6",
+  "params": {
+   "augment_prompt": true,
+   "description": "a sentry's warning: a single short urgent bugle note cut off, with one sharp snare drum tap, outdoors",
+   "duration": 1.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-3369a6870f056efe202af1d0911bf876.mp3",
+  "v": 1
+ },
+ "v28x_stingers_seal_warning_b": {
+  "credits": 2,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v28x_stingers/raw/seal_warning_b.mp3",
+  "id": "v28x_stingers_seal_warning_b",
+  "job": "693fd1fc-f4e2-43c5-845d-27c7f1175e9b",
+  "params": {
+   "augment_prompt": true,
+   "description": "a small handbell rung twice urgently, then silence, a quiet camp at night",
+   "duration": 1.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-0d3aeac2bc8cc92166abfaa1c77b9c5c.mp3",
+  "v": 1
+ }
+}
