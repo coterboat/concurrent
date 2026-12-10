@@ -230,9 +230,14 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 		var parts: Array = []
 		var keys: Array = sheet.placements.keys()
 		keys.sort_custom(func(a, b): return int(sheet.placements[a]) > int(sheet.placements[b]))
+		var any_full := false
 		for k in keys:
-			parts.append("%d on %s" % [int(sheet.placements[k]), s.hex_name(str(k))])
-		lines.append(["reinforce", "Recruits: " + ", ".join(parts) + "."])
+			## v2.9.3 (round 11, F6: "Shoal took only 1", and the reason came only when he hit the cap): a land the plan
+			## fills says so, the rule beside it
+			var full: bool = int(sheet.placements[k]) >= s.place_cap(str(k)) and s.place_cap(str(k)) > 0
+			any_full = any_full or full
+			parts.append("%d on %s%s" % [int(sheet.placements[k]), s.hex_name(str(k)), " (all it can take)" if full else ""])
+		lines.append(["reinforce", "Recruits: " + ", ".join(parts) + "." + (" A land can take 1 recruit a round, plus 1 for each land of ours beside it." if any_full else "")])
 	if sheet.regroup != null:
 		lines.append(["move", "Move %d from %s to %s, toward the front." % [sheet.regroup.strength, s.hex_name(sheet.regroup.from_id), s.hex_name(sheet.regroup.to_id)]])
 	var by_target := {}

@@ -556,8 +556,13 @@ func _order_cards(at: String) -> void:
 						await p.frames(4)
 						said_under[st] = _has_label_with(gs.order_card, "thrown in:")
 						said_under[st + "_first"] = _has_label_with(gs.order_card, "the order every new column starts with")
+						said_under[st + "_beyond"] = _has_label_with(gs.order_card, "Beyond the men on the slider, he may call up")
 					p.ok(bool(said_under[Combat.STANCE_JUDGMENT + "_first"]) and not bool(said_under[Combat.STANCE_CAREFUL + "_first"]),
 						"reserves %s: Officer's judgment is named on the card as the order every new column starts with, and Fall back isn't" % at)
+					## round 11 (F5: "5 sent and 1 reserve called up" surprised him): the order's line says, in words, that
+					## its officers may send men beyond the slider; a hold order's doesn't
+					p.ok(bool(said_under[Combat.STANCE_JUDGMENT + "_beyond"]) and not bool(said_under[Combat.STANCE_HOLD + "_beyond"]) and not bool(said_under[Combat.STANCE_CAREFUL + "_beyond"]),
+						"reserves %s: under Officer's judgment the card says he may call up men beyond the slider; under To the last man and Fall back it doesn't" % at)
 					p.ok(bool(said_under[Combat.STANCE_JUDGMENT]) and not bool(said_under[Combat.STANCE_CAREFUL]) and not bool(said_under[Combat.STANCE_HOLD]),
 						"reserves %s: the attack card says what %d reserves would do under Officer's judgment (%s), not under Fall back (%s) or To the last man (%s)" % [at, s.reserves_at(t), said_under[Combat.STANCE_JUDGMENT], said_under[Combat.STANCE_CAREFUL], said_under[Combat.STANCE_HOLD]])
 			var i: int = s.packet_index(t, n)

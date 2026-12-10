@@ -538,7 +538,9 @@ static func stance_said(s: Node, stance: String, from_id: String) -> String:
 		return out + " %s has no reserves left to send." % s.hex_name(from_id)
 	var ts: Types.TerritoryState = s.projected_world().get_territory(from_id)
 	var keeps: int = (ts.armies + ts.garrison - reserves) if ts != null else 0
-	return out + " Its reserves are the %d still in %s: called, they march, and %s keeps %d." % [reserves, s.hex_name(from_id), s.hex_name(from_id), keeps]
+	## v2.9.3 (round 11, F5: "5 sent and 1 reserve called up": he hadn't seen that the default sends more than the
+	## slider): said as men beyond the slider, where the order is first shown
+	return out + " Beyond the men on the slider, he may call up the %d still in %s: called, they march too, and %s keeps %d." % [reserves, s.hex_name(from_id), s.hex_name(from_id), keeps]
 
 
 static func reach_said(s: Node, from_id: String, to_id: String, th: Dictionary) -> String:

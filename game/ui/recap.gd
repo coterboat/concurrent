@@ -603,7 +603,9 @@ func _lines(evs: Array) -> Array:
 					if foes.size() == 1 and fronts > 1:
 						var one: String = str(e.get("fronts", [{}])[0].get("attackerId", ""))
 						against = "%s %s columns at once" % [Style.owns(s.name_of(one)), ["two", "three", "four", "five", "six"][fronts - 2] if fronts <= 6 else str(fronts)]
-					out.append(_l("shield", "%s held %s against %s, %d against %s." % [s.name_of(dp), s.hex_name(str(e.get("to", ""))), against, int(e.get("defenderSize", 0)), _join(ns)],
+					## v2.9.3 (round 11, F3: "held Shoal against Captain Oren's two columns at once, 11 against 11" and Shoal
+					## stood at 3 + 1 next round): a melee held says what it cost, as an assault held does
+					out.append(_l("shield", "%s held %s against %s, %d against %s%s." % [s.name_of(dp), s.hex_name(str(e.get("to", ""))), against, int(e.get("defenderSize", 0)), _join(ns), melee_cost(s, e)],
 						Style.GOOD if s.is_human(dp) else (bad if mine2 else Style.PARCH), HIS if mine2 else OTHERS))
 					out[-1]["tip"] = KIND_SAID["melee"]
 			Types.EVENT_SCRAMBLE:
@@ -613,7 +615,8 @@ func _lines(evs: Array) -> Array:
 					mine3 = mine3 or s.is_human(str(f.get("playerId", "")))
 					if str(f.get("playerId", "")) != str(e.get("winnerId", "")):
 						rivals.append(Style.who(s.name_of(str(f.get("playerId", "")))))
-				out.append(_l("attack", "%s won the scramble for %s against %s." % [s.name_of(str(e.get("winnerId", ""))), s.hex_name(str(e.get("to", ""))), _join(rivals)],
+				## v2.9.3 (round 11, F8: "scramble" was never explained): the line says what one is, where the word is
+				out.append(_l("attack", scramble_said(s, e, _join(rivals), rivals.size()),
 					Style.GOOD if s.is_human(str(e.get("winnerId", ""))) else (bad if mine3 else Style.PARCH), HIS if mine3 else OTHERS))
 				out[-1]["tip"] = KIND_SAID["scramble"]
 			Types.EVENT_CAPITAL_TAKEN:
@@ -835,6 +838,34 @@ static func held_cost(s: Node, e: Dictionary) -> String:
 	if s.is_human(def):
 		var lost: int = int(e.get("defenderSize", 0)) - int(e.get("winnerRemaining", 0))
 		return "; %s %d" % [Style.says(Style.who(s.name_of(def)), "lost"), lost] if lost > 0 else "; %s nobody" % Style.says(Style.who(s.name_of(def)), "lost")
+	return ""
+
+
+static func scramble_said(s: Node, e: Dictionary, rivals: String, n: int) -> String:
+	## v2.9.3 (round 11, F8: "scramble" was never explained): the line says what one was, where the word is
+	var how: String = ("its defenders fell, and the columns left standing turned on each other" if str(e.get("after", "")).contains("melee")
+		else "it stood empty, and %s marched on it at once" % ("both" if n == 1 else "all"))
+	return "%s won the scramble for %s against %s: %s." % [s.name_of(str(e.get("winnerId", ""))), s.hex_name(str(e.get("to", ""))), rivals, how]
+
+
+static func melee_cost(s: Node, e: Dictionary) -> String:
+	## v2.9.3: "; you lost 8": what a melee that was held cost the side at the table (the defender's men, or the
+	## columns of his that went in and didn't fall back)
+	var dp: String = str(e.get("defenderId", ""))
+	if s.is_human(dp):
+		var lost: int = int(e.get("defenderSize", 0)) - int(e.get("defenderLeft", 0))
+		return "; %s %d" % [Style.says(Style.who(s.name_of(dp)), "lost"), lost] if lost > 0 else "; %s nobody" % Style.says(Style.who(s.name_of(dp)), "lost")
+	var who := ""
+	var lost2 := 0
+	for f in e.get("fronts", []):
+		var ap: String = str(f.get("attackerId", ""))
+		if not s.is_human(ap):
+			continue
+		who = ap
+		var sent: int = int(f.get("size", 0)) + int(f.get("reservesAdded", 0))
+		lost2 += sent - (int(f.get("left", 0)) if bool(f.get("fellBack", false)) else 0)
+	if who != "" and lost2 > 0:
+		return "; %s %d" % [Style.says(Style.who(s.name_of(who)), "lost"), lost2]
 	return ""
 
 

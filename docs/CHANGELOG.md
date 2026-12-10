@@ -59,6 +59,21 @@ that was the report's own arithmetic (F3, round 5). None is a game bug.
 - "Round 2: You took 1, lost 0" with 3 men fallen: it counts lands, and says so ("took 1 land, lost 0 lands").
 - Settings: "Enemy ceilings (≤)" lost its "≤)" under the pointer and said nothing on hover: "Enemy ceilings", and
   both map switches say what they draw.
+- **"You held Shoal against Captain Oren's two columns at once, 11 against 11"** (round 6, shot 117) and Shoal stood at
+  3 + 1 next round: a melee held never said what it cost. It does now, as an assault held has since round 9 ("; you
+  lost 7"; the columns of yours that went in and didn't fall back, when you were the one storming). `test_v29e` F3, on
+  round 6 of the kept war (`wars/20261210T124851-1796907404.json`).
+- **"Won the scramble for Haven" never said what a scramble is** (round 5, shot 099): the line says it ("…: its
+  defenders fell, and the columns left standing turned on each other", or "it stood empty, and both marched on it at
+  once"). `test_v29e` F8.
+- **The order card under Officer's judgment** says, in words, that he may send men beyond the slider ("Beyond the men
+  on the slider, he may call up the 4 still in Pass…"). `v29b` plan "reserves" (beyond the slider).
+- **The recruit cap was said only when he hit it** (round 6, shot 103): the plan's recruits line marks a land it fills
+  ("1 on Shoal (all it can take)") and gives the rule once. `test_v29e` F6.
+- **"Fortune for me was never offered"** (finding 11): in round 1 the engine did offer it, on the exchange that ended
+  Peak's defence (shot 058), and his sheet answered it "let it stand": the offer came up on the same big dial he had
+  been pressing to go on, which then read LET IT STAND. The rule worked as written (`test_v29e` F11); in round 6 no
+  exchange went badly enough by the rule (it ended the fight, or cost two more men than the foe's). See question 4.
 
 **Reds found after e57270a, settled against aae5367 and 9383f9a (where this run began):**
 - **The full suite could not compile its runner** since v2.9.1: `test_v29c` preloaded the seal's stops, which name the
@@ -92,6 +107,16 @@ that was the report's own arithmetic (F3, round 5). None is a game bug.
    everything on one land. b) Make him defend harder: when a land's threat is more than twice what it holds, his
    recruits go there first. That is the advisor's head (`Counsel.draft`), not a rule, but it changes the plan every
    player is offered, so it is yours.
+3. **The seal's stop stays quiet for a land you did not march out of** (round 11). Round 2, Pass: 6 against "Quill
+   could bring up to 13" in the bar (shots 067, 070), no stop, Quill attacked (held 6 v 8). Round 5, Wold: 9 + 3 dug in
+   against the bar's "Quill could bring up to 16 against Wold" (shot 096), no stop, Wold fell 14 v 12 (099, 100). Round
+   7, Shoal: 4 + 1 against 17, lost 7 v 5 (120, 122). The stop and the plan's "leaves open" are the walk-in rule: a land
+   your orders thin. A land merely outnumbered is said in the strip, not stopped on. With the Oasis case above, the
+   card CONC-ADVISE-1210. a) Keep it: the stop is about the doors your orders open. b) Stop (or name in the plan) any
+   land of yours that could fall this round, marched out of or not.
+4. **Fortune offered on the dial he was pressing to go on** (round 11, round 1 at Peak, shot 058): the offer's
+   button sat beside a dial that read LET IT STAND, and his routine click let it stand. a) Leave it. b) Hold the dial
+   a moment (as the seal's guard does) when Fortune is offered, so a click meant for "go on" can't answer it.
 
 ## v2.9.1 — 10 Dec 2026: round 8 (a first-time player on v2.9) and round 9 (a second evening's full war)
 
