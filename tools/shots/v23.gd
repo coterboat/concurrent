@@ -1,3 +1,5 @@
+## probe-secs: 5400 (a whole tutorial war and a second one's first round: still in round 5 at 2700 s on a loaded 4-core
+## box, its own stall check quiet, so slow and not stuck; scripts/probes.sh)
 ## v2.7 (the first lane) the tutorial, played as Dad would: on the laptop he'll have (1366×768 maximized, Large
 ## text), a player who does only what the screen says. v2.3's probe played the tutorial start to finish; the
 ## fresh-eyes walk of 25 Nov 2026 played it "roughly as the lessons say" and lost its capital in round 1. The
@@ -401,7 +403,9 @@ func _march(r: int) -> void:
 	_note_lessons()
 	var said: String = _said("t-march")
 	if r == 1 or s.rounds_log.size() == 1:
-		p.ok(said.begins_with("That was a walk-in"), "after round 1 the advisor names the walk-in, and the regroup (\"%s\")" % said)
+		## (v2.9.1, round 8's F3: "walk-in" only where nobody stood; Oren left Ridge its garrison, so it is the open door)
+		p.ok((said.begins_with("That was a walk-in") or said.begins_with("That was the open door")) and said.contains("regroup"),
+			"after round 1 the advisor names the open door, and the regroup (\"%s\")" % said)
 	var pick: Array = Tutorial.march_pick(s) ## the march the lesson names, by drag
 	if not pick.is_empty():
 		gs.order_march(str(pick[0]), str(pick[1]))
