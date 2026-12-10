@@ -152,7 +152,7 @@ func _report_joins_up(report: Callable, tree: SceneTree) -> void:
 	var texts: Array = rc.lines_of_round().map(func(l): return str(l["text"]))
 	var held: String = "Captain Oren held %s against Dad, 5 against 1 (all that was left of Dad's 10 after the clash on the road); Dad lost 1." % s.hex_name("marsh") ## v2.9.1 (F10): a thrown-back assault states its cost
 	report.call(texts.has(held), "a column that won on the road and lost at the walls says what was left of it (%s)" % str(texts))
-	var melee: String = "Governor Quill held %s against Dad's three columns at once, 8 against 12." % s.hex_name("sound")
+	var melee: String = "Governor Quill held %s against Dad's three columns at once, 8 against 12; Dad lost 12." % s.hex_name("sound") ## v2.9.3 (round 11, F3): a held melee states its cost
 	report.call(texts.has(melee), "one commander's three columns are named as columns (%s)" % str(texts.filter(func(t): return str(t).contains(s.hex_name("sound")))))
 	rc.free()
 	s.queue_free()
