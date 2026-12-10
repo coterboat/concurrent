@@ -546,6 +546,11 @@ func _order_cards(at: String) -> void:
 					over.append("%s>%s" % [s.hex_name(t), s.hex_name(n)])
 				if tried == 1:
 					await _snap("order_card_%s" % at.replace(" ", "_"))
+				if not reserve_checked and s.packet_index(t, n) >= 0 and s.max_send(t) + s.sheet().packets[s.packet_index(t, n)].strength >= 2 and s.map.battle == Combat.MODE_VOLLEYS and int(s.expected_defense(n)["now"]) > 0:
+					## (the card opens with every man who can march sent, so none are left as reserves: send one, and the
+					## rest stay home to be called)
+					s.set_packet_strength(s.packet_index(t, n), 1)
+					await p.frames(4)
 				if not reserve_checked and s.reserves_at(t) > 0 and s.map.battle == Combat.MODE_VOLLEYS and int(s.expected_defense(n)["now"]) > 0:
 					## round 11 (shot 091: "With the 5 reserves thrown in: likely, 93%" after "Fall back if it turns"): the
 					## card says what the reserves would do only under an order whose officers call them
