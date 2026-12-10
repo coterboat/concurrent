@@ -376,6 +376,16 @@ func set_piece(side: int, kind: String, tint: Color) -> void:
 	if first or box.size.y <= 0.0001:
 		holder.queue_free()
 		return
+	## v2.9.2 (rounds 10 and 11, two players: "a red-coat on Quill's green base", "a blue-coated horseman on my red
+	## base"): the models wear their own painted coats (the foot red, the horse blue), whoever they stand for. A piece
+	## is cast in its side's colour, as its plinth is, its shading kept
+	if kind != "flag":
+		var cast := StandardMaterial3D.new()
+		cast.albedo_color = tint.lightened(0.08)
+		cast.metallic = 0.35
+		cast.roughness = 0.45
+		for mi in model.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = cast
 	var want: float = PIECE_H * (0.48 if kind == "cannon" else 1.0)
 	var k: float = want / box.size.y
 	model.scale = Vector3.ONE * k
@@ -416,7 +426,7 @@ func set_piece(side: int, kind: String, tint: Color) -> void:
 	pivot.rotation.y = deg_to_rad(base)
 	holder.rotation.y = deg_to_rad(-40.0 if side == 0 else 220.0)
 	_world.add_child(holder)
-	_pieces[side] = {"node": holder, "kind": kind}
+	_pieces[side] = {"node": holder, "kind": kind, "tint": tint}
 	## it drops onto the table
 	holder.position.y = 0.6
 	var tw := holder.create_tween()

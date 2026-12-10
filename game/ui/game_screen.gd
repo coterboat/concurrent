@@ -2013,7 +2013,8 @@ func _draft_after(k: int) -> void:
 		var tied: Array = []
 		for r in throws[k + 1]:
 			tied.append(session.name_of(str(r["pid"])))
-		_draft_title.text = "%s TIE — THEY THROW AGAIN" % " AND ".join(tied).to_upper()
+		## (v2.9.2, round 11: "You and Captain Oren tie — they throw again" said "they" of the player)
+		_draft_title.text = "%s TIE — %s THROW AGAIN" % [" AND ".join(tied).to_upper(), "BOTH" if tied.size() == 2 else "ALL"]
 		get_tree().create_timer(0.5 if draft_fast else 1.8).timeout.connect(func(): _draft_throw(k + 1))
 	else:
 		get_tree().create_timer(0.4 if draft_fast else 1.3).timeout.connect(func(): _draft_order())
@@ -2710,7 +2711,8 @@ func _log_round() -> void:
 	for pid in session.living_humans():
 		var t: int = int(took.get(pid, 0))
 		var l: int = int(lost.get(pid, 0))
-		log_line("Round %d: %s took %d, lost %d." % [n, session.name_of(pid), t, l], Style.GOOD if t >= l else Style.WARN)
+		## (v2.9.2, round 11: "You took 1, lost 0" read as men, with 3 men fallen: it counts lands)
+		log_line("Round %d: %s took %s, lost %s." % [n, session.name_of(pid), Style.plural(t, "land"), Style.plural(l, "land")], Style.GOOD if t >= l else Style.WARN)
 
 
 func _game_over_voice(won: bool, any_human: bool) -> void:

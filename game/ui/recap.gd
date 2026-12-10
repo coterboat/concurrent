@@ -383,6 +383,9 @@ func lines_of_round() -> Array:
 
 func show_round() -> void:
 	for c in _box.get_children():
+		## (v2.9.2, round 11: taken out now, not at the frame's end: the list's fit measures the box, and round 1's
+		## lines, still in it, left round 2's list 3 lines tall)
+		_box.remove_child(c)
 		c.queue_free()
 	var s = session
 	var n: int = s.world.round - 1
@@ -407,11 +410,11 @@ func show_round() -> void:
 	var sc := ScrollContainer.new()
 	sc.name = "LinesScroll"
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.scroll_vertical_custom_step = 56.0 ## (round 11: "the wheel moves one line per ~5 notches"; about two lines a notch)
 	sc.add_child(list)
 	_box.add_child(sc)
-	var more := Style.label("", 15, Style.MUTED, "italic")
-	more.name = "MoreBelow"
-	more.visible = false
+	var more := Style.label(" ", 15, Style.MUTED, "italic")
+	more.name = "MoreBelow" ## (always in its place, empty when nothing waits: showing and hiding it moved the box under a drag)
 	_box.add_child(_center(more))
 	_fit_lines.call_deferred(sc, list, more, s.winner != "" or s.rounds_log.size() == 1)
 	_box.add_child(HSeparator.new())
@@ -452,9 +455,7 @@ func _fit_lines(sc: ScrollContainer, list: Control, more: Label, tall_foot: bool
 		for c in list.get_children():
 			if (c as Control).position.y + (c as Control).size.y > bottom + 1.0:
 				below += 1
-		more.text = "%s below: scroll for %s" % [Style.plural(below, "more line"), "it" if below == 1 else "them"]
-		more.get_parent().visible = below > 0
-		more.visible = below > 0
+		more.text = ("%s below: scroll for %s" % [Style.plural(below, "more line"), "it" if below == 1 else "them"]) if below > 0 else " "
 	sc.get_v_scroll_bar().value_changed.connect(func(_v): said.call())
 	await get_tree().process_frame
 	said.call()

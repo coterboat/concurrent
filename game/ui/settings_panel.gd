@@ -50,7 +50,7 @@ func _ready() -> void:
 	v.add_child(_choice("Battle speed", "speed", ["Slow — savor every roll", "Normal", "Fast"], ["slow", "normal", "fast"]))
 	v.add_child(_choice("Text size", "ui_scale", ["Normal", "Large"], [1.0, Settings.UI_SCALE_MAX])) ## (v2.5: no Extra large, see settings.gd)
 	v.add_child(_toggle("Advisor tips", "tips"))
-	v.add_child(_toggles("On the map", [["Enemy ceilings (≤)", "ceilings"], ["Open doors", "open_doors"]])) ## (v2.9: one row for both)
+	v.add_child(_toggles("On the map", [["Enemy ceilings", "ceilings", "The ≤N on an enemy land beside yours: the most it could hold once its commander places his recruits"], ["Open doors", "open_doors", "A faint dashed column, \"up to N?\", from a neighbour that could walk into a land your orders leave thin"]])) ## (v2.9: one row for both)
 	v.add_child(_toggle("Fullscreen", "fullscreen"))
 	var done := Style.button("Done", func(): closed.emit(), 0, 22)
 	done.custom_minimum_size = Vector2(0, 56)
@@ -123,6 +123,10 @@ func _toggles(title: String, pairs: Array) -> Control:
 	for pr in pairs:
 		var t := CheckButton.new()
 		t.text = str(pr[0])
+		## v2.9.2 (round 11: "Enemy ceilings (≤)" lost its "≤)" under the pointer, and nothing said what it was): the
+		## words short enough to keep in the row, and what each switch draws on hover
+		if pr.size() > 2:
+			t.tooltip_text = str(pr[2])
 		t.button_pressed = bool(Settings.get_value(str(pr[1]), true))
 		var key: String = str(pr[1])
 		t.toggled.connect(func(on): Settings.set_value(key, on))

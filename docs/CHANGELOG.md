@@ -37,6 +37,26 @@ that was the report's own arithmetic (F3, round 5). None is a game bug.
   thin", "Walk into three lands marched out of", "walked into lands marched out of".
 - `v23`'s round-1 fact expected round 8's old words ("That was a walk-in"); it takes either name now.
 
+**Round 11 (a cautious player on e57270a, `docs/playtests/1210-round11.md`): words and the screen, fixed so far:**
+- **The report's list was 3 lines tall from round 2 on** (shot 072, "13 more lines below"; the scrollbar dragged
+  back to the top). Mine, from round 10's F2: the panel queued the last round's lines for deletion, and the new
+  list measured a box that still held them. They are taken out at once; "N more lines below" keeps its place
+  (showing and hiding it moved the box under a drag); the wheel moves about two lines a notch. `v29b` kept10: "the
+  report shown again on the same panel keeps its list as tall".
+- **The figures at the dice table's ends wore the model's own coat** (the foot red, the horse blue) on a plinth in
+  the side's colour: two players in a row read the coat as the side. Each figure is cast in its side's colour.
+  `v29b` battle "pieces".
+- **"With the 5 reserves thrown in: likely, 93%" after "Fall back if it turns"**: under that order, or To the last
+  man, the officers never call reserves (`Combat._judge`); the line is shown only under the orders that can.
+  `v29b` plan "reserves".
+- **The skip hint over the plates again** (shot 083): round 10's fix lifted a plate hung while the hint was up; here
+  the hint came up after the plates. Plates on the rail are lifted while it is up (`BattleTheater._lift_plates`).
+  `v28h` "plates already on the rail stand clear when the line comes up after them".
+- "You and Captain Oren tie — they throw again" said "they" of the player: "— BOTH THROW AGAIN" (ALL for three).
+- "Round 2: You took 1, lost 0" with 3 men fallen: it counts lands, and says so ("took 1 land, lost 0 lands").
+- Settings: "Enemy ceilings (≤)" lost its "≤)" under the pointer and said nothing on hover: "Enemy ceilings", and
+  both map switches say what they draw.
+
 **Reds found after e57270a, settled against aae5367 and 9383f9a (where this run began):**
 - **The full suite could not compile its runner** since v2.9.1: `test_v29c` preloaded the seal's stops, which name the
   `Audio` and `Settings` autoloads (CLAUDE.md's gotcha; `test_one.gd` and `check.sh` compile it fine, the full

@@ -639,6 +639,7 @@ func _process(delta: float) -> void:
 		return
 	if _help.visible and _help.get_index() != get_child_count() - 1:
 		move_child(_help, -1) ## v1.14: the dice help stays over the fronts a melee adds after it opens
+	_lift_plates()
 	_bed_t -= delta
 	if _bed_t <= 0.0:
 		_bed_t = randf_range(4.5, 9.0)
@@ -1595,6 +1596,15 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(plate, "modulate:a", 1.0, 0.12)
 	tw.tween_property(plate, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _lift_plates() -> void:
+	## v2.9.2 (round 11, shot 083: the hint came up over plates already hung, "This battle rolls to its end on its own"
+	## across "28 loses to 30"): while the line over the strip is up, a plate on the rail stands above it
+	var foot: float = foot_top()
+	for r in _reads:
+		if r is TextureRect and is_instance_valid(r) and (r as Control).visible and (r as Control).position.y + (r as Control).size.y > foot - 4.0:
+			(r as Control).position.y = foot - 4.0 - (r as Control).size.y
 
 
 static func plate_spot(at: Vector2, sz: Vector2, foot: float) -> Vector2:

@@ -233,6 +233,16 @@ func _report_lines(at: String) -> void:
 		await _snap("f2_report_end_%s" % at.replace(" ", "_"))
 	p.ok(want > 11 and n >= want and inside and reach,
 		"F2 %s: the round's report holds all %d lines (%d in its list; the old cut was 11), stands inside the screen (%s), and the wheel brings the last into view (%s; \"%s\")" % [at, want, n, inside, reach, said])
+	## round 11 (shot 072: round 2's list 3 lines tall, "13 more lines below"): the panel shows every round's report,
+	## and the next report's list is as tall as the first's
+	var h1: float = sc.size.y if sc != null else 0.0
+	rc.show_round()
+	await p.frames(4)
+	var sc2: ScrollContainer = rc.find_child("LinesScroll", true, false)
+	var h2: float = sc2.size.y if sc2 != null else 0.0
+	var p2: Control = rc.get("_panel")
+	p.ok(h1 > 200.0 and absf(h2 - h1) < 2.0 and p2 != null and vis.grow(1.0).encloses(p2.get_global_rect()),
+		"F2 %s: the report shown again on the same panel keeps its list as tall (%.0f px, then %.0f), inside the screen" % [at, h1, h2])
 
 func _every_ground(lf: Control) -> void:
 	## F1, every ground a battle can be fought on: each land of the map, attacked from each land or sea lane beside it,
@@ -516,6 +526,7 @@ func _order_cards(at: String) -> void:
 	var b: Control = gs.board
 	var tried := 0
 	var over: Array = []
+	var reserve_checked := false
 	for t in MapLib.player_territory_ids(s.world, "red"):
 		if tried >= 6:
 			break
@@ -535,13 +546,33 @@ func _order_cards(at: String) -> void:
 					over.append("%s>%s" % [s.hex_name(t), s.hex_name(n)])
 				if tried == 1:
 					await _snap("order_card_%s" % at.replace(" ", "_"))
+				if not reserve_checked and s.reserves_at(t) > 0 and s.map.battle == Combat.MODE_VOLLEYS and int(s.expected_defense(n)["now"]) > 0:
+					## round 11 (shot 091: "With the 5 reserves thrown in: likely, 93%" after "Fall back if it turns"): the
+					## card says what the reserves would do only under an order whose officers call them
+					reserve_checked = true
+					var said_under := {}
+					for st in [Combat.STANCE_JUDGMENT, Combat.STANCE_CAREFUL, Combat.STANCE_HOLD]:
+						s.set_stance(s.packet_index(t, n), st)
+						await p.frames(4)
+						said_under[st] = _has_label_with(gs.order_card, "thrown in:")
+					p.ok(bool(said_under[Combat.STANCE_JUDGMENT]) and not bool(said_under[Combat.STANCE_CAREFUL]) and not bool(said_under[Combat.STANCE_HOLD]),
+						"reserves %s: the attack card says what %d reserves would do under Officer's judgment (%s), not under Fall back (%s) or To the last man (%s)" % [at, s.reserves_at(t), said_under[Combat.STANCE_JUDGMENT], said_under[Combat.STANCE_CAREFUL], said_under[Combat.STANCE_HOLD]])
 			var i: int = s.packet_index(t, n)
 			if i >= 0:
 				s.remove_packet(i)
 			gs.select("")
 			await p.frames(3)
 			break
+	if not reserve_checked:
+		p.ok(false, "reserves %s: no attack card from a land with reserves to read" % at)
 	p.ok(tried >= 4 and over.is_empty(), "F8 %s: %d attack cards opened, none over the land it targets (%s)" % [at, tried, ", ".join(PackedStringArray(over)) if not over.is_empty() else "none over"])
+
+
+func _has_label_with(root: Node, words: String) -> bool:
+	for l in root.find_children("*", "Label", true, false):
+		if (l as Label).is_visible_in_tree() and (l as Label).text.contains(words):
+			return true
+	return false
 
 
 func _plan_dialog() -> Control:
@@ -904,6 +935,7 @@ func _battle_war(at: String) -> void:
 			if not bubble_checked:
 				bubble_checked = true
 				await _bubble_fades(at, th)
+				_pieces_cast(at, th)
 			var bt: Dictionary = th._beats[int(th._bi)]
 			var cap: String = str(bt.get("caption", ""))
 			bar_n += 1
@@ -1028,6 +1060,27 @@ func _battle_war(at: String) -> void:
 	## the ending's chart (F11): the session has its rounds now
 	await _chart(at)
 
+
+
+func _pieces_cast(at: String, th: Control) -> void:
+	## rounds 10 and 11 (two players: a red-coat on Quill's green base, a blue-coated horseman on mine): each piece at
+	## the dice table's ends is cast in the colour of the side its end stands for, not in the model's own coat
+	var tray: Control = th.get("_tray")
+	var pcs: Dictionary = tray.get("_pieces") if tray != null else {}
+	var bad: Array = []
+	for side in pcs.keys():
+		var pc: Dictionary = pcs[side]
+		if str(pc["kind"]) == "flag":
+			continue
+		var want: Color = (pc["tint"] as Color).lightened(0.08)
+		for mi in (pc["node"] as Node).find_children("*", "MeshInstance3D", true, false):
+			var m: Material = (mi as MeshInstance3D).material_override
+			if (mi as MeshInstance3D).mesh is PlaneMesh or (mi as MeshInstance3D).mesh is CylinderMesh:
+				continue ## (its shadow and its plinth)
+			if not (m is StandardMaterial3D) or not (m as StandardMaterial3D).albedo_color.is_equal_approx(want):
+				bad.append("%s %s" % ["left" if int(side) == 0 else "right", str(pc["kind"])])
+				break
+	p.ok(not pcs.is_empty() and bad.is_empty(), "pieces %s: the figures at the table's ends are cast in their sides' colours (%d pieces%s)" % [at, pcs.size(), "" if bad.is_empty() else "; not: " + ", ".join(PackedStringArray(bad))])
 
 
 func _bubble_fades(at: String, th: Control) -> void:

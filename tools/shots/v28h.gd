@@ -277,6 +277,20 @@ func _battle() -> void:
 			if hr.size != Vector2.ZERO and (c as Control).get_global_rect().intersects(hr):
 				over += 1
 	p.ok(hr.size != Vector2.ZERO and over == 0, "F8 (v2.9.2): the plate stands clear of the line over the strip (%d over it, the line at %s)" % [over, str(hr)])
+	## round 11 (shot 083): the line coming up over plates already hung
+	th._ctl.skip_hint.visible = false
+	await p.frames(2)
+	th._ctl.say("This battle rolls to its end on its own. The next asks again: Skip battles ▶▶ settles the rest of the round.")
+	await p.frames(4)
+	var hr2: Rect2 = th._ctl.skip_hint.get_global_rect()
+	var over2 := 0
+	var plates2 := 0
+	for c in th.get_children():
+		if c is TextureRect and is_instance_valid(c) and (c as Control).visible and not (c as Node).find_children("*", "Label", true, false).filter(func(l): return (l as Label).text in ["beats", "loses to", "even"]).is_empty():
+			plates2 += 1
+			if (c as Control).get_global_rect().intersects(hr2):
+				over2 += 1
+	p.ok(plates2 > 0 and over2 == 0, "F8 (round 11): plates already on the rail stand clear when the line comes up after them (%d of %d over it)" % [over2, plates2])
 	await _snap("v28h_plates")
 	await _key(KEY_ESCAPE)
 	await p.frames(2)

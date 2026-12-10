@@ -431,7 +431,10 @@ func rebuild() -> void:
 	## standing orders for the battle calls you don't make yourself
 	if s.map.battle == Combat.MODE_VOLLEYS:
 		var reserves: int = s.reserves_at(from_id)
-		if reserves > 0 and int(d["now"]) > 0:
+		## v2.9.2 (round 11: "With the 5 reserves thrown in: likely, 93%" still on the card after "Fall back if it
+		## turns"): under that order, or To the last man, the officers never call the reserves (Combat._judge)
+		var calls_them: bool = p.stance not in ["", Combat.STANCE_HOLD, Combat.STANCE_CAREFUL]
+		if reserves > 0 and int(d["now"]) > 0 and calls_them:
 			var o3: Dictionary = s.odds(total + reserves, int(d["now"]), to_id)
 			_box.add_child(Style.label("With the %s thrown in: %s, %d%%" % ["1 reserve" if reserves == 1 else "%d reserves" % reserves, OddsSaid.of(o3), OddsSaid.pct(float(o3["p"]))], 15, Style.GOLD.darkened(0.1), "italic"))
 		var st_row := HBoxContainer.new()
