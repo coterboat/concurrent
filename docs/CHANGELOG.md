@@ -52,6 +52,9 @@ that was the report's own arithmetic (F3, round 5). None is a game bug.
 - **The skip hint over the plates again** (shot 083): round 10's fix lifted a plate hung while the hint was up; here
   the hint came up after the plates. Plates on the rail are lifted while it is up (`BattleTheater._lift_plates`).
   `v28h` "plates already on the rail stand clear when the line comes up after them".
+- **Reserves called up under "Officer's judgment", which the player never chose:** the card's line under the order
+  now says it is the order every new column starts with ("Officer's judgment, the order every new column starts
+  with: Calls the reserves when they'd swing it…"). Which order is the default stays the owner's. `v29b` plan "reserves".
 - "You and Captain Oren tie — they throw again" said "they" of the player: "— BOTH THROW AGAIN" (ALL for three).
 - "Round 2: You took 1, lost 0" with 3 men fallen: it counts lands, and says so ("took 1 land, lost 0 lands").
 - Settings: "Enemy ceilings (≤)" lost its "≤)" under the pointer and said nothing on hover: "Enemy ceilings", and

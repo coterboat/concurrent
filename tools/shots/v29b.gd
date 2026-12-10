@@ -555,6 +555,9 @@ func _order_cards(at: String) -> void:
 						s.set_stance(s.packet_index(t, n), st)
 						await p.frames(4)
 						said_under[st] = _has_label_with(gs.order_card, "thrown in:")
+						said_under[st + "_first"] = _has_label_with(gs.order_card, "the order every new column starts with")
+					p.ok(bool(said_under[Combat.STANCE_JUDGMENT + "_first"]) and not bool(said_under[Combat.STANCE_CAREFUL + "_first"]),
+						"reserves %s: Officer's judgment is named on the card as the order every new column starts with, and Fall back isn't" % at)
 					p.ok(bool(said_under[Combat.STANCE_JUDGMENT]) and not bool(said_under[Combat.STANCE_CAREFUL]) and not bool(said_under[Combat.STANCE_HOLD]),
 						"reserves %s: the attack card says what %d reserves would do under Officer's judgment (%s), not under Fall back (%s) or To the last man (%s)" % [at, s.reserves_at(t), said_under[Combat.STANCE_JUDGMENT], said_under[Combat.STANCE_CAREFUL], said_under[Combat.STANCE_HOLD]])
 			var i: int = s.packet_index(t, n)

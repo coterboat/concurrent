@@ -468,7 +468,10 @@ func rebuild() -> void:
 		## v2.9.1 (round 8, F7: "the options have no explanations, and picking one changed nothing on the card"; and
 		## "Officer's judgment threw in my home reserves", The Gate left at 0): the pick's meaning stands on the card,
 		## and where it may call the reserves, from where and what that land would keep
-		var ml := Style.label(stance_said(s, cur, from_id), 14, Style.PARCH, "italic")
+		## v2.9.2 (round 11: reserves were called up under "Officer's judgment", an order the player never chose): the
+		## order every new column starts with says so, where the player first meets it
+		var first_order: bool = cur == str(s._setting("stance", Combat.STANCE_JUDGMENT))
+		var ml := Style.label(("%s, the order every new column starts with: " % Combat.stance_name(cur) if first_order else "") + stance_said(s, cur, from_id), 14, Style.PARCH, "italic")
 		ml.name = "StanceLine"
 		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ml.custom_minimum_size = Vector2(300, 0)
