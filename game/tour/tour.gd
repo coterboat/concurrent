@@ -62,11 +62,11 @@ const POSTINGS := [
 		"id": "open_door", "name": "The Open Door", "place": "The Ring",
 		"map": "res://maps/ring26.json", "rivals": ["hask", "oren"], "length": "standard", "rules": "standard",
 		"icon": "move",
-		"brief": "Commodore Hask attacks everything and garrisons nothing, and Captain Oren is little better. Watch where their columns come from, Commander: the land behind each one stands empty, and it is ours for the walking.",
+		"brief": "Commodore Hask attacks everything and garrisons nothing, and Captain Oren is little better. Watch where their columns come from, Commander: the land behind each one is left thin, and it is ours for the walking.",
 		"task": "Punish the walk-in.",
 		"terms": [
 			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},
-			{"medal": "silver", "text": "Walk into three lands left empty.", "all": [["walkins", 3]]},
+			{"medal": "silver", "text": "Walk into three lands their commanders had marched out of.", "all": [["walkins", 3]]},
 			{"medal": "gold", "text": "Make it five, and never be walked in on more than once.", "all": [["walkins", 5], ["unwalked", 1]]},
 		],
 	},
@@ -818,7 +818,7 @@ static func term_now(c: Array, s: Node) -> String:
 		"by_round":
 			return "won by round %d; %s played so far" % [int(c[1]), "1 round" if played == 1 else "%d rounds" % played]
 		"walkins":
-			return "walked into empty lands: %d of %d" % [int(st.get("walkins", 0)), int(c[1])]
+			return "walked into lands marched out of: %d of %d" % [int(st.get("walkins", 0)), int(c[1])]
 		"unwalked":
 			return "walked in on: %d of %d allowed" % [int(st.get("walked", 0)), int(c[1]) if c.size() > 1 else 0]
 		"land":

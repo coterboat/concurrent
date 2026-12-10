@@ -77,7 +77,7 @@ func _plate() -> void:
 	var roster_x: float = gs.roster.get_global_rect().position.x if gs.get("roster") != null else 1440.0
 	p.ok(r.end.x < roster_x - 8.0 and r.end.y < 260.0, "L1: the plate stays in its corner, clear of the roster (%.0f < %.0f)" % [r.end.x, roster_x])
 	var tip: String = plate.tooltip_text
-	p.ok(plate.mouse_filter == Control.MOUSE_FILTER_STOP and tip.contains("SILVER: Walk into three lands left empty.") and tip.contains("now: walked into empty lands: 1 of 3")
+	p.ok(plate.mouse_filter == Control.MOUSE_FILTER_STOP and tip.contains("SILVER: Walk into three lands their commanders had marched out of.") and tip.contains("now: walked into lands marched out of: 1 of 3")
 		and tip.contains("now: walked in on: 1 of 1 allowed") and tip.contains("BRONZE: Win the war.") and tip.contains("now: settled when the war ends"),
 		"L1: a look at the plate shows the three medals with where each stands now")
 	## the hover reaches the plate itself (nothing over it takes the pointer)

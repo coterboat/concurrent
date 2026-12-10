@@ -108,10 +108,11 @@ He charges at whatever he sees first, so let him, and take what he leaves behind
 Bronze: win the war. Silver: take Captain Oren's capital. Gold: walk into a land he marched out of.
 
 **II. The Open Door.** *Commodore Hask attacks everything and garrisons nothing, and Captain Oren is little
-better. Watch where their columns come from, Commander: the land behind each one stands empty, and it is ours
+better. Watch where their columns come from, Commander: the land behind each one is left thin, and it is ours
 for the walking.*
-Bronze: win. Silver: walk into three lands left empty. Gold: make it five, and never be walked in on more than
-once.
+Bronze: win. Silver: walk into three lands their commanders had marched out of. Gold: make it five, and never be
+walked in on more than once. (v2.9.1: the words said "left empty"; what is counted is any land its commander marched
+out of that round, a garrison or not, `session.gd` `_tally`.)
 
 **III. The Company's Ledger.** *Governor Quill has come for the Heartlands, and he has counted what they pay to
 the last coin. Take them before he does, and be holding them on the day the war ends.*
