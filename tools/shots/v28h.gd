@@ -269,6 +269,14 @@ func _battle() -> void:
 		await p.frames(1)
 	var words: Array = _plates()
 	p.ok(not words.is_empty() and words.all(func(t): return t in ["beats", "loses to", "even"]), "H9: the plates on the rail say %s" % str(words))
+	## v2.9.2 (round 10, F8, shot 080): a plate hung while the hint over the strip is up stands above it, not over it
+	var hr: Rect2 = th._ctl.skip_hint.get_global_rect() if th._ctl.skip_hint != null and th._ctl.skip_hint.visible and th._ctl.skip_hint.modulate.a > 0.05 else Rect2()
+	var over := 0
+	for c in th.get_children():
+		if c is TextureRect and is_instance_valid(c) and (c as Control).visible and not (c as Node).find_children("*", "Label", true, false).filter(func(l): return (l as Label).text in ["beats", "loses to", "even"]).is_empty():
+			if hr.size != Vector2.ZERO and (c as Control).get_global_rect().intersects(hr):
+				over += 1
+	p.ok(hr.size != Vector2.ZERO and over == 0, "F8 (v2.9.2): the plate stands clear of the line over the strip (%d over it, the line at %s)" % [over, str(hr)])
 	await _snap("v28h_plates")
 	await _key(KEY_ESCAPE)
 	await p.frames(2)

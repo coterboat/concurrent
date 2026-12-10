@@ -426,6 +426,18 @@ func veiled() -> bool:
 	return false
 
 
+func face_shown() -> bool:
+	## the face itself is on the screen: visible, and not faded below a tenth by anything it stands in
+	if not is_visible_in_tree():
+		return false
+	var a := 1.0
+	var n: Node = self
+	while n != null and n is CanvasItem:
+		a *= (n as CanvasItem).modulate.a
+		n = n.get_parent()
+	return a > 0.1
+
+
 func hush() -> void:
 	if _fade != null and _fade.is_valid():
 		_fade.kill()
@@ -446,7 +458,10 @@ func _process(delta: float) -> void:
 	## v2.8.1 (F13): the words stand over the board and the bar, never over a question, the pause or a panel.
 	## The bubble is top_level (drawn over the whole screen, whatever its z), so while a veil is up it is put
 	## away, and comes back when the veil goes if the line still has time to run
-	if veiled():
+	## v2.9.1 (round 8: "speech bubbles hang over fly-over shots"): nor when its face has gone, hidden or faded out
+	## with the battle's words (BattleTheater._ui_alpha) while the field is shown alone. The bubble is top_level, so
+	## it follows neither by itself
+	if veiled() or not face_shown():
 		if _bubble.visible:
 			_bubble.visible = false
 			_veil_hid = true

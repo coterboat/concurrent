@@ -22,7 +22,7 @@
 ##   E      a real click on the attack card's "If it turns" opens its list (and on its arrow)
 ##   G      every title button says what it opens; the sword plate says what it counts under a real pointer
 ##   (F, the ending's: probe v28j)
-##   SHOT_DIR=/dir ./scripts/shot.sh v29b   (V29B_ONLY=titles|plan|kept|battle for one part)
+##   SHOT_DIR=/dir ./scripts/shot.sh v29b   (V29B_ONLY=titles|plan|kept|kept10|battle for one part)
 extends RefCounted
 
 const Session := preload("res://game/core/session.gd")
@@ -36,6 +36,7 @@ const TitleScreen := preload("res://game/ui/title_screen.gd")
 const GameScreen := preload("res://game/ui/game_screen.gd")
 const GameOver := preload("res://game/ui/game_over.gd")
 const Cinema := preload("res://game/ui/cinema.gd")
+const Counsel := preload("res://game/core/counsel.gd")
 
 ## [text size, a name]
 const SCALES := [[1.0, "1440"], [1.15, "1440 Large"]]
@@ -75,6 +76,10 @@ func run(probe) -> void:
 	if only in ["", "kept"]:
 		await _scale(SCALES[0])
 		await _kept_war()
+	if only in ["", "kept10"]:
+		for sc in SCALES:
+			await _scale(sc)
+			await _kept10(str(sc[1]))
 	if only in ["", "battle"]:
 		for sc in SCALES:
 			await _scale(sc)
@@ -107,6 +112,159 @@ func _kept_at(rounds_played: int) -> void:
 		gs.primary_action()
 	await p.frames(20)
 
+
+
+# ------------------------------------------------------------------ round 10: the kept war (wars/20261210T094427-…)
+
+const KEPT10 := "res://wars/20261210T094427-1796896595.json"
+
+
+func _kept10(at: String) -> void:
+	## F1 (round 10, shots 087-088: at Reef, a landing from boats, YOU and his portrait stood over Oren's blue men and
+	## his own red men with the 6 stood on the right under Oren's): the kept war's first round played again, its
+	## sheets as he sealed them, every battle on its own ground; the army under each portrait is that commander's
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(KEPT10))
+	var r1: Array = (d["sheets"] as Array)[0]
+	d["sheets"] = []
+	d["maneuvers"] = []
+	d["hashes"] = []
+	d["winner"] = ""
+	var f := FileAccess.open(Session.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	main.continue_game()
+	await p.frames(10)
+	s = main.session
+	gs = main.current
+	await _until(func(): return s.phase == Session.Phase.PLANNING and s.is_human(s.planner) and not bool(gs.cinema.get("_active")), 900)
+	p.ok(s.world.round == 1 and s.phase == Session.Phase.PLANNING, "F1 %s: the kept war of round 10 opens at round 1's orders (round %d)" % [at, s.world.round])
+	for raw in r1:
+		if str(raw.get("playerId", "")) == "red":
+			Counsel.adopt(s, Types.Sheet.from_dict(raw))
+	if s.plan_step != "orders":
+		s.begin_orders()
+	await p.frames(4)
+	s.lock()
+	var th: Control = gs.theater
+	var lf: Control = th._land_field
+	var seen := {}
+	var rows: Array = [] ## [ok, words]
+	var report_seen := false
+	var guard := 0
+	while guard < 9000 and not (s.phase == Session.Phase.PLANNING and s.world.round == 2):
+		guard += 1
+		if gs.cinema.visible and not gs.cinema._waiting:
+			gs.cinema.advance()
+		if s.phase == Session.Phase.RECAP and gs.recap.visible and not report_seen:
+			report_seen = true
+			await _report_lines(at)
+		if guard % 30 == 0 and ((s.phase == Session.Phase.RECAP and gs.recap.visible) or (s.phase == Session.Phase.MANEUVER and s.is_human(s.planner))):
+			gs.primary_action()
+		var key: String = "%s@%s" % [str(th._beats[int(th._bi)].get("caption", "")), str(th._beats[int(th._bi)].get("upto", ""))] if th.visible and int(th._bi) >= 0 and int(th._bi) < th._beats.size() else ""
+		if key != "" and lf != null and th.get("_on_land") and lf.prepared and not seen.has(key) and str(th._state) == "ready":
+			seen[key] = true
+			var dio: Node3D = lf.dio
+			await p.secs((dio.arrival() if dio != null and is_instance_valid(dio) else 0.0) + 0.4)
+			var n_arm: int = dio.armies.size() if dio != null and is_instance_valid(dio) else 0
+			if n_arm >= 2:
+				## the theater's portraits: the left one's commander, the right one's
+				var lpid: String = str(th.get("_a_pid"))
+				var rpid: String = str(th.get("_b_pid"))
+				var lx := INF
+				var rx := -INF
+				var at_l := -1
+				var at_r := -1
+				for i in n_arm:
+					var x: float = lf.screen_of(i).x
+					if str(dio.armies[i]["pid"]) == lpid and x < lx:
+						lx = x
+						at_l = i
+					if str(dio.armies[i]["pid"]) == rpid and x > rx:
+						rx = x
+						at_r = i
+				var cap: String = str(th._beats[int(th._bi)].get("caption", ""))
+				rows.append([at_l >= 0 and at_r >= 0 and lx < rx, "%s: %s's army (left portrait) at x %.0f, %s's (right) at x %.0f" % [cap, s.name_of(lpid), lx, s.name_of(rpid), rx]])
+				await _snap("f1_kept10_%d" % rows.size())
+				if rows.size() == 1 and at == "1440":
+					_every_ground(lf)
+			if str(th._state) == "ready":
+				th.press()
+		elif th.visible and str(th._state) in ["ready", "call", "done"]:
+			th.press()
+		await p.frames(1)
+	var bad: Array = rows.filter(func(r): return not bool(r[0]))
+	p.ok(rows.size() >= 3 and bad.is_empty(), "F1 %s: every battle of the kept war's round 1 (%d: %s) stands each army under its own commander's portrait%s" % [at, rows.size(),
+		"; ".join(PackedStringArray(rows.map(func(r): return str(r[1])))), "" if bad.is_empty() else " (wrong: %d)" % bad.size()])
+
+
+
+func _report_lines(at: String) -> void:
+	## F2 (round 10, shots 092-093: "…and 15 more", and the wheel did nothing): every line of the round's report can be
+	## reached, the report stands inside the screen, and the wheel over the list brings the last line into view
+	await p.secs(0.6)
+	var rc: Control = gs.recap
+	var want: int = rc.lines_of_round().size()
+	var sc: ScrollContainer = rc.find_child("LinesScroll", true, false)
+	var list: Control = rc.find_child("Lines", true, false)
+	var panel: Control = rc.get("_panel")
+	var vis: Rect2 = vp.get_visible_rect()
+	var inside: bool = panel != null and vis.grow(1.0).encloses(panel.get_global_rect())
+	var n: int = list.get_child_count() if list != null else 0
+	await _snap("f2_report_%s" % at.replace(" ", "_"))
+	var reach := false
+	var said := ""
+	if sc != null and list != null and n > 0:
+		var more: Label = rc.find_child("MoreBelow", true, false)
+		said = more.text if more != null and more.visible else ""
+		var last: Control = list.get_child(n - 1)
+		var c: Vector2 = sc.get_global_rect().get_center()
+		for k in 40:
+			if sc.get_global_rect().grow(1.0).encloses(last.get_global_rect()):
+				break
+			for pressed in [true, false]:
+				var e := InputEventMouseButton.new()
+				e.button_index = MOUSE_BUTTON_WHEEL_DOWN
+				e.pressed = pressed
+				e.position = vp.get_final_transform() * c
+				e.global_position = e.position
+				Input.parse_input_event(e)
+			await p.frames(2)
+		reach = sc.get_global_rect().grow(1.0).encloses(last.get_global_rect())
+		await _snap("f2_report_end_%s" % at.replace(" ", "_"))
+	p.ok(want > 11 and n >= want and inside and reach,
+		"F2 %s: the round's report holds all %d lines (%d in its list; the old cut was 11), stands inside the screen (%s), and the wheel brings the last into view (%s; \"%s\")" % [at, want, n, inside, reach, said])
+
+func _every_ground(lf: Control) -> void:
+	## F1, every ground a battle can be fought on: each land of the map, attacked from each land or sea lane beside it,
+	## and from its first two neighbours at once; the camera the battle would get (land_field.gd `_battle_rig`), and
+	## where the first army (the left-hand portrait's) and the defender (the right-hand one's) stand in it
+	var saved: Dictionary = (lf.wv.rig as Dictionary).duplicate()
+	var bad: Array = []
+	var n := 0
+	for land in s.map.territories.keys():
+		var ns: Array = MapLib.neighbors(s.map, str(land))
+		var evs: Array = []
+		for nb in ns:
+			evs.append({"kind": Types.EVENT_INVASION, "from": str(nb)})
+		if ns.size() >= 2:
+			evs.append({"kind": Types.EVENT_MELEE, "fronts": [{"from": str(ns[0]), "size": 4}, {"from": str(ns[1]), "size": 4}], "defenderSize": 3})
+		for e in evs:
+			var spots: Array = lf.spots_for(str(land), e, {})
+			var la: Vector2 = lf.get("_left_at")
+			var ra: Vector2 = lf.get("_right_at")
+			if la == Vector2.INF or ra == Vector2.INF:
+				continue
+			var rig: Dictionary = lf._battle_rig(str(land), spots, [])
+			lf.wv.rig = rig
+			lf.wv.apply_rig()
+			var lx: float = lf.wv.cam.unproject_position(Vector3(la.x, lf._terrain.height_at(la), la.y)).x
+			var rx: float = lf.wv.cam.unproject_position(Vector3(ra.x, lf._terrain.height_at(ra), ra.y)).x
+			n += 1
+			if lx >= rx:
+				bad.append("%s from %s" % [s.hex_name(str(land)), s.hex_name(str(e.get("from", (e.get("fronts", [{}]) as Array)[0].get("from", ""))))])
+	lf.wv.rig = saved
+	lf.wv.apply_rig()
+	p.ok(n >= 60 and bad.is_empty(), "F1 every ground: %d battles staged (every land from every neighbour, and from two at once), the first army on the left of the screen in each (%s)" % [n, "all" if bad.is_empty() else "wrong: " + ", ".join(PackedStringArray(bad))])
 
 func _kept_war() -> void:
 	## A: round 4's plan, which emptied Cairn: the card says so, the map rings it, the seal stops for it
@@ -299,6 +457,7 @@ func _plan_war(at: String) -> void:
 	await _plan(at)
 	await _seal_doors(at)
 	await _sea(at)
+	await _double_seal(at)
 
 
 func _sword_tip(at: String) -> void:
@@ -505,16 +664,79 @@ func _seal_doors(at: String) -> void:
 	var dr: Dictionary = b.drawn_doors.get(land, {})
 	p.ok(stopped and preview == 0 and not dr.is_empty() and float(dr["alpha"]) <= 0.4 and str(dr["text"]).begins_with("up to ") and str(dr["text"]).ends_with("?"),
 		"marks %s: the seal stops on %s; the rival's column that could come is a faint door \"%s\" (alpha %.2f), and no order of his is drawn (%d)" % [at, s.hex_name(land), str(dr.get("text", "")), float(dr.get("alpha", 1.0)), preview])
+	## F8 (round 10, shot 144): the rising "WALK-IN?" stands clear of the land's token and the crest over it from the
+	## moment it appears (measured where it starts, before it rises; the crest stands about half a radius above the disc)
+	var wk: Array = b.drawn_fx.filter(func(x): return str(x[0]) == "WALK-IN?")
+	var clear_of: bool = not wk.is_empty()
+	for x in wk:
+		var rr: Rect2 = x[1]
+		rr.position.y += float(x[3])
+		var cc: Vector2 = x[2]
+		var near: Vector2 = Vector2(clampf(cc.x, rr.position.x, rr.end.x), clampf(cc.y, rr.position.y, rr.end.y))
+		if near.distance_to(cc) < b.token_radius() * 1.5:
+			clear_of = false
+	p.ok(clear_of, "marks %s: the seal's WALK-IN? rises clear of %s's token (%s, radius %.0f)" % [at, s.hex_name(land), str(wk.map(func(x): return [x[1], x[2]])), b.token_radius()])
 	await _snap("seal_door_%s" % at.replace(" ", "_"))
 	var back: Button = _button(gs, "Go back")
+	var went_back: bool = back != null ## (read before it is pressed: the card frees it, and a freed button reads as null)
 	if back != null:
 		back.pressed.emit()
 	await p.frames(8)
+	## F6 (round 10): the second SEAL, the sheet unchanged, goes through and says it was warned
+	var last_was: Variant = gs.log_lines[-1] if not gs.log_lines.is_empty() else null ## (the log keeps 40: its size stops growing)
+	var again: bool = SealWarning.stop(gs)
+	var said_seen: bool = not gs.log_lines.is_empty() and not is_same(gs.log_lines[-1], last_was) and str(gs.log_lines[-1][0]).begins_with("Sealed as warned: %s" % s.hex_name(land))
+	p.ok(went_back and not again and said_seen,
+		"marks %s: after Go back the second seal goes through and says so (\"%s\"; Go back found %s, stopped again %s, said as new %s)" % [at, str(gs.log_lines[-1][0]) if not gs.log_lines.is_empty() else "", went_back, again, said_seen])
 	while not s.sheet().packets.is_empty():
 		s.remove_packet(0)
 	gs._refresh()
 	await p.frames(3)
 
+
+
+func _double_seal(at: String) -> void:
+	## round 8's last finding, the director's ruling of round 9 (5): "the dial said ORDERS and then SEAL in the same
+	## spot": a double click on it must not seal a round the player has not looked at. Two real clicks on the dial
+	## inside the guard, then one after it
+	var sh: Types.Sheet = s.sheet()
+	sh.packets.clear() ## (holding everything: no walk-in, so the seal has no stop of its own to show)
+	sh.regroup = null
+	s.back_to_reinforce()
+	if s.placeable_left() > 0:
+		s.auto_deploy()
+	await p.frames(6)
+	var dial: Control = gs.bar.get("_dial")
+	var c: Vector2 = dial.get_global_rect().get_center()
+	var was: String = str(dial.get("label"))
+	## (the two clicks sent at once, as a hand's double click reaches a slow machine in one frame: the probe's own
+	## click helper waits frames between, which on a loaded box is longer than a double click)
+	var t0 := Time.get_ticks_msec()
+	var pos: Vector2 = vp.get_final_transform() * c
+	for i in 4:
+		var pressed: bool = i % 2 == 0
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = pressed
+		e.double_click = i == 2 ## (the second press is the double click, as the OS reports it)
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+		e.position = pos
+		e.global_position = pos
+		Input.parse_input_event(e)
+	var gap := Time.get_ticks_msec() - t0
+	await p.frames(4)
+	var guard: int = int(dial.get("SEAL_GUARD_MS")) if dial.get("SEAL_GUARD_MS") != null else 600
+	p.ok(was == "ORDERS" and gap < guard and s.phase == Session.Phase.PLANNING and s.plan_step == "orders" and str(dial.get("label")) == "SEAL",
+		"seal %s: a double click on the dial (ORDERS, then SEAL in the same spot, %d ms apart) shows the orders and seals nothing (phase %s, step %s)" % [at, gap, Session.Phase.keys()[s.phase], s.plan_step])
+	await p.secs(float(guard) / 1000.0 + 0.3)
+	await _click_at(c)
+	await _until(func(): return s.phase != Session.Phase.PLANNING, 120)
+	p.ok(s.phase != Session.Phase.PLANNING, "seal %s: one click on SEAL once the orders have been on the screen seals them (phase %s)" % [at, Session.Phase.keys()[s.phase]])
+	await _until(func(): return s.phase == Session.Phase.CINEMA or s.phase == Session.Phase.RECAP or s.phase == Session.Phase.PLANNING, 900)
+	if s.phase == Session.Phase.CINEMA:
+		gs.cinema.skip()
+	await _until(func(): return s.phase == Session.Phase.RECAP or s.phase == Session.Phase.PLANNING, 900)
+	await p.frames(10)
 
 func _sea(at: String) -> void:
 	## F11: an order dragged from a coastal land and let go over the sea (real mouse events through the viewport)
@@ -655,6 +877,7 @@ func _battle_war(at: String) -> void:
 	var offered := false
 	var f9: Dictionary = {}
 	var fallen_before := {}
+	var bubble_checked := false
 	var guard := 0
 	while guard < 9000 and s.phase != Session.Phase.PLANNING:
 		guard += 1
@@ -678,6 +901,9 @@ func _battle_war(at: String) -> void:
 				var col_ok: bool = (dio.armies[0]["color"] as Color).is_equal_approx(Style.seat_color(apid)) and (dio.armies[n_arm - 1]["color"] as Color).is_equal_approx(Style.seat_color(dpid))
 				sides.append([apid == "red", lx < rx, col_ok, "%s attacks %s: left army at x %.0f, defender at %.0f" % [s.name_of(apid), s.name_of(dpid), lx, rx]])
 				await _snap("side_%s_%s" % ["ours" if apid == "red" else "his", at.replace(" ", "_")])
+			if not bubble_checked:
+				bubble_checked = true
+				await _bubble_fades(at, th)
 			var bt: Dictionary = th._beats[int(th._bi)]
 			var cap: String = str(bt.get("caption", ""))
 			bar_n += 1
@@ -802,6 +1028,27 @@ func _battle_war(at: String) -> void:
 	## the ending's chart (F11): the session has its rounds now
 	await _chart(at)
 
+
+
+func _bubble_fades(at: String, th: Control) -> void:
+	## round 8 (shot 044: "That is, hm. That is not ideal." alone over the field as the battle's words faded): a
+	## commander's words go with his face. Staged on a battle's own faces and its own fade (_ui_alpha), then back
+	var face: Control = th.get("_face_b")
+	var bub: Control = face.get("_bubble") if face != null else null
+	if bub == null:
+		p.ok(false, "bubble %s: the defender's face and its words are there" % at)
+		return
+	face.say_text("That is, hm. That is not ideal.", 4.0)
+	await p.frames(3)
+	var up: bool = bub.visible
+	th._ui_alpha(0.0)
+	await p.frames(3)
+	var gone: bool = not bub.is_visible_in_tree()
+	th._ui_alpha(1.0)
+	await p.frames(3)
+	var back: bool = bub.visible
+	p.ok(up and gone and back, "bubble %s: a commander's words go when the battle's faces fade, and come back with them (up %s, faded %s, back %s)" % [at, up, not gone, back])
+	face.hush()
 
 func _fallen(lf: Control) -> Dictionary:
 	var out := {}

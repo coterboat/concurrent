@@ -61,6 +61,7 @@ const V28qTest = preload("res://tests/test_v28q.gd") ## v2.8.8: every call's odd
 const V29Test = preload("res://tests/test_v29.gd") ## v2.9: open doors, live; the plan explains itself
 const V29bTest = preload("res://tests/test_v29b.gd") ## v2.9.1: round 8's words and numbers
 const V29cTest = preload("res://tests/test_v29c.gd") ## v2.9.1: round 9's plan, stops and numbers
+const V29dTest = preload("res://tests/test_v29d.gd") ## v2.9.2: round 10's numbers, worked from its kept war
 
 const KNIFE7 := "res://maps/knife7.json"
 
@@ -184,6 +185,7 @@ func _initialize() -> void:
 	V29Test.new().run(Callable(self, "_ok"), self)
 	V29bTest.new().run(Callable(self, "_ok"), self)
 	V29cTest.new().run(Callable(self, "_ok"), self)
+	V29dTest.new().run(Callable(self, "_ok"), self)
 	_section("ai commanders")
 	AiTest.new().run(Callable(self, "_ok"))
 	_section("v2.4 the map: a bare land's warning, and who is marching in")

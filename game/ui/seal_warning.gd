@@ -39,6 +39,11 @@ static func stop(gs: Control) -> bool:
 	var said: Dictionary = gs.get_meta(SAID, {})
 	var fresh: Array = to_say(s, open, said)
 	if fresh.is_empty():
+		if not open.is_empty():
+			## v2.9.2 (round 10, F6: after "Go back" the second SEAL went straight to the battles, and nothing said
+			## the warning had been seen): sealed as warned, said on the log and over the land as the seal goes
+			gs.log_line(seen_said(s, open), Style.WARN)
+			gs.board.float_text(str(open[0]["land"]), "SEALED AS WARNED", Style.CRIMSON.lightened(0.3), 2.0, 24)
 		return false
 	for o in open:
 		said["lands"][o["land"]] = true
@@ -49,6 +54,11 @@ static func stop(gs: Control) -> bool:
 		return false
 	_show(gs, fresh, open)
 	return true
+
+
+static func seen_said(s: Node, open: Array) -> String:
+	## the seal going through on lands the warning has already named this turn
+	return "Sealed as warned: %s still left open." % _list(open.map(func(o): return s.hex_name(str(o["land"]))))
 
 
 static func to_say(s: Node, open: Array, said: Dictionary) -> Array:

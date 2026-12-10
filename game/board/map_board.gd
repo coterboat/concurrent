@@ -122,6 +122,7 @@ var show_region_labels := true
 var _label_hits: Array = [] ## [{pos, from, to}] arrow labels you can click
 var _late: Array = [] ## v1.13: marks drawn over the tokens (fates, region pips), queued while the arrows draw
 var drawn_ceilings: Array = [] ## v1.13.2: the enemy lands wearing their ≤N this frame (the probe reads it)
+var drawn_fx: Array = [] ## v2.9.2: [text, rect, the land's anchor] for each rising word this frame (the probe reads it)
 var drawn_fates: Array = [] ## v1.13.2: [fate, where] for each fate mark this frame (the probe reads it)
 var drawn_cut: Dictionary = {} ## v1.14: land -> where its CUT OFF plate sits this frame (the probe reads it)
 var drawn_bonus: Dictionary = {} ## v1.14: region -> the screen rect of its bonus and pips this frame (the probe reads it)
@@ -966,9 +967,12 @@ func _draw_overlay() -> void:
 		(m as Callable).call(ci)
 	PlanPreview.draw(self, ci) ## v2.9: the plan's numbers and reasons, over its arrows and the tokens
 	_draw_clash(ci)
+	drawn_fx.clear()
 	for f in fx:
 		var t: float = float(f["t"]) / float(f["dur"])
-		var p: Vector2 = map_to_screen(f["map"]) + Vector2(0, -34 - 46 * t)
+		## v2.9.2 (round 10, F8: "WALK-IN?" sat over Keep's token and its neighbours' marks): the words rise from
+		## above the token and its chips, not from inside it (34 px was inside a token drawn large)
+		var p: Vector2 = map_to_screen(f["map"]) + Vector2(0, -(token_radius() * 1.5 + 8.0) - 46 * t)
 		var col: Color = f["color"]
 		col.a = 1.0 - t * t
 		var font := Style.font("display")
@@ -976,6 +980,7 @@ func _draw_overlay() -> void:
 		var w: float = font.get_string_size(str(f["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 		ci.draw_string_outline(font, p - Vector2(w * 0.5, 0), str(f["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 6, Color(0, 0, 0, col.a * 0.85))
 		ci.draw_string(font, p - Vector2(w * 0.5, 0), str(f["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
+		drawn_fx.append([str(f["text"]), Rect2(p - Vector2(w * 0.5, sz * 0.8), Vector2(w, sz)), map_to_screen(f["map"]), 46.0 * t]) ## (the last: how far it has risen)
 
 
 func _draw_ornaments(ci: CanvasItem) -> void:

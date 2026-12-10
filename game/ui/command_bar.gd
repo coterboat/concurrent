@@ -741,10 +741,15 @@ class _Clock extends Control:
 class _Dial extends Control:
 	const Style := preload("res://game/core/style.gd")
 	signal pressed
+	## v2.9.1 (round 8: the dial said ORDERS, then SEAL in the same spot, and a double click on it sealed a round the
+	## player never saw): a press within this long of the last one is a hand's double click, not a second decision.
+	## Every press of the dial moves the war on a step, so none is ever meant twice that fast
+	const SEAL_GUARD_MS := 600
 	var label := "SEAL"
 	var sub := ""
 	var _hover := false
 	var _down := false
+	var _last_ms := -100000
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -775,8 +780,11 @@ class _Dial extends Control:
 			elif _down:
 				_down = false
 				queue_redraw()
-				Audio.sfx("click")
-				pressed.emit()
+				var now := Time.get_ticks_msec()
+				if now - _last_ms >= SEAL_GUARD_MS:
+					_last_ms = now
+					Audio.sfx("click")
+					pressed.emit()
 			accept_event()
 
 	func _draw() -> void:

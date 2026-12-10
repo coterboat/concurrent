@@ -2,6 +2,53 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
+
+Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is
+kept (`wars/20261210T094427-1796896595.json`); `tests/test_v29d.gd` (10) replays it to the rounds the player asked about,
+and probe `v29b`'s new part `kept10` opens it as a Continue at both text sizes. Every number the player could not square
+was worked from the replay first: in each, the game's number was right and the words left something out, except one
+that was the report's own arithmetic (F3, round 5). None is a game bug.
+
+| | Reproduced | What changed | Proof | Planted fault |
+|---|---|---|---|---|
+| F1 | "Assault on Reef: you attack from Steppe": your army stood on the right, under Oren's portrait, his on the left. The landing's sea spots pulled the frame's centre out to sea, so the field's left-or-right test (against that centre) came out wrong | `LandField.spots_for` ranks the two sides by where the two armies stand (`_army_at`), not by the frame's centre | `v29b` kept10 F1: round 2's Reef battle at both sizes (your army at x 751, his at 1000); "F1 every ground": every land of the map staged as a battle, assault and landing, each army on its portrait's side (94 battles) | the test against the centre: round 1's Reef red at both sizes ("You's army (left portrait) at x 689, Captain Oren's (right) at x 439"), and "every ground" red on 10 and more grounds (Wold from Shoal, Throne from The Strait, Steppe from Reef…) |
+| F2 | The round report ended "…and 15 more" and nothing opened them (the sets Quill traded in round 5 were among them: F5) | Every line is in the report, in a scroll that holds what fits in 1440×900 at either text size, with "N more lines below: scroll for them" under it while any are | `v29b` kept10 F2 at both sizes (25 lines; 12 and 16 below the fold at 1440×900 and Large) | the list cut at 11 as before: "the round's report holds all 25 lines" red at both sizes (12 in its list) |
+| F3 | Round 4 "took Oasis 9 against 6" beside "Cape to Oasis, 8 sent"; round 5 "took Keep 11 against 8" beside "9 sent: 7 fell, 2 came through"; round 6 "held Keep 6 against 9" beside "4, +2 recruits, +1 fresh, 5 fell: now 2" | The replay: the officers called up reserves from home (1 from Cape, then 2), and the fresh man joins after the battles. The words say so ("9 against 6 (8 marched, and 1 reserve called up from Cape)", "9 sent and 2 reserves called up: 7 fell, 4 came through", "5 fell, then +1 fresh to the garrison"). "2 came through" was wrong: the line took the reserves away from a count that held them | `test_v29d` F3 (rounds 4, 5, 6) | `recap.gd` as at aae5367: all three red ("9 against 6" with no reserve, "2 came through", the fresh man before the fall) |
+| F4 | Round 2: the strip said Oren "could bring up to 15 against Reef", the plan and the seal 9. The 15 counted Lagoon, the land Reef's column marched on; the 9 (`walk_ins`) leaves it out. Round 8: Cape fell to Quill's 14 against its 3, unflagged: not a walk-in, since with its 8 home it would still have fallen (11 against 14 and more) | The strip says both, each for what it is (`Counsel.threat_said`: "could bring up to 9 against Reef from Sound; counting Lagoon too, the land our column marches on, up to 15"). The plan names a land it marches out of that could fall either way (`Counsel.at_risk_either`: "Cape could fall whether its column goes or not…"). Round 5's Sound was never marched out of (red's only column was Pass to Keep) and its 15 against 13 is under the advisor's threat bar: not a plan omission. And in every round of the war the plan names every land `walk_ins` says it leaves open | `test_v29d` F4 (round 2's sentence, round 8's Cape line, all eight rounds' plans) | `threat_said` giving one number: "the strip's 15 and the plan's 9…" red; `at_risk_either` finding nothing: "Cape … the plan says it could fall either way" red |
+| F5 | Quill's +8 in round 6 after "4, 6, 8" on the cards screen and the player's own +4 in round 5 | The replay: Quill traded in round 5 too, at that round's price (4), and both sets counted, so the next was 8. The report says so after the round's last trade ("Two sets were turned in this round, each at this round's price; the next is worth +8"), and the cards screen's rule says sets in one round pay that round's price | `test_v29d` F5 (both 4s in round 5, the line once, Quill's 8 in round 6) | `recap.gd` as at aae5367: the line red |
+| F6 | After Go back, the second SEAL went straight to the battles | Said as it goes: "Sealed as warned: Keep still left open." on the log, "SEALED AS WARNED" over the land (`SealWarning.seen_said`) | `v29b` plan, "after Go back the second seal goes through and says so" at both sizes | the line not said: red at both sizes (the log's last line was the order) |
+| F7 | The last round's reckoning: "✦3 in hand: after an exchange that goes badly, throw it again" | On the war's last round: "✦3 in hand, but the war ends with this round: there is no battle left to throw again" (`Moments.favour_said`) | `test_v29d` F7 | — |
+| F8 | "24 beats 21" over the skip hint (shot 080); "WALK-IN?" over Keep's token (shot 144); Settings' open Battle scenes list over the rows below (shot 102) | A plate hangs above the hint over the strip while it is up (`BattleTheater.foot_top`); the rising words start above the token and its chips (`MapBoard`, `drawn_fx` for the probe). Shot 102 is the dropdown's own list, open: unchanged | `v28h` "F8 (v2.9.2): the plate stands clear of the line over the strip"; `v29b` "the seal's WALK-IN? rises clear of …'s token" (from where it starts, against the token and its crest) at both sizes | the plate's foot without the hint: "the plate stands clear…" red (1 over it); the words starting 34 px up as before: "WALK-IN? rises clear" red at both sizes |
+| F9 | "…Governor Quill is owed for it": what it would cost was never said | Said where it is said: "half what that exchange was worth goes on their Fortune ledger, toward a favour of their own. It costs you nothing more than the favour." The Fortune button's tooltip says it before the choice (rules 22 and later) | read on the screen only: not probed (no staged Fortune call with an owed side) | — |
+| ✕ | "The red circled ✕ marks are never explained" | They are the fate marks (a column thrown back), with a tooltip under the pointer since v2.8.1 (`v28p` F9) and a line in How to Play's "While you plan". That line now describes them as he saw them: "a round dark mark … (hover it for what happened): a red ✕, thrown back" | `v28p` F9 (unchanged) | — |
+
+**Also in this version, on the director's rulings of round 9:**
+- `scripts/probes.sh`: a probe may declare its own budget in its first 40 lines (`## probe-secs: N`); the longer of that
+  and `PROBE_SECS` wins. `v23` declares 5400 (it was still in round 5 at 2700 s on a loaded four-core box, its own stall
+  check quiet). Proved: `v201` with `PROBE_SECS=20` was killed at 20 s; with a declared 600 it ran to the end (228 s).
+- The ORDERS→SEAL double click: the dial takes one press in 600 ms (`command_bar.gd` `_Dial.SEAL_GUARD_MS`). `v29b`'s
+  "a double click on the dial … does not seal" sends the two clicks as real mouse events in one frame: red before the
+  guard (the round sealed, phase CINEMA), green after, at both sizes. `v26` waits 0.7 s before its own seal click.
+- Speech bubbles over fly-overs: a commander's bubble hides while his face is hidden or faded out
+  (`LeaderFace.face_shown`), and comes back with it. `v29b` battle, "a commander's words go when the battle's faces
+  fade, and come back with them", at both sizes; red with `face_shown` always true ("faded true").
+- The Road's postings no longer say "left empty" where the tally counts any land its owner marched out of: "is left
+  thin", "Walk into three lands their commanders had marched out of", "walked into lands marched out of".
+- `v23`'s round-1 fact expected round 8's old words ("That was a walk-in"); it takes either name now.
+
+**For the owner (questions, not built):**
+1. **The Road's "walk into" tally** (`session.gd` `_tally`) counts any land its owner marched out of, a garrison left
+   in it or not. The postings now say exactly that. a) Keep it: the words are true, nothing else moves. b) A tally of
+   the Road's own that counts only a land left with nobody (as the career's Latchkey does since round 8): a change to
+   `session.gd`'s tally, so the Road's medals already won would not be re-judged.
+2. **The advisor said "Hold" while Quill could bring 32 against Oasis** (round 10, rounds 6 and 7). The strip said it
+   plainly ("could bring up to 32 against Oasis. We will have 10 and 2 dug in there"), the plan put 2 more there, and
+   Quill took it 20 against 14. a) Leave the advisor as he is: he warned, and a careful commander doesn't stack
+   everything on one land. b) Make him defend harder: when a land's threat is more than twice what it holds, his
+   recruits go there first. That is the advisor's head (`Counsel.draft`), not a rule, but it changes the plan every
+   player is offered, so it is yours.
+
 ## v2.9.1 — 10 Dec 2026: round 8 (a first-time player on v2.9) and round 9 (a second evening's full war)
 
 Words and the screen only, on the director's rulings: no rule changed, new games are still rules 25, every kept war
@@ -39,9 +86,13 @@ replays the kept war to its rounds 4, 5, 6 and 8; probe `v29b` opens the same wa
 | F | The fade was the whole ending's; the chart's name moved off a marker onto the name above; the standings wore the rank before; "Next income" on the final reckoning | One fact each | The painting and its shade from the first frame, the tally fading in (`content`); names kept off names too, a stack past the foot moves up whole; `GameOver.rank_shown`; the column only while a round is to come | `v28j` (first frame, medal under a real pointer, the rank, names apart) | the fade on the whole ending: "the ending's first frame covers the war" red (drawn at 0.24); `rank_shown` giving the old rank: "the standings wear the rank he was promoted to" red |
 | G | The plan's note and an arrow's count sat on Vale's token; the title buttons and the sword plate had no words (the fate marks did: `v28p` F9) | One rule for where a mark may sit; tooltips | `MapBoard.badge_spot` puts an arrow's count where `plan_preview._placed` puts a note: off names, then tokens, then other notes and counts, trying further out and around the land marched on, else where it covers least; the notes on two lines; `TitleScreen.button_tip`; the sword plate in `mark_at` (`LandTip.threat_words`) | `v29b` G (titles, the plan's marks, the sword plate under a real pointer) | the small buttons without tips: "every button on the title says on hover…" red (How to Play, Service Record, Settings, Quit); the plate left out of `mark_at`: "the pointer on Cairn's sword plate…" red; `_placed` not weighing tokens: "the plan's notes, its ringed lands' notes and the arrows' counts … stand off every land's token" red; all at both sizes |
 
-**Found, for the director:** A's fix changes what the owner's v2.4 rule counted as open (a land you march on was
-never a threat to the land you march from): it still isn't, unless it could beat the column on the road and then
-what stays. Every warning, ring and door follows (`BoardFacts.walk_ins` is their one definition). E was not
+**A director's call, the owner's to overturn (A):** under the owner's v2.4 rule a land you were marching on never
+counted as a threat to the land you marched from, so a sheet could send Cairn's men at Wold and leave Cairn with no
+warning at all. Now that land counts when it could beat the column you send down that road and then beat what stays
+behind. Words and warnings only: no outcome changes. To put the v2.4 rule back, delete the loop `for tgt in (struck[land]
+as Dictionary).keys():` in `BoardFacts.walk_ins` (`game/core/board_facts.gd`, lines 131 to 145) and the words
+`or road_open.has(str(land))` on line 155; every warning, ring and door follows that one function, and
+`test_v29c`'s three A lines are the ones that go red. E was not
 reproduced. The fate marks already had tips (v2.8.1); the sword plate is the new one. The career's Latchkey
 follows round 8's definition (a land left with nobody), so `v28j`'s staged war lost it (its fact now expects five
 medals).

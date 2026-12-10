@@ -20,6 +20,7 @@ const Types := preload("res://engine/types.gd")
 const Combat := preload("res://engine/combat.gd")
 const MapLib := preload("res://engine/map.gd")
 
+const OWED_SAID := ": half what that exchange was worth goes on their Fortune ledger, toward a favour of their own. It costs you nothing more than the favour." ## v2.9.2 (round 10, F9; rules 22, `Fortune.REBATE_22`)
 const UPSET := 0.3 ## the winner's chance, before the fight, below which it was against the odds
 const LAST_LANDS := 2 ## v2.7: this few lands left is a last stand...
 const LAST_LANDS_FROM := 4 ## ...for a commander who once held this many
@@ -206,6 +207,15 @@ static func last_lands(history: Array, pid: String) -> int:
 static func last_round(round_now: int, total: int, conquest: bool) -> bool:
 	## the round being planned or fought is the one the war ends on (a conquest has none)
 	return not conquest and total > 0 and round_now >= total
+
+
+static func favour_said(held: int, last: bool) -> String:
+	## Fortune pays a favour as the round's battles are told. v2.9.2 (round 10, F7: the last round's reckoning said
+	## "after an exchange that goes badly, throw it again" with no round left to throw in): on the war's last round
+	## the favour is said for what it is, kept with nothing left to spend it on
+	if last:
+		return "The dice have been cruel. ✦ %d in hand, but the war ends with this round: there is no battle left to throw again." % held
+	return "The dice have been cruel. ✦ %d in hand: after an exchange that goes badly, throw it again." % held
 
 
 static func claims(events: Array, kind: String = Types.EVENT_CLAIMED) -> Array:

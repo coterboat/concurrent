@@ -174,6 +174,7 @@ func _orders() -> void:
 	await _click(_bar_dial())
 	await _until(func(): return s.plan_step == "orders", 120)
 	p.ok(s.plan_step == "orders" and s.sheet().packets.size() == attacks, "the orders: the dial comes back to them, the %d attacks kept" % attacks)
+	await p.secs(0.7) ## (v2.9.1: the dial takes a second press only after its guard, as a hand that has read its orders)
 	await _click(_bar_dial())
 	await _until(func(): return s.phase != Session.Phase.PLANNING, 300)
 	p.ok(s.phase != Session.Phase.PLANNING, "the orders: the dial (SEAL) seals them (phase %d)" % s.phase)

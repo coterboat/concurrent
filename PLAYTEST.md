@@ -66,7 +66,26 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
-## v2.9.1: a first-time player's tutorial evening, and a second evening's full war (this push)
+## v2.9.2: a second-evening player's full war on v2.9.1 (this push)
+
+Words and the screen only; no rule changed, every kept war replays as it was.
+
+- **Landings:** a battle on a coast, attacked from over the water, puts your army under your portrait like any other.
+  **Poke:** an assault from a ship onto a land with sea on two sides: whose colour stands where?
+- **The round report:** every line is there; when they don't fit, the list scrolls and says how many more are below.
+  **Poke:** a big round (eight or more fights) at Large text: can you read every line, inside the window?
+- **Numbers that must add up:** a fight's "9 against 6" says the reserves the officers called up and from where; a
+  column's "came through" counts them; a land's line puts the fresh man after the battle; two sets traded in one round
+  both pay that round's price, and the report says so. The strip's "up to 15" and the plan's "up to 9" are said
+  together where they differ; a land that would fall even with its column home is named in the plan.
+  **Poke:** any number in the report you can't square with the map or another line.
+- **The seal:** after Go back, the second SEAL goes through and says "Sealed as warned". A double click on ORDERS
+  can't seal the round. **Poke:** double-click the dial as fast as you can on a slow machine.
+- **Small:** no "throw it again" on the last round's favour; "owed" is explained where it is said and on the Fortune
+  button; a brass plate never covers the line over the dice; "WALK-IN?" rises above the token; a commander's bubble
+  goes when his face does.
+
+## v2.9.1: a first-time player's tutorial evening, and a second evening's full war
 
 Words and the screen only; no rule changed, every kept war replays as it was.
 

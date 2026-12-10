@@ -568,7 +568,7 @@ func _build_beats() -> Array:
 			Types.EVENT_FORTUNE:
 				## v1.8: the dice have been cruel to someone: Fortune pays what she owes
 				var fp: String = str(e["playerId"])
-				out.append({"upto": i, "caption": "Fortune owes %s a favour" % Style.who(_name(fp)), "sub": "The dice have been cruel. ✦ %d in hand: after an exchange that goes badly, throw it again." % int(e.get("fortune", 1)),
+				out.append({"upto": i, "caption": "Fortune owes %s a favour" % Style.who(_name(fp)), "sub": Moments.favour_said(int(e.get("fortune", 1)), _pre != null and Moments.last_round(_pre.round, session.rounds_total(), session.conquest())),
 					"sound": "fortune_gained" if Audio.has_sfx("fortune_gained") else "war_chest", "delay": 1.8, "fortune_to": fp})
 			Types.EVENT_CAPITAL_FOUNDED:
 				if str(e.get("why", "")) == "fallen":

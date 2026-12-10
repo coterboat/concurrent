@@ -272,6 +272,7 @@ func _board_rig() -> Dictionary:
 
 
 var _left_at := Vector2.INF ## (spots_for) where the army under the left-hand portrait stands
+var _right_at := Vector2.INF ## (spots_for) ...and the one under the right-hand portrait (v2.9.2, round 10)
 
 
 func _battle_rig(land_id: String, spots: Array, frame: Array = []) -> Dictionary:
@@ -315,7 +316,10 @@ func _battle_rig(land_id: String, spots: Array, frame: Array = []) -> Dictionary
 		var need_h: float = ((dep.y - dep.x) * sin(deg_to_rad(r["pitch"])) + Diorama.FIG * 3.5) * size.y / band_h
 		var span: float = maxf(maxf(need_w, need_h), 150.0) * (1.0 + (float(r["pitch"]) - 36.0) / 60.0)
 		var rank: float = span
-		if _left_at != Vector2.INF and (_left_at - c).dot(right) > 0.0:
+		## (v2.9.2, round 10, F1: measured against the other army, not the middle of the frame. A landing's frame takes
+		## in the water the boats cross, so its middle stands out at sea: the beach was "left of the middle" with the
+		## defender further left still, and Reef's red men stood on the right under Oren's portrait)
+		if _left_at != Vector2.INF and _right_at != Vector2.INF and (_left_at - _right_at).dot(right) > 0.0:
 			rank *= 10.0 ## (the left-hand army on the right of the screen: only if no other way will do)
 		r["left_ok"] = rank == span
 		if rank < best_span - 0.5:
@@ -413,16 +417,22 @@ func spots_for(land: String, e: Dictionary, b: Dictionary) -> Array:
 	## took the first: a defender at the land's heart could stand on the left under his enemy's portrait, and a
 	## first-time player read his own men as the enemy's
 	_left_at = Vector2.INF
+	_right_at = Vector2.INF
 	var armies: Array = plan["armies"]
 	if armies.size() >= 2:
-		var sum := Vector2.ZERO
-		var k := 0
-		for g in (armies[0]["groups"] as Array):
-			sum += g["at"]
-			k += 1
-		if k > 0:
-			_left_at = sum / float(k)
+		_left_at = _army_at(armies[0])
+		_right_at = _army_at(armies[armies.size() - 1])
 	return (plan["spots"] as Array)
+
+
+static func _army_at(army: Dictionary) -> Vector2:
+	## where an army of the plan stands: the middle of its groups
+	var sum := Vector2.ZERO
+	var k := 0
+	for g in (army["groups"] as Array):
+		sum += g["at"]
+		k += 1
+	return sum / float(k) if k > 0 else Vector2.INF
 
 
 func setup(list: Array) -> void:

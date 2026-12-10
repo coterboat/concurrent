@@ -59,7 +59,7 @@ static func advice(s: Node) -> Array:
 			var rank: int = 70 + mini(20, int(th["max"]) - have)
 			if _in_held_region(w, map, pid, t):
 				rank += 10
-			out.append(_item("threat_" + t, "%s could bring up to %d against %s. We will have %s there." % [s.name_of(th["owner"]), th["max"], s.hex_name(t), held_said(proj.get_territory(t))], "alarmed", "", [t, th["from"]], rank))
+			out.append(_item("threat_" + t, threat_said(s, w, t, th) + " We will have %s there." % held_said(proj.get_territory(t)), "alarmed", "", [t, th["from"]], rank))
 	## 3. vacate warnings from the sheet itself
 	for wtxt in s.warnings():
 		if wtxt.contains("walk right in"):
@@ -122,6 +122,26 @@ static func final_item(s: Node, pid: String) -> Dictionary:
 
 static func _item(key: String, text: String, mood: String, voice: String, focus: Array, rank: int) -> Dictionary:
 	return {"key": key, "text": text, "mood": mood, "voice": voice, "focus": focus, "rank": rank}
+
+
+static func threat_said(s: Node, w: Types.World, t: String, th: Dictionary) -> String:
+	## v2.9.2 (round 10, F4: the strip said "Oren could bring up to 15 against Reef" while the plan and the seal said 9,
+	## on one screen): the strip's number counts every land beside it, the lands this sheet's columns march on among
+	## them; the plan's and the seal's leave those out (BoardFacts.walk_ins). Where the two differ, both are said, each
+	## for what it is
+	var who: String = s.name_of(str(th["owner"]))
+	var struck := {}
+	for raw in s.sheet().packets:
+		if (raw as Types.Packet).from_id == t:
+			struck[(raw as Types.Packet).to_id] = true
+	var ex: Dictionary = BoardFacts.threat_on(w, s.map, s.planner, t, struck) if not struck.is_empty() else th
+	var on: String = BoardFacts.froms_said(struck.keys().filter(func(k): return str(w.get_territory(str(k)).owner) == str(th["owner"])), s.hex_name)
+	if struck.is_empty() or on == "" or (not ex.is_empty() and int(ex["max"]) >= int(th["max"])):
+		return "%s could bring up to %d against %s." % [who, int(th["max"]), s.hex_name(t)]
+	if ex.is_empty() or str(ex["owner"]) != str(th["owner"]):
+		return "%s could bring up to %d against %s, all of it from %s, the land our column marches on." % [who, int(th["max"]), s.hex_name(t), on]
+	return "%s could bring up to %d against %s from %s; counting %s too, the land our column marches on, up to %d." % [
+		who, int(ex["max"]), s.hex_name(t), BoardFacts.froms_said(ex.get("froms", [str(ex["from"])]), s.hex_name), on, int(th["max"])]
 
 
 static func _threat(w: Types.World, map: Types.MapDef, pid: String, t: String) -> Dictionary:
@@ -255,6 +275,9 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 	## v2.8.1 (a first-time player, 9 Dec): the advisor's own dispatch said "Quill could bring up to 16 against Reef",
 	## and his plan marched Reef's men off without a word. Where his plan leaves a land for the taking, he says so,
 	## and that it is a risk he would take (the plan is his judgment, the AI's: it isn't changed here)
+	for o in at_risk_either(s, sheet):
+		lines.append(["shield", "%s could fall whether its column goes or not: %s could bring up to %d against it, more than the %d it would have with them home. It keeps %s." % [
+			s.hex_name(str(o["land"])), s.name_of(str(o["by"])), int(o["max"]), int(o["left"]) + int(o["marched"]), str(o.get("said", str(o["left"])))]])
 	for o in left_open(s, sheet):
 		lines.append(["shield", "It leaves %s with %s, and %s could bring up to %d against it. A risk I would take; keep more there if you won't." % [
 			s.hex_name(str(o["land"])), str(o.get("said", str(o["left"]))), s.name_of(str(o["by"])), int(o["max"])]])
@@ -279,6 +302,55 @@ static func left_open(s: Node, sheet: Types.Sheet) -> Array:
 	var found: Array = BoardFacts.walk_ins(w, s.map, s.planner, sheet)
 	for o in found:
 		o["said"] = held_said(w.get_territory(str(o["land"])))
+	return found
+
+
+static func _projected(s: Node, sheet: Types.Sheet) -> Types.World:
+	## the world as it would stand were the sheet sealed: its recruits placed, its columns gone (left_open's)
+	var w: Types.World = s.world.clone()
+	for k in sheet.placements.keys():
+		var t: Types.TerritoryState = w.get_territory(str(k))
+		if t != null:
+			t.armies += int(sheet.placements[k])
+	for raw in sheet.packets:
+		var p: Types.Packet = raw
+		var ts: Types.TerritoryState = w.get_territory(p.from_id)
+		if ts != null and ts.owner == s.planner:
+			ts.armies = maxi(0 if ts.garrison >= 1 else 1, ts.armies - p.strength)
+	return w
+
+
+static func at_risk_either(s: Node, sheet: Types.Sheet) -> Array:
+	## v2.9.2 (round 10: Cape fell in round 8, unflagged, to Quill's 14 against the 3 its column left): a land the sheet
+	## marches out of that could fall even were its column home isn't a walk-in (the column didn't open it), but the
+	## plan says so all the same: what it keeps, and what it would have with them home
+	var found: Array = []
+	if s.world == null or sheet == null or sheet.packets.is_empty():
+		return found
+	var w: Types.World = _projected(s, sheet)
+	var named := {}
+	for o in left_open(s, sheet):
+		named[str(o["land"])] = true
+	var struck := {}
+	var marched := {}
+	for raw in sheet.packets:
+		var p: Types.Packet = raw
+		if not struck.has(p.from_id):
+			struck[p.from_id] = {}
+		struck[p.from_id][p.to_id] = true
+		marched[p.from_id] = int(marched.get(p.from_id, 0)) + p.strength
+	var keys: Array = marched.keys()
+	keys.sort()
+	for land in keys:
+		var ts: Types.TerritoryState = w.get_territory(str(land))
+		if named.has(str(land)) or ts == null or ts.owner != s.planner:
+			continue
+		var th: Dictionary = BoardFacts.threat_on(w, s.map, s.planner, str(land), struck[land])
+		var left: int = ts.armies + ts.garrison
+		if th.is_empty() or not BoardFacts.could_take(int(th["max"]), left + int(marched[land])):
+			continue
+		found.append({"land": str(land), "left": left, "marched": int(marched[land]), "by": str(th["owner"]), "from": str(th["from"]),
+			"froms": th.get("froms", [str(th["from"])]), "max": int(th["max"]), "said": held_said(ts)})
 	return found
 
 

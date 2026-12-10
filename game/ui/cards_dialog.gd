@@ -99,7 +99,7 @@ func _ready() -> void:
 		_picked = []
 		_build(), Style.MUTED, 16)
 	act.add_child(_undo)
-	var rules := Style.label("Three alike, or one of each, turns in for fresh troops this round. Every set turned in by anyone raises the next: 4, 6, 8, 10, then 5 more each time. Each card names a land: if you hold it when you turn the card in, a free soldier joins you there. At five cards you draw no more.", 15, Style.MUTED)
+	var rules := Style.label("Three alike, or one of each, turns in for fresh troops this round. Every set turned in by anyone raises the next: 4, 6, 8, 10, then 5 more each time (sets turned in the same round all pay that round's price, and each counts). Each card names a land: if you hold it when you turn the card in, a free soldier joins you there. At five cards you draw no more.", 15, Style.MUTED)
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rules.custom_minimum_size = Vector2(640, 0)
 	v.add_child(rules)

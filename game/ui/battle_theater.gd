@@ -1613,6 +1613,11 @@ func foot_top() -> float:
 		for c in _ctl.get_children():
 			if (c == _ctl.dial or c is BaseButton) and (c as Control).visible:
 				top = minf(top, (get_global_transform().affine_inverse() * (c as Control).get_global_rect().position).y)
+		## v2.9.2 (round 10, F8, shot 080: "24 beats 21" sat over the middle of the skip hint): while the hint is up,
+		## the plates hang above it
+		var hint: Label = _ctl.skip_hint
+		if hint != null and is_instance_valid(hint) and hint.visible and hint.modulate.a > 0.05:
+			top = minf(top, (get_global_transform().affine_inverse() * hint.get_global_rect().position).y)
 	return top
 
 
@@ -2129,6 +2134,8 @@ func _ask() -> void:
 		var held: int = int(p.get("fortunes", 1))
 		var long_shot: bool = mine0 < LONG_SHOT
 		_btn_fortune.tooltip_text = "Spend a favour (%s): that exchange never happened, and the dice fly again. Once a battle." % ("your only one" if held == 1 else "you hold %d" % held)
+		if session.map != null and session.map.rules >= 22:
+			_btn_fortune.tooltip_text += "\nIf any of that exchange had gone the other side's way, Fortune owes them for it:" + Moments.OWED_SAID.trim_prefix(":")
 		_btn_fortune.modulate = Color(1, 1, 1, 0.72) if long_shot else Color.WHITE
 		if long_shot:
 			_btn_fortune.text = ("Throw it again anyway   (T)" if _btn_fortune.icon != null else "✦ Throw it again anyway   (T)")
@@ -2536,6 +2543,8 @@ func _show_call(c: Dictionary) -> void:
 				## v2.3: "— you are owed for it" for the seat called You (it read "You is owed")
 				var owed_names: Array = owed_to.map(func(nm): return Style.who(str(nm)))
 				_sub.text += " — %s owed for it" % (Style.says(str(owed_names[0]), "is") if owed_names.size() == 1 else " and ".join(owed_names) + " are")
+				## v2.9.2 (round 10, F9: "I did not know what 'owed' would cost me"): what owed is, said where it is said
+				_sub.text += Moments.OWED_SAID
 			_fit_sub()
 			Audio.sfx("fortune" if Audio.has_sfx("fortune") else "war_chest", -3.0)
 			get_tree().create_timer(0.4).timeout.connect(func(): Audio.sfx("dice_shake", -2.0))
