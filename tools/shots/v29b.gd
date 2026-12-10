@@ -727,6 +727,10 @@ func _seal_doors(at: String) -> void:
 	var said_seen: bool = not gs.log_lines.is_empty() and not is_same(gs.log_lines[-1], last_was) and str(gs.log_lines[-1][0]).begins_with("Sealed as warned: %s" % s.hex_name(land))
 	p.ok(went_back and not again and said_seen,
 		"marks %s: after Go back the second seal goes through and says so (\"%s\"; Go back found %s, stopped again %s, said as new %s)" % [at, str(gs.log_lines[-1][0]) if not gs.log_lines.is_empty() else "", went_back, again, said_seen])
+	## round 11 (F9, shot 071): a word risen over the land at the seal rose into the report's first frame and read as a
+	## result ("STALEMATE?"); the log says it, and nothing rises from the seal
+	var risen: Array = gs.board.fx.filter(func(f): return str(f.get("text", "")).to_upper().contains("WARNED"))
+	p.ok(said_seen and risen.is_empty(), "marks %s: sealed as warned is said on the log, and no word rises over the land into the report (%s)" % [at, str(risen.map(func(f): return f["text"]))])
 	while not s.sheet().packets.is_empty():
 		s.remove_packet(0)
 	gs._refresh()

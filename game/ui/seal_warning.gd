@@ -39,9 +39,9 @@ static func stop(gs: Control) -> bool:
 	if fresh.is_empty():
 		if not open.is_empty():
 			## v2.9.2 (round 10, F6: after "Go back" the second SEAL went straight to the battles, and nothing said
-			## the warning had been seen): sealed as warned, said on the log and over the land as the seal goes
+			## the warning had been seen): sealed as warned, said on the log as the seal goes. (Round 11, F9: the word
+			## that rose over the land rose into the report's first frame and read as a result: the log alone says it)
 			gs.log_line(seen_said(s, open), Style.WARN)
-			gs.board.float_text(str(open[0]["land"]), "SEALED AS WARNED", Style.CRIMSON.lightened(0.3), 2.0, 24)
 		return false
 	for o in open:
 		said["lands"][o["land"]] = true

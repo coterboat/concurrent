@@ -133,6 +133,10 @@ func _ready() -> void:
 func play(p_session: Node, p_board: Control) -> void:
 	session = p_session
 	board = p_board
+	## v2.9.3 (round 11, F9: "SEALED AS WARNED", risen from the seal, read as "STALEMATE?" over the report's muster
+	## frame, a result before any battle): the report starts with no word left rising from the planning
+	if "fx" in board:
+		board.fx.clear()
 	if not session.extended.is_connected(_on_extended):
 		session.extended.connect(_on_extended)
 	if board.has_signal("clash_met") and not board.clash_met.is_connected(_on_clash_met):
