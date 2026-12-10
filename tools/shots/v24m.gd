@@ -17,8 +17,13 @@ const Session := preload("res://game/core/session.gd")
 const Types := preload("res://engine/types.gd")
 const Counsel := preload("res://game/core/counsel.gd")
 const MapBoard := preload("res://game/board/map_board.gd")
+const PhaseBanner := preload("res://game/ui/phase_banner.gd")
 
 var p
+var _main: Control ## (the run of 10 Dec) what the probe holds up while it reads it: see _hold
+var _hold_pid := ""
+var _hold_film := false
+var _hold_banner := false
 
 
 func run(probe) -> void:
@@ -28,6 +33,8 @@ func run(probe) -> void:
 		Settings.data[k] = 0.0
 	var main: Control = load("res://game/main.tscn").instantiate()
 	p.get_tree().root.add_child(main)
+	_main = main
+	p.get_tree().process_frame.connect(_holding)
 	await p.frames(10)
 	await _film_and_seats(main)
 	await _seats_skipped(main)
@@ -54,6 +61,43 @@ func _wait(cond: Callable, most: int = 900) -> int:
 	return guard
 
 
+func _hold(pid: String) -> void:
+	## (the run of 10 Dec) The film, each rival's card and the deployment's banner all stand on the wall clock (a film
+	## its length and 2.5 s, a card 2.4 s at least, the banner 2 s), as they should: a reader on a slow machine still
+	## gets them for that long. But on a loaded box that is a frame or two, and this probe reads only between frames:
+	## it found the film over 12 frames in, Quill's card up before it had once seen Varek's, and the banner gone (red
+	## the same ways on ff83fa4). So while their facts are read they are held (_holding, every frame, before the
+	## screen's own clocks look): the card of `pid` can't leave until the probe lets it (the next pid, or ""), nor the
+	## film close by its clock while _hold_film, nor the banner go while _hold_banner. Who comes up, in what order,
+	## with what words and dice, and what follows what, are still the game's own.
+	var gs: Control = _screen()
+	if pid != _hold_pid and gs != null and _hold_pid != "" and gs._seat_live != "" and (gs._seat_live == _hold_pid or _hold_pid == "*"):
+		gs._seat_t0 = Time.get_ticks_msec() ## let go: it stands a moment from here
+		gs._seat_min = 0.5
+	_hold_pid = pid
+
+
+func _screen() -> Control:
+	var c: Variant = _main.current if _main != null and is_instance_valid(_main) else null
+	if c == null or not is_instance_valid(c) or not ("_seat_live" in c):
+		return null
+	return c
+
+
+func _holding() -> void:
+	var gs: Control = _screen()
+	if gs == null:
+		return
+	var now: int = Time.get_ticks_msec()
+	if _hold_film and gs.cutscene != null and gs.cutscene.visible:
+		gs.cutscene._started = now
+	if _hold_pid != "" and gs._seat_live != "" and (gs._seat_live == _hold_pid or _hold_pid == "*"):
+		gs._seat_t0 = now
+		gs._seat_min = 3600.0
+	if _hold_banner and PhaseBanner.up(gs._banner_node):
+		gs._banner_node.set_meta("born", now)
+
+
 func _key(gs: Control, code: Key) -> void:
 	var ev := InputEventKey.new()
 	ev.keycode = code
@@ -68,6 +112,9 @@ func _film_and_seats(main: Control) -> void:
 	await p.frames(5)
 	p.ok(Audio._current == "menu", "the setup screen plays the menu's music (%s)" % Audio._current)
 	Settings.data["motion"] = "all"
+	_hold_film = true
+	_hold("blue")
+	p.steady(true) ## (the film itself plays in the game's time: a 60th a frame, so 42 frames don't run it out)
 	main.start_game({"map": "res://maps/known24.json", "seed": 11, "length": "short", "timer": 0, "deal": "draft", "seats": _seats(4)})
 	await p.frames(12)
 	var s: Node = main.session
@@ -77,6 +124,8 @@ func _film_and_seats(main: Control) -> void:
 	p.ok(not Audio._amb.playing, "1: nor the tent's sounds")
 	await snap("01_intro_film")
 	await p.frames(30)
+	_hold_film = false
+	p.steady(false)
 	gs.cutscene.skip()
 	await _wait(func(): return not gs.cutscene.visible, 120)
 	await p.frames(2)
@@ -105,6 +154,7 @@ func _film_and_seats(main: Control) -> void:
 		"6: his die falls while his card is up, and lies on the table under his name (%d marks, %d dice down)" % [gs._draft_marks.size(), gs._seat_snaps.size()])
 	await p.frames(4)
 	await snap("02_varek_takes_his_seat")
+	_hold("green")
 	await _wait(func(): return gs.intro.seat_id == "green" and gs._seat_rolling == "" and gs._draft_marks.size() >= 2, 600)
 	p.ok(gs._seat_snaps.size() == 2, "6: Ysolde's die joins Varek's on the table (%d down)" % gs._seat_snaps.size())
 	var a: Vector2 = (gs._draft_marks[0] as Control).position
@@ -120,6 +170,7 @@ func _film_and_seats(main: Control) -> void:
 	p.ok(hid.is_empty(), "6: Ysolde's card keeps clear of the dice on the table and their names (card %s; covered: %s)" % [card2, str(hid)])
 	await p.frames(4)
 	await snap("03_ysolde_takes_her_seat")
+	_hold("red")
 	await _wait(func(): return gs.intro.seat_id == "red", 900)
 	p.ok(s.is_human(gs.intro.seat_id) and gs.intro._blurb.text == "Your throw" and not gs.intro._line.visible,
 		"6: the commander at the table throws last: \"%s\", no word" % gs.intro._blurb.text)
@@ -127,6 +178,7 @@ func _film_and_seats(main: Control) -> void:
 	await p.frames(4)
 	await snap("04_your_throw")
 	p.ok(gs._draft_marks.size() == 4, "6: four commanders, four dice on the table (%d)" % gs._draft_marks.size())
+	_hold("")
 	await _wait(func(): return gs._draft_state == "picking", 1200)
 	p.ok(gs._draft_state == "picking" and gs._draft_title.text != "THE COMMANDERS TAKE THEIR SEATS" and not gs.intro.visible,
 		"6: then the order of claims (%s), the card gone" % ", ".join(s.draft["order"]))
@@ -136,6 +188,7 @@ func _film_and_seats(main: Control) -> void:
 
 
 func _seats_skipped(main: Control) -> void:
+	_hold("green") ## (Esc is pressed on Ysolde's card: held until it is)
 	main.start_game({"map": "res://maps/known24.json", "seed": 12, "length": "short", "timer": 0, "deal": "draft", "seats": _seats(4)})
 	await p.frames(6)
 	var s: Node = main.session
@@ -144,6 +197,7 @@ func _seats_skipped(main: Control) -> void:
 	await _wait(func(): return gs.intro.seat_id == "green", 900)
 	_key(gs, KEY_ESCAPE)
 	p.ok(not gs._seating_now() or gs._seat_rolling == "*", "6: Esc: no more introductions")
+	_hold("")
 	await _wait(func(): return gs._seat_rolling == "" and gs._draft_marks.size() >= 4, 300)
 	p.ok(gs._draft_marks.size() == 4 and not gs.intro.visible and gs._modal == null,
 		"6: the rest throw together; four dice down, and no pause menu (%d marks)" % gs._draft_marks.size())
@@ -156,6 +210,7 @@ func _seats_skipped(main: Control) -> void:
 
 
 func _dealt_seats(main: Control) -> void:
+	_hold("*") ## the first rival's card, while it is read
 	main.start_game({"map": "res://maps/known24.json", "seed": 13, "length": "short", "timer": 0, "deal": "random", "seats": _seats(3)})
 	await p.frames(6)
 	var s: Node = main.session
@@ -169,8 +224,12 @@ func _dealt_seats(main: Control) -> void:
 	p.ok(absf(card.get_center().x - gs.size.x * 0.5) < 4.0, "6: with no dice, the card stands in the middle of the map (%s)" % card)
 	await p.frames(20)
 	await snap("07_dealt_war_seats")
-	await _wait(func(): return not gs._seating_now(), 900)
-	p.ok(gs._intro_done and gs._banner_node != null and is_instance_valid(gs._banner_node), "6: then the deployment, with its banner")
+	_hold("")
+	_hold_banner = true ## (the deployment's banner, while it is looked for)
+	var gw: int = await _wait(func(): return not gs._seating_now(), 900)
+	p.ok(gs._intro_done and gs._banner_node != null and is_instance_valid(gs._banner_node),
+		"6: then the deployment, with its banner (after %d frames; intro done %s, banner %s)" % [gw, str(gs._intro_done), "up" if gs._banner_node != null and is_instance_valid(gs._banner_node) else "none"])
+	_hold_banner = false
 	gs._on_click(mine, MOUSE_BUTTON_LEFT)
 	p.ok(s.placed_total() == 1, "6: and the board takes the clicks again (%d placed)" % s.placed_total())
 

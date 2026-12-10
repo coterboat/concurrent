@@ -136,7 +136,12 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
     cores): `v23` plays its whole war in a 40000-frame loop and was killed at 1500 s after round 4's report, still
     moving, on this tree and on ff83fa4 alike; `v24m`'s seating facts (6) and its deployment banner fail the same seven
     ways on both (the seats run on the wall clock while the film's skip waits); `v27s`'s "the fade is over in 5 frames"
-    fails on both. Not rerun again here; they want a quiet machine. One `v23` fact was ours: it still expected v2.8.2's
+    fails on both. (Later on 10 Dec, three of them were made to state the same facts on a slow box: the probe holds the
+    wall clock of what it is reading — v28p's banner born a minute ahead and its leaving read as it leaves the tree;
+    v24m's film, each rival's card and the deployment's banner held through every frame while their facts are read;
+    v27s's fade counted at a 60th of the game's time a frame — and each went red again on its planted fault: the banner
+    not sent by pointer or click, the rivals' order reversed and no deployment banner, the fade cut in a frame. `v23`
+    is only slow: it needs more than 1500 s here.) One `v23` fact was ours: it still expected v2.8.2's
     old words ("The higher throw wins the volley") and now reads the game's ("The higher total wins the volley").
 - **A by-hand wargame veteran's evening (v2.8.7)** (round 7 on ff83fa4: a new profile who placed and ordered every
   man himself, never the plan or Auto-place; Posting I to the end, Posting III to round 6; `docs/playtests/1209-ledger.md`,

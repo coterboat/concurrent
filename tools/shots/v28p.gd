@@ -43,6 +43,7 @@ const TourScreen := preload("res://game/ui/tour_screen.gd")
 const Tour := preload("res://game/tour/tour.gd")
 const LandTip := preload("res://game/ui/land_tip.gd")
 const Recap := preload("res://game/ui/recap.gd")
+const PhaseBanner := preload("res://game/ui/phase_banner.gd")
 const BattleTheater := preload("res://game/ui/battle_theater.gd")
 const BattleControls := preload("res://game/ui/battle_controls.gd")
 
@@ -450,23 +451,53 @@ func _bubble() -> void:
 # ------------------------------------------------------------------ F12
 
 func _banner() -> void:
-	gs.phase_banner("ORDERS PHASE", "Choose where to strike.", true)
-	await p.frames(4)
-	var b: Control = gs._banner_node
+	## (the run of 10 Dec) The banner also goes on its own: at PhaseBanner.HOLD_MS of the wall clock, and by its arrival
+	## tween in the game's time. On a loaded box ten frames outlast both, so the banner was gone before the pointer came
+	## (a SCRIPT ERROR on the freed panel), or had gone on its clock and the fact passed for the wrong reason. So here the
+	## pointer and the click are each the only thing that can send it: its clock is set a minute ahead, the game's time
+	## is held to a 60th a frame while it stands, and how it went is read as it leaves the tree (sent away, or not).
+	## A banner sent away is freed PhaseBanner.GONE_MS of the wall clock later, which on this box can be inside the
+	## probe's next frame: that is the game working, and counts.
+	p.steady(true)
+	await p.frames(1)
+	var b: Control = await _held_banner()
+	var bid: int = b.get_instance_id()
 	var pc: Control = b.get_child(0)
-	await p.frames(6)
+	var was_up: bool = PhaseBanner.up(b)
 	await _move(pc.get_global_rect().get_center())
 	await p.frames(3)
-	p.log("banner at %s, the pointer at %s" % [str(pc.get_global_rect()) if is_instance_valid(pc) else "-", str(gs.get_global_mouse_position())])
-	p.ok(not is_instance_valid(b) or b.has_meta("leaving"), "F12: the pointer coming onto the phase's banner sends it away")
-	gs.phase_banner("ORDERS PHASE", "Choose where to strike.", true)
-	await p.frames(4)
-	var b2: Control = gs._banner_node
+	p.log("banner %s, the pointer at %s" % [str(pc.get_global_rect()) if is_instance_valid(pc) else "gone", str(gs.get_global_mouse_position())])
+	p.ok(was_up and _sent_away(bid, b), "F12: the pointer coming onto the phase's banner sends it away")
+	var b2: Control = await _held_banner()
+	var b2id: int = b2.get_instance_id()
+	var still: bool = PhaseBanner.up(b2)
 	var ours: String = MapLib.player_territory_ids(s.world, "red")[0]
 	gs._on_click(ours, MOUSE_BUTTON_LEFT)
 	await p.frames(3)
-	p.ok(not is_instance_valid(b2) or b2.has_meta("leaving"), "F12: a click on the map sends it away too")
+	p.ok(still and _sent_away(b2id, b2), "F12: a click on the map sends it away too")
 	gs.select("")
+	p.steady(false)
+
+
+var _went := {} ## banner instance id -> whether it had been sent away when it left the tree
+
+
+func _held_banner() -> Control:
+	## a banner whose own clock can't send it in this check (born a minute from now)
+	gs.phase_banner("ORDERS PHASE", "Choose where to strike.", true)
+	var b: Control = gs._banner_node
+	b.set_meta("born", Time.get_ticks_msec() + 60000)
+	var id: int = b.get_instance_id()
+	b.tree_exiting.connect(func(): _went[id] = b.has_meta("leaving"))
+	await p.frames(4)
+	return b
+
+
+func _sent_away(id: int, b: Variant) -> bool:
+	## still here and leaving, or gone, and it was leaving as it went
+	if is_instance_valid(b):
+		return (b as Control).has_meta("leaving")
+	return bool(_went.get(id, false))
 
 
 # ------------------------------------------------------------------ F9 (the marks)
