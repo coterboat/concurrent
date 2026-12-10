@@ -66,7 +66,7 @@ const POSTINGS := [
 		"task": "Punish the walk-in.",
 		"terms": [
 			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},
-			{"medal": "silver", "text": "Walk into three lands their commanders had marched out of.", "all": [["walkins", 3]]},
+			{"medal": "silver", "text": "Walk into three lands marched out of.", "all": [["walkins", 3]]},
 			{"medal": "gold", "text": "Make it five, and never be walked in on more than once.", "all": [["walkins", 5], ["unwalked", 1]]},
 		],
 	},

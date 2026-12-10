@@ -39,6 +39,7 @@ func run(report: Callable, tree: SceneTree = null) -> void:
 	_strip(report, tree)
 	_either(report, tree)
 	_favour(report)
+	_version(report)
 	Session.SAVE_PATH = _save_was
 
 
@@ -171,3 +172,14 @@ func _favour(report: Callable) -> void:
 	var mid: String = Moments.favour_said(3, false)
 	report.call(not last.contains("throw it again.") and last.contains("the war ends with this round") and mid.contains("throw it again."),
 		"F7: a favour paid on the war's last round says there is no battle left to spend it on (\"%s\")" % last)
+
+
+func _version(report: Callable) -> void:
+	## the title's corner said "v2.8" on a v2.9.2 build: the project's version is the CHANGELOG's newest
+	var newest := ""
+	for line in FileAccess.get_file_as_string("res://docs/CHANGELOG.md").split("\n"):
+		if line.begins_with("## v"):
+			newest = line.trim_prefix("## v").get_slice(" ", 0)
+			break
+	var mine: String = str(ProjectSettings.get_setting("application/config/version", ""))
+	report.call(newest != "" and mine == newest, "the build's version (%s, on the title) is the CHANGELOG's newest (%s)" % [mine, newest])

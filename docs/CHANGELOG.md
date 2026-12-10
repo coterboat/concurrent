@@ -21,7 +21,7 @@ that was the report's own arithmetic (F3, round 5). None is a game bug.
 | F7 | The last round's reckoning: "✦3 in hand: after an exchange that goes badly, throw it again" | On the war's last round: "✦3 in hand, but the war ends with this round: there is no battle left to throw again" (`Moments.favour_said`) | `test_v29d` F7 | — |
 | F8 | "24 beats 21" over the skip hint (shot 080); "WALK-IN?" over Keep's token (shot 144); Settings' open Battle scenes list over the rows below (shot 102) | A plate hangs above the hint over the strip while it is up (`BattleTheater.foot_top`); the rising words start above the token and its chips (`MapBoard`, `drawn_fx` for the probe). Shot 102 is the dropdown's own list, open: unchanged | `v28h` "F8 (v2.9.2): the plate stands clear of the line over the strip"; `v29b` "the seal's WALK-IN? rises clear of …'s token" (from where it starts, against the token and its crest) at both sizes | the plate's foot without the hint: "the plate stands clear…" red (1 over it); the words starting 34 px up as before: "WALK-IN? rises clear" red at both sizes |
 | F9 | "…Governor Quill is owed for it": what it would cost was never said | Said where it is said: "half what that exchange was worth goes on their Fortune ledger, toward a favour of their own. It costs you nothing more than the favour." The Fortune button's tooltip says it before the choice (rules 22 and later) | read on the screen only: not probed (no staged Fortune call with an owed side) | — |
-| ✕ | "The red circled ✕ marks are never explained" | They are the fate marks (a column thrown back), with a tooltip under the pointer since v2.8.1 (`v28p` F9) and a line in How to Play's "While you plan". That line now describes them as he saw them: "a round dark mark … (hover it for what happened): a red ✕, thrown back" | `v28p` F9 (unchanged) | — |
+| ✕ | "The red circled ✕ marks are never explained" | They are the fate marks (a column thrown back), with a tooltip under the pointer since v2.8.1 (`v28p` F9) and a line in How to Play's "While you plan". That line now calls the cross a ✕, as he saw it; the page was also trimmed by a line (`v28l` L1 found "Reading the map" 21 px past the foot under a posting's note) | `v28p` F9 (unchanged) | — |
 
 **Also in this version, on the director's rulings of round 9:**
 - `scripts/probes.sh`: a probe may declare its own budget in its first 40 lines (`## probe-secs: N`); the longer of that
@@ -34,8 +34,29 @@ that was the report's own arithmetic (F3, round 5). None is a game bug.
   (`LeaderFace.face_shown`), and comes back with it. `v29b` battle, "a commander's words go when the battle's faces
   fade, and come back with them", at both sizes; red with `face_shown` always true ("faded true").
 - The Road's postings no longer say "left empty" where the tally counts any land its owner marched out of: "is left
-  thin", "Walk into three lands their commanders had marched out of", "walked into lands marched out of".
+  thin", "Walk into three lands marched out of", "walked into lands marched out of".
 - `v23`'s round-1 fact expected round 8's old words ("That was a walk-in"); it takes either name now.
+
+**Reds found after e57270a, settled against aae5367 and 9383f9a (where this run began):**
+- **The full suite could not compile its runner** since v2.9.1: `test_v29c` preloaded the seal's stops, which name the
+  `Audio` and `Settings` autoloads (CLAUDE.md's gotcha; `test_one.gd` and `check.sh` compile it fine, the full
+  runner doesn't). What the stops find and say is peeled into `game/ui/seal_said.gd`; the stops keep thin wrappers.
+- **`test_v28v`, three facts, red since v2.9.1** (green at 9383f9a): two expected the report's lines before round
+  9's rulings (a land taken names the road; a held assault says what it cost), now expected as ruled; the storm's
+  fact had a board where a land changed hands with no event, which round 9's per-land lines read as taken; the
+  board is consistent now.
+- **`test_v27r` "three wars told: six to ten lines each", red since v2.9.1** (round 8's F3: a walk-in where men stood
+  is told as taken, in the land's own line; a short war on the Knife fell to 5 lines). A chronicle short of six now
+  takes the moments the two-a-round limit turned away (`Chronicle._choose`): 6 lines.
+- **`v27w`, two facts, changed by rulings:** the column that could come is a door since round 8 (not a preview
+  arrow), and the stop judges the advisor's sheet since round 9 (A). Both facts are rewritten to the rules as ruled.
+- **`v27w`'s SCRIPT ERROR** ("'adjacent' on Nil", `game_screen.gd` `order_card_spot`): the order card was placed by
+  a second copy of its ends (`_order_focus`), set only by `edit_order`; a card opened another way was placed by
+  `["", ""]`. It is placed by its own ends now, and never for a land the map doesn't have.
+- **`v28l` L1: "Reading the map" under a posting's note was 21 px past the foot at 1440×900** (525 in 504). The page
+  is shorter by more than a line (the roster a bullet, not a paragraph; the 3D bullet trimmed).
+- **The title said "v2.8"** (`main.gd`'s own literal). It reads `application/config/version` now (2.9.2; an export
+  carries it, and `*.md` is left out of exports), and `test_v29d` fails when that isn't the CHANGELOG's newest heading.
 
 **For the owner (questions, not built):**
 1. **The Road's "walk into" tally** (`session.gd` `_tally`) counts any land its owner marched out of, a garrison left
