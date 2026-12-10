@@ -74,6 +74,8 @@ that was the report's own arithmetic (F3, round 5). None is a game bug.
   land at the seal, rose on into the muster frame and read as a result before any battle. The log alone says it now
   (F6 above), and the report starts with no word left rising from the planning (`Cinema.play`). `v29b` plan "no word
   rises over the land into the report". The "CAPTURED" in the same shot is not explained by this; not reproduced.
+- The Rules dialog's Weather row read "Fair skies" beside a help that described storms (shot 011); the Charge row the
+  same. Both helps begin "When on, …". Not run windowed (the dialog's fit at 1440×900 is unchecked here).
 - **"Fortune for me was never offered"** (finding 11): in round 1 the engine did offer it, on the exchange that ended
   Peak's defence (shot 058), and his sheet answered it "let it stand": the offer came up on the same big dial he had
   been pressing to go on, which then read LET IT STAND. The rule worked as written (`test_v29e` F11); in round 6 no
