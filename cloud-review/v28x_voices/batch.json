@@ -1,0 +1,99 @@
+{
+ "batch": "v28x_voices",
+ "title": "v2.8.6 assets lane: Ysolde's two lines without a voice",
+ "items": [
+  {
+   "id": "voices_ysolde_grudge_walkin",
+   "kind": "audio",
+   "group": "Ysolde",
+   "label": "Ysolde: grudge_walkin",
+   "text": "You walked into *my* province as if it had no owner. It has.",
+   "file": "ysolde/grudge_walkin_t1.mp3",
+   "target": "assets/voice/ysolde/grudge_walkin.mp3",
+   "takes": [
+    {
+     "file": "ysolde/grudge_walkin_t2.mp3",
+     "label": "take 2"
+    },
+    {
+     "file": "ysolde/grudge_walkin_t4.mp3",
+     "label": "take 4"
+    },
+    {
+     "file": "ysolde/grudge_walkin_t3.mp3",
+     "label": "take 3"
+    }
+   ],
+   "meta": {
+    "voice": "ysolde",
+    "context": "as she marches on you, who walked into a land she'd left bare",
+    "take_info": {
+     "ysolde/grudge_walkin_t1.mp3": "4.5 s, ending rises 1.0 st",
+     "ysolde/grudge_walkin_t2.mp3": "4.6 s, ending rises 2.8 st",
+     "ysolde/grudge_walkin_t3.mp3": "4.5 s, ending rises 3.8 st",
+     "ysolde/grudge_walkin_t4.mp3": "4.6 s, ending rises 3.3 st"
+    },
+    "lane": "cloud run 1210, assets",
+    "why": "unvoiced since v2.7: both takes ended rising; the falling-most take is listed first"
+   }
+  },
+  {
+   "id": "voices_ysolde_region",
+   "kind": "audio",
+   "group": "Ysolde",
+   "label": "Ysolde: region",
+   "text": "Every province of it flies *my* banner. As it should.",
+   "file": "ysolde/region_t2.mp3",
+   "target": "assets/voice/ysolde/region.mp3",
+   "takes": [
+    {
+     "file": "ysolde/region_t3.mp3",
+     "label": "take 3"
+    },
+    {
+     "file": "ysolde/region_t1.mp3",
+     "label": "take 1"
+    },
+    {
+     "file": "ysolde/region_t4.mp3",
+     "label": "take 4"
+    }
+   ],
+   "meta": {
+    "voice": "ysolde",
+    "context": "she has won a whole region (its second variant already has a voice)",
+    "take_info": {
+     "ysolde/region_t1.mp3": "4.2 s, ending rises 6.0 st",
+     "ysolde/region_t2.mp3": "4.3 s, ending rises 5.1 st",
+     "ysolde/region_t3.mp3": "4.2 s, ending rises 5.2 st",
+     "ysolde/region_t4.mp3": "4.3 s, ending rises 7.9 st"
+    },
+    "lane": "cloud run 1210, assets",
+    "why": "unvoiced since v2.7: both takes ended rising; the falling-most take is listed first"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take to assets/voice/ysolde/<line>.mp3; nothing else.",
+   "cmd": [
+    "python3",
+    "tools/elevenlabs/el_v28x.py",
+    "--install",
+    "--batch-name",
+    "v28x_voices"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}
