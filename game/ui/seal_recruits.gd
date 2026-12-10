@@ -9,29 +9,17 @@ extends RefCounted
 const Style := preload("res://game/core/style.gd")
 const Session := preload("res://game/core/session.gd")
 const ConfirmDialog := preload("res://game/ui/confirm.gd")
+const SealSaid := preload("res://game/ui/seal_said.gd") ## v2.9.2: the words and the finding, where a test can read them
 
 const SAID := "recruits_said" ## on the game screen: the round and commander already asked
 
 
 static func going_home(s: Node) -> Dictionary:
-	## {home, trade, fit_of_trade, last}: the recruits a traded set sends home at the seal ({} when none would)
-	if s == null or s.world == null or s.phase != Session.Phase.PLANNING or s.sheet().cash_set.is_empty():
-		return {}
-	var home: int = s.no_room()
-	if home <= 0:
-		return {}
-	var trade: int = s.set_value_now()
-	return {"home": home, "trade": trade, "fit_of_trade": maxi(0, trade - home), "last": s.is_last_round()}
+	return SealSaid.going_home(s)
 
 
 static func words(s: Node, g: Dictionary) -> String:
-	var out := "You trade a card set for %d recruits, and %d of them have no room on your lands: %s home when you seal. A land holds 1 recruit, plus 1 for each land of yours beside it." % [
-		int(g["trade"]), int(g["home"]), "it goes" if int(g["home"]) == 1 else "they go"]
-	if bool(g["last"]):
-		out += " This is the last round: the cards are worth nothing after it, so the %d that fit are still a gain." % int(g["fit_of_trade"])
-	else:
-		out += " Keep the cards, and the set is worth more in a later round."
-	return out
+	return SealSaid.words(s, g)
 
 
 static func stop(gs: Control) -> bool:

@@ -281,6 +281,17 @@ static func _choose(cands: Array, opening: Dictionary, ending: Dictionary) -> Ar
 		kinds[k] = int(kinds.get(k, 0)) + 1
 		per_round[int(c["round"])] = int(per_round.get(int(c["round"]), 0)) + 1
 		kept.append(c)
+	## v2.9.2: a short war still gets its six lines. Since round 8's F3 (a "walk-in" where men stood is told as taken,
+	## in the line of the land taken) a short war on the Knife had three moments and two in a round were turned away:
+	## a chronicle short of LEAST takes them, the kinds' limits kept
+	for c in by_weight:
+		if kept.size() >= LEAST - 2:
+			break
+		var k: String = str(c["kind"])
+		if kept.has(c) or int(kinds.get(k, 0)) >= int(most_of.get(k, 9)):
+			continue
+		kinds[k] = int(kinds.get(k, 0)) + 1
+		kept.append(c)
 	kept.sort_custom(func(a, b): return int(a["round"]) < int(b["round"]) if int(a["round"]) != int(b["round"]) else int(a["i"]) < int(b["i"]))
 	var out: Array = [opening]
 	out.append_array(kept)

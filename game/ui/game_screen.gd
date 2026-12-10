@@ -1306,7 +1306,7 @@ func place_popover(ctrl: Control, land: String) -> void:
 
 
 func place_order_card(ctrl: Control, a: String, b: String) -> void:
-	if board.art == null:
+	if board.art == null or session.map.get_territory(a) == null or session.map.get_territory(b) == null:
 		return
 	## v2.9.1 (round 8, F8: "order cards open on top of the land they target", Quarry and Mill): the card stands
 	## where it covers neither end of its order (each token with its name), the target above all, then the fewest
@@ -1361,7 +1361,9 @@ func _process(_d: float) -> void:
 	if land_card.visible and land_card.land != "":
 		place_popover(land_card, land_card.land)
 	if order_card.visible:
-		place_order_card(order_card, _order_focus[0], _order_focus[1])
+		## v2.9.2: by the card's own ends. `_order_focus` is set only by edit_order, so a card opened any other way
+		## (v27w opens it with show_for) was placed by ["", ""], and order_card_spot read the map's land "" (Nil)
+		place_order_card(order_card, order_card.from_id, order_card.to_id)
 
 
 # ================================================================ orders

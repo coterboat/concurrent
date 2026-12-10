@@ -19,6 +19,7 @@ const BoardFacts := preload("res://game/core/board_facts.gd")
 const Types := preload("res://engine/types.gd")
 const ConfirmDialog := preload("res://game/ui/confirm.gd")
 const OddsSaid := preload("res://game/ui/odds_said.gd")
+const SealSaid := preload("res://game/ui/seal_said.gd") ## v2.9.2: the finding, where a test can read it
 
 const SAID := "walkin_said" ## on the game screen: the round, the commander and the lands already named
 const ANYWAY := "walkin_anyway" ## on the game screen: {commander: times they sealed anyway}
@@ -26,10 +27,7 @@ const QUIET_AFTER := 2
 
 
 static func found(s: Node) -> Array:
-	## the lands the sheet being written leaves for the taking, worst first (BoardFacts.walk_ins)
-	if s == null or s.world == null or s.phase != Session.Phase.PLANNING:
-		return []
-	return BoardFacts.walk_ins(s.projected_world(), s.map, s.planner, s.sheet())
+	return SealSaid.found(s)
 
 
 static func stop(gs: Control) -> bool:
@@ -62,18 +60,7 @@ static func seen_said(s: Node, open: Array) -> String:
 
 
 static func to_say(s: Node, open: Array, said: Dictionary) -> Array:
-	## the open lands the seal stops for: those not yet named this turn (`said`, the game screen's SAID, is reset
-	## here for a new turn). v2.9.1 (round 9, A: the advisor's round-4 plan emptied Cairn, the seal let it through,
-	## and Quill walked in): the stop judges the sheet, whoever wrote it. It used to stand aside for the advisor's
-	## own columns
-	if open.is_empty():
-		return []
-	var turn: String = "%d|%s" % [s.world.round, s.planner]
-	if str(said.get("turn", "")) != turn:
-		said.clear()
-		said["turn"] = turn
-		said["lands"] = {}
-	return open.filter(func(o): return not (said["lands"] as Dictionary).has(o["land"]))
+	return SealSaid.to_say(s, open, said)
 
 
 static func sealed_anyway(gs: Control) -> void:
