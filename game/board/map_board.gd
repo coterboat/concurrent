@@ -12,6 +12,8 @@ const LastRound := preload("res://game/core/last_round.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
 const TokenMesh := preload("res://game/board/token_mesh.gd")
 const WeatherMarks := preload("res://game/board/weather_marks.gd") ## v2.8 (the war lane): the region wearing its weather
+const OpenDoors := preload("res://game/board/open_doors.gd") ## v2.9 (pitch 1): the doors a sheet leaves open, live
+const PlanPreview := preload("res://game/ui/plan_preview.gd") ## v2.9 (pitch 4): the advisor's plan, explained on the map
 
 signal territory_clicked(id: String, button: int)
 signal territory_hovered(id: String)
@@ -87,6 +89,11 @@ var marks := {}
 var weather := {} ## v2.8: land -> "storm" | "mud" | "snow", this round's (weather_plate.gd sets it); empty: no weather
 var weather_closed: Array = [] ## v2.8: the sea lanes the storm closes this round, [a, b]
 var drawn_weather: Dictionary = {} ## v2.8: what the weather drew this frame (the probe reads it)
+var doors: Array = [] ## v2.9: OpenDoors.of: [{land, from, by, max, left}], the faint arrows of a walk-in that could come
+var drawn_doors: Dictionary = {} ## v2.9: land -> {from, by, max, text, alpha} drawn this frame (the probe reads it)
+var plan_notes: Array = [] ## v2.9: PlanPreview.of's notes while the advisor's plan is shown: [{n, from, to, short, line}]
+var plan_clear: Control = null ## v2.9: the plan's dialog, which its notes keep clear of
+var drawn_plan: Dictionary = {} ## v2.9: land attacked -> {n, text, rect} drawn this frame (the probe reads it)
 var drawn_threats: Dictionary = {} ## v2.7: land -> the sword plate's number this frame (the probe reads it)
 var drawn_numbers: Dictionary = {} ## v2.8.7: land -> the number drawn on its token's face ("" when the shield stands there)
 var drawn_face_fill: Dictionary = {} ## v2.8.7 (M2): land -> the fill of the shield on its token's face
@@ -771,7 +778,7 @@ func _process(delta: float) -> void:
 			clash_met.emit()
 		if clash.is_empty() and (not clash_fx.has("won") or _time - float(clash_fx["won"]["t"]) > CLASH_PUSH + 0.25):
 			clash_fx = {}
-	if not fx.is_empty() or not shake.is_empty() or not battle.is_empty() or not clash.is_empty() or not clash_fx.is_empty() or drag_from != "" or flow:
+	if not fx.is_empty() or not shake.is_empty() or not battle.is_empty() or not clash.is_empty() or not clash_fx.is_empty() or drag_from != "" or flow or not doors.is_empty():
 		live = true
 	## the ships ride the swell
 	if art != null and not art.ornaments.is_empty() and Engine.get_frames_drawn() % 2 == 0:
@@ -908,6 +915,7 @@ func _draw_overlay() -> void:
 	_surges_drawn = {}
 	for g in ghosts:
 		_draw_ghost(ci, g)
+	OpenDoors.draw(self, ci) ## v2.9: under the sheet's own arrows
 	for q in _fates_q:
 		_late.append(_draw_fate_mark.bind(q[0], q[1], q[2], q[3]))
 		_fate_spots.append(q[0])
@@ -945,6 +953,7 @@ func _draw_overlay() -> void:
 		_draw_token(ci, str(id))
 	for m in _late:
 		(m as Callable).call(ci)
+	PlanPreview.draw(self, ci) ## v2.9: the plan's numbers and reasons, over its arrows and the tokens
 	_draw_clash(ci)
 	for f in fx:
 		var t: float = float(f["t"]) / float(f["dur"])

@@ -24,6 +24,7 @@ var data := {
 	"fullscreen": false,
 	"ui_scale": 1.0,
 	"ceilings": true,
+	"open_doors": true, ## v2.9 (pitch 1): the faint arrows of a walk-in your orders leave room for
 	"last_setup": {},
 	"seen_tutorial": false,
 	"commander_voices": "new", ## new (v1.3/1.4 second take, the default since v1.4) | classic

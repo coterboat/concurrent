@@ -58,6 +58,7 @@ const V28kTest = preload("res://tests/test_v28k.gd") ## v2.8.5: a second-evening
 const V28lTest = preload("res://tests/test_v28l.gd") ## v2.8.6: a Road player's evening
 const V28nTest = preload("res://tests/test_v28n.gd") ## v2.8.7: a wargame veteran's evening
 const V28qTest = preload("res://tests/test_v28q.gd") ## v2.8.8: every call's odds, the hooks for assets in review
+const V29Test = preload("res://tests/test_v29.gd") ## v2.9: open doors, live; the plan explains itself
 
 const KNIFE7 := "res://maps/knife7.json"
 
@@ -177,6 +178,8 @@ func _initialize() -> void:
 	V28lTest.new().run(Callable(self, "_ok"), self)
 	V28nTest.new().run(Callable(self, "_ok"), self)
 	V28qTest.new().run(Callable(self, "_ok"), self)
+	_section("v2.9: open doors, live; the plan explains itself")
+	V29Test.new().run(Callable(self, "_ok"), self)
 	_section("ai commanders")
 	AiTest.new().run(Callable(self, "_ok"))
 	_section("v2.4 the map: a bare land's warning, and who is marching in")

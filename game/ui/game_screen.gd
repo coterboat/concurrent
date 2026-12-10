@@ -24,6 +24,7 @@ const GameOver := preload("res://game/ui/game_over.gd")
 const Cutscene := preload("res://game/ui/cutscene.gd")
 const Intro := preload("res://game/ui/intro.gd")
 const PlanDialog := preload("res://game/ui/plan_dialog.gd")
+const OpenDoors := preload("res://game/board/open_doors.gd") ## v2.9 (pitch 1)
 const HowTo := preload("res://game/ui/howto_screen.gd")
 const CardsDialog := preload("res://game/ui/cards_dialog.gd")
 const LeaderFace := preload("res://game/ui/leader_face.gd")
@@ -645,6 +646,17 @@ func _refresh() -> void:
 		board.orders = _my_arrows()
 		board.targets = _targets()
 		board.battle = {}
+		## v2.9 (pitch 1): the doors this sheet leaves open, as it stands now (open_doors.gd)
+		board.doors = OpenDoors.of(session, bool(Settings.get_value("open_doors", true)))
+		board.plan_notes = []
+		if not _plan_view.is_empty():
+			## v2.9 (pitch 4): the advisor's plan is up: the map shows it, not the sheet, until it is adopted or not
+			board.orders = _plan_view["arrows"]
+			board.plan_notes = _plan_view["notes"]
+			board.plan_clear = _plan_view.get("clear_of")
+			board.doors = []
+			for t in _plan_view["open"]:
+				board.battle[str(t)] = true
 		BoardMarks.apply(self) ## v2.7 (first): a land wears the marks that matter now (board_marks.gd)
 		board.refresh()
 		land_card.show_for(selected if not order_card.visible else "")
@@ -654,6 +666,8 @@ func _refresh() -> void:
 			drawer.refresh()
 		_update_counsel()
 	elif ph != Session.Phase.CINEMA:
+		board.doors = []
+		board.plan_notes = []
 		land_card.show_for("")
 		order_card.visible = false
 		## v2.8.6 (round 6, L5): the last round's "select another of our lands and make it the capital: this round only"
@@ -849,6 +863,23 @@ func open_plan() -> void:
 	var d: Control = PlanDialog.new()
 	d.session = session
 	add_child(d)
+	d.tree_exiting.connect(func(): show_plan({}))
+
+
+var _plan_view: Dictionary = {} ## v2.9 (pitch 4): PlanPreview.of while the advisor's plan is up ({} when it isn't)
+
+
+func show_plan(view: Dictionary) -> void:
+	## v2.9 (pitch 4): the plan dialog draws its plan on the map while it is up, and takes it away when it goes
+	_plan_view = view
+	if not view.is_empty():
+		var lands: Array = []
+		for a in view["arrows"]:
+			lands.append(str(a["from"]))
+			lands.append(str(a["to"]))
+		board.focus_on(lands)
+	if is_inside_tree() and not is_queued_for_deletion():
+		_refresh()
 
 
 # ================================================================ map input

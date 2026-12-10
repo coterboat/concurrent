@@ -66,6 +66,21 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
+## v2.9: open doors, and the plan that explains itself (this push)
+
+Screen only; no rule changed, every kept war replays as it was.
+
+- **Open doors:** order an attack and empty the land behind it. A faint dashed arrow comes in from the rival who could
+  walk in, "up to N?" at its head; keep more men home and it goes. The attack card shows the column as "GO" and
+  "STAY" piles, the STAY edge red while the land is open. At most three doors at once. Settings, "On the map", Open
+  doors turns them off. **Poke:** does a door ever look like a promise rather than a possibility? On the Ring or a big
+  map, are three doors enough, or too many? Does a door ever show for a land no rival borders?
+- **The advisor's plan:** press Advisor's plan. Its attacks are drawn on the map, numbered, each with one reason
+  (a capital, a region it completes, "nobody holds it", or the numbers), and the lands it leaves open are ringed. The
+  dialog sits on the side away from the plan. Close it and the map is as it was; Use this plan puts it on the sheet.
+  **Poke:** is every reason true when you check it against the map? Does a note ever sit under the dialog or over a
+  token you need to read, at Large text?
+
 ## v2.8.1: your report on b2a5766 (this push)
 
 - **B-019:** order an attack, lower how many go on its card, then click the same enemy land again (or drag the same

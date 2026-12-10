@@ -50,7 +50,7 @@ func _ready() -> void:
 	v.add_child(_choice("Battle speed", "speed", ["Slow — savor every roll", "Normal", "Fast"], ["slow", "normal", "fast"]))
 	v.add_child(_choice("Text size", "ui_scale", ["Normal", "Large"], [1.0, Settings.UI_SCALE_MAX])) ## (v2.5: no Extra large, see settings.gd)
 	v.add_child(_toggle("Advisor tips", "tips"))
-	v.add_child(_toggle("Show enemy ceilings (≤) at your borders", "ceilings"))
+	v.add_child(_toggles("On the map", [["Enemy ceilings (≤)", "ceilings"], ["Open doors", "open_doors"]])) ## (v2.9: one row for both)
 	v.add_child(_toggle("Fullscreen", "fullscreen"))
 	var done := Style.button("Done", func(): closed.emit(), 0, 22)
 	done.custom_minimum_size = Vector2(0, 56)

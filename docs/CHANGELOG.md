@@ -2,6 +2,35 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.9 — 10 Dec 2026: the doors you leave open, and the plan that explains itself
+
+The screen only (the owner's yes to pitches 1 and 4, 10 Dec: "no notes, these are all good"). No rule changed, new
+games are still rules 25, every kept war replays as it was. Probe `v29` (22 facts), `tests/test_v29.gd` (17).
+
+- **Open doors, live** (pitch 1; the newcomers' worst losses were walk-ins, round 3's H1: "I could not see how to
+  defend and attack at once"). While orders are written, each land the sheet leaves for the taking shows a faint
+  dashed arrow from the rival land that could bring the most against it, "up to N?" at its head. It changes as the
+  sheet does: send fewer, keep more, and the door shuts. The lands are the seal's walk-in warning's
+  (`BoardFacts.walk_ins` on the world as it will stand, which `Counsel.left_open` already asks of the plan), so what
+  the seal would warn of is on the map before the seal. Public information only: what a rival could march from his
+  lands beside it, never what he ordered (the probe writes a rival's sheet against the land and the map doesn't
+  move). A possible walk-in, not a certain one: alpha 0.34 against an order's 1.0, dashed, a question mark. At most
+  three, the worst first (a capital, the road home, the widest gap), so a big map isn't covered. The attack's card
+  shows the column as two piles, "11 GO" and "1 STAY", the STAY edge crimson while that land is a door. Settings,
+  "On the map": **Open doors**, on by default (it is what every newcomer round said they lacked; the tutorial brings
+  it with the sword plates' lesson). Peeled: `game/board/open_doors.gd`.
+- **The plan explains itself** (pitch 4; newcomer round 1's F2 and round 2's G3: "As a newcomer I trust the
+  advisor, so contradictory advice teaches the wrong thing"). The advisor's plan is
+  drawn on the map while its dialog is open, each attack numbered with one reason beside it ("Varek's capital ·
+  LIKELY 71%", "completes the Spine · EVEN 52%", "nobody holds it", "6 against 2 · LIKELY 80%"), and the lands it
+  would leave open ringed. The dialog numbers its attacks the same way with the reason under each, docks on the side
+  away from the plan, and dims the map only faintly. A preview: nothing is on the sheet until Use this plan, and
+  closing it puts the map back as it was. Peeled: `game/ui/plan_preview.gd`.
+- **Proved by planted faults:** the doors ignoring the setting, the cap of three lifted, and the plan's reasons not
+  sliding clear of the dialog each turned their own `v29` fact red ("Settings, Open doors off: none drawn", "4 doors
+  drawn (at most 3)", "clear of the dialog (1 of 2)").
+- **Not changed:** the round report's flow (the Gazette's seam in `_on_phase` is untouched).
+
 ## v2.8.1 — 9 Dec 2026: the bots' reports on b2a5766
 
 Order entry and the screen only: no rule changed, new games are still rules 25, and every kept war replays as it was.

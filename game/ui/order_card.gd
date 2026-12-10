@@ -25,6 +25,7 @@ var _building := false
 var kind := "attack" ## attack | move (a march in the regroup phase) | surge (on from a land being taken)
 static var more_open := false ## v2.7: the folded part of the attack card, open or shut, for the rest of the session
 var _odds_reinf: Label ## v2.8.7 (M7): the reinforced odds, in the headline
+var _piles: Control ## v2.9 (pitch 1): the column as two piles, "go" and "stay" (the probe reads it)
 var _home_line: Label ## v2.7: "5 go · Wold keeps 1 at home" (the probe reads it)
 var _danger_line: Label ## ...and, when a rival could walk in, who and with how many
 var _more_box: VBoxContainer
@@ -272,6 +273,7 @@ func rebuild() -> void:
 	var keep_txt: String = home_words(s.hex_name(from_id), int(left[0]), left_ts.garrison if left_ts != null else 0)
 	_home_line = Style.label("%s · %s" % [go_txt, keep_txt] if keep_txt != "" else "%s · %s keeps %d at home" % [go_txt, s.hex_name(from_id), home], 19, Style.CRIMSON.lightened(0.42) if not open.is_empty() else Style.CREAM, "bold")
 	_box.add_child(_home_line)
+	_box.add_child(piles(p.strength, home, Style.seat_color(s.planner), not open.is_empty())) ## v2.9 (pitch 1)
 	_danger_line = null
 	if not open.is_empty():
 		_danger_line = Style.label("%s could bring up to %d from %s." % [s.name_of(str(open["by"])), int(open["max"]), s.hex_name(str(open["from"]))], 16, Style.CRIMSON.lightened(0.5), "italic")
@@ -463,6 +465,33 @@ func _ok_button() -> Button:
 	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ok.tooltip_text = "Keep this order, close the card and let go of %s (Enter)" % session.hex_name(gs.selected if gs.selected != "" else from_id)
 	return ok
+
+
+func piles(go: int, stay: int, colour: Color, open: bool) -> Control:
+	## v2.9 (pitch 1, "Open doors, live": "the attack card shows the column as two piles: go and stay"): one bar, the
+	## men going in the commander's colour, the men staying in parchment (crimson-edged when the land is left open),
+	## each as wide as its share, each with its count
+	var h := HBoxContainer.new()
+	h.name = "Piles"
+	h.add_theme_constant_override("separation", 3)
+	h.custom_minimum_size = Vector2(300, 28)
+	for pr in [[go, "GO", colour.darkened(0.15), Style.CREAM], [stay, "STAY", Style.PARCH, Color(0.16, 0.1, 0.05)]]:
+		var pc := PanelContainer.new()
+		pc.name = str(pr[1])
+		var edge: Color = Style.CRIMSON if (open and str(pr[1]) == "STAY") else Color(0, 0, 0, 0.35)
+		pc.add_theme_stylebox_override("panel", Style.flat(pr[2], edge, 2, 4, 2))
+		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pc.size_flags_stretch_ratio = maxf(0.0001, float(pr[0]))
+		var l := Style.label("%d %s" % [int(pr[0]), str(pr[1])], 15, pr[3], "bold")
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		## (never clipped: the smaller pile is at least as wide as its words, the larger takes the rest)
+		pc.add_child(l)
+		pc.visible = int(pr[0]) > 0
+		h.add_child(pc)
+	h.tooltip_text = "%d go, %d stay at home. Change how many go on the card." % [go, stay]
+	h.mouse_filter = Control.MOUSE_FILTER_PASS
+	_piles = h
+	return h
 
 
 static func home_words(land: String, march: int, garrison: int) -> String:
