@@ -279,7 +279,12 @@ def write(items, med, tok, local):
          "Made by `python3 tools/voice_audit.py audit` (v2.9.3). **Flags only, no verdicts:** a flag says where to listen "
          "first, not that a line is bad. Nothing was replaced or regenerated. Worst first; each path plays from the repo.",
          "", "%d lines with a voice file, %d flagged. The json beside this file (`voice-audit.json`) holds every line, its "
-         "numbers and its transcript." % (len(items), len(flagged)), "",
+         "numbers and its transcript." % (len(items), len(flagged)), ""] + ([
+         "**The words were not heard in this pass** (`--local`): only the signal checks ran (clipping, edge silence, "
+         "loudness, pace). A line with the wrong words, cut short or spliced is NOT caught without the listening pass: "
+         "the checker's proof shows the signal checks alone catch 3 of the 5 damaged copies (clipped, silence added, another "
+         "voice's line) and miss the truncated and spliced ones. Run `python3 tools/voice_audit.py audit` with a working "
+         "Gemini key for the words.", ""] if local else []) + [
          "| # | File | Flags | Written | Heard | Numbers |", "|---|---|---|---|---|---|"]
     for i, x in enumerate(flagged, 1):
         s = x["signal"]

@@ -122,6 +122,13 @@ Not changed: the report's Skip ▸▸ settling the player's own battles too (it 
 battlefield's Skip is question 4's); the board not showing which lands touch (question); "Advisor's pick" claiming at once
 (the hint says the dial picks it); the seal's stop quiet in round 2 (the stop judges the sheet, round 9's ruling A).
 
+**The voice audit (Part C), the signal half:** `tools/voice_audit.py` checks every shipped line (229) against its own
+script: a listening model's transcript (Gemini flash), clipping, silence at the head and tail, loudness against the
+voice's median, pace against the words. Flags only; nothing replaced. The listening half did not run: the environment's
+Gemini key is saved under the wrong header (the run log, Part C). `docs/v29/voice-audit.md` lists the 6 signal flags
+and says plainly that the words were not heard. The checker's proof (`proof`: twenty clean lines, five damaged copies)
+flags 3 of the 5 and none of the 20 on signal alone; the truncated and spliced copies need the words.
+
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 
 Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is

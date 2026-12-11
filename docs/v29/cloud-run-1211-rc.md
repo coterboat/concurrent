@@ -164,3 +164,29 @@ source. Night 2's eleven rounds were read first; what they had already found is 
   pace." Not clean: a wrong number in the report (C6: two columns joined in the scramble, one said to have come through)
   and an advisor line that overstated a rival's crowns (C7). Both fixed, with C8 (two banners at once). A third player
   goes in.
+- **Hotseat, player 3** (claiming, deployment, one full round and the regroup; no crash): "I'd play it again with a
+  friend. The cover-screen flow keeps each player's plans private, and the attack card … is excellent. What fought me
+  most was input lag on the map." **The mode's clean run:** their one "Broken" was the box's input lag (clicks at a
+  frame a second); nothing stopped them. One small privacy item fixed after it (the advisor's last words to Ben stayed
+  in the box into the report Anna watched): **that fix was not played by a fresh player.**
+- **The Road, player 3** (Posting I, three rounds, 6 to 5 down at the limit; no crash): "I'd play again. The ideas of a
+  simultaneous seal, the walk-in warning and the odds card are good, and the advisor explains well." **The mode's clean
+  run:** their "Broken" was the box's input lag; the claimed land's tip "corrected itself later" (C4′ doing its work, 20
+  frames at a frame a second). Nothing stopped them.
+
+### Part C: the voice audit
+
+- **The listening pass is blocked.** The environment's Gemini key is saved with the header `Authorization`, so the proxy
+  sends it as a Bearer token and Google refuses it ("Expected OAuth 2 access token", `API_KEY_SERVICE_BLOCKED`, on a
+  three-word generateContent and on ListModels). An API key goes in `x-goog-api-key`; only the owner re-saves a secret.
+  Not worked around; the director told (options: wait for the key; ElevenLabs' speech-to-text, which is connected, on
+  the director's say since it spends other credits; or ship the signal checks alone). Calls spent on Gemini: 2 (both
+  refused, nothing billed).
+- **The signal checks ran on all 229 shipped lines** (every voice file a line names; the 7 `_sample.mp3` are not lines):
+  6 flagged (one 6.5 dB quiet, five off their voice's pace: short shouts like "Charge!"), no clipping, no long silence at
+  either end. `docs/v29/voice-audit.md` and `.json`, flags only, with the words column "not heard" and the reason at the
+  top.
+- **The checker's proof, signal checks only:** 3 of the 5 damaged copies flagged (clipped: clip and loud; 2.5 s of
+  silence added: head; another voice's line: pace) and 0 of the 20 clean lines. The truncated and spliced copies pass
+  the signal checks: only the words find those. So the proof's bar (all five) is **not met** without the listener, and
+  the report says so.
