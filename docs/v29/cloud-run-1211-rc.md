@@ -5,6 +5,18 @@ mode, with nothing left that a machine could have found. No new systems, no new 
 2018a6a (v2.9.2). The box: a 4-core Linux cloud container, Godot 4.5.1 (`godot451`), Vulkan on llvmpipe under
 `xvfb-run`, no sound card (the dummy audio driver), about one frame a second in a battle.
 
+## Where it ends (16:55 UTC)
+
+- **Part A, done.** Every preset exports; every pack passes v2.3's smoke; the four ways to play walk green in the
+  exported Linux binary, both steps, nothing missing in eight logs. The Mac build could not be made before this run.
+- **Part B, done.** Eleven fresh players on the exported build; every mode has had a run with nothing broken and nothing
+  that stopped the player. 27 fixes, words and screen only (engine/ and session.gd's rules untouched: every kept war
+  replays as played). Two were secrecy leaks in hotseat.
+- **Part C, half.** The signal checks on all 229 lines (6 flags); the words were never heard (the Gemini key's free-tier
+  quota, 20 a day per model, shared). The checker's proof meets its bar only with the listener. Card CONC-VOICE-1211.
+- **Last full suite:** `CONCURRENT ok  passed=1726  failed=0` at a8ab3d6 (the last code commit), no SCRIPT ERROR.
+- **Probe v29rc:** 23 facts green. **Probe v22:** see "Left red" below.
+
 ## For Alex
 
 One question each, my pick first.
@@ -63,6 +75,10 @@ One question each, my pick first.
 
 ## Never verified here
 
+- **The fixes' long tail on a real machine.** Every fresh player played at about a frame a second. The waits they hit
+  (fly-overs, banners, tips refreshing every 20 frames) are this box's; on a real machine they are a 60th as long, which
+  I have reasoned and not seen.
+
 - **Sound by ear.** The box has no sound card (Godot falls back to its dummy driver); every run is muted anyway.
   Missing sounds are checked only as load errors in the log.
 - **A real GPU.** Everything ran on llvmpipe (software Vulkan). Speed, the land's quality step on integrated
@@ -72,6 +88,14 @@ One question each, my pick first.
   ad-hoc signed by Godot's own signer and not notarized; Gatekeeper's answer to it is unverified.
 
 ## Misses
+
+- **C4, the claimed land's tip, fixed wrongly first.** My first fix keyed on what had changed; it passed every probe and
+  four claims by hand, and two players still saw the tip stale. The second (C4′) checks the tip's own words against the
+  board; the probe proves it by changing the board under the tip with no event at all.
+- **Hotseat's leaks came one at a time.** I fixed the log (H1) and a second player found the seal's float (H6); a third
+  found the advisor's last words (H8). A wider sweep of everything a commander leaves on the screen at the hand-off,
+  done once, would have saved two players.
+- **The v29rc probe outgrew the default budget** (it plays five wars); it declares its own (`## probe-secs: 2400`).
 
 - **My walk's first stall check was wrong.** It read the claiming phase (a land a few seconds on this box) as the war
   standing still, and failed at round 1 in both the build and the editor. Its key now counts the lands claimed, as
