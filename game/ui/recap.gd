@@ -572,8 +572,11 @@ func _lines(evs: Array) -> Array:
 					if not ch.is_empty():
 						var c: Dictionary = e["charge"]
 						broke = ", and broke %s bayonet charge: %d men left against %d" % [Style.owns(s.name_of(att)), int(c.get("a", 0)), int(c.get("d", 0))]
-					var held := _l("shield", "%s held %s against %s, %d against %d%s%s%s." % [s.name_of(def), s.hex_name(str(e["to"])), Style.who(s.name_of(att)),
-						int(e.get("defenderSize", 0)), int(e.get("attackerSize", 0)) + int(e.get("reservesAdded", 0)), fell, broke, held_cost(s, e)],
+					## (v2.9.3, the second Road player: "You: 96% to take Docks", 7 against 3, then "Captain Oren held Docks
+					## against you, 8 against 10": he had put 5 more in. Said to the one whose orders didn't see them)
+					var grew: String = grew_said(s, e, def) if s.is_human(att) else ""
+					var held := _l("shield", "%s held %s against %s, %d against %d%s%s%s%s." % [s.name_of(def), s.hex_name(str(e["to"])), Style.who(s.name_of(att)),
+						int(e.get("defenderSize", 0)), int(e.get("attackerSize", 0)) + int(e.get("reservesAdded", 0)), grew, fell, broke, held_cost(s, e)],
 						Style.GOOD if s.is_human(def) else (bad if s.is_human(att) else Style.PARCH), HIS if mine else OTHERS)
 					if not ch.is_empty():
 						held["charge"] = false
@@ -697,12 +700,21 @@ static func men_said(s: Node, before: Types.World, after: Types.World, evs: Arra
 	var out_of := {}
 	var back := {}
 	var came := {}
+	var called := {} ## v2.9.3: reserves the officers called up from it, into a column's fight elsewhere
 	var fresh := {} ## a fresh man to the garrison, free, each round a land is kept (Entrenched; not the first man of a
 	## land's own field army digging in, where first_digs_in moves one from the token to the shield)
 	for e in evs:
 		if str(e.get("kind", "")) == Types.EVENT_ENTRENCHED and not (bool(s.map.first_digs_in) and int(e.get("garrison", 0)) == 1):
 			fresh[str(e["terrId"])] = int(fresh.get(str(e["terrId"]), 0)) + 1
+		## (v2.9.3, the second hotseat player: "Marsh: 12, 8 marched out, 3 fell" when nobody attacked Marsh: the 3 were
+		## reserves called up into the fight at Shoal; said as what they were)
+		if str(e.get("attackerId", "")) == pid:
+			for rv in e.get("reserves", []):
+				called[str(rv.get("from", ""))] = int(called.get(str(rv.get("from", "")), 0)) + int(rv.get("n", 0))
 		for fd in e.get("fronts", []):
+			if str(fd.get("attackerId", "")) == pid:
+				for rv in fd.get("reserves", []):
+					called[str(rv.get("from", ""))] = int(called.get(str(rv.get("from", "")), 0)) + int(rv.get("n", 0))
 			if str(fd.get("attackerId", "")) == pid and bool(fd.get("fellBack", false)):
 				var rf2: String = str(fd.get("refuge", fd.get("from", "")))
 				back[rf2] = int(back.get(rf2, 0)) + int(fd.get("left", 0))
@@ -733,9 +745,10 @@ static func men_said(s: Node, before: Types.World, after: Types.World, evs: Arra
 		var k: int = int(back.get(id, 0))
 		var c: int = int(came.get(id, 0))
 		var f: int = int(fresh.get(id, 0)) if a.owner == pid else 0
-		if n0 == n1 and r == 0 and o == 0 and c == 0:
+		if n0 == n1 and r == 0 and o == 0 and c == 0 and int(called.get(id, 0)) == 0:
 			continue
-		var fell: int = n0 + r + c + k + f - o - n1
+		var up: int = int(called.get(id, 0))
+		var fell: int = n0 + r + c + k + f - o - up - n1
 		var bits: Array = []
 		if b.owner == pid:
 			bits.append("%d" % n0)
@@ -745,6 +758,8 @@ static func men_said(s: Node, before: Types.World, after: Types.World, evs: Arra
 			bits.append("+%d recruit%s" % [r, "" if r == 1 else "s"])
 		if o > 0:
 			bits.append("%d marched out" % o)
+		if up > 0:
+			bits.append("%d called up as reserves" % up)
 		if k > 0:
 			bits.append("%d came back" % k)
 		if fell > 0:
@@ -955,6 +970,19 @@ static func _fought(won_at: Dictionary, e: Dictionary) -> void:
 	(won_at[to] as Array).append(e)
 
 
+static func grew_said(s: Node, e: Dictionary, def: String) -> String:
+	## v2.9.3: " (3 there when the orders were written; Governor Quill put in 3 more)": an assault's land held more when the
+	## battle came than the orders saw (the battlefield's first line says it since v2.8.4, J3; a skipped battle never did)
+	var pw: Variant = s.get("pre_world")
+	if pw == null or (pw as Types.World).get_territory(str(e.get("to", ""))) == null:
+		return ""
+	var was: int = (pw as Types.World).get_territory(str(e.get("to", ""))).held()
+	var now: int = int(e.get("defenderSize", 0))
+	if was < 0 or was >= now:
+		return ""
+	return " (%d there when the orders were written; %s put in %d more)" % [was, s.name_of(def), now - was]
+
+
 static func taken_said(s: Node, fights: Array, who: String, prev: String) -> String:
 	## ", 6 against 4": the numbers of the fight in which `who` took a land from `prev` this round (the last one
 	## between them), or "" when none was fought. A melee counts all his columns, and names the others who
@@ -977,13 +1005,7 @@ static func taken_said(s: Node, fights: Array, who: String, prev: String) -> Str
 					## v2.9.3 (the release-candidate run's Secret-orders player: 17 sent at "3 in Sound", 10 fell, "the report
 					## doesn't say how"): Quill had put 3 more in before the battle. The battlefield's first line says so
 					## (v2.8.4, J3); a skipped battle never showed it, so the report says it too
-					var pw: Variant = s.get("pre_world")
-					var was := -1
-					if pw != null and (pw as Types.World).get_territory(str(e.get("to", ""))) != null:
-						was = (pw as Types.World).get_territory(str(e.get("to", ""))).held()
-					var grew: String = ""
-					if was >= 0 and was < int(e.get("defenderSize", 0)):
-						grew = " (%d there when the orders were written; %s put in %d more)" % [was, s.name_of(prev), int(e.get("defenderSize", 0)) - was]
+					var grew: String = grew_said(s, e, prev)
 					return ", %d against %d%s%s" % [int(e.get("attackerSize", 0)) + called, int(e.get("defenderSize", 0)), whence, grew]
 			Types.EVENT_SPOILS:
 				var a: String = str(e.get("playerA", ""))

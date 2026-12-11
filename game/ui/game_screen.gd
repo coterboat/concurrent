@@ -521,6 +521,11 @@ func _on_phase(ph: int) -> void:
 			_show_sealing()
 		Session.Phase.CINEMA:
 			_cover.visible = false
+			if session.living_humans().size() > 1:
+				## v2.9.3 (the second hotseat player: the battle report opened under Ben's own log, "Attack ordered: Steppe →
+				## Reef with 6. Sealed as warned: Pass still left open."): the report is everyone's; the log of whoever sealed
+				## last is theirs
+				hand_off_clear()
 			roster.view = session.pre_world ## the counts start where the round began
 			select("")
 			if not bool(session.get_meta("opening_cinema", false)):
@@ -1215,6 +1220,7 @@ func _on_mark_hover(fate: String, at: Vector2) -> void:
 	if fate == "" or session.world == null or tip_covered() or land_card.visible or order_card.visible:
 		_on_hover(board.hovered)
 		return
+	_tip_land = "" ## (v2.9.3: a mark's words, not a land's: the tip's own check leaves them be)
 	var words: String = LastRound.mark_words(fate)
 	if fate.begins_with(board.REGION_MARK):
 		words = LandTip.region_words(session, board.world, fate.trim_prefix(board.REGION_MARK))
@@ -1228,7 +1234,6 @@ func _on_mark_hover(fate: String, at: Vector2) -> void:
 var _tip_was_covered := false
 var _tip_phase := -1
 var _tip_land := "" ## v2.9.3: the land whose tip was last drawn
-var _tip_said := "" ## v2.9.3: the hovered land as its tip last said it (who holds it, how many, the phase)
 
 
 func tip_covered() -> bool:
@@ -1248,19 +1253,14 @@ func _tip_watch() -> void:
 			board.hovered = "" ## so the same land, pointed at again, brings its tip back
 			board.refresh()
 	_tip_was_covered = covered
-	## v2.9.3 (two first-time players claiming the lands, round 11's #15 and the release-candidate run's Capital war: "after
-	## I claimed Wold it still said Wold is empty"): the tip of the land under the pointer is said again when that land
-	## changes hands or men while it is up
-	if _hover_tip.visible and _tip_land != "" and board.world != null:
-		## (the world the tip reads, LandTip.lines: the board's, which follows the session's a frame or more behind)
-		var t: Types.TerritoryState = board.world.get_territory(_tip_land)
-		var now: String = "%s|%s|%d|%d" % [_tip_land, str(t.owner) if t != null else "", t.held() if t != null else 0, session.phase]
-		if now != _tip_said:
-			if _tip_said.begins_with(_tip_land + "|"):
-				_on_hover(_tip_land)
-			_tip_said = now
-	else:
-		_tip_said = ""
+	## v2.9.3 (four first-time players claiming the lands, round 11's #15 and three of the release-candidate run's: "after
+	## I claimed Ridge its tooltip still read: You hold 1 of 3 … Empty"): a land's tip is said again from the board as it
+	## stands, every 20 frames while it is up, whenever its words have changed. (A first form keyed on what had changed
+	## passed every probe and two claims by hand, and still left players a stale tip: the words themselves are the test)
+	if _hover_tip.visible and _tip_land != "" and board.world != null and Engine.get_process_frames() % 20 == 0:
+		var fresh: String = "\n".join(LandTip.lines(session, board, _tip_land))
+		if fresh != _hover_label.text:
+			_on_hover(_tip_land)
 	## v2.8.5 (K3, a second-evening player): a refusal's note ("Camp Hale can take at most 2…") from the recruits
 	## stayed up into the orders, over the attack panel's buttons. It goes when the page turns (the phase, or the
 	## recruits giving way to the orders) and when a card opens over it
@@ -2804,6 +2804,10 @@ func hand_off_clear() -> void:
 	bar.refresh()
 	clear_toast()
 	_hover_tip.visible = false
+	## (and the words rising over the map: the second hotseat player saw Anna's "WALK-IN?" from her seal still over Keep
+	## on Ben's map, and took Keep)
+	board.fx.clear()
+	board.queue_redraw()
 	for c in get_tree().get_nodes_in_group("refusal"):
 		c.queue_free()
 	var bg := TextureRect.new()

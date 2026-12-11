@@ -168,6 +168,7 @@ func _hotseat() -> void:
 	var first: String = str(Array(load("res://engine/map.gd").player_territory_ids(s.world, "red"))[0])
 	gs.place(first, 1)
 	gs.refuse_at(first, "%s can take at most 2" % s.hex_name(first))
+	gs.board.float_text(first, "WALK-IN?", Color.RED, 2.6, 30) ## (the seal's word over a land she leaves open)
 	await p.frames(2)
 	var anna_saw: bool = gs.log_lines.any(func(l): return str(l[0]).contains("placed in %s" % s.hex_name(first)))
 	s.auto_deploy()
@@ -181,9 +182,23 @@ func _hotseat() -> void:
 	for l in gs.bar.find_children("*", "Label", true, false):
 		if (l as Label).is_visible_in_tree():
 			bar_words += (l as Label).text + " "
-	p.ok(anna_saw and leaked.is_empty() and notes == 0 and not bar_words.contains("placed in"),
-		"hotseat: Anna's log said her placement on %s; at the cover for Bert it holds none of hers (%d lines left), the bar says none, and no note of hers stands (%d)" % [s.hex_name(first), leaked.size(), notes])
+	var floats: int = gs.board.fx.size()
+	p.ok(anna_saw and leaked.is_empty() and notes == 0 and floats == 0 and not bar_words.contains("placed in"),
+		"hotseat: Anna's log said her placement on %s; at the cover for Bert it holds none of hers (%d lines left), the bar says none, no note of hers stands (%d), no word rises over her lands (%d)" % [s.hex_name(first), leaked.size(), notes, floats])
 	s.seated()
+	await _until(func(): return s.phase == Session.Phase.OPENING and s.planner == "blue", 300)
+	await p.frames(4)
+	var second: String = str(Array(load("res://engine/map.gd").player_territory_ids(s.world, "blue"))[0])
+	gs.place(second, 1)
+	s.auto_deploy()
+	s.lock()
+	await _until(func(): return s.phase == Session.Phase.CINEMA, 600)
+	await p.frames(4)
+	var bert_left: Array = gs.log_lines.filter(func(l): return str(l[0]).contains("placed in"))
+	p.ok(s.phase == Session.Phase.CINEMA and bert_left.is_empty(),
+		"hotseat: the report everyone watches opens with none of Bert's own lines in the log (%d left)" % bert_left.size())
+	if bool(gs.cinema.get("_active")):
+		gs.cinema.skip()
 	await p.frames(10)
 	s.clear_save()
 
@@ -260,6 +275,15 @@ func _claim() -> void:
 	await p.frames(30)
 	var after: String = gs._hover_label.text
 	await _snap("v29rc_claim")
+	## and the tip follows the board whatever moved it: men added under it with no event and no signal at all
+	var bt = gs.board.world.get_territory(land)
+	bt.armies += 5
+	await p.frames(45)
+	var later: String = gs._hover_label.text
+	var split: Array = gs.board.shown_split(bt)
+	p.ok(later != after and later.contains("%d armies" % int(split[0])), ## (said again only while it was up: the words are the proof)
+		"claim: the tip of %s, its men changed under it with no event, says the new count within 45 frames (\"%s\")" % [s.hex_name(land), later.replace("\n", " / ")])
+	bt.armies -= 5
 	Settings.data["map_land"] = false
 	var empty_line := func(t: String) -> bool: return Array(t.split("\n")).any(func(l): return str(l).strip_edges() == "Empty" or str(l).begins_with("%s is empty" % s.hex_name(land)))
 	p.ok(empty_line.call(before) and gs._hover_tip.visible and not empty_line.call(after) and after.contains("Dad ·") and str(s.world.get_territory(land).owner) == "red",

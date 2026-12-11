@@ -144,3 +144,14 @@ source. Night 2's eleven rounds were read first; what they had already found is 
   player what the first player just secretly did. That breaks the one thing a hotseat cover screen is for." Fixed: H1 to
   H4. **H1 was the run's one real secrecy fault**, there since the log began: the bar's last lines were the previous
   commander's own placements and orders.
+- **Hotseat, player 2** (Anna and Ben with Quill; claiming, deployment, two rounds; no crash): "I would play this again:
+  hotseat with cover screens works … What hurt most were the long waits during the draft and battles, not being able
+  to see which lands border each other … and one case where a private warning stayed on the other player's screen."
+  That case was **a second secrecy leak** (H6: the seal's "WALK-IN?" over Anna's Keep on Ben's map; he took Keep).
+  Fixed, with H7 (the report opening under the last sealer's log) and H5 (reserves said as reserves).
+- **The Road, player 2** (Posting I, three rounds, leading 7 to 2 at the limit; no crash): "I'd play again: the walk-in
+  tension, the advisor's 'could bring up to N' warnings and the round reports are good. What hurt most was the pace."
+  Fixed: R3 (a held assault says the men put in after the orders) and **C4′: the claimed land's tip, stale for the
+  fourth time.** I own this one: my first fix (C4) keyed on what had changed and passed every probe and four claims by
+  hand, and still failed two players. The tip now checks its own words against the board every 20 frames; with that
+  check taken out, both claim facts go red, so the check is what holds it.

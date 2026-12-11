@@ -3,6 +3,11 @@
 ##       card said 3; Quill had put 3 more in before the battle, and 10 of the 17 fell. The report's line says the 3 more
 ##   H3  the hotseat player: "Peak to Pass, 7 sent: 3 fell, 4 came through" beside "held Pass … (4 fell back to Peak)". A
 ##       column beaten off and fallen back says so
+##   R3  the second Road player (wars/20261211T112746-1796988857.json, round 2): "96% to take Docks" (7 against 3 on the
+##       bar, mid-fight), then "Captain Oren held Docks against you, 8 against 10": the orders saw 5, he put in 3 more
+##   H5  the second hotseat player: "Marsh: 12, 8 marched out, 3 fell" with nobody attacking Marsh: the 3 were reserves
+##       called up into a fight elsewhere. A land's line says them as that (round 10's kept war, round 4: Cape's reserve
+##       for Oasis)
 extends RefCounted
 
 const Session := preload("res://game/core/session.gd")
@@ -24,6 +29,8 @@ func run(report: Callable, tree: SceneTree = null) -> void:
 	_d = JSON.parse_string(FileAccess.get_file_as_string(WAR))
 	_sound(report, tree)
 	_fell_back(report, tree)
+	_called_up(report, tree)
+	_held_grew(report, tree)
 	Session.SAVE_PATH = _save_was
 
 
@@ -79,3 +86,49 @@ func _fell_back(report: Callable, tree: SceneTree) -> void:
 	report.call(said.contains("7 sent: 2 fell, 5 came through"), "H3: a column that took the land still came through (\"%s\")" % said)
 	s.clear_save()
 	s.queue_free()
+
+
+func _called_up(report: Callable, tree: SceneTree) -> void:
+	var keep: Dictionary = _d
+	_d = JSON.parse_string(FileAccess.get_file_as_string("res://wars/20261210T094427-1796896595.json"))
+	var s: Node = _at_round(tree, 3)
+	var sheets: Array = []
+	for raw in (_d["sheets"] as Array)[3]:
+		sheets.append(Types.Sheet.from_dict(raw))
+	var before: Types.World = s.world.clone()
+	s.pre_world = s.world.clone()
+	var res: Dictionary = Resolve.resolve_round(s.world.clone(), s.map, sheets, s.match_seed)
+	var lines: Array = Recap.men_said(s, before, res["world"], res["events"], "red")
+	var cape: Array = lines.filter(func(l): return str(l).begins_with("Cape:"))
+	report.call(cape.size() == 1 and str(cape[0]).contains("1 called up as reserves") and not str(cape[0]).contains("fell"),
+		"H5 round 10's war, round 4: Cape's line says the reserve the officers called up for Oasis, not that he fell (%s)" % str(cape))
+	s.clear_save()
+	s.queue_free()
+	_d = keep
+
+
+func _held_grew(report: Callable, tree: SceneTree) -> void:
+	var keep: Dictionary = _d
+	_d = JSON.parse_string(FileAccess.get_file_as_string("res://wars/20261211T112746-1796988857.json"))
+	var said := ""
+	for r in (_d["sheets"] as Array).size():
+		var s: Node = _at_round(tree, r)
+		var sheets: Array = []
+		for raw in (_d["sheets"] as Array)[r]:
+			sheets.append(Types.Sheet.from_dict(raw))
+		s.pre_world = s.world.clone()
+		var res: Dictionary = Resolve.resolve_round(s.world.clone(), s.map, sheets, s.match_seed)
+		var rc: Control = Recap.new()
+		rc.session = s
+		s.events = res["events"]
+		for l in rc.lines_of_round():
+			if str(l["text"]).begins_with("Captain Oren held Docks against you"):
+				said = str(l["text"])
+		rc.free()
+		s.clear_save()
+		s.queue_free()
+		if said != "":
+			break
+	report.call(said.contains("8 against 10 (5 there when the orders were written; Captain Oren put in 3 more)"),
+		"R3: the assault held at Docks says the men Oren put in after the orders (\"%s\")" % said)
+	_d = keep

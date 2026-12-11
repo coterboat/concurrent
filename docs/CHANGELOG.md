@@ -87,6 +87,21 @@ Not changed: a war sealed with no attacks asks nothing (a new stop: question); t
 #15); the slow battles and the second clicks (the box); the deployment's caps (correct, and since S4 said as twice a
 round's).
 
+The second round of players, each on a build with every fix above (the stop rule: a new player per mode after its fixes):
+
+| | Reproduced | What changed | Proof | Planted fault |
+|---|---|---|---|---|
+| H6 | **A second secrecy leak (hotseat player 2):** Anna's seal left "WALK-IN?" rising over her Keep, and it was still over Keep on Ben's map after the cover (shots 054, 055); Ben took Keep | The hand-off clears the words rising over the map too (`board.fx`) | `v29rc` hotseat: the seal's word over Anna's land, none at Bert's cover | the clear taken out: red (as H1) |
+| H7 | The battle report everyone watches opened under the last sealer's own log ("Attack ordered: Steppe → Reef with 6. Sealed as warned: Pass still left open.", shots 060–064) | In hotseat the report starts with the log cleared (`game_screen.gd`, CINEMA) | `v29rc` hotseat: the report opens with none of Bert's lines | — |
+| H5 | "Marsh: 12, 8 marched out, 3 fell" when nobody attacked Marsh: the 3 were reserves called up into the fight at Shoal (shot 086) | A land's line says the reserves called up from it: "1 called up as reserves" (`Recap.men_said`) | `test_v29f` H5 (round 10's kept war, round 4: Cape's reserve for Oasis) | as at 6e681e3: "1 fell", red |
+| R3 | "96% to take Docks", then "Captain Oren held Docks against you, 8 against 10; you lost 10", the battle skipped (Road player 2, shots 080–084) | The held line says what the orders didn't see, as S1's taken line does: "(5 there when the orders were written; Captain Oren put in 3 more)" (`Recap.grew_said`) | `test_v29f` R3 (their kept war, `wars/20261211T112746-1796988857.json`) | — |
+| C4′ | **The claimed land's tip, stale again** (Road player 2, shots 016, 019: Ridge red, its tip "You hold 1 of 3 … Empty" through Oren's next pick; hotseat player 2's shot 032 was a click not yet landed) | The tip no longer guesses what changed: while it is up, every 20 frames it says its land again from the board, if the words differ (`_tip_watch`). The first form (C4) passed every probe and four claims by hand and still failed two players | `v29rc` claim (on the 3D land, by a click) and a new fact: men changed under the tip with no event and no signal, the tip follows within 45 frames | the check taken out: both claim facts red |
+
+Not changed: Skip battles (question 4); lands that look as if they touch on the land (a board highlight of a land's
+neighbours is a new readout: question); "March: Vale → Marsh with 8" after the march was cut to 5 (the log is what was
+ordered; the march's card shows the count); the panels that move under a slow click and the long waits (the box); "You
+take The Gate · Decided" before the spoils (the battle's own two parts, as designed since v1.12).
+
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 
 Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is
