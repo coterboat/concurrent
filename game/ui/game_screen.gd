@@ -703,6 +703,10 @@ func round_played() -> int:
 	var s = session
 	if s.phase == Session.Phase.CINEMA or s.phase == Session.Phase.RECAP or s.phase == Session.Phase.GAME_OVER:
 		return s.pre_world.round if s.pre_world != null else maxi(1, s.world.round - 1)
+	if s.phase == Session.Phase.MANEUVER:
+		## v2.9.3 (the release-candidate run's Capital-war player: "ROUND 2 OF 8 — Regroup phase" straight after round
+		## 1's report, where How to Play makes the regroup a round's last phase): the regroup is the round just fought's
+		return maxi(1, s.world.round - 1)
 	return s.world.round
 
 
@@ -716,6 +720,9 @@ func pause_words() -> String:
 		return "Your war is saved once the deployment is sealed, and after every round. Quit now and this war isn't kept."
 	if session.phase == Session.Phase.CINEMA and bool(session.get_meta("opening_cinema", false)):
 		return "Your war is saved after every round. The deployment is already saved: quit now and you'll come back to the start of round %d." % back
+	if session.phase == Session.Phase.MANEUVER:
+		## v2.9.3: a war left in the regroup is picked up in it (Session.load_game)
+		return "Your war is saved after every round. Round %d's battles are already saved: quit now and you'll come back to this regroup, then round %d." % [played, back]
 	if back > played:
 		return "Your war is saved after every round. Round %d's battles are already saved: quit now and you'll come back to the start of round %d." % [played, back]
 	return "Your war is saved after every round. Quit now and you'll come back to the start of round %d, with this round's orders to write again." % back
@@ -1217,6 +1224,7 @@ func _on_mark_hover(fate: String, at: Vector2) -> void:
 
 var _tip_was_covered := false
 var _tip_phase := -1
+var _tip_said := "" ## v2.9.3: the hovered land as its tip last said it (who holds it, how many, the phase)
 
 
 func tip_covered() -> bool:
@@ -1236,6 +1244,18 @@ func _tip_watch() -> void:
 			board.hovered = "" ## so the same land, pointed at again, brings its tip back
 			board.refresh()
 	_tip_was_covered = covered
+	## v2.9.3 (two first-time players claiming the lands, round 11's #15 and the release-candidate run's Capital war: "after
+	## I claimed Wold it still said Wold is empty"): the tip of the land under the pointer is said again when that land
+	## changes hands or men while it is up
+	if _hover_tip.visible and board.hovered != "" and session.world != null:
+		var t: Types.TerritoryState = session.world.get_territory(board.hovered)
+		var now: String = "%s|%s|%d|%d" % [board.hovered, str(t.owner) if t != null else "", t.held() if t != null else 0, session.phase]
+		if now != _tip_said:
+			if _tip_said.begins_with(board.hovered + "|"):
+				_on_hover(board.hovered)
+			_tip_said = now
+	else:
+		_tip_said = ""
 	## v2.8.5 (K3, a second-evening player): a refusal's note ("Camp Hale can take at most 2…") from the recruits
 	## stayed up into the orders, over the attack panel's buttons. It goes when the page turns (the phase, or the
 	## recruits giving way to the orders) and when a card opens over it

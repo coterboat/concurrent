@@ -26,6 +26,23 @@ owner and what was never verified are in `docs/v29/cloud-run-1211-rc.md`.
 - **`tools/playbox.sh`:** the exported Linux game on a screen of its own (Xvfb 1440×900) and a user folder of its
   own, played through screenshots, clicks and keys: how this run's fresh players played the build.
 
+**The fresh players (Part B), each on the exported Linux build through `tools/playbox.sh`.** The Capital-war player
+(36 minutes: the draft, the capital moved, two rounds; no crash) found, among things Night 2's rounds had already found:
+
+| | Reproduced | What changed | Proof | Planted fault |
+|---|---|---|---|---|
+| C1 | The Advisor's plan chip showed as an empty red outline while the plan was open (shot 058) | The parchment chip had only a normal and a hover look; pressed, it fell back to the bar's dark chip under its dark ink. Pressed is parchment too (`command_bar.gd` `_parch_chip`) | `v29rc` chip: held down by a real press, parchment (luminance 0.81) under ink (0.23), at both sizes | the change stashed: luminance 0.08 under 0.70, red at both sizes |
+| C2 | "…rmies storm it at once" under Captain Oren's face (shot 075, a melee of three) | The line keeps between the faces actually there (`BattleTheater.sub_room`, clear of a second face beside the lead), and wraps there when 14 px won't hold it | `v29rc` melee: 16 px on one line at 1440, 14 px on two at Large, clear of both faces | stashed: 20 px from x 338, under the face that ends at 390; red at both sizes |
+| C3 | "ROUND 2 OF 8 — Regroup phase" straight after round 1's report (shot 086); How to Play makes the regroup a round's last phase | The plate names the round just fought over its regroup (`round_played`), and the pause says a war left there comes back "to this regroup, then round 2" | `v29rc` regroup at both sizes | stashed: "Round 2 of 8", red at both sizes |
+| C4 | A land's tip still said "Empty" after it was claimed under the pointer (shots 039, 043; round 11's #15 too) | The tip of the hovered land is said again when it changes hands or men while it is up (`game_screen.gd` `_tip_watch`) | `v29rc` claim: Lantern's tip, "Empty", then "Dad · 0 armies + 1 in the garrison" | stashed: "Empty" both times, red |
+| C5 | "Skip battles didn't make it faster" (round 11's #12 too): it puts the battlefield away, and the round's fights still left play out on the map's report | The words say so (the chip's tooltip, Auto-roll's, the hint over the strip). Whether it should end the report is the owner's (see the run log's questions) | `v29rc` skip | stashed: "settles the rest of the round", red |
+
+Not changed, and why: the counts on the token, the card and the warning (the token's big number is who can march;
+round 11's #7, said in the tip since v2.8.7); clicks a few seconds late and the slow report (this box draws about a
+frame a second); the faint panel under Quill's box (a toast caught fading); "Attempt to disconnect a nonexistent
+connection" twice at launch (Godot's, before any of the game's code). The advisor's plan in a Capital war says nothing
+of the crowns: a question for the owner, not built.
+
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 
 Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is

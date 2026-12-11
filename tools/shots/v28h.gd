@@ -280,7 +280,7 @@ func _battle() -> void:
 	## round 11 (shot 083): the line coming up over plates already hung
 	th._ctl.skip_hint.visible = false
 	await p.frames(2)
-	th._ctl.say("This battle rolls to its end on its own. The next asks again: Skip battles ▶▶ settles the rest of the round.")
+	th._ctl.say(th._ctl.SKIP_HINT)
 	await p.frames(4)
 	var hr2: Rect2 = th._ctl.skip_hint.get_global_rect()
 	var over2 := 0

@@ -20,9 +20,12 @@ var skip_btn: Button
 var skip_told := false ## v2.8.2: the hint below is given once a war (the theater lives as long as the war's screen)
 var skip_hint: Label
 
-const AUTO_SAID := "Roll this battle to its end without you. The next battle asks again: Skip battles ▶▶ settles all the rest of the round on the map."
+## v2.9.3 (two first-time players in a row, round 11's #12 and the release-candidate run's Capital war: "Skip battles
+## didn't make it faster"): it puts the battlefield away, and the round's fights still left play out on the map's report,
+## which its own Skip ▶▶ ends. The words say so (whether it should end the report too is the owner's question)
+const AUTO_SAID := "Roll this battle to its end without you. The next battle asks again: Skip battles ▶▶ puts the battlefield away for the round, and the fights still left play out on the map (the report's Skip ▶▶ ends it)."
 const MANUAL_SAID := "Take the dice back: you press ROLL for every throw of this battle."
-const SKIP_HINT := "This battle rolls to its end on its own. The next asks again: Skip battles ▶▶ settles the rest of the round."
+const SKIP_HINT := "This battle rolls to its end on its own. The next asks again: Skip battles ▶▶ shows the rest on the map."
 
 
 func _ready() -> void:
@@ -45,7 +48,7 @@ func _ready() -> void:
 	dh.tooltip_text = "How a throw is scored, and why big armies roll finer dice"
 	add_child(dh)
 	var skip := _chip("Skip battles ▶▶", func(): skip_pressed.emit(), Style.PARCH)
-	skip.tooltip_text = "Settle this round's remaining battles on the map (Esc): your standing orders decide the calls"
+	skip.tooltip_text = "Put the battlefield away for this round (Esc): the fights still left play out on the map, your standing orders deciding the calls. The report's own Skip ▶▶ then ends it"
 	add_child(skip)
 	skip_btn = skip
 

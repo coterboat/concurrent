@@ -254,6 +254,13 @@ func _parch_chip(t: String, cb: Callable) -> Button:
 	b.custom_minimum_size.x = Style.CHIP_H
 	b.add_theme_stylebox_override("normal", Style.flat(Color(0.98, 0.93, 0.8), ink, 1, 5, 8))
 	b.add_theme_stylebox_override("hover", Style.flat(Color(1, 0.97, 0.86), Color(0.6, 0.2, 0.1), 2, 5, 8))
+	## v2.9.3 (the release-candidate run's Capital-war player: "the Advisor's plan button lost its label and showed as
+	## an empty red outline"): pressed, it kept the bar's dark chip under its dark ink. Pressed is parchment too
+	var down := Style.flat(Color(0.88, 0.8, 0.64), Color(0.6, 0.2, 0.1), 2, 5, 8)
+	b.add_theme_stylebox_override("pressed", down)
+	b.add_theme_stylebox_override("hover_pressed", down)
+	for k in ["font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(k, ink)
 	return b
 
 

@@ -66,6 +66,25 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
+## v2.9.3: the release candidate (the exported game, every mode)
+
+No rule changed; every kept war replays as it was. This version is about the **exported** game, not the editor's tree.
+
+- **Builds:** `./scripts/export.sh --smoke` builds the Mac zip, the Windows exe and a Linux build (a new preset) and runs
+  the smoke inside each pack. The Mac build could not be made before (the ETC2/ASTC switch).
+  **Poke:** on your Linux box, `./scripts/export.sh linux --smoke`: do the sizes and sha256 lines print, and does the
+  smoke pass inside the pack? Then run `build/linux/CONCURRENT.x86_64` itself: the title, a war, Quit, run again,
+  Continue.
+- **The four ways to play, walked in the build:** `./scripts/export.sh linux --walk` (an hour or more a mode on a slow
+  box) starts a Capital war, Secret orders, the Road and hotseat on fresh user folders, plays three rounds, quits,
+  relaunches and continues.
+- **What a fresh player tripped on, fixed in words and on the screen:** the Advisor's plan chip pressed is parchment, not
+  a blank outline; a melee's line under its title keeps clear of a second face on the left; the plate says "Round 1 of
+  8" over round 1's regroup (it said round 2); a land's tip says who holds it once it is claimed under the pointer (it
+  said "Empty"); Skip battles says the round's fights still left play out on the map.
+  **Poke:** a three-sided melee: is the line under MELEE AT … whole? Claim a land with the pointer on it: does its tip
+  change? After round 1's battles, what round does the plate name?
+
 ## v2.9.2: a second-evening player's full war on v2.9.1 (this push)
 
 Words and the screen only; no rule changed, every kept war replays as it was.

@@ -178,6 +178,10 @@ func _ready() -> void:
 	_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sub.add_theme_constant_override("outline_size", 6)
 	_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	## v2.9.3 (the release-candidate run's Capital-war player: "…rmies storm it at once" under Captain Oren's face): the
+	## line keeps between the faces, a second face on the left included, and wraps there when it can't shrink to fit
+	_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sub.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tv.add_child(_sub)
 	## the two commanders
 	_face_a = LeaderFace.new()
@@ -881,6 +885,7 @@ func _next_engagement() -> void:
 	_setup_side(_face_a, _name_a, _melee_lead_pid() if (_melee or _scramble) else _a_pid, true)
 	_setup_side(_face_b, _name_b, _b_pid, false)
 	_setup_extras()
+	_fit_sub() ## (v2.9.3: the faces beside the lead are up now: the line keeps clear of them)
 	_update_counts()
 	if _on_land:
 		_land_field.setup_at(list, land, e, b)
@@ -1353,12 +1358,26 @@ static func since_orders(was_name: String, now_name: String, land: String, was: 
 	return ""
 
 
+func sub_room() -> float:
+	## v2.9.3: the width the line under the title has between the faces: 300 from each edge for the two leads, or
+	## clear of the furthest face (with its name) beside the lead on the left, in a melee of three or more. A
+	## scramble's faces stand over their armies, below the line
+	var edge := 300.0
+	for x in _extra:
+		var f: Control = x["face"]
+		if is_instance_valid(f) and f.position.y < 150.0:
+			edge = maxf(edge, f.position.x + 154.0 + 16.0)
+	return maxf(400.0, size.x - 2.0 * edge)
+
+
 func _fit_sub() -> void:
-	## v2.2: a long line (two commanders' full titles) shrinks rather than run under a face's words
-	var room: float = maxf(400.0, size.x - 600.0)
+	## v2.2: a long line (two commanders' full titles) shrinks rather than run under a face's words; v2.9.3: between
+	## the faces actually there, and wrapped there when even 14 px won't hold it
+	var room: float = sub_room()
 	var fs := 20
 	while fs > 14 and Style.font("italic").get_string_size(_sub.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 1
+	_sub.custom_minimum_size.x = room
 	_sub.add_theme_font_size_override("font_size", fs)
 
 
