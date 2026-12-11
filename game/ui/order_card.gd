@@ -363,7 +363,8 @@ func rebuild() -> void:
 	## v2.8.2 (a second first-time player: "5%" priced the assault on Sound, and his column was beaten on the road
 	## by Quill's 7 coming the other way, a fight the card never named): when the land's owner has men who could march,
 	## the card says the road may come first
-	if tts != null and tts.owner != s.planner and tts.owner != Types.UNOCCUPIED and tts.armies >= 1:
+	## (v2.9.3, the release-candidate run's Road player: "If Neutral marches on Docks…": a neutral land never marches)
+	if tts != null and tts.owner != s.planner and tts.owner != Types.UNOCCUPIED and tts.owner != "neutral" and tts.armies >= 1:
 		var road := Style.label("If %s marches on %s this round, the columns meet on the road first: the odds above are for the walls, after." % [s.name_of(tts.owner), s.hex_name(from_id)], 15, Style.PARCH, "italic")
 		road.name = "RoadLine"
 		road.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

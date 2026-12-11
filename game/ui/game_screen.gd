@@ -1406,6 +1406,9 @@ func place(id: String, delta: int) -> void:
 			var txt := "%s placed in %s." % ["A battalion has been" if n == 1 else "%d battalions have been" % n, session.hex_name(id)]
 			if _last_place == id and not log_lines.is_empty():
 				log_lines[-1] = [txt, Style.CREAM]
+				## v2.9.3 (the release-candidate run's Road player: "5 battalions have been placed in Docks" with 6 placed):
+				## the line rewritten in place was drawn only at the bar's next refresh, one placement late
+				bar.refresh()
 			else:
 				log_line(txt, Style.CREAM)
 			_last_place = id

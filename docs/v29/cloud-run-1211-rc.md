@@ -37,6 +37,13 @@ One question each, my pick first.
 7. **The surge card shows no odds** for its second fight (the same player). a) Leave it. b) Odds on the surge card, as
    the attack card has (a new readout; my pick for a later version, not this one).
 
+8. **The Road's first posting, played safe, is a standoff.** The Road player held every land strongly; Captain Oren
+   (easy) never attacked or marched in five rounds ("You and Captain Oren fought 0 battles"), so silver (take Ridge) and
+   gold (walk into a land he marched out of) were out of reach, and they spent four rounds clicking hold. The briefing
+   says "He charges at whatever he sees first, so let him". a) Leave it: a cautious player gets bronze, and the medals
+   reward the risk (my pick for this release: changing Oren or the posting is a new behaviour). b) Stage Oren to march
+   out once in Posting I (the scenario seam can stage an AI seat's sheets), later.
+
 ## Never verified here
 
 - **Sound by ear.** The box has no sound card (Godot falls back to its dummy driver); every run is muted anyway.
@@ -111,3 +118,8 @@ source. Night 2's eleven rounds were read first; what they had already found is 
     opens, and the old code passes it too. So the probe does not prove the player's case; I hardened the code (the tip
     follows the land it was drawn for, and the world it reads) and say so plainly here. The next player's shots will
     tell.
+- **The Road, player 1** (Posting I won on points, bronze, Posting II opened; 38 minutes; no crash): "The game looks
+  gorgeous and it explains itself well: the odds panels, the sword-plate tooltip and the advisor's plan answered every
+  question I had. But the first posting is a standoff where the AI never moves, so the medals it dangles can't be
+  earned." Fixed: R1 (the log a placement behind) and R2 (a neutral's road). Question 8. The Gate's shield worked out
+  from the replay as right. Their war is kept.

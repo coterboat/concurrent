@@ -58,6 +58,21 @@ Not changed: the advisor's plan didn't plan the surge that would break Quill's c
 the surge card shows no odds (a new readout: question); input lag and the card moving under a slow click (the box); the
 advisor's own plan stopped at the seal (round 9's ruling A); the dice and names over the claiming map (round 11's #15).
 
+The Road player (Posting I, First Command, won on points 6 to 5, bronze; Posting II opened; no crash). Their war is kept
+(`wars/20261211T093917-1796982476.json`):
+
+| | Reproduced | What changed | Proof | Planted fault |
+|---|---|---|---|---|
+| R1 | "5 battalions have been placed in Docks" with 6 placed, and so on: the log one placement behind (shots 020, 025, 029, 052) | A second recruit on the same land rewrote the log's last line in place, and the bar drew it only at its next refresh. It is drawn at once (`game_screen.gd` `place`) | `v29rc` log: three on one land, one click at a time, "3 battalions…" at once, both sizes | the refresh taken out: red at both sizes |
+| R2 | "If Neutral marches on Docks this round, the columns meet on the road first" (shot 031) | A neutral land never marches: the card doesn't say it may (`order_card.gd`) | `v29rc` neutral: the card on Peak says it held by Oren, not held by the neutrals | — (not run red) |
+
+Worked from the replay and not a fault: the Gate's shield at 1 while the others went to 2 (the Gate was taken in round 1;
+its garrison started at 0 and dug in to 1; "18, +4 recruits, then +1 fresh: now 23" is the token's 22 and the shield's
+1). Not changed (the box: under 7.5 frames a second Godot gives a frame 0.13 s, so a 3-second note stood some 25 s): the
+"can take at most 6" note over the Harbor card, the tie banner over dice already thrown, NEXT clicked through a phase
+that had turned. Questions for the owner: Posting I's Oren never attacked a player who left nothing open, so its silver
+and gold could not be earned (the run log, question 8).
+
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 
 Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is

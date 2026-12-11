@@ -12,6 +12,8 @@
 ##   claims   the Secret-orders player's kept war at round 4's orders: Quill's claim stands on its panel; once the war is
 ##            won, the panel stands down (it said "Break it next round" on the report of the round that ended the war)
 ##   deploy   the deployment's limit on a land says it is twice a round's (a player read two rules for one)
+##   log      three recruits placed one at a time: the bar's log says three at once (it said two until the next click)
+##   neutral  the attack card on a neutral land says nothing of its marching (a neutral never marches)
 ##   skip     Skip battles says the round's fights still left play out on the map (two players read it as the round's end)
 ##   SHOT_DIR=/dir ./scripts/shot.sh v29rc
 extends RefCounted
@@ -135,6 +137,8 @@ func _war(at: String) -> void:
 	gs.cinema.skip()
 	await _until(func(): return s.phase == Session.Phase.PLANNING and s.is_human(s.planner), 900)
 	await p.frames(20)
+	await _log_place(at)
+	await _neutral_road(at)
 	await _chip(at)
 	await _melee_words(at)
 	await _regroup(at)
@@ -219,6 +223,71 @@ func _claim() -> void:
 	var empty_line := func(t: String) -> bool: return Array(t.split("\n")).any(func(l): return str(l).strip_edges() == "Empty" or str(l).begins_with("%s is empty" % s.hex_name(land)))
 	p.ok(empty_line.call(before) and gs._hover_tip.visible and not empty_line.call(after) and after.contains("Dad ·") and str(s.world.get_territory(land).owner) == "red",
 		"claim: %s's tip said \"%s\" under the pointer; claimed, it says \"%s\"" % [s.hex_name(land), before.replace("\n", " / "), after.replace("\n", " / ")])
+
+
+func _log_place(at: String) -> void:
+	## three recruits placed on one land, one click at a time: the bar's log says three at once, not two
+	if s.plan_step != "reinforce" or s.income_left() < 3:
+		p.ok(false, "log %s: round 1's reinforcements to place (step %s, %d left)" % [at, s.plan_step, s.income_left()])
+		return
+	var land := ""
+	## (a land with room for three: the first that takes all three, one click at a time)
+	for t in load("res://engine/map.gd").player_territory_ids(s.world, "red"):
+		land = str(t)
+		for i in 3:
+			gs.place(land, 1)
+		if s.placed_on(land) == 3:
+			break
+		while s.placed_on(land) > 0:
+			gs.place(land, -1)
+	await p.frames(3)
+	var want: String = "3 battalions have been placed in %s." % s.hex_name(land)
+	var shown := false
+	for l in gs.bar.find_children("*", "Label", true, false):
+		if (l as Label).is_visible_in_tree() and (l as Label).text.contains(want):
+			shown = true
+	for c in gs.bar.find_children("*", "RichTextLabel", true, false):
+		if (c as RichTextLabel).is_visible_in_tree() and (c as RichTextLabel).get_parsed_text().contains(want):
+			shown = true
+	p.ok(shown, "log %s: three placed on %s one at a time, the bar says \"%s\" at once" % [at, s.hex_name(land), want])
+	for i in 3:
+		gs.place(land, -1)
+	await p.frames(2)
+
+
+func _neutral_road(at: String) -> void:
+	var MapLib: Script = load("res://engine/map.gd")
+	if s.plan_step != "orders":
+		s.begin_orders()
+	await p.frames(3)
+	var pair := []
+	for a in MapLib.player_territory_ids(s.world, "red"):
+		for b in s.map.territory_ids():
+			if s.map.is_adjacent(str(a), str(b)) and str(s.world.get_territory(str(b)).owner) not in ["red", ""] and s.max_attack(str(a), str(b)) >= 1:
+				pair = [str(a), str(b)]
+				break
+		if not pair.is_empty():
+			break
+	if pair.is_empty():
+		p.ok(false, "neutral %s: a land of Dad's beside a rival's to attack" % at)
+		return
+	var t = s.world.get_territory(pair[1])
+	var was: String = t.owner
+	var lines := {}
+	for who in [was, "neutral"]:
+		t.owner = who
+		s.set_attack(pair[0], pair[1])
+		gs.edit_order(pair[0], pair[1])
+		await p.frames(4)
+		lines[who] = gs.order_card.find_child("RoadLine", true, false) != null
+		s.sheet().packets.clear()
+		gs.order_card.visible = false
+		await p.frames(2)
+	t.owner = was
+	s.changed.emit()
+	await p.frames(2)
+	p.ok(bool(lines[was]) and not bool(lines["neutral"]),
+		"neutral %s: the card on %s held by %s says the columns may meet on the road (%s); held by the neutrals, it doesn't (%s)" % [at, s.hex_name(pair[1]), s.name_of(was), str(lines[was]), str(lines["neutral"])])
 
 
 func _chip(at: String) -> void:
