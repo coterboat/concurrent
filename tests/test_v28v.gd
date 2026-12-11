@@ -32,6 +32,9 @@ func _charge_report(report: Callable, tree: SceneTree) -> void:
 	var bad: Color = Style.CRIMSON.lightened(0.35)
 	var ch := func(a: int, d: int, w: String) -> Dictionary:
 		return {"at": 1, "a": a, "d": d, "da": 4, "db": 2, "pip": 2, "fort": 0, "w": w, "left": 3, "rethrown": 0}
+	## (v2.9.3: the board as the orders saw it agrees with the staged fight at Vale, 4 defending: since v2.9.3 the report
+	## says when a land held more than the orders saw, and the table's 3 there read as Varek putting in 1 more)
+	s.pre_world.set_hex("vale", "blue", 4)
 	s.events = [
 		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "attackerSize": 8, "defenderSize": 4, "attackerWon": true, "winnerRemaining": 4, "to": "vale", "from": "keep", "charge": ch.call(6, 3, "a")},
 		{"kind": Types.EVENT_OCCUPIED, "terrId": "vale", "playerId": "red", "previousOwner": "blue", "armies": 4},

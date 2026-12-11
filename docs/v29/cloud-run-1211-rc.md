@@ -54,6 +54,9 @@ One question each, my pick first.
   `tools/first_war.gd` does. Cost: about 15 minutes.
 - **My walk assumed a war lasts three rounds.** Governor Quill won the Secret orders walk in round 3 by holding his
   mission (a fair ending). The walk now says so plainly, and Secret orders walks two rounds.
+- **S1's words turned a staged test red** (`test_v28v`'s charge report: its board said Vale held 3, its fight 4, and the
+  report now says the difference). The full suite caught it at 418fef2 (1719 passed, 1 failed) before the push; the
+  staged board now agrees with its fight.
 - **A push went out before I had read its suite.** The chain that ran the suite at a5e691e pushed without checking it.
   The suite was green (1718/0), but the order was wrong; later pushes wait for the suite's line.
 
