@@ -17,6 +17,18 @@ mode, with nothing left that a machine could have found. No new systems, no new 
 - **Last full suite:** `CONCURRENT ok  passed=1726  failed=0` at a8ab3d6 (the last code commit), no SCRIPT ERROR.
 - **Probe v29rc:** 23 facts green. **Probe v22:** see "Left red" below.
 
+## Left red
+
+- **Probe v22, at the head:** `probes: FAIL  v22 (hung: killed after 3300 s)`, with 2 facts ok ("Dad storms The Gate
+  from two of his own lands…", "on the field each of his columns carries its name on its plate…"), then nothing after
+  the shot `v22_03_shots_in_flight`. I touched the battlefield's line under the title (C2) and its skip words (C5), so I
+  ran it at the run's base as well: **at 2018a6a it stands at the same 2 facts and stalls at the same point**, 38 minutes
+  in on the same box (that run's last line was still to come when this was written; its budget is 3300 s too). The
+  brief's known red at the base was one old fact in v22 ("the first man falls as the first ball reaches him"); on this
+  box it does not reach that fact at the base either. So v22 is red here at the base and at the head alike, by the
+  same stall: not one of this run's changes. It was never seen green on this box.
+- Nothing else red: the full suite (1726/0), probes v29rc (23), v26 (73) and v28h (28) green at their last runs.
+
 ## For Alex
 
 One question each, my pick first.
