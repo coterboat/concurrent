@@ -117,7 +117,7 @@ func _first() -> void:
 	if s.phase == Session.Phase.GAME_OVER:
 		## (a Secret orders war can be won by round 3: a mission completed and held a round. The walk then has no war
 		## to save; run it again, or with rounds=2)
-		ok(false, "the war was won before %d rounds were played: %s, in round %d (a fair ending; run the walk again, or with fewer rounds)" % [_rounds, s.name_of(s.winner) if s.winner != "" else "nobody", s.world.round])
+		ok(false, "the war was won as round %d ended, before the walk's %d rounds and a Continue: %s (a fair ending; run the walk again, or with fewer rounds)" % [maxi(1, s.world.round - 1), _rounds, s.name_of(s.winner) if s.winner != "" else "nobody"])
 		return
 	ok(s.phase == Session.Phase.PLANNING and s.world.round == 1 + _rounds, "%d rounds played, at round %d's orders" % [_rounds, s.world.round])
 	await _quit_to_title()
@@ -155,7 +155,9 @@ func _the_mode() -> void:
 		"orders":
 			ok(str(s.config.get("victory", "")) == "orders", "a war of Secret orders (victory %s)" % str(s.config.get("victory", "")))
 		"road":
-			ok(not (s.config.get("scenario", {}) as Dictionary).is_empty(), "a posting of the Road (%s)" % str((s.config.get("scenario", {}) as Dictionary).get("id", "no scenario")))
+			var tour: Variant = s.config.get("tour")
+			var posting: String = str((tour as Dictionary).get("posting", "")) if typeof(tour) == TYPE_DICTIONARY else ""
+			ok(posting != "", "a posting of the Road (%s)" % (posting if posting != "" else "no config[\"tour\"]"))
 		"hotseat":
 			ok(humans == 2, "two people at one computer (%d human seats)" % humans)
 
