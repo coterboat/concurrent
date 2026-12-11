@@ -110,9 +110,17 @@ One question each, my pick first.
 
 ### The walks (tools/modes_walk.gd in the exported Linux binary, fresh user folders, muted, films on)
 
-- **Capital war, step 1:** green. Title → New War → Capital War → three rounds → the pause menu's Quit → the title's
-  Continue at round 4. 80 minutes. No SCRIPT ERROR and no missing resource, sound or film in the log.
-- **Secret orders, step 1 (first try):** Quill won in round 3 (a mission held a round). Rerun at two rounds.
+All four ways to play, each started from the title as a player starts it, played, left from the pause menu, the game
+closed, opened again, Continue, one more round, left again. **Every step green, 45 facts, and not one missing resource,
+sound or film in eight logs** (the only engine lines: the dummy audio driver on a box with no sound card, and leaks at
+exit after a quit mid-war).
+
+| Mode | Step 1 | Step 2 | Notes |
+|---|---|---|---|
+| Capital war | 3 rounds, Continue at round 4 (80 min) | round 5 played, Continue at 5 (35 min) | |
+| Secret orders | 2 rounds, Continue at 3 (56 min) | round 4, Continue at 4 (27 min) | the first try ended in round 3: Quill held his mission a round (a fair ending); walks two rounds since |
+| The Road (Posting I) | 1 round, Continue at 2 (20 min) | round 3, Continue at 3 (16 min) | the first try ended at round 3's end; walks a round a step since |
+| Hotseat (two people, with Quill) | 3 rounds, 15 hand-offs, Continue at 4 (106 min) | round 5, 5 hand-offs, Continue at 5 (45 min) | |
 
 ### Part B: the fresh players
 
