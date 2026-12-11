@@ -1903,6 +1903,10 @@ func _build_draft() -> void:
 	_draft_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_draft_row.add_theme_constant_override("separation", 14)
 	v.add_child(_draft_row)
+	## v2.9.3 (a player of every round since round 11, the fourth hotseat player last: "the claims banner covers lands you
+	## can't click through", Pass and Keep under it): the banner is words over the map, and clicks go through to the land
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_draft_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _draft_strip() -> void:
@@ -1943,6 +1947,8 @@ func _draft_strip() -> void:
 			ct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			box.add_child(ct)
 		_draft_row.add_child(box)
+		for n in [box] + box.find_children("*", "Control", true, false):
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE ## (through to the land under it)
 
 
 func _draft_begin() -> void:

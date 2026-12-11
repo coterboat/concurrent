@@ -14,6 +14,8 @@ const WeatherFacts := preload("res://game/ui/weather_facts.gd") ## v2.8 (the war
 var session: Node
 var gs: Control
 var land := ""
+var opened_at := 0 ## v2.9.3: when a click on a land last showed this card (msec), for the capital chip's guard
+const CAPITAL_GUARD_MS := 800 ## a press on "Make this our capital" this soon after a click on the land is that click
 var _box: VBoxContainer
 
 
@@ -27,8 +29,13 @@ func _ready() -> void:
 	visible = false
 
 
+static func capital_said(now: String, was: String) -> String:
+	return ("%s is our capital now, not %s. Open %s's card to move it back." % [now, was, was]) if was != "" else "%s is our capital now." % now
+
+
 func show_for(id: String) -> void:
 	land = id
+	opened_at = Time.get_ticks_msec()
 	visible = id != ""
 	if visible:
 		rebuild()
@@ -91,10 +98,18 @@ func rebuild() -> void:
 	## ours
 	if s.capital_choosable() and s.capital_shown(s.planner) != land:
 		var cb := Style.chip("★  Make this our capital", func():
+			## v2.9.3 (the third Capital-war player: three quick clicks on Throne to place recruits, and the capital moved
+			## from Marsh to Throne unasked: the card opened under the pointer, and a click meant for the land pressed
+			## this). A press within CAPITAL_GUARD_MS of a click on the land is that click; and the change is said aloud
+			if Time.get_ticks_msec() - opened_at < CAPITAL_GUARD_MS:
+				return
+			var was: String = s.capital_shown(s.planner)
+			var here: String = s.hex_name(land) ## (named first: set_capital refreshes the screen, which may close this card)
 			var err: String = s.set_capital(land)
 			if err == "":
 				Audio.sfx("order_attack", -4.0)
-				gs.log_line("%s is our capital." % s.hex_name(land), Style.GOLD)
+				gs.log_line("%s is our capital." % here, Style.GOLD)
+				gs._toast(capital_said(here, s.hex_name(was) if was != "" else ""))
 			rebuild(), Style.GOLD, 15)
 		cb.tooltip_text = "Your capital pays 2 recruits a round, its defenders fire a line of six, and one more man digs in. If it falls, the captor takes half your cards and raises 3 troops there."
 		_box.add_child(cb)

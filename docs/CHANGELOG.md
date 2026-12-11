@@ -133,6 +133,20 @@ flags 3 of the 5 and none of the 20 on signal alone; the truncated and spliced c
 The Spine is ours") stayed in the advisor's box into the battle report Anna watched (shots 074, 075). In hotseat the
 report opens on words for the table (`GameScreen.HOTSEAT_REPORT_SAID`), and the report's own captions follow. `v29rc`
 hotseat: the box at the report no longer holds the advisor's words to Bert. A fourth hotseat player is playing it.
+The fourth hotseat player played it: "Two people could play this side by side without seeing each other's plans: the
+cover screens work, and the rival's fresh recruits stay hidden."
+
+**The third Capital-war player's trap (C9):** three quick clicks on Throne at deployment, to place recruits, and the
+capital moved from Marsh to Throne unasked (shots 046–052): the land's card opened under the pointer, and a click meant
+for the land pressed "Make this our capital". A press within 0.8 s of a click on the land is now that click
+(`LandCard.CAPITAL_GUARD_MS`), and a change is said aloud ("Cape is our capital now, not Cairn. Open Cairn's card to move
+it back."). The log's own line had said " is our capital." with no name since it was written (the card's land was
+cleared by the refresh before the line read it); it names the land now. `v29rc` capital: a press at once leaves the
+crown; a later one moves it and says so.
+
+**The claims banner (C10):** every round since round 11 had a player who could not click Pass or Keep under "YOU — CLAIM
+A LAND" (five in this run). The banner lets clicks through to the land. `v29rc` claim: Pass, under the banner, claimed
+by a click through it.
 
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 

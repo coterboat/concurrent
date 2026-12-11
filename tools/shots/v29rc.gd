@@ -19,6 +19,8 @@
 ##            last commander's placements, and no note of theirs stands over the cover
 ##   ours     the player's own claim, the war won, says it is won (it asked to hold it through the next round's end)
 ##   banner   a crown's news crossing the map at the seal goes with the planning ("ONE CRTHE BATTLESICTORY")
+##   capital  a Capital war's "Make this our capital", pressed at once after a click on the land, changes nothing; pressed on
+##            purpose it moves the crown and says so (the third Capital-war player's capital moved unasked)
 ##   skip     Skip battles says the round's fights still left play out on the map (two players read it as the round's end)
 ##   SHOT_DIR=/dir ./scripts/shot.sh v29rc
 extends RefCounted
@@ -57,6 +59,7 @@ func run(probe) -> void:
 		await _war(str(sc[1]))
 	await _scale(SCALES[0])
 	await _claims()
+	await _capital_chip()
 	await _hotseat()
 	await _claim()
 	p.log("v29rc probe done")
@@ -151,6 +154,57 @@ func _war(at: String) -> void:
 
 
 const KEPT_ORDERS := "res://wars/20261211T081404-1796977730.json"
+
+
+func _capital_chip() -> void:
+	## a Capital war's deployment: the land card's "Make this our capital", pressed at once after a click on the land
+	## (the click meant for the land), changes nothing; pressed on purpose, it moves the crown and says so
+	main.start_game({"map": "res://maps/known24.json", "seed": 52, "length": "standard", "timer": 0, "deal": "random", "victory": "capitals", "capitals": true,
+		"seats": [{"id": "red", "name": "Dad", "kind": "human", "ai": "", "portrait": "player"},
+		{"id": "blue", "name": "Captain Oren", "kind": "ai", "ai": "oren", "portrait": "oren"},
+		{"id": "green", "name": "Governor Quill", "kind": "ai", "ai": "quill", "portrait": "quill"}]})
+	await p.frames(10)
+	s = main.session
+	gs = main.current
+	await _until(func(): return gs._seating_now() or s.phase == Session.Phase.OPENING, 600)
+	if gs._seating_now():
+		await _key(KEY_ESCAPE)
+	await _until(func(): return s.phase == Session.Phase.OPENING and s.is_human(s.planner) and not gs._seating_now(), 600)
+	await p.frames(6)
+	var was: String = s.capital_shown("red")
+	var other := ""
+	for t in load("res://engine/map.gd").player_territory_ids(s.world, "red"):
+		if str(t) != was:
+			other = str(t)
+			break
+	if not s.capital_choosable() or other == "":
+		p.ok(false, "capital: a Capital war's deployment lets Dad choose his capital (%s, %s)" % [str(s.capital_choosable()), other])
+		return
+	gs.land_card.show_for(other)
+	await p.frames(2)
+	var chip: Button = null
+	for c in gs.land_card.find_children("*", "Button", true, false):
+		if (c as Button).text.contains("Make this our capital"):
+			chip = c
+	if chip == null:
+		p.ok(false, "capital: %s's card offers to make it the capital" % s.hex_name(other))
+		return
+	chip.pressed.emit() ## (the next click, at once)
+	await p.frames(2)
+	var kept: bool = s.capital_shown("red") == was
+	gs.land_card.opened_at -= 2000 ## (a deliberate press, later)
+	for c in gs.land_card.find_children("*", "Button", true, false):
+		if (c as Button).text.contains("Make this our capital"):
+			chip = c
+	chip.pressed.emit()
+	await p.frames(3)
+	var moved: bool = s.capital_shown("red") == other
+	var told: String = ""
+	if gs._toast_panel != null and is_instance_valid(gs._toast_panel):
+		for l in gs._toast_panel.find_children("*", "Label", true, false):
+			told = (l as Label).text
+	p.ok(kept and moved and told.contains("%s is our capital now, not %s" % [s.hex_name(other), s.hex_name(was)]),
+		"capital: a press at once after the click on %s left the crown on %s (%s); pressed later it moved, and said \"%s\"" % [s.hex_name(other), s.hex_name(was), str(kept), told])
 
 
 func _hotseat() -> void:
@@ -283,6 +337,14 @@ func _claim() -> void:
 	await _until(func(): return gs.land != null and gs.land.prepared and gs.land_board.active(), 1800)
 	await p.frames(30)
 	var land: String = s.draft_pick_for("red")
+	## (a free land under the claims banner, if there is one: claimed through it, as the players could not)
+	var banner: Control = gs._draft_title.get_parent().get_parent()
+	var under := false
+	for t in s.map.territory_ids():
+		if str(s.world.get_territory(str(t)).owner) == "" and banner.get_global_rect().has_point(gs.get_global_transform() * gs.board.anchor(str(t))):
+			land = str(t)
+			under = true
+			break
 	if land == "":
 		p.ok(false, "claim: the claiming reached the player's turn")
 		return
@@ -318,7 +380,7 @@ func _claim() -> void:
 	Settings.data["map_land"] = false
 	var empty_line := func(t: String) -> bool: return Array(t.split("\n")).any(func(l): return str(l).strip_edges() == "Empty" or str(l).begins_with("%s is empty" % s.hex_name(land)))
 	p.ok(empty_line.call(before) and gs._hover_tip.visible and not empty_line.call(after) and after.contains("Dad ·") and str(s.world.get_territory(land).owner) == "red",
-		"claim: %s's tip said \"%s\" under the pointer; claimed, it says \"%s\"" % [s.hex_name(land), before.replace("\n", " / "), after.replace("\n", " / ")])
+		"claim (%s): %s's tip said \"%s\" under the pointer; claimed, it says \"%s\"" % ["under the claims banner, by a click through it" if under else "no free land under the banner on this seed", s.hex_name(land), before.replace("\n", " / "), after.replace("\n", " / ")])
 
 
 func _log_place(at: String) -> void:

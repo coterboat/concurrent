@@ -174,6 +174,12 @@ source. Night 2's eleven rounds were read first; what they had already found is 
   run:** their "Broken" was the box's input lag; the claimed land's tip "corrected itself later" (C4′ doing its work, 20
   frames at a frame a second). Nothing stopped them.
 
+- **Hotseat, player 4** (on build9, with H8; one round; no crash): "Two people could play this side by side without
+  seeing each other's plans." H8 played; hotseat closed.
+- **Capital war, player 3** (three rounds, a surge into Quill's capital; no crash): "Reading the rivals, then surging
+  through Keep into an emptied enemy capital, felt great." Not clean: the capital moved unasked under a quick click (C9,
+  fixed, with the log's nameless line). A fourth player goes in.
+
 ### Part C: the voice audit
 
 - **The listening pass is blocked.** The environment's Gemini key is saved with the header `Authorization`, so the proxy
@@ -182,6 +188,11 @@ source. Night 2's eleven rounds were read first; what they had already found is 
   Not worked around; the director told (options: wait for the key; ElevenLabs' speech-to-text, which is connected, on
   the director's say since it spends other credits; or ship the signal checks alone). Calls spent on Gemini: 2 (both
   refused, nothing billed).
+- **Then the director found the route** (Google's OpenAI-compatible endpoint takes the key as the proxy sends it) and
+  the listener was rewired to it: one call answered ("CHARGE"), and every call after it was refused **429: the free
+  tier's 20 requests a day per model** (gemini-3.5-flash is gemini-3.6-flash there), shared with every lane on this key,
+  "retry in 16h41m". The pass needs about 260. Stopped; nothing billed. Calls: 3 before (refused at auth), about 30
+  after (1 answered). The listener stays wired and paced, with a cached proof, for a day with quota or a paid key.
 - **The signal checks ran on all 229 shipped lines** (every voice file a line names; the 7 `_sample.mp3` are not lines):
   6 flagged (one 6.5 dB quiet, five off their voice's pace: short shouts like "Charge!"), no clipping, no long silence at
   either end. `docs/v29/voice-audit.md` and `.json`, flags only, with the words column "not heard" and the reason at the
