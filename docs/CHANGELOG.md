@@ -2,6 +2,30 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.9.3 — 11 Dec 2026: the release candidate (the exported game, proven in every mode)
+
+No rule changed: new games are still rules 25, every kept war replays as it was. The run's log, its questions for the
+owner and what was never verified are in `docs/v29/cloud-run-1211-rc.md`.
+
+**The exported game, not the editor (Part A):**
+- **The Mac build could not be made.** `--export-release "macOS"` stopped at "Cannot export for universal or arm64 if
+  ETC2 ASTC texture format is disabled": `./scripts/export.sh` had never built the Mac zip. `project.godot` switches
+  `textures/vram_compression/import_etc2_astc` on. The game has no VRAM-compressed texture (every texture is lossless;
+  `.godot/imported` holds no s3tc file), so nothing is reimported and the packs are the same size. Proof: the export
+  ran (544 MB, ad-hoc signed by Godot's own signer, not notarized) and its pack passed the smoke.
+- **A Linux preset** (preset 2), to run the exported game on a Linux box (the playtest bot's kind).
+- **The builds say their version:** the presets' version fields are blank, so the Mac's Get Info and the Windows
+  file properties carry `config/version` (they said 1.0 and 1.0.0.0 beside a title that said 2.9.2).
+- **`scripts/export.sh`** builds every preset in one command (or one), into `build/` or `BUILD_DIR`, checks first
+  that every map's data image imports as Keep File, and prints each build's size and sha256. `--smoke` runs v2.3's
+  smoke (`tools/export_smoke.gd`) inside each build's own pack: 16 facts in each of the three (8 maps). `--walk`
+  walks the four ways to play in the exported Linux game (`tools/modes_walk.gd`).
+- **`tools/modes_walk.gd`:** a Capital war, Secret orders, the Road and hotseat, each on a fresh user folder: started
+  from the title as a player starts it, three rounds, left from the pause menu, closed, opened again, continued, one
+  more round. Silent (the master bus muted), films on.
+- **`tools/playbox.sh`:** the exported Linux game on a screen of its own (Xvfb 1440×900) and a user folder of its
+  own, played through screenshots, clicks and keys: how this run's fresh players played the build.
+
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 
 Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is
