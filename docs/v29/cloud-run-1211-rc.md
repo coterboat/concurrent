@@ -21,7 +21,8 @@ One question each, my pick first.
    said 1.0 and the Windows file properties 1.0.0.0 while the title said 2.9.2. a) Keep (my pick). b) Put fixed
    numbers back.
 
-4. **Skip battles** (on the battlefield) puts the battlefield away for the round; the round's other fights still play
+4. **Skip battles** (four players in this run read it as skipping only the others' battles, or as ending the report;
+   round 11's too) (on the battlefield) puts the battlefield away for the round; the round's other fights still play
    out on the map's report, which its own Skip ▶▶ ends. Two first-time players in a row (round 11's, and this run's
    Capital-war player) read it as "settle the rest of the round now" and found it slow. The words now say what it
    does. a) Keep it as it is, with the true words (my pick: no behaviour change in a release candidate). b) Make it end
@@ -179,6 +180,9 @@ source. Night 2's eleven rounds were read first; what they had already found is 
 - **Capital war, player 3** (three rounds, a surge into Quill's capital; no crash): "Reading the rivals, then surging
   through Keep into an emptied enemy capital, felt great." Not clean: the capital moved unasked under a quick click (C9,
   fixed, with the log's nameless line). A fourth player goes in.
+- **Capital war, player 4** (round 1: took Oren's capital Vale, "one crown from victory"; no crash): "I'd play again:
+  taking a rival's capital in round 1 felt great." Their "Broken": the crowns' banner standing 90 s (the box's frames;
+  fixed to real time, C11) and Skip battles settling their own assault (question 4: four players now). A fifth goes in.
 
 ### Part C: the voice audit
 

@@ -148,6 +148,12 @@ crown; a later one moves it and says so.
 A LAND" (five in this run). The banner lets clicks through to the land. `v29rc` claim: Pass, under the banner, claimed
 by a click through it.
 
+**The fourth Capital-war player (C11):** "ONE CROWN FROM VICTORY" stood over Vale, Wold, Marsh and Throne for 90 s, through
+a click, as round 2's recruits waited (shots 090–093): its fade counts game time, which a slow machine stretches (a
+frame here is 0.13 s of game time however long it takes). It goes after 5 s of real time, or at the first click
+(`ObjectivePlate.CROWN_BANNER_MS`). `v29rc` crown news. Not changed: Skip battles settling their own assault too (the
+fourth player to read it so: question 4, now with four players behind it).
+
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 
 Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is

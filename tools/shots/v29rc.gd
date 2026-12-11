@@ -203,6 +203,19 @@ func _capital_chip() -> void:
 	if gs._toast_panel != null and is_instance_valid(gs._toast_panel):
 		for l in gs._toast_panel.find_children("*", "Label", true, false):
 			told = (l as Label).text
+	## and a crown's news crossing the map goes after its time in real time, however slow the frames
+	var old_news := Control.new()
+	old_news.set_meta("crown_banner", "short")
+	old_news.set_meta("born", Time.get_ticks_msec() - gs.objective.CROWN_BANNER_MS - 100)
+	var new_news := Control.new()
+	new_news.set_meta("crown_banner", "short")
+	new_news.set_meta("born", Time.get_ticks_msec())
+	gs.add_child(old_news)
+	gs.add_child(new_news)
+	await p.frames(3)
+	p.ok((not is_instance_valid(old_news) or old_news.is_queued_for_deletion()) and is_instance_valid(new_news) and not new_news.is_queued_for_deletion(),
+		"crown news: one older than %d ms of real time is gone, a fresh one stands" % gs.objective.CROWN_BANNER_MS)
+	new_news.queue_free()
 	p.ok(kept and moved and told.contains("%s is our capital now, not %s" % [s.hex_name(other), s.hex_name(was)]),
 		"capital: a press at once after the click on %s left the crown on %s (%s); pressed later it moved, and said \"%s\"" % [s.hex_name(other), s.hex_name(was), str(kept), told])
 

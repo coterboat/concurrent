@@ -35,6 +35,7 @@ const PARCH := Color(0.93, 0.87, 0.74, 0.97)
 const INK := Color(0.14, 0.09, 0.05)
 const CRIMSON_INK := Color(0.5, 0.12, 0.07)
 const PLANNING := [Session.Phase.OPENING, Session.Phase.PLANNING, Session.Phase.MANEUVER]
+const CROWN_BANNER_MS := 5000 ## v2.9.3: a crown's news crossing the map stands this long at most, in real time
 const BANNER_AFTER := 2.4 ## seconds into the orders before a warning crosses the map (the phase's banner first)
 
 var gs: Control
@@ -146,6 +147,13 @@ func _process(delta: float) -> void:
 	_place()
 	if mode == "orders":
 		_maybe_reveal(s)
+	## v2.9.3 (the fourth Capital-war player: "ONE CROWN FROM VICTORY" sat over Vale and Wold for 90 s, through a click,
+	## as round 2's recruits waited; its tween counts game time, which a slow machine stretches): it goes after
+	## CROWN_BANNER_MS of real time, or at the first click
+	for c in gs.get_children():
+		if c.has_meta("crown_banner") and not c.is_queued_for_deletion() and c.has_meta("born") \
+				and (Time.get_ticks_msec() - int(c.get_meta("born")) > CROWN_BANNER_MS or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+			c.queue_free()
 	if _banner_due > 0.0:
 		_banner_due -= delta
 		if _banner_due <= 0.0:
@@ -822,6 +830,7 @@ func _cross(s: Node) -> void:
 	root.offset_top = 84.0 + 170.0 ## (the strip along the top, game_screen.gd TOP, and where its banners stand)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.set_meta("crown_banner", str(b["kind"]))
+	root.set_meta("born", Time.get_ticks_msec())
 	gs.add_child(root)
 	gs.move_child(root, gs.theater.get_index())
 	gs._clear_banner()
