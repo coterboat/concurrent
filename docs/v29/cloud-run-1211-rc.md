@@ -21,6 +21,16 @@ One question each, my pick first.
    said 1.0 and the Windows file properties 1.0.0.0 while the title said 2.9.2. a) Keep (my pick). b) Put fixed
    numbers back.
 
+4. **Skip battles** (on the battlefield) puts the battlefield away for the round; the round's other fights still play
+   out on the map's report, which its own Skip ▶▶ ends. Two first-time players in a row (round 11's, and this run's
+   Capital-war player) read it as "settle the rest of the round now" and found it slow. The words now say what it
+   does. a) Keep it as it is, with the true words (my pick: no behaviour change in a release candidate). b) Make it end
+   the report too (straight to the round's summary): a change of behaviour, small, but yours to call.
+5. **The advisor's plan in a Capital war says nothing of the crowns** (the Capital-war player: "the plan was to attack
+   Reef, Vale and Pass, with no word about crowns"; "Keep is down to 1, strike it" was their idea). a) Leave the
+   advisor as he is for this release (my pick: new advice is a new behaviour). b) A crowns line in his plan in a
+   Capital war, for a later version.
+
 ## Never verified here
 
 - **Sound by ear.** The box has no sound card (Godot falls back to its dummy driver); every run is muted anyway.
@@ -33,7 +43,13 @@ One question each, my pick first.
 
 ## Misses
 
-(none yet)
+- **My walk's first stall check was wrong.** It read the claiming phase (a land a few seconds on this box) as the war
+  standing still, and failed at round 1 in both the build and the editor. Its key now counts the lands claimed, as
+  `tools/first_war.gd` does. Cost: about 15 minutes.
+- **My walk assumed a war lasts three rounds.** Governor Quill won the Secret orders walk in round 3 by holding his
+  mission (a fair ending). The walk now says so plainly, and Secret orders walks two rounds.
+- **A push went out before I had read its suite.** The chain that ran the suite at a5e691e pushed without checking it.
+  The suite was green (1718/0), but the order was wrong; later pushes wait for the suite's line.
 
 ## Log
 
@@ -50,5 +66,28 @@ One question each, my pick first.
   ignores it) or `BUILD_DIR`; checks first that every map's data image imports as Keep File; `--smoke` runs
   `tools/export_smoke.gd` inside each build's own pack; `--walk` walks the four ways to play in the Linux build; it
   prints each build's size and sha256.
+- **Box hygiene:** this box's Godot 4.5.1 import rewrites 25 of the 4.7.1-written `.import` files and makes `.uid` and
+  `.png.import` files. None is handed back (CLAUDE.md): the tracked ones are restored after each import, the generated
+  ones excluded in `.git/info/exclude` (local, never committed). `docs/playtests/1210-round11/` (round 11's shots,
+  untracked in the checkout I was given) is excluded the same way and left untouched.
+- **B-019** (the bot's one open bug) was already fixed in v2.9 (CHANGELOG, "B-019: an attack ordered again"); the ledger
+  waits for the bot's next run on main.
 - **The smoke in every pack:** 16 facts each in the macOS, Windows and Linux packs (8 maps' data read raw from the
   pack, a war started on each). The exported Linux binary also ran the smoke itself (`--script`): it takes scripts.
+
+### The walks (tools/modes_walk.gd in the exported Linux binary, fresh user folders, muted, films on)
+
+- **Capital war, step 1:** green. Title → New War → Capital War → three rounds → the pause menu's Quit → the title's
+  Continue at round 4. 80 minutes. No SCRIPT ERROR and no missing resource, sound or film in the log.
+- **Secret orders, step 1 (first try):** Quill won in round 3 (a mission held a round). Rerun at two rounds.
+
+### Part B: the fresh players
+
+Each played the exported Linux build through `tools/playbox.sh` (screenshots, clicks, keys), with no access to the
+source. Night 2's eleven rounds were read first; what they had already found is not counted again.
+
+- **Capital war, player 1** (36 minutes, two rounds, stopped at the limit, no crash): "I'd play again. The
+  simultaneous-orders idea is tense, and the advisor's warnings are good. What stopped me most was pace … What
+  confused me most was the counting." Fixed: C1 to C5 in the CHANGELOG (probe `v29rc`, 8 facts, red with the fixes
+  stashed). Questions 4 and 5 above. Not changed (with reasons in the CHANGELOG): the token counts (round 11's #7),
+  the box's slowness, the faint toast, Godot's two disconnect errors at launch.
