@@ -194,12 +194,14 @@ func _hotseat() -> void:
 	var second: String = str(Array(load("res://engine/map.gd").player_territory_ids(s.world, "blue"))[0])
 	gs.place(second, 1)
 	s.auto_deploy()
+	var bert_said: String = gs.bar._said ## (the advisor's words to Bert, his alone)
 	s.lock()
 	await _until(func(): return s.phase == Session.Phase.CINEMA, 600)
 	await p.frames(4)
 	var bert_left: Array = gs.log_lines.filter(func(l): return str(l[0]).contains("placed in"))
-	p.ok(s.phase == Session.Phase.CINEMA and bert_left.is_empty(),
-		"hotseat: the report everyone watches opens with none of Bert's own lines in the log (%d left)" % bert_left.size())
+	var box: String = gs.bar._said
+	p.ok(s.phase == Session.Phase.CINEMA and bert_left.is_empty() and box != bert_said and (box == gs.HOTSEAT_REPORT_SAID or not box.contains("Commander")),
+		"hotseat: the report everyone watches opens with none of Bert's own lines in the log (%d left), and the advisor's box no longer holds his words to Bert (\"%s\"): \"%s\"" % [bert_left.size(), bert_said.substr(0, 50), box])
 	if bool(gs.cinema.get("_active")):
 		gs.cinema.skip()
 	await p.frames(10)

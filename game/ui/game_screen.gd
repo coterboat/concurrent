@@ -526,6 +526,9 @@ func _on_phase(ph: int) -> void:
 				## Reef with 6. Sealed as warned: Pass still left open."): the report is everyone's; the log of whoever sealed
 				## last is theirs
 				hand_off_clear()
+				## (the third hotseat player: and his advisor's last words to him, "Take Rift and all of The Spine is ours", stayed
+				## in the box into the report Anna watched. The report opens on words for the table)
+				bar.set_message(HOTSEAT_REPORT_SAID)
 			roster.view = session.pre_world ## the counts start where the round began
 			select("")
 			if not bool(session.get_meta("opening_cinema", false)):
@@ -2793,6 +2796,9 @@ func _show_pass() -> void:
 	_clear_cover()
 	_cover.visible = true
 	hand_off_clear()
+
+
+const HOTSEAT_REPORT_SAID := "The battles, everyone's orders at once. Watch together: nothing here was anyone's secret."
 
 
 func hand_off_clear() -> void:

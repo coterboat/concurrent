@@ -129,6 +129,11 @@ Gemini key is saved under the wrong header (the run log, Part C). `docs/v29/voic
 and says plainly that the words were not heard. The checker's proof (`proof`: twenty clean lines, five damaged copies)
 flags 3 of the 5 and none of the 20 on signal alone; the truncated and spliced copies need the words.
 
+**The third hotseat player's privacy item (H8):** after Ben sealed, his advisor's last words to him ("Take Rift and all of
+The Spine is ours") stayed in the advisor's box into the battle report Anna watched (shots 074, 075). In hotseat the
+report opens on words for the table (`GameScreen.HOTSEAT_REPORT_SAID`), and the report's own captions follow. `v29rc`
+hotseat: the box at the report no longer holds the advisor's words to Bert. A fourth hotseat player is playing it.
+
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 
 Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is
