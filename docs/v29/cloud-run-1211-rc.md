@@ -44,6 +44,22 @@ One question each, my pick first.
    reward the risk (my pick for this release: changing Oren or the posting is a new behaviour). b) Stage Oren to march
    out once in Posting I (the scenario seam can stage an AI seat's sheets), later.
 
+   **Diagnosis (the director's ask; replayed, nothing played by hand; `tools/study/first_command.gd`):** it is (a), the
+   AI as designed, not (b) and not a fault. Posting I has no scenario: no fixed start, no handicap (`Tour.POSTINGS`,
+   `first_command`: an ordinary war on the Isthmus, the lands claimed). In the kept war, Oren's only land beside the
+   player's was Ridge, his capital, and the player's only land beside his was the Gate, held at 18, 27, 35 and 43. His
+   chance to take the Gate with everyone who could march was 78% (neutral, round 1), then 84%, 71%, 64%, 59%: always
+   over his bar (`p_win` 0.5). He held anyway because his planner prices an attack as the target's value times that
+   chance, less the men it expects to lose, less the **exposure** of the land the column leaves (`engine/ai.gd`
+   `_build`: `exposure`, the rise in the chance of losing that land, times its worth). Leaving his capital in front of a
+   stack of 18 to 43 costs more than the Gate is worth, so every round he put 3 on Ridge, 2 each on Beacon and Mill,
+   marched them into Ridge at the regroup, and sealed no attack. A player who stacks the Gate gets a standoff with this
+   Oren, every time; nothing in the posting or the code is wrong.
+   **On the advisor's plan instead** (12 seeds, 5000 to 5011, the player taking the plan's recruits, orders and marches
+   every round): Oren sent columns in 10 of the 12 wars (27 columns in all, 0 to 7 a war) and won 5 of them; the player
+   won 7. So the standoff is the cautious player's, not the posting's; with the advisor's plan Posting I is a real war.
+   The briefing's "He charges at whatever he sees first, so let him" is only true while what he sees is thin.
+
 ## Never verified here
 
 - **Sound by ear.** The box has no sound card (Godot falls back to its dummy driver); every run is muted anyway.
