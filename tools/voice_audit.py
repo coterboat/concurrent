@@ -40,7 +40,7 @@ VOICE = os.path.join(ROOT, "assets", "voice")
 OUT_MD = os.path.join(ROOT, "docs", "v29", "voice-audit.md")
 OUT_JSON = os.path.join(ROOT, "docs", "v29", "voice-audit.json")
 MODEL = os.environ.get("AUDIT_MODEL", "gemini-3.5-flash")
-PACE = 0.6  # seconds between calls at least: a free-tier key
+PACE = float(os.environ.get("AUDIT_PACE", "4"))  # seconds between calls at least: a free-tier key (0.6 met 429s)
 MAX_CALLS = 2000
 SR = 16000
 
@@ -160,7 +160,7 @@ def transcribe(path):
         {"type": "input_audio", "input_audio": {"data": audio, "format": fmt}}]}]}
     url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
     data = json.dumps(body).encode()
-    for attempt in range(6):
+    for attempt in range(9):
         wait = PACE - (time.time() - _last)
         if wait > 0:
             time.sleep(wait)
@@ -174,13 +174,13 @@ def transcribe(path):
             u = d.get("usage", {})
             return text, {"promptTokenCount": u.get("prompt_tokens", 0), "candidatesTokenCount": u.get("completion_tokens", 0)}
         except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 503) and attempt < 5:
-                time.sleep(5 * (2 ** attempt))
+            if e.code in (429, 500, 503) and attempt < 8:
+                time.sleep(min(120, 10 * (2 ** attempt)))
                 continue
             raise
         except Exception:
-            if attempt < 5:
-                time.sleep(5 * (attempt + 1))
+            if attempt < 8:
+                time.sleep(10 * (attempt + 1))
                 continue
             raise
 
@@ -384,8 +384,12 @@ def proof(folder, local):
     for x in clean:
         x["abs"] = os.path.join(ROOT, x["path"])
     every = clean + dmg
-    cache = {}
-    tok = check(every, cache, local)
+    cpath = os.path.join(folder, "proof_cache.json")
+    cache = json.load(open(cpath)) if os.path.exists(cpath) else {}
+    try:
+        tok = check(every, cache, local)
+    finally:
+        json.dump(cache, open(cpath, "w"), indent=1)
     flag(every, med)
     caught = [x for x in dmg if x["flags"]]
     false = [x for x in clean if x["flags"]]
