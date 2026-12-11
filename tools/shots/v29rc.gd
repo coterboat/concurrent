@@ -14,6 +14,8 @@
 ##   deploy   the deployment's limit on a land says it is twice a round's (a player read two rules for one)
 ##   log      three recruits placed one at a time: the bar's log says three at once (it said two until the next click)
 ##   neutral  the attack card on a neutral land says nothing of its marching (a neutral never marches)
+##   hotseat  two people at one computer: when the cover passes it on, the log under the advisor holds nothing of the
+##            last commander's placements, and no note of theirs stands over the cover
 ##   skip     Skip battles says the round's fights still left play out on the map (two players read it as the round's end)
 ##   SHOT_DIR=/dir ./scripts/shot.sh v29rc
 extends RefCounted
@@ -52,6 +54,7 @@ func run(probe) -> void:
 		await _war(str(sc[1]))
 	await _scale(SCALES[0])
 	await _claims()
+	await _hotseat()
 	await _claim()
 	p.log("v29rc probe done")
 
@@ -145,6 +148,44 @@ func _war(at: String) -> void:
 
 
 const KEPT_ORDERS := "res://wars/20261211T081404-1796977730.json"
+
+
+func _hotseat() -> void:
+	main.start_game({"map": "res://maps/known24.json", "seed": 31, "length": "standard", "timer": 0, "deal": "random", "seats": [
+		{"id": "red", "name": "Anna", "kind": "human", "ai": "", "portrait": "player"},
+		{"id": "blue", "name": "Bert", "kind": "human", "ai": "", "portrait": "player"},
+		{"id": "green", "name": "Governor Quill", "kind": "ai", "ai": "quill", "portrait": "quill"}]})
+	await p.frames(10)
+	s = main.session
+	gs = main.current
+	await _until(func(): return gs._seating_now() or s.phase == Session.Phase.PASS or s.phase == Session.Phase.OPENING, 600)
+	if gs._seating_now():
+		await _key(KEY_ESCAPE)
+	await _until(func(): return s.phase == Session.Phase.PASS, 600)
+	s.seated()
+	await _until(func(): return s.phase == Session.Phase.OPENING and s.planner == "red", 300)
+	await p.frames(6)
+	var first: String = str(Array(load("res://engine/map.gd").player_territory_ids(s.world, "red"))[0])
+	gs.place(first, 1)
+	gs.refuse_at(first, "%s can take at most 2" % s.hex_name(first))
+	await p.frames(2)
+	var anna_saw: bool = gs.log_lines.any(func(l): return str(l[0]).contains("placed in %s" % s.hex_name(first)))
+	s.auto_deploy()
+	s.lock()
+	await _until(func(): return s.phase == Session.Phase.PASS and s.pass_to == "blue", 300)
+	await p.frames(6)
+	await _snap("v29rc_hotseat_cover")
+	var leaked: Array = gs.log_lines.filter(func(l): return str(l[0]).contains("placed in"))
+	var notes: int = p.get_tree().get_nodes_in_group("refusal").filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion()).size()
+	var bar_words := ""
+	for l in gs.bar.find_children("*", "Label", true, false):
+		if (l as Label).is_visible_in_tree():
+			bar_words += (l as Label).text + " "
+	p.ok(anna_saw and leaked.is_empty() and notes == 0 and not bar_words.contains("placed in"),
+		"hotseat: Anna's log said her placement on %s; at the cover for Bert it holds none of hers (%d lines left), the bar says none, and no note of hers stands (%d)" % [s.hex_name(first), leaked.size(), notes])
+	s.seated()
+	await p.frames(10)
+	s.clear_save()
 
 
 func _claims() -> void:

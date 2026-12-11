@@ -123,3 +123,8 @@ source. Night 2's eleven rounds were read first; what they had already found is 
   question I had. But the first posting is a standoff where the AI never moves, so the medals it dangles can't be
   earned." Fixed: R1 (the log a placement behind) and R2 (a neutral's road). Question 8. The Gate's shield worked out
   from the replay as right. Their war is kept.
+- **Hotseat, player 1** (Anna and Bert with Quill; the claiming, the deployment, two rounds; stopped at the limit; no
+  crash): "I'd play it again with a friend … The thing that bothered me most is that the advisor's log tells the second
+  player what the first player just secretly did. That breaks the one thing a hotseat cover screen is for." Fixed: H1 to
+  H4. **H1 was the run's one real secrecy fault**, there since the log began: the bar's last lines were the previous
+  commander's own placements and orders.

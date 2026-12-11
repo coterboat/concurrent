@@ -936,7 +936,9 @@ func order_march(from_id: String, to_id: String) -> void:
 func _note_rival_marches() -> void:
 	var n := 0
 	for g in session.move_ghosts:
-		if not session.is_human(str(g["owner"])):
+		## v2.9.3 (the release-candidate run's hotseat player: "Your rivals marched 3 soldiers" while Bert had marched 8):
+		## everyone's but the one planning, a person at this computer too
+		if str(g["owner"]) != session.planner:
 			n += int(g["strength"])
 	if n > 0:
 		log_line("Your rivals marched %s toward their fronts (the pale arrows)." % Style.plural(n, "soldier"), Style.PARCH)
@@ -1440,6 +1442,7 @@ func refuse_at(id: String, err: String) -> void:
 			word = "Full: %s at most" % r.get_string(1)
 	var l := Style.label(word, 18, Style.CRIMSON.lightened(0.45), "bold")
 	l.name = "Refusal"
+	l.add_to_group("refusal") ## (v2.9.3: the hand-off takes them off; a second one's name is Godot's own)
 	l.add_theme_constant_override("outline_size", 7)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2789,6 +2792,20 @@ func _clear_cover() -> void:
 func _show_pass() -> void:
 	_clear_cover()
 	_cover.visible = true
+	hand_off_clear()
+
+
+func hand_off_clear() -> void:
+	## v2.9.3 (the release-candidate run's hotseat player: "the advisor's log tells the second player what the first
+	## player just secretly did": "4 battalions have been placed in Crest", "Attack ordered: Steppe → Reef with 5"
+	## under the next commander's map; and "Full: 2 at most" over the cover). The computer passes to another commander:
+	## the log of the one before goes, and so does anything left over their map
+	log_lines.clear()
+	bar.refresh()
+	clear_toast()
+	_hover_tip.visible = false
+	for c in get_tree().get_nodes_in_group("refusal"):
+		c.queue_free()
 	var bg := TextureRect.new()
 	bg.texture = Style.tex("res://assets/tex/wood.webp")
 	bg.stretch_mode = TextureRect.STRETCH_TILE

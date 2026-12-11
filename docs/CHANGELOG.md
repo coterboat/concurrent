@@ -73,6 +73,20 @@ its garrison started at 0 and dug in to 1; "18, +4 recruits, then +1 fresh: now 
 that had turned. Questions for the owner: Posting I's Oren never attacked a player who left nothing open, so its silver
 and gold could not be earned (the run log, question 8).
 
+The hotseat player (Anna and Bert, two people at one computer, with Governor Quill: the claiming, the deployment and two
+rounds through every cover; no crash):
+
+| | Reproduced | What changed | Proof | Planted fault |
+|---|---|---|---|---|
+| H1 | **The advisor's log told the next player what the last one did in secret**: "4 battalions have been placed in Crest" and "Attack ordered: Steppe → Reef with 5. Orders sealed." under Bert's map, Anna's own (shots 039, 051, 043) | When the cover passes the computer on, the log goes with the commander who wrote it, and so do the toast, the land's tip and any note over the map (`GameScreen.hand_off_clear`) | `v29rc` hotseat: Anna's placement in her log, none of it at Bert's cover | the clear taken out: "1 line left", a note of hers standing: red |
+| H2 | "Full: 2 at most" from Anna's map over the cover (shot 038) | The same (the notes are in a group the hand-off clears) | `v29rc` hotseat (the note) | as H1 |
+| H3 | "Peak to Pass, 7 sent: 3 fell, 4 came through" beside "Bert held Pass against Anna … (4 fell back to Peak)" (shot 084) | A column beaten off says it fell back: "3 fell, 4 fell back to Peak" (`Recap.columns_said`) | `test_v29f` H3 (beaten off, fell back whole, and one that took the land still "came through") | — |
+| H4 | "Your rivals marched 3 soldiers" when Bert alone had marched 8 (shots 073, 075) | It counted only the computer's commanders; it counts everyone's but the one planning | read in the code; not probed | — |
+
+Not changed: a war sealed with no attacks asks nothing (a new stop: question); the claim banner over Pass (round 11's
+#15); the slow battles and the second clicks (the box); the deployment's caps (correct, and since S4 said as twice a
+round's).
+
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 
 Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is

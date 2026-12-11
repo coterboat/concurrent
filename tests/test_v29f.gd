@@ -1,6 +1,8 @@
 ## v2.9.3, the release-candidate run: what its fresh players could not square, worked from their kept wars.
 ##   S1  the Secret-orders player's round 4 (wars/20261211T081404-1796977730.json): 17 sent at Sound, where the order
 ##       card said 3; Quill had put 3 more in before the battle, and 10 of the 17 fell. The report's line says the 3 more
+##   H3  the hotseat player: "Peak to Pass, 7 sent: 3 fell, 4 came through" beside "held Pass … (4 fell back to Peak)". A
+##       column beaten off and fallen back says so
 extends RefCounted
 
 const Session := preload("res://game/core/session.gd")
@@ -21,6 +23,7 @@ func run(report: Callable, tree: SceneTree = null) -> void:
 	Session.SAVE_PATH = "user://test_v29f_save_%d.json" % OS.get_process_id()
 	_d = JSON.parse_string(FileAccess.get_file_as_string(WAR))
 	_sound(report, tree)
+	_fell_back(report, tree)
 	Session.SAVE_PATH = _save_was
 
 
@@ -55,5 +58,24 @@ func _sound(report: Callable, tree: SceneTree) -> void:
 	var none: String = Recap.taken_said(s, [{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "green", "to": "sound",
 		"attackerSize": 17, "defenderSize": s.pre_world.get_territory("sound").held()}], "red", "green")
 	report.call(not none.contains("("), "S1: a land that held what the orders saw says only the numbers (\"%s\")" % none)
+	s.clear_save()
+	s.queue_free()
+
+
+func _fell_back(report: Callable, tree: SceneTree) -> void:
+	var s: Node = _at_round(tree, 1)
+	var ev := [
+		{"kind": Types.EVENT_VACATED, "playerId": "red", "from": "peak", "to": "pass", "strength": 7},
+		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "from": "peak", "to": "pass", "attackerSize": 7,
+			"defenderSize": 6, "attackerWon": false, "fellBack": true, "attackerLeft": 4, "winnerRemaining": 3}]
+	var said: String = Recap.columns_said(s, ev, "red")
+	report.call(said.contains("Peak to Pass, 7 sent: 3 fell, 4 fell back to Peak") and not said.contains("came through"),
+		"H3: a column beaten off says it fell back, not that it came through (\"%s\")" % said)
+	ev[1]["attackerLeft"] = 7
+	said = Recap.columns_said(s, ev, "red")
+	report.call(said.contains("Peak to Pass, 7 sent: all fell back to Peak"), "H3: and one that fell back whole says so (\"%s\")" % said)
+	ev[1].merge({"attackerWon": true, "fellBack": false, "winnerRemaining": 5}, true)
+	said = Recap.columns_said(s, ev, "red")
+	report.call(said.contains("7 sent: 2 fell, 5 came through"), "H3: a column that took the land still came through (\"%s\")" % said)
 	s.clear_save()
 	s.queue_free()

@@ -897,6 +897,7 @@ static func columns_said(s: Node, evs: Array, pid: String) -> String:
 							c["left"] = int(e.get("winnerRemaining", 0))
 						else:
 							c["left"] = int(e.get("attackerLeft", 0)) if bool(e.get("fellBack", false)) else 0
+							c["back"] = bool(e.get("fellBack", false))
 						c["seen"] = true
 				Types.EVENT_MELEE, Types.EVENT_SCRAMBLE:
 					if str(e.get("to", "")) == to:
@@ -909,7 +910,12 @@ static func columns_said(s: Node, evs: Array, pid: String) -> String:
 		var sent: int = int(c["sent"]) + int(c["called"])
 		var left: int = clampi(int(c["left"]), 0, sent)
 		var fate: String
-		if left == sent:
+		if bool(c.get("back", false)) and left > 0:
+			## v2.9.3 (the release-candidate run's hotseat player: "7 sent: 3 fell, 4 came through" beside "Bert held Pass
+			## against Anna … (4 fell back to Peak)": a column beaten off didn't come through, it came home)
+			var home: String = s.hex_name(str(c["from"]))
+			fate = ("%d fell, %d fell back to %s" % [sent - left, left, home]) if left < sent else ("all fell back to %s" % home)
+		elif left == sent:
 			fate = "all %d came through" % sent if sent > 2 else ("both came through" if sent == 2 else "he came through")
 		elif left == 0:
 			fate = "all %d fell" % sent if sent > 2 else ("both fell" if sent == 2 else "he fell")
