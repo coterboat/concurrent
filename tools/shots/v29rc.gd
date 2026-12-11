@@ -1,3 +1,4 @@
+## probe-secs: 2400
 ## v2.9.3, the release-candidate run: what this run's fresh players tripped on in the exported game, each as a fact, at
 ## 1440×900 and at Large text:
 ##   chip     the advisor's plan chip, held down by a real press, is parchment with its words in ink (it was a blank dark
@@ -17,6 +18,7 @@
 ##   hotseat  two people at one computer: when the cover passes it on, the log under the advisor holds nothing of the
 ##            last commander's placements, and no note of theirs stands over the cover
 ##   ours     the player's own claim, the war won, says it is won (it asked to hold it through the next round's end)
+##   banner   a crown's news crossing the map at the seal goes with the planning ("ONE CRTHE BATTLESICTORY")
 ##   skip     Skip battles says the round's fights still left play out on the map (two players read it as the round's end)
 ##   SHOT_DIR=/dir ./scripts/shot.sh v29rc
 extends RefCounted
@@ -444,6 +446,10 @@ func _regroup(at: String) -> void:
 	Counsel.adopt(s, Counsel.draft(s))
 	if s.plan_step != "orders":
 		s.begin_orders()
+	## a crown's news still crossing the map as the round is sealed (the second Capital-war player's shot 109)
+	var crossing := Control.new()
+	crossing.set_meta("crown_banner", "short")
+	gs.add_child(crossing)
 	s.lock()
 	await _until(func(): return s.phase == Session.Phase.CINEMA and bool(gs.cinema.get("_active")) or s.phase == Session.Phase.RECAP or s.phase == Session.Phase.MANEUVER, 1800)
 	if s.phase == Session.Phase.CINEMA:
@@ -454,6 +460,8 @@ func _regroup(at: String) -> void:
 		s.next_round()
 	await _until(func(): return s.phase == Session.Phase.MANEUVER and s.is_human(s.planner), 900)
 	await p.frames(10)
+	p.ok(not is_instance_valid(crossing) or crossing.is_queued_for_deletion(),
+		"banner %s: a crown's news crossing the map at the seal is gone before the report's banners" % at)
 	var plate: String = gs._plate_round.text
 	var pw: String = gs.pause_words()
 	await _snap("v29rc_regroup_%s" % at.replace(" ", "_"))

@@ -5,6 +5,8 @@
 ##       column beaten off and fallen back says so
 ##   R3  the second Road player (wars/20261211T112746-1796988857.json, round 2): "96% to take Docks" (7 against 3 on the
 ##       bar, mid-fight), then "Captain Oren held Docks against you, 8 against 10": the orders saw 5, he put in 3 more
+##   C6  the second Capital-war player (wars/20261211T125619-1796994469.json, round 3): "Throne to Keep, 3 sent: all 3 fell;
+##       Vale to Keep, 2 sent: 1 fell, 1 came through" when both stood as one front in the scramble and all 4 fell
 ##   H5  the second hotseat player: "Marsh: 12, 8 marched out, 3 fell" with nobody attacking Marsh: the 3 were reserves
 ##       called up into a fight elsewhere. A land's line says them as that (round 10's kept war, round 4: Cape's reserve
 ##       for Oasis)
@@ -31,6 +33,7 @@ func run(report: Callable, tree: SceneTree = null) -> void:
 	_fell_back(report, tree)
 	_called_up(report, tree)
 	_held_grew(report, tree)
+	_joined_front(report, tree)
 	Session.SAVE_PATH = _save_was
 
 
@@ -131,4 +134,21 @@ func _held_grew(report: Callable, tree: SceneTree) -> void:
 			break
 	report.call(said.contains("8 against 10 (5 there when the orders were written; Captain Oren put in 3 more)"),
 		"R3: the assault held at Docks says the men Oren put in after the orders (\"%s\")" % said)
+	_d = keep
+
+
+func _joined_front(report: Callable, tree: SceneTree) -> void:
+	var keep: Dictionary = _d
+	_d = JSON.parse_string(FileAccess.get_file_as_string("res://wars/20261211T125619-1796994469.json"))
+	var s: Node = _at_round(tree, 2)
+	var sheets: Array = []
+	for raw in (_d["sheets"] as Array)[2]:
+		sheets.append(Types.Sheet.from_dict(raw))
+	s.pre_world = s.world.clone()
+	var res: Dictionary = Resolve.resolve_round(s.world.clone(), s.map, sheets, s.match_seed)
+	var cols: String = Recap.columns_said(s, res["events"], "red")
+	report.call(cols.contains("Throne to Keep, 3 sent: all 3 fell") and cols.contains("Vale to Keep, 2 sent: both fell"),
+		"C6 round 3: two columns joined in the scramble and lost together are both said lost (\"%s\")" % cols)
+	s.clear_save()
+	s.queue_free()
 	_d = keep

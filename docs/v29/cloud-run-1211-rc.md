@@ -159,3 +159,8 @@ source. Night 2's eleven rounds were read first; what they had already found is 
   fair, and the attack card's odds and walk-in warnings are excellent. What confused me most was that the secret order
   is dealt only after the draft." **The mode's clean run:** nothing broken, nothing that stopped them. One line fixed
   (their won claim still said "hold it through the next round's end").
+- **Capital war, player 2** (three rounds, stopped at 55 minutes; no crash): "I'd play again. The simultaneous orders, the
+  walk-in warnings and the odds on every order card are good, and the advisor's plan is a real help. What hurt most was
+  pace." Not clean: a wrong number in the report (C6: two columns joined in the scramble, one said to have come through)
+  and an advisor line that overstated a rival's crowns (C7). Both fixed, with C8 (two banners at once). A third player
+  goes in.

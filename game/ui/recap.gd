@@ -917,9 +917,24 @@ static func columns_said(s: Node, evs: Array, pid: String) -> String:
 				Types.EVENT_MELEE, Types.EVENT_SCRAMBLE:
 					if str(e.get("to", "")) == to:
 						for f in e.get("fronts", []):
-							if str(f.get("attackerId", f.get("playerId", ""))) == pid and str(f.get("from", "")) == from:
+							if str(f.get("attackerId", f.get("playerId", ""))) != pid:
+								continue
+							var ids: Array = f.get("fromIds", [f.get("from", "")])
+							if str(f.get("from", "")) == from and ids.size() <= 1:
 								c["left"] = int(f.get("left", 0))
 								c["seen"] = true
+							elif ids.has(from):
+								## v2.9.3 (the second Capital-war player: "Throne to Keep, all 3 fell; Vale to Keep, 1 fell, 1 came
+								## through" when both stood together in the scramble after the melee and all 4 fell): a front of
+								## his columns joined shares out its survivors, the columns in the order they joined
+								var pool: int = int(f.get("left", 0))
+								for id2 in ids:
+									for c2 in cols:
+										if str(c2["to"]) == to and str(c2["from"]) == str(id2):
+											var keep: int = mini(int(c2["left"]), pool)
+											c2["left"] = keep
+											c2["seen"] = true
+											pool -= keep
 	var said: Array = []
 	for c in cols:
 		var sent: int = int(c["sent"]) + int(c["called"])

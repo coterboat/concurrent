@@ -109,6 +109,19 @@ round's end: the war is yours", and the crowns' panel the same (`v29rc` claims, 
 order dealt after the claiming (How to Play says so; a line at the claiming would be new words for the owner to weigh:
 question), "Pick the best set" lighting one card (the code picks the whole set; lagged clicks toggled cards here).
 
+The second Capital-war player (three rounds, stopped at the limit; no crash; their war is kept,
+`wars/20261211T125619-1796994469.json`):
+
+| | Reproduced | What changed | Proof | Planted fault |
+|---|---|---|---|---|
+| C6 | "Throne to Keep, 3 sent: all 3 fell; Vale to Keep, 2 sent: 1 fell, 1 came through" when the two stood as one front in the scramble after the melee and all four fell (shots 112–117) | The replay: the scramble joins a commander's columns into one front (`fromIds`); the report matched fronts by their first land only. A joined front's survivors are shared among its columns (`Recap.columns_said`) | `test_v29f` C6 (round 3 of their war) | as at 44478e3: "1 came through", red |
+| C7 | "Governor Quill holds 2 of the 3 crowns that win … Take one back this round, or the next round is the last", round after round, when the third crown was theirs and out of his reach (shots 102–109) | The advisor says what one more crown does: "One more, held as a round ends, makes a claim, and a claim held a round wins: take one back, or keep the rest out of reach" (`objective_plate.gd`) | read in the code; not probed (no staged Capital war in the probe) | — |
+| C8 | "ONE CRTHE BATTLESICTORY": the crowns' news, still crossing the map at the seal, under the report's first banner (shot 109) | It goes when the planning does (`ObjectivePlate._on_phase`) | `v29rc` banner, both sizes | — |
+
+Not changed: the report's Skip ▸▸ settling the player's own battles too (it is the report's skip, said on the chip; the
+battlefield's Skip is question 4's); the board not showing which lands touch (question); "Advisor's pick" claiming at once
+(the hint says the dial picks it); the seal's stop quiet in round 2 (the stop judges the sheet, round 9's ruling A).
+
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 
 Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is

@@ -181,6 +181,12 @@ func _on_phase(ph: int) -> void:
 	pinned = false
 	_unlight()
 	var s: Node = gs.session
+	if not (ph in PLANNING):
+		## v2.9.3 (the second Capital-war player: "ONE CRTHE BATTLESICTORY", shot 109): a crown's news crossing the map goes
+		## when the planning does, before the report's own banners come up under it
+		for c in gs.get_children():
+			if c.has_meta("crown_banner"):
+				c.queue_free()
 	if ph == Session.Phase.RESOLVING:
 		## every sheet sealed, the round not yet fought: each order and claim as it stands, so the battle report doesn't
 		## run ahead of itself on the plate (a claim made this round is news when the report is done)
@@ -887,7 +893,7 @@ func with_counsel(items: Array) -> Array:
 					add.append({"key": "crowns_ours", "text": "We hold %d of the %d crowns that win, Commander. One more, held as the round ends, and the war is ours if we keep them a round.%s" % [held.size(), n, _nearest(s, cr, v)],
 						"mood": "pleased", "voice": "", "focus": [], "rank": 90})
 				else:
-					add.append({"key": "crowns_" + str(pid), "text": "%s %d of the %d crowns that win: %s. Take one back this round, or the next round is the last." % [Style.says(s.name_of(str(pid)), "holds"), held.size(), n, _and(held)],
+					add.append({"key": "crowns_" + str(pid), "text": "%s %d of the %d crowns that win: %s. One more, held as a round ends, makes a claim, and a claim held a round wins: take one back, or keep the rest out of reach." % [Style.says(s.name_of(str(pid)), "holds"), held.size(), n, _and(held)],
 						"mood": "alarmed", "voice": "", "focus": Facts.held(cr, str(pid)), "rank": 96})
 	elif mode == "orders":
 		for by in Facts.claimants(s):
