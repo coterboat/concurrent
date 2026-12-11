@@ -114,6 +114,11 @@ func _first() -> void:
 	ok(gs != null and gs.get("session") != null and s.world != null, "the war begins (%s)" % (s.map.id if s.map else "no map"))
 	_the_mode()
 	await _play_until(func(): return s.phase == Session.Phase.PLANNING and s.world.round >= 1 + _rounds or s.phase == Session.Phase.GAME_OVER, 3600.0 * _rounds)
+	if s.phase == Session.Phase.GAME_OVER:
+		## (a Secret orders war can be won by round 3: a mission completed and held a round. The walk then has no war
+		## to save; run it again, or with rounds=2)
+		ok(false, "the war was won before %d rounds were played: %s, in round %d (a fair ending; run the walk again, or with fewer rounds)" % [_rounds, s.name_of(s.winner) if s.winner != "" else "nobody", s.world.round])
+		return
 	ok(s.phase == Session.Phase.PLANNING and s.world.round == 1 + _rounds, "%d rounds played, at round %d's orders" % [_rounds, s.world.round])
 	await _quit_to_title()
 	var cont: Button = _button(main.current, "Continue")

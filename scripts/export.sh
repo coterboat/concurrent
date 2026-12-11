@@ -114,7 +114,7 @@ if [ $WALK -eq 1 ]; then
 		u="$OUT/walk_$m"
 		rm -rf "$u" && mkdir -p "$u"
 		for step in 1 2; do
-			XDG_DATA_HOME="$u" "$bin" --script "$ROOT/tools/modes_walk.gd" -- mode=$m step=$step >"$LOGS/walk_${m}_$step.log" 2>&1 || true
+			XDG_DATA_HOME="$u" "$bin" --script "$ROOT/tools/modes_walk.gd" -- mode=$m step=$step $([ "$m" = orders ] && echo rounds=2) >"$LOGS/walk_${m}_$step.log" 2>&1 || true
 			if grep -q "MODES done, 0 failed" "$LOGS/walk_${m}_$step.log" && ! grep -qE "SCRIPT ERROR|Failed loading resource|No loader found|Cannot open file|Resource file not found" "$LOGS/walk_${m}_$step.log"; then
 				echo "ok   $m step $step: $(grep -c "^MODES ok" "$LOGS/walk_${m}_$step.log") facts, nothing missing in the log"
 			else
