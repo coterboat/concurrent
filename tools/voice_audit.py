@@ -11,8 +11,8 @@ Flags only, never verdicts: it orders the owner's listening, worst first. Nothin
   --local                                         the signal checks only (no listening model, no calls)
 
 The checks, each against the line's script (its words as Lines.text() gives them: the *stars* stripped):
-  words    a listening model's transcript (Gemini flash, through generativelanguage.googleapis.com; the key is the
-           environment's, sent by its proxy) against the script, word by word
+  words    a listening model's transcript (Gemini flash, through generativelanguage.googleapis.com's OpenAI-compatible
+           endpoint; the key is the environment's, sent by its proxy as a Bearer token) against the script, word by word
   clip     samples at full scale (three or more in a run)
   head     silence before the first word; tail: after the last
   loud     the line's speaking loudness against its voice's median
@@ -29,6 +29,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 import numpy as np
@@ -38,7 +39,8 @@ LINES = os.path.join(ROOT, "game", "data", "lines.json")
 VOICE = os.path.join(ROOT, "assets", "voice")
 OUT_MD = os.path.join(ROOT, "docs", "v29", "voice-audit.md")
 OUT_JSON = os.path.join(ROOT, "docs", "v29", "voice-audit.json")
-MODEL = os.environ.get("AUDIT_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("AUDIT_MODEL", "gemini-3.5-flash")
+PACE = 0.6  # seconds between calls at least: a free-tier key
 MAX_CALLS = 2000
 SR = 16000
 
@@ -53,6 +55,7 @@ PACE_LOW, PACE_HIGH = 0.55, 1.7  # words a second, as a share of the voice's med
 SILENT_DB = -42.0    # a 20 ms window quieter than this (dBFS) is silence
 
 calls = 0
+_last = 0.0
 
 
 def script_of(raw):
@@ -141,31 +144,45 @@ def wer(script, heard):
 
 
 def transcribe(path):
-    global calls
+    """The listener: Gemini flash through Google's OpenAI-compatible endpoint, which takes the environment's key as the
+    Bearer token its proxy sends (the native endpoint wants x-goog-api-key and refuses it). Run 1's lessons: 120 s and
+    more a call, retries with a backoff on 429/500/503, no small max_tokens (the model thinks first), and paced calls
+    (a free-tier key)."""
+    global calls, _last
     if calls >= MAX_CALLS:
         raise RuntimeError("the %d-call budget is spent" % MAX_CALLS)
     audio = base64.b64encode(open(path, "rb").read()).decode()
-    body = {"contents": [{"parts": [
-        {"text": "Transcribe exactly the words spoken in this audio clip, in English, as written words. Output only the "
-                 "transcript, with no commentary, no speaker labels and no timestamps. If nothing is spoken, output "
-                 "[silence]."},
-        {"inline_data": {"mime_type": "audio/mpeg", "data": audio}}]}],
-        "generationConfig": {"temperature": 0, "thinkingConfig": {"thinkingBudget": 0}}}
-    url = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % MODEL
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={
-        "Content-Type": "application/json", "x-goog-api-key": "proxy-supplied"})
-    for attempt in range(4):
+    fmt = "wav" if path.lower().endswith(".wav") else "mp3"
+    body = {"model": MODEL, "messages": [{"role": "user", "content": [
+        {"type": "text", "text": "Transcribe exactly the words spoken in this audio clip, in English, as written words. "
+                                 "Output only the transcript, with no commentary, no speaker labels and no timestamps. If "
+                                 "nothing is spoken, output [silence]."},
+        {"type": "input_audio", "input_audio": {"data": audio, "format": fmt}}]}]}
+    url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    data = json.dumps(body).encode()
+    for attempt in range(6):
+        wait = PACE - (time.time() - _last)
+        if wait > 0:
+            time.sleep(wait)
+        _last = time.time()
+        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "Authorization": "Bearer proxy-injected"})
         try:
             calls += 1
-            with urllib.request.urlopen(req, timeout=90) as r:
+            with urllib.request.urlopen(req, timeout=150) as r:
                 d = json.load(r)
-            text = "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"]).strip()
-            usage = d.get("usageMetadata", {})
-            return text, usage
-        except Exception as e:  # a retry for the network's hiccups, then the error stands
-            if attempt == 3:
-                raise
-            time.sleep(2 * (attempt + 1))
+            text = (d["choices"][0]["message"].get("content") or "").strip()
+            u = d.get("usage", {})
+            return text, {"promptTokenCount": u.get("prompt_tokens", 0), "candidatesTokenCount": u.get("completion_tokens", 0)}
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 503) and attempt < 5:
+                time.sleep(5 * (2 ** attempt))
+                continue
+            raise
+        except Exception:
+            if attempt < 5:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
 
 
 def sha(path):
