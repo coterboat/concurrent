@@ -1195,6 +1195,7 @@ static func drag_lost_said(from_name: String, regroup: bool) -> String:
 
 
 func _on_hover(id: String) -> void:
+	_tip_land = id ## v2.9.3: the land the tip is drawn for (the board's own hover can be cleared under it by a click)
 	if id == "" or session.world == null:
 		_hover_tip.visible = false
 		return
@@ -1224,6 +1225,7 @@ func _on_mark_hover(fate: String, at: Vector2) -> void:
 
 var _tip_was_covered := false
 var _tip_phase := -1
+var _tip_land := "" ## v2.9.3: the land whose tip was last drawn
 var _tip_said := "" ## v2.9.3: the hovered land as its tip last said it (who holds it, how many, the phase)
 
 
@@ -1247,12 +1249,13 @@ func _tip_watch() -> void:
 	## v2.9.3 (two first-time players claiming the lands, round 11's #15 and the release-candidate run's Capital war: "after
 	## I claimed Wold it still said Wold is empty"): the tip of the land under the pointer is said again when that land
 	## changes hands or men while it is up
-	if _hover_tip.visible and board.hovered != "" and session.world != null:
-		var t: Types.TerritoryState = session.world.get_territory(board.hovered)
-		var now: String = "%s|%s|%d|%d" % [board.hovered, str(t.owner) if t != null else "", t.held() if t != null else 0, session.phase]
+	if _hover_tip.visible and _tip_land != "" and board.world != null:
+		## (the world the tip reads, LandTip.lines: the board's, which follows the session's a frame or more behind)
+		var t: Types.TerritoryState = board.world.get_territory(_tip_land)
+		var now: String = "%s|%s|%d|%d" % [_tip_land, str(t.owner) if t != null else "", t.held() if t != null else 0, session.phase]
 		if now != _tip_said:
-			if _tip_said.begins_with(board.hovered + "|"):
-				_on_hover(board.hovered)
+			if _tip_said.begins_with(_tip_land + "|"):
+				_on_hover(_tip_land)
 			_tip_said = now
 	else:
 		_tip_said = ""

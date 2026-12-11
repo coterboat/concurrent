@@ -171,7 +171,7 @@ func _reinforcements() -> void:
 		said.tooltip_text = income_words(b, session.hex_name(session.capital_shown(session.planner)) if int(b.get("capital", 0)) > 0 else "")
 		v.add_child(said)
 	else:
-		v.add_child(Style.label("each land takes up to 2 × (1 + your neighbors)", 15, Style.MUTED))
+		v.add_child(Style.label("at deployment each land takes up to 2 × (1 + your neighbors): twice a round's recruits", 15, Style.MUTED))
 	h.add_child(v)
 	box.add_child(h)
 	var row := HBoxContainer.new()

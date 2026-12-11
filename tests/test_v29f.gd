@@ -1,0 +1,59 @@
+## v2.9.3, the release-candidate run: what its fresh players could not square, worked from their kept wars.
+##   S1  the Secret-orders player's round 4 (wars/20261211T081404-1796977730.json): 17 sent at Sound, where the order
+##       card said 3; Quill had put 3 more in before the battle, and 10 of the 17 fell. The report's line says the 3 more
+extends RefCounted
+
+const Session := preload("res://game/core/session.gd")
+const Types := preload("res://engine/types.gd")
+const Resolve := preload("res://engine/resolve.gd")
+const Recap := preload("res://game/ui/recap.gd")
+
+const WAR := "res://wars/20261211T081404-1796977730.json"
+
+var _save_was := ""
+var _d: Dictionary = {}
+
+
+func run(report: Callable, tree: SceneTree = null) -> void:
+	if tree == null:
+		return
+	_save_was = Session.SAVE_PATH
+	Session.SAVE_PATH = "user://test_v29f_save_%d.json" % OS.get_process_id()
+	_d = JSON.parse_string(FileAccess.get_file_as_string(WAR))
+	_sound(report, tree)
+	Session.SAVE_PATH = _save_was
+
+
+func _at_round(tree: SceneTree, rounds_played: int) -> Node:
+	var d: Dictionary = _d.duplicate(true)
+	d["sheets"] = (d["sheets"] as Array).slice(0, rounds_played)
+	d["maneuvers"] = (d["maneuvers"] as Array).slice(0, rounds_played)
+	d["hashes"] = (d["hashes"] as Array).slice(0, rounds_played)
+	d["winner"] = ""
+	var f := FileAccess.open(Session.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	var s: Node = Session.new()
+	s.instant = true
+	tree.root.add_child(s)
+	s.load_save()
+	return s
+
+
+func _sound(report: Callable, tree: SceneTree) -> void:
+	var s: Node = _at_round(tree, 3)
+	var sheets: Array = []
+	for raw in (_d["sheets"] as Array)[3]:
+		sheets.append(Types.Sheet.from_dict(raw))
+	s.pre_world = s.world.clone()
+	var res: Dictionary = Resolve.resolve_round(s.world.clone(), s.map, sheets, s.match_seed)
+	var fights: Array = (res["events"] as Array).filter(func(e): return str(e.get("kind", "")) == Types.EVENT_INVASION and str(e.get("to", "")) == "sound")
+	var said: String = Recap.taken_said(s, fights, "red", "green")
+	report.call(said == ", 17 against 6 (3 there when the orders were written; Governor Quill put in 3 more)",
+		"S1 round 4: Sound taken 17 against 6 says the 3 Quill put in after the orders (\"%s\")" % said)
+	## and a land that held what the orders saw says nothing more (Reef: Quill's 8 + 2 placed is the held side, not this)
+	var none: String = Recap.taken_said(s, [{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "green", "to": "sound",
+		"attackerSize": 17, "defenderSize": s.pre_world.get_territory("sound").held()}], "red", "green")
+	report.call(not none.contains("("), "S1: a land that held what the orders saw says only the numbers (\"%s\")" % none)
+	s.clear_save()
+	s.queue_free()

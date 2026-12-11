@@ -269,7 +269,10 @@ func _fill_claims(s: Node) -> void:
 	var them: Array = _claimants(s).filter(func(p): return str(p) != v)
 	if v == "" and not s.is_human(str(s.planner)):
 		them = _claimants(s) ## (no one at the sheet: every claim is everyone's)
-	var show: bool = not them.is_empty() and not (s.phase in [Session.Phase.GAME_OVER, Session.Phase.PASS, Session.Phase.NONE, Session.Phase.DRAFT])
+	## v2.9.3 (the release-candidate run's Secret-orders player: on the report of the round that ended the war, "Break it
+	## next round… Unbroken, the war ends with the next round"): once the war is won the claim has nothing left to ask
+	var show: bool = not them.is_empty() and not (s.phase in [Session.Phase.GAME_OVER, Session.Phase.PASS, Session.Phase.NONE, Session.Phase.DRAFT]) \
+		and str(s.winner) == ""
 	if not show:
 		claim_panel.visible = false
 		shown_claims = []

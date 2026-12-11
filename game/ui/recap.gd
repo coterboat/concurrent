@@ -968,7 +968,17 @@ static func taken_said(s: Node, fights: Array, who: String, prev: String) -> Str
 							if not fr.has(s.hex_name(str(rv.get("from", "")))):
 								fr.append(s.hex_name(str(rv.get("from", ""))))
 						whence = " (%d marched, and %s called up from %s)" % [int(e.get("attackerSize", 0)), Style.plural(called, "reserve"), " and ".join(PackedStringArray(fr)) if not fr.is_empty() else s.hex_name(str(e.get("from", "")))]
-					return ", %d against %d%s" % [int(e.get("attackerSize", 0)) + called, int(e.get("defenderSize", 0)), whence]
+					## v2.9.3 (the release-candidate run's Secret-orders player: 17 sent at "3 in Sound", 10 fell, "the report
+					## doesn't say how"): Quill had put 3 more in before the battle. The battlefield's first line says so
+					## (v2.8.4, J3); a skipped battle never showed it, so the report says it too
+					var pw: Variant = s.get("pre_world")
+					var was := -1
+					if pw != null and (pw as Types.World).get_territory(str(e.get("to", ""))) != null:
+						was = (pw as Types.World).get_territory(str(e.get("to", ""))).held()
+					var grew: String = ""
+					if was >= 0 and was < int(e.get("defenderSize", 0)):
+						grew = " (%d there when the orders were written; %s put in %d more)" % [was, s.name_of(prev), int(e.get("defenderSize", 0)) - was]
+					return ", %d against %d%s%s" % [int(e.get("attackerSize", 0)) + called, int(e.get("defenderSize", 0)), whence, grew]
 			Types.EVENT_SPOILS:
 				var a: String = str(e.get("playerA", ""))
 				var b: String = str(e.get("playerB", ""))

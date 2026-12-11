@@ -6,7 +6,12 @@
 ##            more (it ran under Captain Oren's: "…rmies storm it at once")
 ##   regroup  after round 1's battles the plate says "Round 1 of 8" over the regroup, and the pause says a war left here
 ##            comes back to this regroup (it said ROUND 2 over round 1's regroup)
-##   claim    the tip of a land under the pointer, claimed while it is up, no longer says it is empty
+##   claim    the tip of a land under the pointer, claimed by a click while it is up, no longer says it is empty
+##   chart    the ending's chart names each line beside its own last point, a card mark at that point or not (the Secret-
+##            orders player's war: "Governor Quill" and "Captain Oren" sat by the 8 line, their lines ending at 5 and 6)
+##   claims   the Secret-orders player's kept war at round 4's orders: Quill's claim stands on its panel; once the war is
+##            won, the panel stands down (it said "Break it next round" on the report of the round that ended the war)
+##   deploy   the deployment's limit on a land says it is twice a round's (a player read two rules for one)
 ##   skip     Skip battles says the round's fights still left play out on the map (two players read it as the round's end)
 ##   SHOT_DIR=/dir ./scripts/shot.sh v29rc
 extends RefCounted
@@ -38,12 +43,20 @@ func run(probe) -> void:
 	await p.frames(5)
 	p.get_window().min_size = Vector2i(200, 200)
 	_skip_words()
+	_deploy_words()
+	await _chart_names()
 	for sc in SCALES:
 		await _scale(sc)
 		await _war(str(sc[1]))
 	await _scale(SCALES[0])
+	await _claims()
 	await _claim()
 	p.log("v29rc probe done")
+
+
+func _deploy_words() -> void:
+	var said: String = load("res://game/ui/command_bar.gd").DEPLOY_CAP_SAID
+	p.ok(said.begins_with("At deployment") and said.contains("twice a round's"), "deploy: the deployment's limit says it is twice a round's (\"%s\")" % said)
 
 
 func _skip_words() -> void:
@@ -51,6 +64,56 @@ func _skip_words() -> void:
 	p.ok(not all.contains("settles the rest of the round") and not all.contains("settles all the rest") and BattleControls.SKIP_HINT.contains("on the map")
 		and BattleControls.AUTO_SAID.contains("play out on the map"),
 		"skip: Skip battles says the fights still left play out on the map (\"%s\")" % BattleControls.SKIP_HINT)
+
+
+func _chart_names() -> void:
+	## the Secret-orders player's war as the chart drew it: lands by round, Oren's set of +4 in round 4, Oren's capital
+	## taken in round 1 (by Quill's court fleeing it: a crown on his line) and Reef in round 3
+	var src := GDScript.new()
+	src.source_code = "extends Node\nvar history: Array = []\nvar seats: Array = []\nvar cash_log: Array = []\nvar capital_log: Array = []\n"
+	src.reload()
+	var fake := Node.new()
+	fake.set_script(src)
+	var lands := {"red": [8, 10, 11, 13, 13], "blue": [8, 8, 8, 6, 6], "green": [8, 6, 5, 5, 5]}
+	for r in 5:
+		fake.history.append({"round": r, "terr": {"red": lands["red"][r], "blue": lands["blue"][r], "green": lands["green"][r]}})
+	fake.seats = [{"id": "red", "name": "You"}, {"id": "blue", "name": "Captain Oren"}, {"id": "green", "name": "Governor Quill"}]
+	fake.cash_log = [{"round": 4, "pid": "blue", "value": 4}]
+	fake.capital_log = [{"round": 1, "pid": "blue", "by": "green"}, {"round": 3, "pid": "blue", "by": "green"}]
+	var holder := Control.new()
+	holder.position = Vector2(140, 380)
+	holder.size = Vector2(640, 250)
+	p.get_tree().root.add_child(holder)
+	var chart: Control = load("res://game/ui/game_over.gd")._Chart.new()
+	chart.session = fake
+	chart.size = holder.size
+	holder.add_child(chart)
+	chart.queue_redraw()
+	await p.frames(4)
+	await _snap("v29rc_chart")
+	## each name's box against its line's last point (the names are drawn in order of their ends, top first)
+	var pad := Vector2(40, 16)
+	var area := Rect2(pad, chart.size - pad * 2)
+	var top: int = int(chart.grid_lines[-1][0]) if not chart.grid_lines.is_empty() else 16
+	var off: Array = []
+	var said: Array = []
+	## (the names are written in the order of their lines' ends, top first: You 13, Oren 6, Quill 5. Each is judged
+	## against its own line: the old chart put Quill's name on Oren's line end, which a nearest-name test passed)
+	var order := ["red", "blue", "green"]
+	for i in order.size():
+		var pid: String = order[i]
+		if i >= chart.name_rects.size():
+			off.append(pid)
+			continue
+		var end_y: float = area.end.y - area.size.y * float(lands[pid][4]) / float(top)
+		var gap: float = absf((chart.name_rects[i] as Rect2).get_center().y - (end_y - 4.0))
+		said.append("%s's line ends at y %.0f, its name %.0f off" % [pid, end_y, gap])
+		if gap > 14.0:
+			off.append(pid)
+	p.ok(off.is_empty(), "chart: each name stands by its own line's end, the +4 card mark beside them (%s)" % "; ".join(said))
+	holder.queue_free()
+	fake.queue_free()
+	await p.frames(2)
 
 
 func _war(at: String) -> void:
@@ -77,8 +140,44 @@ func _war(at: String) -> void:
 	await _regroup(at)
 
 
+const KEPT_ORDERS := "res://wars/20261211T081404-1796977730.json"
+
+
+func _claims() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(KEPT_ORDERS))
+	for k in ["sheets", "maneuvers", "hashes"]:
+		d[k] = (d[k] as Array).slice(0, 3)
+	d["winner"] = ""
+	var f := FileAccess.open(Session.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	main.continue_game()
+	await p.frames(10)
+	s = main.session
+	gs = main.current
+	await _until(func(): return s.phase == Session.Phase.PLANNING and s.is_human(s.planner) and not bool(gs.cinema.get("_active")), 900)
+	if gs.recap.visible:
+		gs.primary_action()
+	await p.frames(20)
+	var up: bool = gs.objective.claim_panel.visible
+	var words: String = ""
+	for l in gs.objective.claim_panel.find_children("*", "Label", true, false):
+		words += (l as Label).text + " "
+	await _snap("v29rc_claims")
+	s.winner = "green" ## (the war decided, as round 4's end decided it)
+	gs.objective._fill_claims(s)
+	await p.frames(4)
+	var gone: bool = not gs.objective.claim_panel.visible
+	s.winner = ""
+	p.ok(up and words.to_upper().contains("THE RECKONING") and gone,
+		"claims: at round 4's orders Quill's claim stands on its panel (\"%s…\"); with the war won it stands down (%s)" % [words.substr(0, 60), "gone" if gone else "still up"])
+	s.clear_save()
+
+
 func _claim() -> void:
-	## the lands claimed in turn: the pointer on the advisor's pick, its tip up, then the pick claimed under it
+	## the lands claimed in turn: the pointer on the advisor's pick, its tip up, then the pick claimed under it. On the
+	## land, as a fresh install opens (the player's shots were on it; on the chart the old tip passed this fact)
+	Settings.data["map_land"] = true
 	main.start_game({"map": "res://maps/known24.json", "seed": 77, "length": "standard", "timer": 0, "deal": "draft", "seats": [
 		{"id": "red", "name": "Dad", "kind": "human", "ai": "", "portrait": "player"},
 		{"id": "blue", "name": "Captain Oren", "kind": "ai", "ai": "oren", "portrait": "oren"},
@@ -90,6 +189,8 @@ func _claim() -> void:
 	if gs._seating_now():
 		await _key(KEY_ESCAPE)
 	await _until(func(): return s.phase == Session.Phase.DRAFT and gs._draft_state == "picking" and not gs._claim_wait and s.draft_turn() == "red", 2400)
+	await _until(func(): return gs.land != null and gs.land.prepared and gs.land_board.active(), 1800)
+	await p.frames(30)
 	var land: String = s.draft_pick_for("red")
 	if land == "":
 		p.ok(false, "claim: the claiming reached the player's turn")
@@ -99,10 +200,22 @@ func _claim() -> void:
 		await _motion(at + Vector2(i, 0))
 	await _until(func(): return gs._hover_tip.visible, 120)
 	var before: String = gs._hover_label.text
-	gs.draft_advise()
-	await p.frames(12)
+	## claimed by a real click on it, as a player claims (the advisor's pick claimed it in the probe's first form, and
+	## passed while a player's click still left the tip saying "Empty": the Secret-orders player's shots 037, 038)
+	## (press and release in one frame, as a quick click lands on a slow box: the player's box drew one a second)
+	for pressed in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = pressed
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+		e.position = vp.get_final_transform() * at
+		e.global_position = e.position
+		Input.parse_input_event(e)
+	await _until(func(): return str(s.world.get_territory(land).owner) == "red", 300)
+	await p.frames(30)
 	var after: String = gs._hover_label.text
 	await _snap("v29rc_claim")
+	Settings.data["map_land"] = false
 	var empty_line := func(t: String) -> bool: return Array(t.split("\n")).any(func(l): return str(l).strip_edges() == "Empty" or str(l).begins_with("%s is empty" % s.hex_name(land)))
 	p.ok(empty_line.call(before) and gs._hover_tip.visible and not empty_line.call(after) and after.contains("Dad ·") and str(s.world.get_territory(land).owner) == "red",
 		"claim: %s's tip said \"%s\" under the pointer; claimed, it says \"%s\"" % [s.hex_name(land), before.replace("\n", " / "), after.replace("\n", " / ")])

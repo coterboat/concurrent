@@ -43,6 +43,21 @@ frame a second); the faint panel under Quill's box (a toast caught fading); "Att
 connection" twice at launch (Godot's, before any of the game's code). The advisor's plan in a Capital war says nothing
 of the crowns: a question for the owner, not built.
 
+The Secret-orders player (the whole war, four rounds: Quill won by holding his mission a round; no crash) on the
+build with C1–C5. Their war is kept (`wars/20261211T081404-1796977730.json`) and replays to its hashes:
+
+| | Reproduced | What changed | Proof | Planted fault |
+|---|---|---|---|---|
+| S1 | "17 sent at 3 in Sound, 10 fell, and the report doesn't say how" (shots 092, 094) | The replay: Quill put 3 more in before the battle (17 against 6, five firing at a time). The battlefield's first line says so since v2.8.4 (J3), but this battle was skipped. The report's line says it too: "17 against 6 (3 there when the orders were written; Governor Quill put in 3 more)" (`Recap.taken_said`) | `test_v29f` S1 (round 4 of the kept war, and a land that held what the orders saw says only its numbers) | `recap.gd` as at e86cd5a: S1 red |
+| S2 | On the report of the round that ended the war: "Break it next round… Unbroken, the war ends with the next round" (shot 094) | Once the war is won, the claim's panel stands down (`objective_plate.gd`) | `v29rc` claims: the kept war at round 4's orders, Quill's claim up; the war won, gone | as at e86cd5a: "still up", red |
+| S3 | The ending's chart: "Governor Quill" and "Captain Oren" by the 8 line, their lines ending at 5 and 6 (shot 096) | A name ended 8 px short of its line's last point and a card mark there starts 9 px short, so they touched by a pixel and the names climbed off their lines. They end 12 px short | `v29rc` chart: each name within 10 px of its own line's end, with the player's numbers and the +4 mark | as at e86cd5a: Oren's name 38 px off, red |
+| S4 | "Each land takes up to 2 × (1 + your lands touching it)" at deployment, and "1, plus 1 for each land of yours touching it" in a round (shots 045, 071) | Both are the rules; the deployment's says it is twice a round's | `v29rc` deploy | — |
+| C4 | The claimed land's tip "Empty" again (shots 037, 038, on the build that had C4) | Not reproduced on that build by hand: two claims under the pointer in a playbox of its own, each tip said "You · 0 armies + 1 in the garrison" at once. The player played while two walks and a probe loaded the box; their shots most likely caught the frame before the tip was said again. Hardened anyway: the tip follows the land it was drawn for and the world it reads (`board.world`), not the board's hover | `v29rc` claim, now on the land in 3D, claimed by a click | — (the old tip passes this fact; see the run log) |
+
+Not changed: the advisor's plan didn't plan the surge that would break Quill's claim (an idea: question for the owner);
+the surge card shows no odds (a new readout: question); input lag and the card moving under a slow click (the box); the
+advisor's own plan stopped at the seal (round 9's ruling A); the dice and names over the claiming map (round 11's #15).
+
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 
 Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is

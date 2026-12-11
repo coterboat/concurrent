@@ -31,6 +31,12 @@ One question each, my pick first.
    advisor as he is for this release (my pick: new advice is a new behaviour). b) A crowns line in his plan in a
    Capital war, for a later version.
 
+6. **When a rival's claim stands, the advisor's plan doesn't plan how to break it** (the Secret-orders player: he said
+   "take Reef this round, or the war is lost", and his plan was one attack on Sound, no surge into Reef). a) Leave him
+   (my pick for this release: new planning is a new behaviour). b) Teach the plan to aim at the claim, later.
+7. **The surge card shows no odds** for its second fight (the same player). a) Leave it. b) Odds on the surge card, as
+   the attack card has (a new readout; my pick for a later version, not this one).
+
 ## Never verified here
 
 - **Sound by ear.** The box has no sound card (Godot falls back to its dummy driver); every run is muted anyway.
@@ -91,3 +97,14 @@ source. Night 2's eleven rounds were read first; what they had already found is 
   confused me most was the counting." Fixed: C1 to C5 in the CHANGELOG (probe `v29rc`, 8 facts, red with the fixes
   stashed). Questions 4 and 5 above. Not changed (with reasons in the CHANGELOG): the token counts (round 11's #7),
   the box's slowness, the faint toast, Godot's two disconnect errors at launch.
+- **Secret orders, player 1** (the whole war, four rounds; Quill won by holding his mission; no crash): "I'd play again.
+  The claim-and-counterclaim finish was dramatic, and the walk-in warnings and odds cards are genuinely good. What hurt
+  most: clicks register several seconds late and the attack card jumps around while you click it. The thing that
+  confused me most was the endgame." Fixed: S1 to S4 (`test_v29f`, probe `v29rc` now 11 facts). Their war is kept in
+  `wars/`. Questions 6 and 7.
+  - **The claimed land's tip, seen stale again on the build that had the fix.** I could not make it fail: by hand, in a
+    playbox of my own on the same build, two claims under the pointer each changed the tip at once. My probe's first
+    form claimed by the advisor's pick and on the chart; it now claims by a click on the 3D land, as a fresh install
+    opens, and the old code passes it too. So the probe does not prove the player's case; I hardened the code (the tip
+    follows the land it was drawn for, and the world it reads) and say so plainly here. The next player's shots will
+    tell.

@@ -1399,7 +1399,11 @@ class _Chart extends Control:
 		var nf := Style.font("bold")
 		for en in ends:
 			var nw: float = nf.get_string_size(str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-			var at_n := Vector2(minf(float(en["x"]) - nw - 8.0, size.x - nw - 4.0), clampf(float(en["y"]), area.position.y + 12.0, area.end.y - 2.0))
+			## v2.9.3 (the release-candidate run's Secret-orders player: "the Governor Quill and Captain Oren labels sit near the
+			## 8 line, while their lines end at 5 and 6"): a name ended 8 px short of its line's last point, and a card mark
+			## there starts 9 px short of it, so the two touched by a pixel and the names climbed off their lines. They end 12
+			## px short now
+			var at_n := Vector2(minf(float(en["x"]) - nw - 12.0, size.x - nw - 4.0), clampf(float(en["y"]), area.position.y + 12.0, area.end.y - 2.0))
 			## (and off the names already written: a name moved off a marker had landed on the name above it)
 			var box: Rect2 = clear_of(Rect2(at_n - Vector2(0, 13), Vector2(nw, 17)), mark_rects + name_rects, 0.0, size.y)
 			at_n = box.position + Vector2(0, 13)

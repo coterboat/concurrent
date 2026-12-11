@@ -239,6 +239,11 @@ func _process(_d: float) -> void:
 		_clock.queue_redraw() ## (the ring's last stretch moves every frame)
 
 
+## v2.9.3 (the release-candidate run's Secret-orders player: "two different rules for how many armies a land can take",
+## 2 × (1 + …) here and 1 + … for a round's recruits): both are the rules; the deployment's says it is twice a round's
+const DEPLOY_CAP_SAID := "At deployment each land takes up to 2 × (1 + your lands touching it): twice a round's recruits."
+
+
 func _chip(t: String, cb: Callable, color: Color = Style.CREAM) -> Button:
 	## v2.6: a chip on the bar, Style.CHIP_H tall (Alex's call C17)
 	var b := Style.chip(t, cb, color, CHIP_FS)
@@ -486,7 +491,7 @@ func refresh() -> void:
 		Session.Phase.OPENING:
 			_tally_title.text = "DEPLOYMENT"
 			_tally.text = "%d of %d placed" % [s.placed_total(), s.income_total()]
-			_hint = "Each land takes up to 2 × (1 + your lands touching it)."
+			_hint = DEPLOY_CAP_SAID
 			_tally_row.add_child(_chip("Auto-place", func():
 				s.auto_deploy()
 				Audio.sfx("place"), Style.CREAM))
