@@ -16,6 +16,7 @@
 ##   neutral  the attack card on a neutral land says nothing of its marching (a neutral never marches)
 ##   hotseat  two people at one computer: when the cover passes it on, the log under the advisor holds nothing of the
 ##            last commander's placements, and no note of theirs stands over the cover
+##   ours     the player's own claim, the war won, says it is won (it asked to hold it through the next round's end)
 ##   skip     Skip battles says the round's fights still left play out on the map (two players read it as the round's end)
 ##   SHOT_DIR=/dir ./scripts/shot.sh v29rc
 extends RefCounted
@@ -231,6 +232,32 @@ func _claims() -> void:
 	s.winner = ""
 	p.ok(up and words.to_upper().contains("THE RECKONING") and gone,
 		"claims: at round 4's orders Quill's claim stands on its panel (\"%s…\"); with the war won it stands down (%s)" % [words.substr(0, 60), "gone" if gone else "still up"])
+	s.clear_save()
+	## the player's own claim (the second Secret-orders player's kept war, won holding Midsea and Westreach): at round 4's
+	## orders the card asks to hold it; the war won, it says so (it said "Hold it through the next round's end")
+	d = JSON.parse_string(FileAccess.get_file_as_string("res://wars/20261211T125620-1796993922.json"))
+	for k in ["sheets", "maneuvers", "hashes"]:
+		d[k] = (d[k] as Array).slice(0, 3)
+	d["winner"] = ""
+	f = FileAccess.open(Session.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	main.continue_game()
+	await p.frames(10)
+	s = main.session
+	gs = main.current
+	await _until(func(): return s.phase == Session.Phase.PLANNING and s.is_human(s.planner) and not bool(gs.cinema.get("_active")), 900)
+	if gs.recap.visible:
+		gs.primary_action()
+	await p.frames(20)
+	var asks: String = gs.objective._words.text
+	s.winner = "red"
+	gs.objective._fill_orders(s)
+	await p.frames(4)
+	var says: String = gs.objective._words.text
+	s.winner = ""
+	p.ok(asks.contains("Hold it through this round's end") and says.contains("the war is yours") and not says.contains("Hold it"),
+		"claims: the player's own claim asks \"%s\"; the war won, it says \"%s\"" % [asks, says])
 	s.clear_save()
 
 

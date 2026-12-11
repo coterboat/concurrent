@@ -241,6 +241,10 @@ func _fill_orders(s: Node) -> void:
 	var done: int = int(o.get("done", 0))
 	_bar.set_to(float(done) / float(maxi(of, 1)), of, not _done_seen.has(v))
 	_words.text = ("Done, and the table knows it. Hold it through %s and the war is yours." % _round_end(s) if claimed else Facts.progress_words(s, o))
+	if claimed and str(s.winner) == v:
+		## v2.9.3 (the second Secret-orders player: "Hold it through the next round's end" on the report of the round that won
+		## the war): held, and said so
+		_words.text = "Done, and held through the round's end: the war is yours."
 	_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if claimed else TextServer.AUTOWRAP_OFF
 	_words.custom_minimum_size.x = WIDE - 20.0 if claimed else 0.0
 	_text.text = str(o.get("text", "")) + (("\n" + Facts.holding(s, o)) if claimed else "")
@@ -559,7 +563,9 @@ func _fill_crowns(s: Node) -> void:
 	_head = Style.label(head_t, 15, head_c, "display")
 	_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_child(_head)
-	if not claim.is_empty():
+	if not claim.is_empty() and str(s.winner) != "":
+		_box.add_child(_quiet("Held through the round's end: the war is %s." % ("ours" if ours else s.name_of(str(s.winner)) + "'s")))
+	elif not claim.is_empty():
 		_box.add_child(_quiet(("The war ends with %s, unless one is taken back" % ("the next round" if s.phase == Session.Phase.RECAP else "this round")) if not ours else "Hold them through %s and the war is ours" % _round_end(s)))
 	elif not short.is_empty():
 		_box.add_child(_quiet("%d of the %d crowns win the war" % [n, cr.size()]))

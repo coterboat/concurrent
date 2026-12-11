@@ -102,6 +102,13 @@ neighbours is a new readout: question); "March: Vale → Marsh with 8" after the
 ordered; the march's card shows the count); the panels that move under a slow click and the long waits (the box); "You
 take The Gate · Decided" before the spoils (the battle's own two parts, as designed since v1.12).
 
+The second Secret-orders player won their war in round 4, holding Midsea and Westreach a round: **nothing broken, nothing
+that stopped them** (their war is kept, `wars/20261211T125620-1796993922.json`). One line fixed: on the report of the round
+that won the war, their order still said "Hold it through the next round's end"; once won it says "held through the
+round's end: the war is yours", and the crowns' panel the same (`v29rc` claims, on their kept war). Not changed: the
+order dealt after the claiming (How to Play says so; a line at the claiming would be new words for the owner to weigh:
+question), "Pick the best set" lighting one card (the code picks the whole set; lagged clicks toggled cards here).
+
 ## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
 
 Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is

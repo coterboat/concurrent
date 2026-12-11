@@ -155,3 +155,7 @@ source. Night 2's eleven rounds were read first; what they had already found is 
   fourth time.** I own this one: my first fix (C4) keyed on what had changed and passed every probe and four claims by
   hand, and still failed two players. The tip now checks its own words against the board every 20 frames; with that
   check taken out, both claim facts go red, so the check is what holds it.
+- **Secret orders, player 2** (won in round 4; 40 minutes; no crash): "Yes, I'd play again. Writing orders felt tense and
+  fair, and the attack card's odds and walk-in warnings are excellent. What confused me most was that the secret order
+  is dealt only after the draft." **The mode's clean run:** nothing broken, nothing that stopped them. One line fixed
+  (their won claim still said "hold it through the next round's end").
