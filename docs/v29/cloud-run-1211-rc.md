@@ -191,6 +191,15 @@ source. Night 2's eleven rounds were read first; what they had already found is 
 - **Capital war, player 4** (round 1: took Oren's capital Vale, "one crown from victory"; no crash): "I'd play again:
   taking a rival's capital in round 1 felt great." Their "Broken": the crowns' banner standing 90 s (the box's frames;
   fixed to real time, C11) and Skip battles settling their own assault (question 4: four players now). A fifth goes in.
+- **Capital war, player 5** (on build11; claiming, deployment, round 1 and the regroup; no crash): "The ideas are good,
+  and I'd play again on a faster machine: the walk-in warning, the advisor showing its reasons, and the Fortune
+  re-throw. Pace stopped me more than anything." **The mode's clean run:** nothing broken, nothing that stopped them but
+  the box's pace. Their stale tips are C4′'s check at work on this box (it says a land again every 20 frames: 20 s at a
+  frame a second; on a machine at 60 frames, a third of a second).
+
+**Part B, closed:** every mode has had a run with nothing broken and nothing that stopped the player: Secret orders
+(player 2), the Road (player 3), hotseat (player 3, and player 4 on its last secrecy fix), Capital war (player 5). Eleven
+fresh players in all, about seven hours of play on the exported build.
 
 ### Part C: the voice audit
 
