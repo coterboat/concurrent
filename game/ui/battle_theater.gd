@@ -21,13 +21,16 @@ const Moments := preload("res://game/ui/moments.gd")
 const LandField := preload("res://game/world3d/land_field.gd")
 const FrontMarks := preload("res://game/ui/front_marks.gd")
 const BattleControls := preload("res://game/ui/battle_controls.gd")
+const EscSkip := preload("res://game/ui/esc_skip.gd")
 const OddsSaid := preload("res://game/ui/odds_said.gd")
+const CallWords := preload("res://game/ui/call_words.gd") ## v2.8.8: what each call leaves you with, one number a button
 const BattleFeel := preload("res://game/ui/battle_feel.gd")
 const FeelRules := preload("res://game/ui/feel_rules.gd")
 
 signal finished(skip_rest: bool)
 
 var session: Node
+var on_beat: Callable ## v2.9.1 (round 8, F11): beat -> void, each fight as it opens (the cinema puts its words under the map)
 var manual := true ## wait for the commander between exchanges
 var _beats: Array = []
 var _bi := -1
@@ -93,6 +96,7 @@ var _shout: Label
 var _dial: Control
 var _progress: Label
 var _auto_btn: Button
+var _ctl: BattleControls ## v2.8.2: to say where the rest of the round goes (tell_skip)
 var _calls: HBoxContainer
 var _odds: Label
 var _btn_reserves: Button
@@ -174,6 +178,10 @@ func _ready() -> void:
 	_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sub.add_theme_constant_override("outline_size", 6)
 	_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	## v2.9.3 (the release-candidate run's Capital-war player: "…rmies storm it at once" under Captain Oren's face): the
+	## line keeps between the faces, a second face on the left included, and wraps there when it can't shrink to fit
+	_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sub.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tv.add_child(_sub)
 	## the two commanders
 	_face_a = LeaderFace.new()
@@ -228,6 +236,8 @@ func _ready() -> void:
 	_odds_bar.offset_right = 300
 	_odds_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(_odds_bar)
+	_face_a.clear_of = [tv, _odds_bar] ## v2.8.3 (H8): the commanders' words drop below the battle's title
+	_face_b.clear_of = [tv, _odds_bar]
 	## v2.7 (first): the rule in plain words, at 19 (17 px on a 1366×768 laptop at Large; the formula's 15
 	## italic came out about 9 px of x-height there, the smallest type on the screen). "pips × 5 + the men
 	## firing" is the tooltip, and ? Dice
@@ -240,9 +250,13 @@ func _ready() -> void:
 	_score.add_theme_constant_override("outline_size", 7)
 	_score.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_score.mouse_filter = Control.MOUSE_FILTER_PASS
+	_face_a.clear_of.append(_score)
+	_face_b.clear_of.append(_score)
 	add_child(_score)
 	_tier_a = _side_label(16) ## v2.7: 15 italic read 13 px on the laptop
+	_tier_a.mouse_filter = Control.MOUSE_FILTER_PASS
 	_tier_b = _side_label(16)
+	_tier_b.mouse_filter = Control.MOUSE_FILTER_PASS
 	for tl in [_tier_a, _tier_b]:
 		tl.add_theme_font_override("font", Style.font("italic"))
 		tl.add_theme_color_override("font_color", Style.GOLD)
@@ -259,6 +273,9 @@ func _ready() -> void:
 	for fc in [_fort_cap_a, _fort_cap_b]:
 		fc.add_theme_font_override("font", Style.font("italic"))
 		fc.add_theme_color_override("font_color", Style.GOLD.lightened(0.25))
+		## v2.9.1 (round 8, F8: "Fortune: offered when an exchange goes badly" ran off the right edge under YOU): the
+		## caption wraps inside its side's column instead of growing past it
+		fc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_help = _dice_help()
 	add_child(_help)
 	## the battle call: a war-council plate above the dice when the commander must decide
@@ -316,6 +333,7 @@ func _ready() -> void:
 	ctl.skip_pressed.connect(func(): _skip())
 	_auto_btn = ctl.auto_btn
 	_dial = ctl.dial
+	_ctl = ctl
 	## the chief of staff, at your elbow
 	_advisor = LeaderFace.new()
 	_advisor.bubble_side = "top" ## above his ring, clear of the dice table
@@ -368,9 +386,9 @@ func _layout() -> void:
 	_fort_b.position = Vector2(w - 252, 300)
 	_fort_b.size = Vector2(242, 24)
 	_fort_cap_a.position = Vector2(10, 326)
-	_fort_cap_a.size = Vector2(242, 20)
+	_fort_cap_a.size = Vector2(242, 44)
 	_fort_cap_b.position = Vector2(w - 252, 326)
-	_fort_cap_b.size = Vector2(242, 20)
+	_fort_cap_b.size = Vector2(242, 44)
 
 
 func _shade_tex() -> GradientTexture2D:
@@ -402,6 +420,9 @@ func play(p_session: Node, beats: Array, human_involved: bool) -> void:
 	DiceStage.warm_pieces()
 	manual = human_involved and bool(Settings.get_value("roll_yourself", true))
 	_auto_btn.text = "Auto-roll ▶" if manual else "Roll myself ✋"
+	_ctl.said_auto(manual)
+	if human_involved and not manual:
+		_ctl.tell_skip()
 	_layout()
 	_advisor.visible = human_involved
 	if human_involved:
@@ -508,6 +529,9 @@ func extend(beats: Array) -> void:
 func _set_manual(m: bool) -> void:
 	manual = m
 	_auto_btn.text = "Auto-roll ▶" if manual else "Roll myself ✋"
+	_ctl.said_auto(manual)
+	if not manual and _human:
+		_ctl.tell_skip()
 	_auto_t = 0.2
 	if not manual and _state == "call":
 		_call_plate.visible = false
@@ -604,7 +628,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			_answer(Combat.CALL_FORTUNE)
 			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_ESCAPE:
-			_skip()
+			if EscSkip.now(session):
+				_skip()
+			else:
+				_ctl.say(EscSkip.ASK) ## v2.8.3: the first Esc of a war asks
 			get_viewport().set_input_as_handled()
 
 
@@ -616,6 +643,7 @@ func _process(delta: float) -> void:
 		return
 	if _help.visible and _help.get_index() != get_child_count() - 1:
 		move_child(_help, -1) ## v1.14: the dice help stays over the fronts a melee adds after it opens
+	_lift_plates()
 	_bed_t -= delta
 	if _bed_t <= 0.0:
 		_bed_t = randf_range(4.5, 9.0)
@@ -699,6 +727,28 @@ func _beat_has_human(b: Dictionary) -> bool:
 	return false
 
 
+var press_words := "" ## v2.8.8: what the dial says under PRESS ON at the last call (probes read it)
+
+
+func pr2_for(a: int, d: int, res: int, together: bool, mine: Array, d_all: int) -> float:
+	## the odds to take the land with the reserves thrown in (a melee's columns together, as the plate quotes them)
+	if together:
+		var more: Array = mine.duplicate()
+		more[0] = int(more[0]) + res
+		return Combat.fronts_capture_rate(more, d_all, Combat.MODE_VOLLEYS, _fort_bonus())
+	return Combat.capture_rate(a + res, d, Combat.MODE_VOLLEYS, _fort_bonus())
+
+
+func _home_keeps(src: Array) -> int:
+	## what the reserves' home keeps once they march (Income.max_send: its garrison if it has dug in, else one man)
+	if src.is_empty() or session.world == null:
+		return -1
+	var ts: Types.TerritoryState = session.world.get_territory(str(src[0]["from"]))
+	if ts == null:
+		return -1
+	return ts.garrison if ts.garrison >= 1 else 1
+
+
 func _fort_bonus() -> int:
 	## v1.7: the bar has to quote the odds of the land actually being fought over, and in a
 	## fortress the defenders fire a longer line.
@@ -729,6 +779,8 @@ func _next_engagement() -> void:
 			_close(false)
 			return
 	var b: Dictionary = _beats[_bi]
+	if on_beat.is_valid():
+		on_beat.call(b)
 	var e: Dictionary = b["event"]
 	var kind: String = str(e["kind"])
 	var land: String = str(b.get("resolves", ""))
@@ -814,12 +866,26 @@ func _next_engagement() -> void:
 			_sub.text = "%d armies, one prize — every man for himself" % _fronts.size()
 		_:
 			_sub.text = "%s from %s" % [Style.says(session.name_of(_a_pid), "attacks"), session.hex_name(str(e.get("from", "")))]
+			## v2.8.4 (J3): the order card quoted the land as it stood when the orders were written; when the battle
+			## opens on other numbers, its first line says why (a first-time player: "42% against 17", then 23% against 20)
+			var pw: Variant = session.get("pre_world")
+			if session.is_human(_a_pid) and pw != null and land != "" and (pw as Types.World).get_territory(land) != null:
+				var was: Types.TerritoryState = (pw as Types.World).get_territory(land)
+				var said: String = since_orders(session.name_of(was.owner), session.name_of(_b_pid), session.hex_name(land), was.held(), _start_b, was.owner == _b_pid)
+				if said != "":
+					_sub.text += " · " + said
+	## v2.8.3 (H13, a third first-time player read a red-coat figure on a blue base as the red side): the first
+	## battle of a war says once that the base is the side
+	if session != null and not bool(session.get_meta("bases_told", false)):
+		session.set_meta("bases_told", true)
+		_sub.text += BASES_SAID
 	_fit_sub()
 	_pieces_final = false
 	_tray.clear_pieces()
 	_setup_side(_face_a, _name_a, _melee_lead_pid() if (_melee or _scramble) else _a_pid, true)
 	_setup_side(_face_b, _name_b, _b_pid, false)
 	_setup_extras()
+	_fit_sub() ## (v2.9.3: the faces beside the lead are up now: the line keeps clear of them)
 	_update_counts()
 	if _on_land:
 		_land_field.setup_at(list, land, e, b)
@@ -1100,6 +1166,9 @@ func _update_counts() -> void:
 	## the dice each side throws, by the men it has left
 	_tier_a.text = (DiceStage.tier_name(na) + " dice") if na > 0 else ""
 	_tier_b.text = (DiceStage.tier_name(nb) + " dice") if nb > 0 else ""
+	## v2.8.3 (a third first-time player: "Company dice" meant nothing until ? Dice): the name's own tooltip
+	_tier_a.tooltip_text = tier_said(na) if na > 0 else ""
+	_tier_b.tooltip_text = tier_said(nb) if nb > 0 else ""
 	if _fort_a != null:
 		_update_fortune()
 	## v1.13: a side down to its last man against three or more, mid-fight: the drum rolls
@@ -1278,12 +1347,37 @@ func _in_field_order(pairs: Array) -> Array:
 	return keyed.map(func(x): return x[2])
 
 
+static func since_orders(was_name: String, now_name: String, land: String, was: int, now: int, same: bool) -> String:
+	## v2.8.4 (J3): what changed at the land between the orders and the battle, in a clause
+	if not same:
+		return "%s took %s before you arrived: %d hold it now" % [now_name, land, now]
+	if now > was:
+		return "%s reinforced %s: %d became %d" % [was_name, land, was, now]
+	if now < was:
+		return "%s lost men before you arrived: %d became %d" % [land, was, now]
+	return ""
+
+
+func sub_room() -> float:
+	## v2.9.3: the width the line under the title has between the faces: 300 from each edge for the two leads, or
+	## clear of the furthest face (with its name) beside the lead on the left, in a melee of three or more. A
+	## scramble's faces stand over their armies, below the line
+	var edge := 300.0
+	for x in _extra:
+		var f: Control = x["face"]
+		if is_instance_valid(f) and f.position.y < 150.0:
+			edge = maxf(edge, f.position.x + 154.0 + 16.0)
+	return maxf(400.0, size.x - 2.0 * edge)
+
+
 func _fit_sub() -> void:
-	## v2.2: a long line (two commanders' full titles) shrinks rather than run under a face's words
-	var room: float = maxf(400.0, size.x - 600.0)
+	## v2.2: a long line (two commanders' full titles) shrinks rather than run under a face's words; v2.9.3: between
+	## the faces actually there, and wrapped there when even 14 px won't hold it
+	var room: float = sub_room()
 	var fs := 20
 	while fs > 14 and Style.font("italic").get_string_size(_sub.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 1
+	_sub.custom_minimum_size.x = room
 	_sub.add_theme_font_size_override("font_size", fs)
 
 
@@ -1370,7 +1464,16 @@ func _settle_pair(pr: Dictionary, k: int) -> void:
 	var sr: float = (float(pr["rv"]) + float(pr["rw"])) if dec else (5.0 * float(pr["rv"]) + float(pr["rw"]))
 	var tl: String = ("%s + %d = %s" % [_num(float(pr["lw"])), int(pr["lv"]), _num(sl)]) if dec else ("%d×5 + %s = %s" % [int(pr["lv"]), _num(float(pr["lw"])), _num(sl)])
 	var tr: String = ("%s + %d = %s" % [_num(float(pr["rw"])), int(pr["rv"]), _num(sr)]) if dec else ("%d×5 + %s = %s" % [int(pr["rv"]), _num(float(pr["rw"])), _num(sr)])
-	_plaque(k, sl, sr, tl, tr, w, str(pr["lp"]), str(pr["rp"]))
+	var terms: String = ""
+	if not dec and not _scramble:
+		## v2.9.1 (round 9, D: "I couldn't rebuild 29 beats 18 from the dice I could see"): every term of each total on
+		## the plate itself, the walls' extra man named
+		var ls: String = terms_said(int(pr["lv"]), int(pr["ln"]), float(pr["lw"]), Combat.line)
+		var rs: String = terms_said(int(pr["rv"]), int(pr["rn"]), float(pr["rw"]), Combat.line)
+		terms = "%s  ·  %s" % [ls, rs]
+		tl = "%s = %s" % [ls, _num(sl)]
+		tr = "%s = %s" % [rs, _num(sr)]
+	_plaque(k, sl, sr, tl, tr, w, str(pr["lp"]), str(pr["rp"]), terms)
 	_marks.read(k, _field, str(pr["lp"]) if w == "a" else (str(pr["rp"]) if w == "b" else "")) ## v2.2: which front it was, in the winner's colours
 	var salvo_done: bool = _salvo_read(int(pr.get("s", -1)))
 	if w == "":
@@ -1389,7 +1492,10 @@ func _settle_pair(pr: Dictionary, k: int) -> void:
 	var winner_army: int = la if w == "a" else ra
 	var loser_army: int = ra if w == "a" else la
 	_left[loser_army] = int(_left[loser_army]) - 1
-	_float_at(k * 2 + (1 if w == "a" else 0), "−1", Style.CRIMSON.lightened(0.35), _throw_s)
+	## v2.9.1 (round 9, D: "three exchanges all went against me but only two -1 markers showed over my dice"): the
+	## mark stays over the losing die until the dice are taken up (it faded in 0.8 s, so a throw's first was gone
+	## by its third)
+	_float_at(k * 2 + (1 if w == "a" else 0), "−1", Style.CRIMSON.lightened(0.35), _throw_s, true)
 	var sound: String = _field.volley(winner_army, loser_army)
 	_field.set_count(loser_army, maxi(0, int(_left[loser_army])))
 	if _scramble:
@@ -1440,22 +1546,33 @@ func _read(i: int, text: String, won: bool, tie: bool) -> void:
 	create_tween().tween_property(l, "modulate:a", 1.0, 0.12)
 
 
-func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp: String, rp: String) -> void:
+static func terms_said(die: int, men: int, fired: float, line: int) -> String:
+	## a volley's total, term by term: "6×5+4 men", and where walls give the defenders one more in the line, "+1 wall"
+	## (the men term is the firing line: every man, up to the line; Combat.fire)
+	var base: int = mini(men, line) if line > 0 else men
+	var extra: int = int(round(fired)) - base
+	var out: String = "%d×5+%d %s" % [die, base, "man" if base == 1 else "men"]
+	if extra > 0:
+		out += "+%d %s" % [extra, "wall" if extra == 1 else "walls"]
+	return out
+
+
+func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp: String, rp: String, terms: String = "") -> void:
 	## v1.9: a brass score plate on the front rail under each duel: the two totals, the
 	## winner's lit in their colour, the loser's dimmed (how each was made: hover it)
 	var tx: float = (_tray.table_x(k * 2) + _tray.table_x(k * 2 + 1)) * 0.5
 	var at: Vector2 = _tray.position + _tray.rail_screen(tx)
-	var pw := 196.0
-	var ph := 42.0
+	var pw := 196.0 if terms == "" else 220.0
+	var ph := 42.0 if terms == "" else 56.0
 	var plate := TextureRect.new()
 	var pt: Texture2D = Style.tex("res://assets/hud/plaque.png")
 	plate.texture = pt
 	plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	plate.stretch_mode = TextureRect.STRETCH_SCALE
 	plate.size = Vector2(pw, ph)
-	plate.position = at - Vector2(pw * 0.5, ph * 0.35)
+	plate.position = plate_spot(at, Vector2(pw, ph), foot_top())
 	plate.mouse_filter = Control.MOUSE_FILTER_PASS
-	plate.tooltip_text = ("%s   against   %s" % [tl, tr]) if w != "" else ("An even volley: fired again, nobody falls." if _evens_refired() else "An even volley: nobody falls.")
+	plate.tooltip_text = (plate_winner(w, _who_plate(lp), _who_plate(rp)) + "\n%s   against   %s" % [tl, tr]) if w != "" else ("An even volley: fired again, nobody falls." if _evens_refired() else "An even volley: nobody falls.")
 	add_child(plate)
 	_reads.append(plate)
 	if pt == null:
@@ -1472,11 +1589,20 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
 	row.position = Vector2(0, 0)
-	row.size = Vector2(pw, ph)
+	row.size = Vector2(pw, 42.0)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(row)
+	if terms != "":
+		var tm := Style.label(terms, 11, Color(0.3, 0.2, 0.12), "bold")
+		tm.name = "Terms"
+		tm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tm.position = Vector2(0, 35)
+		tm.size = Vector2(pw, 16)
+		tm.clip_text = true
+		tm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plate.add_child(tm)
 	var l1 := Style.label(_num(sl), 24 if w == "a" else 19, lc, "display")
-	var vs := Style.label("even" if w == "" else "vs", 13, Color(0.4, 0.3, 0.2), "italic")
+	var vs := Style.label(plate_word(w), 13, Color(0.4, 0.3, 0.2), "italic")
 	var r1 := Style.label(_num(sr), 24 if w == "b" else 19, rc, "display")
 	for lb in [l1, vs, r1]:
 		(lb as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1489,6 +1615,65 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(plate, "modulate:a", 1.0, 0.12)
 	tw.tween_property(plate, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _lift_plates() -> void:
+	## v2.9.2 (round 11, shot 083: the hint came up over plates already hung, "This battle rolls to its end on its own"
+	## across "28 loses to 30"): while the line over the strip is up, a plate on the rail stands above it
+	var foot: float = foot_top()
+	for r in _reads:
+		if r is TextureRect and is_instance_valid(r) and (r as Control).visible and (r as Control).position.y + (r as Control).size.y > foot - 4.0:
+			(r as Control).position.y = foot - 4.0 - (r as Control).size.y
+
+
+static func plate_spot(at: Vector2, sz: Vector2, foot: float) -> Vector2:
+	## v2.9.1 (round 8, F8: "the brass plates sit over ROLL/DONE and half-hide LET IT STAND and PRESS ON"): a plate
+	## hangs from the front rail, and rises as far as it must to clear the foot's dial and chips
+	var p: Vector2 = at - Vector2(sz.x * 0.5, sz.y * 0.35)
+	if p.y + sz.y > foot - 4.0:
+		p.y = foot - 4.0 - sz.y
+	return p
+
+
+func foot_top() -> float:
+	## the top of what stands at the battlefield's foot (the dial and its chips), in this Control's coordinates
+	var top: float = size.y
+	if _ctl != null and is_instance_valid(_ctl):
+		for c in _ctl.get_children():
+			if (c == _ctl.dial or c is BaseButton) and (c as Control).visible:
+				top = minf(top, (get_global_transform().affine_inverse() * (c as Control).get_global_rect().position).y)
+		## v2.9.2 (round 10, F8, shot 080: "24 beats 21" sat over the middle of the skip hint): while the hint is up,
+		## the plates hang above it
+		var hint: Label = _ctl.skip_hint
+		if hint != null and is_instance_valid(hint) and hint.visible and hint.modulate.a > 0.05:
+			top = minf(top, (get_global_transform().affine_inverse() * hint.get_global_rect().position).y)
+	return top
+
+
+static func plate_word(w: String) -> String:
+	## v2.8.3 (H9, a third first-time player read "35 v 7" and "10 v 16" and couldn't tell who had won): the
+	## plate's middle word reads left to right, the left total first
+	match w:
+		"a":
+			return "beats"
+		"b":
+			return "loses to"
+	return "even"
+
+
+static func plate_winner(w: String, left: String, right: String) -> String:
+	var won: String = left if w == "a" else right
+	var lost: String = right if w == "a" else left
+	var tail: String = Style.says(lost, "loses")
+	if lost == "You":
+		tail = "you lose"
+	return "%s the duel: %s a man." % [Style.says(won, "wins"), tail]
+
+
+func _who_plate(pid: String) -> String:
+	if session == null or pid == "" or pid == "neutral":
+		return "The garrison"
+	return session.name_of(pid)
 
 
 func _evens_refired() -> bool:
@@ -1554,9 +1739,13 @@ func _capital_at(land: String) -> bool:
 	return false
 
 
-func _float_at(i: int, text: String, col: Color, big: float = 0.0) -> void:
-	## (v2.8: a man lost at high stakes is written bigger, and pops)
+func _float_at(i: int, text: String, col: Color, big: float = 0.0, stay: bool = false) -> void:
+	## (v2.8: a man lost at high stakes is written bigger, and pops; v2.9.1: a man lost `stay`s over his die, with the
+	## throw's readouts, until the dice are taken up)
 	var l := Style.label(text, 26 + int(round(16.0 * big)), col, "display")
+	if stay:
+		l.set_meta("loss", true) ## (not a name: a second sibling of one name is renamed)
+		_reads.append(l)
 	l.add_theme_constant_override("outline_size", 7)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1571,9 +1760,21 @@ func _float_at(i: int, text: String, col: Color, big: float = 0.0) -> void:
 		l.scale = Vector2.ONE * (1.0 + 0.5 * big)
 		create_tween().tween_property(l, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var tw := create_tween().set_parallel(true)
+	if stay:
+		tw.tween_property(l, "position:y", l.position.y - 16.0, 0.4)
+		return
 	tw.tween_property(l, "position:y", l.position.y - 34.0, 0.8)
 	tw.tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.3)
 	tw.chain().tween_callback(l.queue_free)
+
+
+func loss_marks() -> int:
+	## v2.9.1 (round 9, D): the "−1"s on the table now, one over each die that lost a man this throw (the probe reads it)
+	var n := 0
+	for r in _reads:
+		if is_instance_valid(r) and not (r as Node).is_queued_for_deletion() and (r as Node).has_meta("loss"):
+			n += 1
+	return n
 
 
 static func plain_rule(melee: bool, scramble: bool, volleys: bool, walls: bool) -> String:
@@ -1584,7 +1785,8 @@ static func plain_rule(melee: bool, scramble: bool, volleys: bool, walls: bool) 
 		return "Every front throws at the defenders at once; each higher throw kills a man."
 	if not volleys:
 		return "One throw each: the higher total wins."
-	return "The higher throw wins the volley; the loser loses a man." + (" Behind these walls one more defender fires." if walls else "")
+	## v2.8.2 (a second first-time player never learned what "33 vs 35" on the rail were): the rule names them
+	return "The higher total wins the volley (a die × 5 + the men firing: the numbers on the rail); the loser loses a man." + (" Behind these walls one more defender fires." if walls else "")
 
 
 func _bar_odds(np: float, a: String, b: String, head: String, edge: String) -> void:
@@ -1722,16 +1924,31 @@ func _event_kind() -> String:
 	return str(_event().get("kind", ""))
 
 
+const TIER_SAID := "The look of the dice this army throws, by the men it has left: the same die, dressed finer as the army grows (? Dice lists them)."
+static func tier_said(n: int) -> String:
+	## v2.8.5 (a second-evening player never knew what "Lone holdout dice" meant): the name, said for this army
+	var i: int = DiceStage.tier_for(n)
+	var lo: int = int(DiceStage.TIERS[i]["min"])
+	var hi: int = int(DiceStage.TIERS[i + 1]["min"]) - 1 if i + 1 < DiceStage.TIERS.size() else -1
+	var span: String = ("%d or more men" % lo) if hi < 0 else ("%d man" % lo if lo == hi else "%d to %d men" % [lo, hi])
+	return "%s dice: what an army of %s throws. The dice dress finer as an army grows, and every one rolls the same: only the look changes (? Dice lists them)." % [str(DiceStage.TIERS[i]["name"]), span]
+
+
+const BASES_SAID := ". Each figure stands on its commander's colour"
+const HELP_W := 560.0 ## v2.8.3: the dice help's width, in the middle of the field
+
+
 func _dice_help() -> PanelContainer:
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", Style.flat(Color(0.06, 0.04, 0.03, 0.94), Color(Style.GOLD, 0.7), 2, 10, 14))
-	pc.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
-	pc.offset_right = -18
-	pc.offset_bottom = -104
-	pc.offset_left = -400
-	pc.offset_top = -420
-	pc.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	pc.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	## v2.8.3 (H9, a third first-time player: open, it covered his own portrait, his count and his stars on the
+	## right): it opens in the middle of the field, under the battle's title, between the two commanders
+	pc.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
+	pc.offset_top = 186
+	pc.offset_left = -HELP_W * 0.5
+	pc.offset_right = HELP_W * 0.5
+	pc.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	pc.grow_vertical = Control.GROW_DIRECTION_END
 	pc.visible = false
 	pc.mouse_filter = Control.MOUSE_FILTER_STOP
 	var v := VBoxContainer.new()
@@ -1741,16 +1958,16 @@ func _dice_help() -> PanelContainer:
 	## v2.7: this battle's edge, which sat under the odds bar at 14 px
 	_help_now = Style.label(_edge_now, 15, Style.GOLD.lightened(0.25), "italic")
 	_help_now.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_help_now.custom_minimum_size = Vector2(360, 0)
+	_help_now.custom_minimum_size = Vector2(HELP_W - 40.0, 0)
 	_help_now.visible = _edge_now != ""
 	v.add_child(_help_now)
 	var rule_txt: String = "Each side throws a die. Its pips count five men apiece; add the men in the firing line, at most five a side (six behind a fortress's or a capital's walls). The higher total wins the volley and the loser loses a man; an even volley is fired again.\n\nA big army can't win every volley: only its front rank fires. It wins by staying power, able to lose men long after the other side is gone. Numbers still tell: a lone holdout firing one man against five needs a miracle." if Combat.line > 0 else "Each side throws a die. Its pips count five men apiece; add the men still standing. The higher total wins the volley and the loser loses a man.\n\nSo every five men you bring is worth a whole pip on every throw — a big army wins most volleys even on a bad roll, and a lone holdout needs a miracle."
-	rule_txt += "\n\nEach duel's two totals sit on the brass plate on the rail beneath it, the winner's in their colour (hover a plate to see how each was made)."
+	rule_txt += "\n\nEach duel's two totals sit on the brass plate on the rail beneath it, the winner's in their colour, and its word says who won: “35 beats 7” (hover a plate to see how each was made)."
 	if session != null and session.map != null and session.map.fortune:
 		rule_txt += "\n\n✦ Fortune: the stars under each commander are their favours. After an exchange that goes badly for you, spend one and that exchange is thrown again, once a battle. Lit stars can be called on now."
 	var t := Style.label(rule_txt, 14, Style.CREAM)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.custom_minimum_size = Vector2(360, 0)
+	t.custom_minimum_size = Vector2(HELP_W - 40.0, 0)
 	v.add_child(t)
 	v.add_child(Style.label("THE DICE AN ARMY THROWS", 15, Style.GOLD, "display"))
 	var names := ["whittled wood, burnt pips", "old bone", "ivory, enamel pips in its colours", "lacquer in its colours, brass edges", "gold, gem pips and the imperial star"]
@@ -1760,7 +1977,7 @@ func _dice_help() -> PanelContainer:
 		var rng: String = ("%d–%d men" % [int(tdef["min"]), hi]) if hi > int(tdef["min"]) else (("%d+ men" % int(tdef["min"])) if hi < 0 else "%d men" % int(tdef["min"]))
 		var row := Style.label("%s  (%s): %s" % [str(tdef["name"]), rng, names[i]], 13, Style.PARCH, "italic")
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.custom_minimum_size = Vector2(360, 0)
+		row.custom_minimum_size = Vector2(HELP_W - 40.0, 0)
 		v.add_child(row)
 	return pc
 
@@ -1886,6 +2103,11 @@ func _calls_at(at: int) -> Array:
 	return out
 
 
+const FORTUNE_CAP := "Fortune: offered when an exchange goes badly"
+const FORTUNE_HOW := " Nothing to press until then: when it happens the call plate offers it (T), on Auto-roll too."
+const ONLY_PRESS := "Cut off, and no reserves at home: your men press on."
+
+
 func _ask() -> void:
 	## Paused in the session: the commander calls it.
 	_state = "call"
@@ -1941,6 +2163,8 @@ func _ask() -> void:
 		var held: int = int(p.get("fortunes", 1))
 		var long_shot: bool = mine0 < LONG_SHOT
 		_btn_fortune.tooltip_text = "Spend a favour (%s): that exchange never happened, and the dice fly again. Once a battle." % ("your only one" if held == 1 else "you hold %d" % held)
+		if session.map != null and session.map.rules >= 22:
+			_btn_fortune.tooltip_text += "\nIf any of that exchange had gone the other side's way, Fortune owes them for it:" + Moments.OWED_SAID.trim_prefix(":")
 		_btn_fortune.modulate = Color(1, 1, 1, 0.72) if long_shot else Color.WHITE
 		if long_shot:
 			_btn_fortune.text = ("Throw it again anyway   (T)" if _btn_fortune.icon != null else "✦ Throw it again anyway   (T)")
@@ -1954,18 +2178,22 @@ func _ask() -> void:
 		_btn_fortune.modulate = Color.WHITE
 		_hint.text = CALL_HINT
 	if res > 0:
-		var pr2: float = Combat.capture_rate(a + res, d, Combat.MODE_VOLLEYS, _fort_bonus())
-		if together:
-			var more: Array = mine.duplicate()
-			more[0] = int(more[0]) + res
-			pr2 = Combat.fronts_capture_rate(more, d_all, Combat.MODE_VOLLEYS, _fort_bonus())
-		_odds.text += "   ·   with the reserves: %d%%" % int(round(pr2 * 100.0))
+		var keeps: int = _home_keeps(p.get("reserveFrom", []))
+		_odds.text += "   ·   with the reserves: %d%%%s" % [int(round(pr2_for(a, d, res, together, mine, d_all) * 100.0)),
+			(" (%s keeps %d)" % [session.hex_name(str((p.get("reserveFrom", []) as Array)[0]["from"])), keeps]) if keeps >= 0 else ""]
 	var src: Array = p.get("reserveFrom", [])
 	var from_name: String = session.hex_name(str(src[0]["from"])) if not src.is_empty() else ""
-	_btn_reserves.text = "⚑ Reserves  +%d from %s   (R)" % [res, from_name] if res > 0 else "No reserves at home"
+	## v2.8.8 (pitch 3, round 7's M7: "the attack box said LIKELY 87% ... and I lost 11 against 9"): every call says what
+	## it leaves you with, in the order card's form and one number a button: pressing on its odds (on the dial), the
+	## reserves theirs and what home keeps (its tip), falling back the men it saves (call_words.gd)
+	var cw: Dictionary = CallWords.words(pr, pr2_for(a, d, res, together, mine, d_all) if res > 0 else -1.0, res, from_name, _home_keeps(src), session.hex_name(refuge) if refuge != "" else "", a)
+	_btn_reserves.text = str(cw["reserves"])
+	_btn_reserves.tooltip_text = str(cw["reserves_tip"])
 	_btn_reserves.disabled = res <= 0
-	_btn_fall.text = "↩ Fall back to %s   (F)" % session.hex_name(refuge) if refuge != "" else "Cut off — no retreat!"
+	_btn_fall.text = str(cw["fall"])
+	_btn_fall.tooltip_text = str(cw["fall_tip"])
 	_btn_fall.disabled = refuge == ""
+	press_words = str(cw["press"])
 	## v2.8 (rules 25, the table's "charge"): the bayonet, at the odds the engine gives it, beside pressing on's
 	var can_charge: bool = bool(p.get("charge", false)) and not only_fortune
 	_btn_charge.visible = can_charge
@@ -1974,13 +2202,20 @@ func _ask() -> void:
 		_btn_charge.text = "⚔ Charge · %s %d%%   (C)" % [OddsSaid.word(co), OddsSaid.pct(co)] ## (the order card's word and number)
 		_btn_charge.tooltip_text = "Fix bayonets: one throw settles the rest of this battle. Each side adds its men to twice its die%s; the winner loses half as many men as the loser had. Pressing on instead: %d%%." % [", and the walls add a pip to theirs" if _fort_bonus() > 0 else "", OddsSaid.pct(pr)]
 		_odds.text += "   ·   charge: %s, %d%%" % [OddsSaid.word(co), OddsSaid.pct(co)]
+	## v2.8.4 (J2): a call with one live choice isn't a call. No reserves at home, no road back, no bayonet and no
+	## favour on offer: they press on, and the battle says so instead of waiting on a plate with two dead buttons
+	var only_press: bool = not only_fortune and not _fortune_ask and res <= 0 and refuge == "" and not can_charge
+	if only_press:
+		_quiet = true
+		if manual and _ctl != null:
+			_ctl.say(ONLY_PRESS)
 	if (manual and not _quiet) or _fortune_ask:
 		var seen: int = int(Settings.get_value("calls_seen", 0))
 		_hint.visible = seen < 4 or fortune ## v2.7: what Fortune is, every time it's offered
 		if seen < 4 and not fortune:
 			Settings.remember("calls_seen", seen + 1)
 		_call_plate.visible = true
-		_dial.set_label("LET IT STAND" if only_fortune else "PRESS ON", "Space")
+		_dial.set_label("LET IT STAND" if only_fortune else "PRESS ON", "Space" if only_fortune else press_words)
 		var war_key: String = "%d|%d" % [session.get_instance_id(), int(session.get("match_seed"))]
 		if can_charge and _offered_in != war_key and _advisor.visible and session.is_human(str(p.get("attacker", ""))) and Lines.has("advisor", "charge_offer"):
 			_offered_in = war_key ## v2.8: once a war, the first time the Charge is his to call (the battle is waiting on him)
@@ -2304,9 +2539,9 @@ func _show_call(c: Dictionary) -> void:
 				var fr: Array = c["fronts"]
 				for i in mini(fr.size(), _fronts.size()):
 					_left[i] = int(fr[i])
-					_field.set_count(i, int(fr[i]))
+					_field.set_count(i, int(fr[i]), true)
 				_left[_def()] = int(c.get("d", _left[_def()]))
-				_field.set_count(_def(), int(_left[_def()]))
+				_field.set_count(_def(), int(_left[_def()]), true)
 				_a_left = int(_left[_lead_front()])
 				_b_left = int(_left[_def()])
 			else:
@@ -2314,8 +2549,14 @@ func _show_call(c: Dictionary) -> void:
 				_b_left = int(c.get("d", _b_left))
 				_left[0] = _a_left
 				_left[_def()] = _b_left
-				_field.set_count(0, _a_left)
-				_field.set_count(_def(), _b_left)
+				_field.set_count(0, _a_left, true)
+				_field.set_count(_def(), _b_left, true)
+			## v2.9.1 (round 8, F9: after "Fortune! Thrown again" the old dice and "33 beats 22" stayed on the rail, and
+			## "Decided." stayed up while the battle went on): the exchange that never happened leaves the table, and
+			## the battle is open again under the bar
+			_clear_dice()
+			if _score.text.begins_with("Decided"):
+				_score.text = plain_rule(_melee, _scramble, _volley_mode, _fort_bonus() > 0 and Combat.line > 0)
 			_update_fortune()
 			_update_counts()
 			_update_odds()
@@ -2331,6 +2572,10 @@ func _show_call(c: Dictionary) -> void:
 				## v2.3: "— you are owed for it" for the seat called You (it read "You is owed")
 				var owed_names: Array = owed_to.map(func(nm): return Style.who(str(nm)))
 				_sub.text += " — %s owed for it" % (Style.says(str(owed_names[0]), "is") if owed_names.size() == 1 else " and ".join(owed_names) + " are")
+				## v2.9.2 (round 10, F9: "I did not know what 'owed' would cost me"): what owed is, said where it is said.
+				## v2.9.3 (round 11, F13: the line ran off both edges, and "it costs you nothing more" spoke to the one owed):
+				## short, and to the one owed; the Fortune button's tooltip keeps the whole of it for the one calling
+				_sub.text += ": half its worth, toward a favour of %s own" % ("your" if owed_names.size() == 1 and str(owed_names[0]) == "you" else "their")
 			_fit_sub()
 			Audio.sfx("fortune" if Audio.has_sfx("fortune") else "war_chest", -3.0)
 			get_tree().create_timer(0.4).timeout.connect(func(): Audio.sfx("dice_shake", -2.0))
@@ -2428,10 +2673,12 @@ func _update_fortune() -> void:
 		if used:
 			cap.text = "called on Fortune"
 		elif n > 0:
-			cap.text = ("Fortune: throw a bad exchange again" if mine else "may call on Fortune") if live else ""
+			cap.text = (FORTUNE_CAP if mine else "may call on Fortune") if live else "" ## v2.8.4 (J11): when, not what
 		else:
 			cap.text = "no favours" if mine else ""
 		fp.tooltip_text = "Fortune ✦ %d: after an exchange that goes badly for %s (it ends the battle, or costs two more men than it costs the foe), %s can have it thrown again, once a battle." % [n, "you" if Style.who(session.name_of(pid)) == "you" else "them", Style.who(session.name_of(pid))]
+		if mine:
+			fp.tooltip_text += FORTUNE_HOW
 
 
 var _shout_tw: Tween

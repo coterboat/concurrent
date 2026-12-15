@@ -212,6 +212,12 @@ static func is_fullscreen_key(e: InputEventKey) -> bool:
 	return e.keycode == KEY_F11 or (e.keycode == KEY_F and e.meta_pressed and e.ctrl_pressed)
 
 
+static func cards_said(n: int, turning: int) -> String:
+	## v2.8.5 (K9, a second-evening player): the roster said "1 card (3 turned in)" while the bar said "4 cards in
+	## hand" at the same moment. One count everywhere: the hand, and how many of it are being turned in
+	return "%d card%s" % [n, "" if n == 1 else "s"] + (" (%d turning in)" % turning if turning > 0 else "")
+
+
 static func owns(name: String, cap: bool = false) -> String:
 	## "Varek's", but "your" ("Your" to open a sentence): the default human seat is called You (B-005)
 	if name.strip_edges().to_lower() == "you":
@@ -366,3 +372,19 @@ static func shape_points(shape: String, c: Vector2, r: float) -> PackedVector2Ar
 				var a := i * TAU / 24.0
 				pts.append(c + Vector2(cos(a), sin(a)) * r)
 	return pts
+
+
+static func tip_lines(text: String, most: int = 88) -> String:
+	## v2.9.1 (round 8, F8: the Fortune tip ran off the right edge): a tooltip's words broken into lines of at most
+	## `most` characters (Godot's own tooltip never wraps: a long line is as wide as it is long)
+	var out: Array = []
+	for para in text.split("\n"):
+		var line := ""
+		for word in para.split(" ", false):
+			if line != "" and line.length() + 1 + word.length() > most:
+				out.append(line)
+				line = word
+			else:
+				line = word if line == "" else line + " " + word
+		out.append(line)
+	return "\n".join(PackedStringArray(out))

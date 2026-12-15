@@ -3,6 +3,7 @@
 ## nothing here draws. Every resolved round is autosaved as a replayable record.
 extends Node
 
+const ClaimGuard := preload("res://game/core/claim_guard.gd")
 const Types := preload("res://engine/types.gd")
 const Setup := preload("res://engine/setup.gd")
 const MapLib := preload("res://engine/map.gd")
@@ -1152,9 +1153,10 @@ func add_place(t: String, delta: int) -> String:
 			return "%s is cut off: no recruits can reach it until the road home is open again." % hex_name(t) ## v1.13
 		if cur >= cap:
 			var nb: int = cap / (2 if phase == Phase.OPENING else 1) - 1
-			return "%s can take at most %d (1 + your %d neighboring %s%s)." % [
-				hex_name(t), cap, nb, "land" if nb == 1 else "lands",
-				", doubled for deployment" if phase == Phase.OPENING else ""]
+			## v2.8.1 (a first-time player, 9 Dec: the cap "felt arbitrary" on his most threatened land): the rule and its
+			## reason, in How to Play's words
+			return "%s can take at most %d%s: 1, plus 1 for each land of yours touching it (it has %d), so a lonely outpost can't become a fortress overnight." % [
+				hex_name(t), cap, " (doubled for deployment)" if phase == Phase.OPENING else "", nb]
 	var nxt: int = clampi(cur + delta, 0, cap)
 	nxt = mini(nxt, cur + income_left()) if delta > 0 else nxt
 	if phase == Phase.OPENING:
@@ -1197,6 +1199,11 @@ func auto_deploy() -> void:
 			while income_left() > 0 and add_place(t, 1) == "":
 				pass
 	else:
+		## v2.8.5 (K1): while our claim stands, its lands an enemy can out-number take recruits first, to their cap
+		## (what a hand could place there: placement advice, no rule)
+		for t in ClaimGuard.lands_first(self, planner):
+			while income_left() > 0 and add_place(str(t), 1) == "":
+				pass
 		var p := Ai.Planner.new()
 		p.setup(world, map, planner, rng, Ai.profile_for("veteran"))
 		var w2: Types.World = _post_regroup()
@@ -1310,6 +1317,10 @@ func set_attack(from_id: String, to_id: String, strength: int = -1) -> String:
 	if mx < 1:
 		return _cannot_send(from_id)
 	var n: int = mx if strength < 0 else clampi(strength, 1, mx)
+	if idx >= 0 and strength < 0:
+		## B-019: ordering an attack that is already on the sheet keeps the strength the player chose (clamped to what
+		## can still march); only a new attack starts at the most that can go
+		n = clampi((sheet().packets[idx] as Types.Packet).strength, 1, mx)
 	if idx >= 0:
 		(sheet().packets[idx] as Types.Packet).strength = n
 	else:

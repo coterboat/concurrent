@@ -51,6 +51,19 @@ const V28rTest = preload("res://tests/test_v28r.gd")
 const V28tTest = preload("res://tests/test_v28t.gd")
 const V28vTest = preload("res://tests/test_v28v.gd")
 const V28wTest = preload("res://tests/test_v28w.gd")
+const V28bTest = preload("res://tests/test_v28b.gd") ## v2.8, after the bots: B-019
+const V28hTest = preload("res://tests/test_v28h.gd") ## v2.8.3: a third first-time player's hour
+const V28jTest = preload("res://tests/test_v28j.gd") ## v2.8.4: a fourth first-time player's war
+const V28kTest = preload("res://tests/test_v28k.gd") ## v2.8.5: a second-evening player's Secret-orders war
+const V28lTest = preload("res://tests/test_v28l.gd") ## v2.8.6: a Road player's evening
+const V28nTest = preload("res://tests/test_v28n.gd") ## v2.8.7: a wargame veteran's evening
+const V28qTest = preload("res://tests/test_v28q.gd") ## v2.8.8: every call's odds, the hooks for assets in review
+const V29Test = preload("res://tests/test_v29.gd") ## v2.9: open doors, live; the plan explains itself
+const V29bTest = preload("res://tests/test_v29b.gd") ## v2.9.1: round 8's words and numbers
+const V29cTest = preload("res://tests/test_v29c.gd") ## v2.9.1: round 9's plan, stops and numbers
+const V29dTest = preload("res://tests/test_v29d.gd") ## v2.9.2: round 10's numbers, worked from its kept war
+const V29eTest = preload("res://tests/test_v29e.gd") ## v2.9.3: round 11's numbers, worked from its kept war
+const V29fTest = preload("res://tests/test_v29f.gd") ## v2.9.3: the release-candidate run's players, from their kept wars
 
 const KNIFE7 := "res://maps/knife7.json"
 
@@ -60,6 +73,9 @@ var _failed := 0
 
 func _initialize() -> void:
 	load("res://game/core/session.gd").SAVE_PATH = "user://test_savegame.json"
+	## v2.8.1: and the Road read from a file of the tests' own. The rank counts the Road's medals, so on a machine
+	## where someone has walked the Road (a playtester, 9 Dec) the player's own user://tour.json put six of v27r's facts red
+	load("res://game/tour/tour.gd").PATH = "user://test_tour.json"
 	print("CONCURRENT v1 — kernel, AI, client session")
 	_section("map")
 	var map: EngineTypesScript.MapDef = _test_map()
@@ -157,6 +173,23 @@ func _initialize() -> void:
 	V28vTest.new().run(Callable(self, "_ok"), self)
 	_section("v2.8 war: the weather on the war's screen (the forecast, the region wearing it, the cards' why)")
 	V28wTest.new().run(Callable(self, "_ok"))
+	_section("v2.8 after the bots: an attack ordered again (B-019)")
+	V28bTest.new().run(Callable(self, "_ok"), self)
+	_section("v2.8.3: a third first-time player (Esc asks once, the report's kinds, the music after Quit to title)")
+	V28hTest.new().run(Callable(self, "_ok"), self)
+	_section("v2.8.4: a fourth first-time player (where the court fled, the score's rule)")
+	V28jTest.new().run(Callable(self, "_ok"), self)
+	V28kTest.new().run(Callable(self, "_ok"), self)
+	V28lTest.new().run(Callable(self, "_ok"), self)
+	V28nTest.new().run(Callable(self, "_ok"), self)
+	V28qTest.new().run(Callable(self, "_ok"), self)
+	_section("v2.9: open doors, live; the plan explains itself")
+	V29Test.new().run(Callable(self, "_ok"), self)
+	V29bTest.new().run(Callable(self, "_ok"), self)
+	V29cTest.new().run(Callable(self, "_ok"), self)
+	V29dTest.new().run(Callable(self, "_ok"), self)
+	V29eTest.new().run(Callable(self, "_ok"), self)
+	V29fTest.new().run(Callable(self, "_ok"), self)
 	_section("ai commanders")
 	AiTest.new().run(Callable(self, "_ok"))
 	_section("v2.4 the map: a bare land's warning, and who is marching in")

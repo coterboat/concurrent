@@ -314,6 +314,11 @@ func _shelf_facts(go: Control, medals: Array, tag: String) -> void:
 			pinned = pinned and is_equal_approx(md.modulate.a, 1.0) and md.scale.is_equal_approx(Vector2.ONE)
 	var more: Label = shelf.get("more")
 	var left: int = int(more.text.get_slice(" ", 1)) if more != null and more.text != "" else 0
+	if more != null and more.text != "" and left == 0:
+		## v2.8.4 (J1): the ones the shelf can't hold are named, not counted
+		for id in medals:
+			if not on_shelf.has(str(Career.medal(str(id)).get("name", id))) and more.text.contains(str(Career.medal(str(id)).get("name", id)).trim_prefix("The ")):
+				left += 1
 	var road_n: int = 1 if not go.road.is_empty() else 0
 	p.ok(pinned and medals.has("ribbon") and not on_shelf.is_empty() and on_shelf.size() + left + road_n >= medals.size() + road_n and _inside(shelf),
 		"%s: the decorations pinned on: %s%s" % [tag, ", ".join(PackedStringArray(on_shelf)), (" (and %d more)" % left) if left > 0 else ""])
@@ -670,7 +675,7 @@ func _record() -> void:
 	await _on(SCREENS[0])
 	await _click(_button(rec, "Back"))
 	await p.frames(20)
-	p.ok(main.current != null and main.current.get_script() == load("res://game/ui/title_screen.gd"), "Back leads to the title")
+	p.ok(main.current != null and main.current == gs and gs.game_over.visible, "Back leads back to the war's ending (v2.8.4, J5)")
 
 
 func _wars_whole(rec: Control, tag: String) -> void:

@@ -2,6 +2,7 @@
 ## The log is the engine's; this only chooses pacing, words, dice and sound.
 extends Control
 
+const EscSkip := preload("res://game/ui/esc_skip.gd")
 const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
 const ViewEvents := preload("res://game/view_events.gd")
@@ -10,6 +11,7 @@ const DiceStage := preload("res://game/ui/dice_stage.gd")
 const MapLib := preload("res://engine/map.gd")
 const Moments := preload("res://game/ui/moments.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
+const Victory := preload("res://engine/victory.gd")
 
 signal finished
 signal shown ## the map now shows a new moment of the report (the roster follows it)
@@ -44,6 +46,7 @@ var _active := false
 var theater: Control ## the battlefield scene, if the game screen provides one
 var theater_hook: Callable ## beat -> bool: open the battlefield for this fight?
 var beat_hook: Callable ## beat -> void: reactions (walk-ins, eliminations…)
+var said_hook: Callable ## v2.9.1: beat -> void: the bar's words for a fight the battlefield shows (beat_hook isn't called for it)
 var bottom_margin := 20.0
 var _waiting := false
 var _theater_off := false
@@ -130,6 +133,10 @@ func _ready() -> void:
 func play(p_session: Node, p_board: Control) -> void:
 	session = p_session
 	board = p_board
+	## v2.9.3 (round 11, F9: "SEALED AS WARNED", risen from the seal, read as "STALEMATE?" over the report's muster
+	## frame, a result before any battle): the report starts with no word left rising from the planning
+	if "fx" in board:
+		board.fx.clear()
 	if not session.extended.is_connected(_on_extended):
 		session.extended.connect(_on_extended)
 	if board.has_signal("clash_met") and not board.clash_met.is_connected(_on_clash_met):
@@ -145,6 +152,11 @@ func play(p_session: Node, p_board: Control) -> void:
 	index = -1
 	paused = false
 	_pause_btn.text = "❚❚ Pause"
+	## v2.8.3 (H7, a third first-time player: last round's "Assault on Reef: … holds!" card and a stale "BORDER
+	## CLASHES" caption opened under this round's THE BATTLES): a report skipped with Esc left them showing, and
+	## the next report began with them. Nothing of the last report shows until this one's first moment
+	_banner.visible = false
+	_card.visible = false
 	visible = true
 	_active = true
 	board.interactive = false
@@ -171,7 +183,10 @@ func _on_clash_met() -> void:
 
 
 func advance() -> void:
-	if not _active:
+	## v2.8.4 (J2): not while a battle is opening. NEXT clicked during the swoop down to the Keep moved the report
+	## on under the battlefield, the next fight's beat settled the paused one behind the player's back, and the
+	## battlefield then asked for a call the round no longer held: PRESS ON and Space did nothing for a minute
+	if not _active or _waiting:
 		return
 	index += 1
 	if index >= beats.size() and not session.pending.is_empty():
@@ -247,7 +262,13 @@ func toggle_pause() -> void:
 func progress_text() -> String:
 	if index < 0 or beats.is_empty():
 		return ""
-	return "%d of %d" % [mini(index + 1, beats.size()), beats.size()]
+	## v2.9.1 (round 8, F11: "4 of 5", then "8 of 8"): while a battle waits on a call, the round hasn't resolved
+	## past it and more moments may come: the count says so
+	return progress_words(mini(index + 1, beats.size()), beats.size(), not session.pending.is_empty())
+
+
+static func progress_words(at: int, n: int, more: bool) -> String:
+	return ("%d of %d so far" % [at, n]) if more else ("%d of %d" % [at, n])
 
 
 func _toggle_pause() -> void:
@@ -260,6 +281,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			and not event.echo and event.keycode == KEY_ESCAPE and _theater_cb.is_valid() and theater.finished.is_connected(_theater_cb):
 		## B-007: Esc while the camera swoops down to a battle skips the battles, as Esc on the
 		## battlefield would; the battlefield never opens (it used to open anyway)
+		if not EscSkip.now(session):
+			if get_parent() != null and get_parent().has_method("_toast"):
+				get_parent().call("_toast", EscSkip.ASK)
+			get_viewport().set_input_as_handled()
+			return
 		theater.finished.disconnect(_theater_cb)
 		_theater_cb.call(true)
 		get_viewport().set_input_as_handled()
@@ -271,7 +297,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			advance()
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_ESCAPE:
-			skip()
+			if EscSkip.now(session):
+				skip()
+			elif get_parent() != null and get_parent().has_method("_toast"):
+				get_parent().call("_toast", EscSkip.ASK) ## v2.8.3: the first Esc of a war asks
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_P:
 			_toggle_pause()
@@ -383,7 +412,7 @@ func _build_beats() -> Array:
 		## v2.7: the war's last round says so as its orders open
 		var final_round: bool = _pre != null and Moments.last_round(_pre.round, session.rounds_total(), session.conquest())
 		if final_round:
-			sub2 = "The last round. Only land counts when the smoke clears."
+			sub2 = last_round_said(Victory.claimant(_pre) != "")
 		if not emptied.is_empty():
 			sub2 = "%s left completely empty!" % ", ".join(emptied)
 		out.append({"upto": last_vac, "caption": ("The war's last orders — %d attack%s" if final_round else "Orders revealed — %d attack%s") % [count, "" if count == 1 else "s"], "sub": sub2, "sound": "reveal", "sound2": "march", "delay": 1.6, "reveal": true})
@@ -543,7 +572,7 @@ func _build_beats() -> Array:
 			Types.EVENT_FORTUNE:
 				## v1.8: the dice have been cruel to someone: Fortune pays what she owes
 				var fp: String = str(e["playerId"])
-				out.append({"upto": i, "caption": "Fortune owes %s a favour" % Style.who(_name(fp)), "sub": "The dice have been cruel. ✦ %d in hand: after an exchange that goes badly, throw it again." % int(e.get("fortune", 1)),
+				out.append({"upto": i, "caption": "Fortune owes %s a favour" % Style.who(_name(fp)), "sub": Moments.favour_said(int(e.get("fortune", 1)), _pre != null and Moments.last_round(_pre.round, session.rounds_total(), session.conquest())),
 					"sound": "fortune_gained" if Audio.has_sfx("fortune_gained") else "war_chest", "delay": 1.8, "fortune_to": fp})
 			Types.EVENT_CAPITAL_FOUNDED:
 				if str(e.get("why", "")) == "fallen":
@@ -673,6 +702,10 @@ func _show(b: Dictionary) -> void:
 	for k in range(0, mini(index, beats.size())):
 		_settle_arrows(beats[k], k)
 	if bool(b.get("fight", false)) and not _theater_off and theater != null and theater_hook.is_valid() and bool(theater_hook.call(b)):
+		## v2.9.1 (round 8, F11: the bar kept "Assault on Beacon" while the battlefield fought Quarry): the words
+		## under the map name the fight being shown
+		if said_hook.is_valid():
+			said_hook.call(b)
 		_open_theater(b)
 		return
 	if bool(b.get("fight", false)) and bool((b.get("event", {}) as Dictionary).get("pending", false)):
@@ -687,7 +720,7 @@ func _show(b: Dictionary) -> void:
 	_caption.text = str(b.get("caption", ""))
 	_sub.text = str(b.get("sub", ""))
 	_sub.visible = _sub.text != ""
-	_progress.text = "%d / %d" % [index + 1, beats.size()]
+	_progress.text = ("%d / %d…" if not session.pending.is_empty() else "%d / %d") % [index + 1, beats.size()]
 	var s: String = str(b.get("sound", ""))
 	if s != "":
 		Audio.sfx(s)
@@ -828,13 +861,19 @@ func _open_theater(first: Dictionary) -> void:
 		if skip_rest and not session.pending.is_empty():
 			session.release_live() ## the officers call whatever is left
 		_waiting = false
-		_banner.visible = true
 		board.swoop_back(0.6)
 		var grp: Array = _group_at(_group_first)
 		var last_index: int = _group_first + grp.size() - 1
 		_group_first = -1
 		index = last_index
 		var lb: Dictionary = beats[last_index]
+		## v2.8.3 (H7): the caption comes back with the battle just fought, not the stage's words from before it
+		_caption.text = str(lb.get("caption", ""))
+		_sub.text = str(lb.get("sub", ""))
+		_sub.visible = _sub.text != ""
+		_banner.visible = true
+		if said_hook.is_valid():
+			said_hook.call(lb)
 		for g in grp:
 			if str(g.get("resolves", "")) != "":
 				_resolved[str(g["resolves"])] = true
@@ -868,6 +907,7 @@ func _open_theater(first: Dictionary) -> void:
 	var go := func():
 		if _waiting and _active:
 			theater.set("view", board.world) ## v1.9: Fortune's counts as these fights begin
+			theater.set("on_beat", said_hook) ## v2.9.1: the bar names each fight as the battlefield opens it
 			theater.play(session, group, human)
 	if tw != null:
 		tw.finished.connect(go, CONNECT_ONE_SHOT)
@@ -1069,3 +1109,10 @@ class _Mark extends Control:
 		if pid == "":
 			return
 		Style.draw_shape(self, Style.seat_shape(pid), size * 0.5, 17.0, Style.seat_color(pid), Style.CREAM, 2.0)
+
+
+static func last_round_said(claim: bool) -> String:
+	## v2.8.5 (K2): with a claim on the war standing, the claim decides first and the score only if it breaks
+	if claim:
+		return "The last round. A claim held through it wins the war; if it breaks, the score decides."
+	return "The last round. What stands when the smoke clears is the final score."

@@ -20,7 +20,9 @@
 ## (with_counsel); the watcher's plate stands under it (bottom). Display only.
 extends Node
 
+const ClaimGuard := preload("res://game/core/claim_guard.gd")
 const Style := preload("res://game/core/style.gd")
+const AssetHooks := preload("res://game/core/asset_hooks.gd") ## v2.8.8: the hooks for assets in review
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Session := preload("res://game/core/session.gd")
@@ -33,6 +35,7 @@ const PARCH := Color(0.93, 0.87, 0.74, 0.97)
 const INK := Color(0.14, 0.09, 0.05)
 const CRIMSON_INK := Color(0.5, 0.12, 0.07)
 const PLANNING := [Session.Phase.OPENING, Session.Phase.PLANNING, Session.Phase.MANEUVER]
+const CROWN_BANNER_MS := 5000 ## v2.9.3: a crown's news crossing the map stands this long at most, in real time
 const BANNER_AFTER := 2.4 ## seconds into the orders before a warning crosses the map (the phase's banner first)
 
 var gs: Control
@@ -144,6 +147,13 @@ func _process(delta: float) -> void:
 	_place()
 	if mode == "orders":
 		_maybe_reveal(s)
+	## v2.9.3 (the fourth Capital-war player: "ONE CROWN FROM VICTORY" sat over Vale and Wold for 90 s, through a click,
+	## as round 2's recruits waited; its tween counts game time, which a slow machine stretches): it goes after
+	## CROWN_BANNER_MS of real time, or at the first click
+	for c in gs.get_children():
+		if c.has_meta("crown_banner") and not c.is_queued_for_deletion() and c.has_meta("born") \
+				and (Time.get_ticks_msec() - int(c.get_meta("born")) > CROWN_BANNER_MS or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+			c.queue_free()
 	if _banner_due > 0.0:
 		_banner_due -= delta
 		if _banner_due <= 0.0:
@@ -179,6 +189,12 @@ func _on_phase(ph: int) -> void:
 	pinned = false
 	_unlight()
 	var s: Node = gs.session
+	if not (ph in PLANNING):
+		## v2.9.3 (the second Capital-war player: "ONE CRTHE BATTLESICTORY", shot 109): a crown's news crossing the map goes
+		## when the planning does, before the report's own banners come up under it
+		for c in gs.get_children():
+			if c.has_meta("crown_banner"):
+				c.queue_free()
 	if ph == Session.Phase.RESOLVING:
 		## every sheet sealed, the round not yet fought: each order and claim as it stands, so the battle report doesn't
 		## run ahead of itself on the plate (a claim made this round is news when the report is done)
@@ -239,6 +255,10 @@ func _fill_orders(s: Node) -> void:
 	var done: int = int(o.get("done", 0))
 	_bar.set_to(float(done) / float(maxi(of, 1)), of, not _done_seen.has(v))
 	_words.text = ("Done, and the table knows it. Hold it through %s and the war is yours." % _round_end(s) if claimed else Facts.progress_words(s, o))
+	if claimed and str(s.winner) == v:
+		## v2.9.3 (the second Secret-orders player: "Hold it through the next round's end" on the report of the round that won
+		## the war): held, and said so
+		_words.text = "Done, and held through the round's end: the war is yours."
 	_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if claimed else TextServer.AUTOWRAP_OFF
 	_words.custom_minimum_size.x = WIDE - 20.0 if claimed else 0.0
 	_text.text = str(o.get("text", "")) + (("\n" + Facts.holding(s, o)) if claimed else "")
@@ -267,7 +287,10 @@ func _fill_claims(s: Node) -> void:
 	var them: Array = _claimants(s).filter(func(p): return str(p) != v)
 	if v == "" and not s.is_human(str(s.planner)):
 		them = _claimants(s) ## (no one at the sheet: every claim is everyone's)
-	var show: bool = not them.is_empty() and not (s.phase in [Session.Phase.GAME_OVER, Session.Phase.PASS, Session.Phase.NONE, Session.Phase.DRAFT])
+	## v2.9.3 (the release-candidate run's Secret-orders player: on the report of the round that ended the war, "Break it
+	## next round… Unbroken, the war ends with the next round"): once the war is won the claim has nothing left to ask
+	var show: bool = not them.is_empty() and not (s.phase in [Session.Phase.GAME_OVER, Session.Phase.PASS, Session.Phase.NONE, Session.Phase.DRAFT]) \
+		and str(s.winner) == ""
 	if not show:
 		claim_panel.visible = false
 		shown_claims = []
@@ -554,7 +577,9 @@ func _fill_crowns(s: Node) -> void:
 	_head = Style.label(head_t, 15, head_c, "display")
 	_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_child(_head)
-	if not claim.is_empty():
+	if not claim.is_empty() and str(s.winner) != "":
+		_box.add_child(_quiet("Held through the round's end: the war is %s." % ("ours" if ours else s.name_of(str(s.winner)) + "'s")))
+	elif not claim.is_empty():
 		_box.add_child(_quiet(("The war ends with %s, unless one is taken back" % ("the next round" if s.phase == Session.Phase.RECAP else "this round")) if not ours else "Hold them through %s and the war is ours" % _round_end(s)))
 	elif not short.is_empty():
 		_box.add_child(_quiet("%d of the %d crowns win the war" % [n, cr.size()]))
@@ -805,6 +830,7 @@ func _cross(s: Node) -> void:
 	root.offset_top = 84.0 + 170.0 ## (the strip along the top, game_screen.gd TOP, and where its banners stand)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.set_meta("crown_banner", str(b["kind"]))
+	root.set_meta("born", Time.get_ticks_msec())
 	gs.add_child(root)
 	gs.move_child(root, gs.theater.get_index())
 	gs._clear_banner()
@@ -840,7 +866,7 @@ func _cross(s: Node) -> void:
 	tw.tween_interval(4.2 if str(b["kind"]) == "claim" else 3.4)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(root.queue_free)
-	Audio.sfx("banner" if mine else "drum_boom", -3.0)
+	Audio.sfx(AssetHooks.claim_sfx(str(b["kind"]), mine, Audio.has_sfx), -3.0) ## (v2.8.8: a claim staked or broken, its own once installed)
 	for land in (b["lands"] as Array).slice(0, 12):
 		gs.board.pulse_token(str(land), 2.6)
 		if mode == "crowns":
@@ -864,7 +890,7 @@ func with_counsel(items: Array) -> Array:
 			var by: String = str(cc["by"])
 			var theirs: Array = Facts.held(cr, by).map(func(t): return s.hex_name(str(t)))
 			if by == v:
-				add.append({"key": "claim_ours", "text": "Our claim stands, Commander: %s. Hold every one through this round's end and the war is ours. They will all come for them now." % _and(theirs),
+				add.append({"key": "claim_ours", "text": _weak_too("Our claim stands, Commander: %s. Hold every one through this round's end and the war is ours. They will all come for them now." % _and(theirs), s, v),
 					"mood": "pleased", "voice": "", "focus": Facts.held(cr, by), "rank": 95})
 			else:
 				add.append({"key": "claim_" + by, "text": "%s has claimed the war with %d crowns: %s. To break it, take one of them back this round, or the war is lost when it ends." % [s.name_of(by), theirs.size(), _and(theirs)],
@@ -876,13 +902,13 @@ func with_counsel(items: Array) -> Array:
 					add.append({"key": "crowns_ours", "text": "We hold %d of the %d crowns that win, Commander. One more, held as the round ends, and the war is ours if we keep them a round.%s" % [held.size(), n, _nearest(s, cr, v)],
 						"mood": "pleased", "voice": "", "focus": [], "rank": 90})
 				else:
-					add.append({"key": "crowns_" + str(pid), "text": "%s %d of the %d crowns that win: %s. Take one back this round, or the next round is the last." % [Style.says(s.name_of(str(pid)), "holds"), held.size(), n, _and(held)],
+					add.append({"key": "crowns_" + str(pid), "text": "%s %d of the %d crowns that win: %s. One more, held as a round ends, makes a claim, and a claim held a round wins: take one back, or keep the rest out of reach." % [Style.says(s.name_of(str(pid)), "holds"), held.size(), n, _and(held)],
 						"mood": "alarmed", "voice": "", "focus": Facts.held(cr, str(pid)), "rank": 96})
 	elif mode == "orders":
 		for by in Facts.claimants(s):
 			var o: Dictionary = Facts.orders(s, str(by))
 			if str(by) == v:
-				add.append({"key": "claim_ours", "text": "Our order is done and the table knows it, Commander. %s Do that through this round's end and the war is ours." % Facts.holding(s, o),
+				add.append({"key": "claim_ours", "text": _weak_too("Our order is done and the table knows it, Commander. %s Do that through this round's end and the war is ours." % Facts.holding(s, o), s, v),
 					"mood": "pleased", "voice": "", "focus": o.get("lands", []), "rank": 95})
 			else:
 				## his order quoted as his, then the one thing for us to do (the pre-walk: two imperatives read as two orders to us)
@@ -900,6 +926,12 @@ func with_counsel(items: Array) -> Array:
 	out.append_array(add)
 	out.sort_custom(func(a, b): return int(a.get("rank", 0)) > int(b.get("rank", 0)))
 	return out
+
+
+static func _weak_too(said: String, s: Node, v: String) -> String:
+	## v2.8.5 (K1): and the claim's lands an enemy can out-number this round however we place (ClaimGuard)
+	var weak: String = ClaimGuard.words(s, v)
+	return said + ("\n" + weak if weak != "" else "")
 
 
 func _nearest(s: Node, cr: Array, v: String) -> String:

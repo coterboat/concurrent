@@ -11,8 +11,9 @@ Nothing, once the round is fought. The sky over a round is known while its order
 refuses what the weather forbids (`validate.gd`: a crossing the storm closes, a column over six into the mud, a
 surge into the snow). So the report can't name an order the weather undid. It says where the weather touched the
 round of a commander at the table:
-- **Storm:** his lands at an end of a crossing it closed ("Dad's ships at Throne stayed in harbour.", or "Dad's
-  ships stayed in harbour in 5 lands." past two).
+- **Storm:** his lands at an end of a crossing it closed ("It shut Dad's port at Throne.", or "It shut 5 of Dad's
+  ports." past two). v2.8.1: it said "Dad's ships at Throne stayed in harbour.", which read as a loss to a player
+  who had ordered no ship anywhere (the play critic on b2a5766).
 - **Mud:** his attacks into its lands this round ("Dad's columns into Vale were held to six from each land.").
 - **Snow:** his attacks into its lands ("Dad's attack on Pass had no second wave behind it.").
 

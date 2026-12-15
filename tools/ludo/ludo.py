@@ -577,7 +577,7 @@ def build(asset, style, force):
     elif kind == "video":
         endpoint = "/assets/video"
         src = source(asset)
-        params = {"image": src, "prompt": asset["prompt"], "model": asset.get("model", "griffin"),
+        params = {"image": src, "prompt": asset["prompt"], "model": asset.get("model", "griffin-hd"),  # (v2.8.8: "griffin" is retired)
                   "duration": asset.get("duration", 5), "augment_prompt": asset.get("augment", True)}
         if asset.get("final_same"):
             params["final_image"] = src
@@ -589,7 +589,7 @@ def build(asset, style, force):
         extra = {"duration": job["result"].get("duration"), "has_audio": job["result"].get("has_audio")}
     elif kind == "video_refs":
         endpoint = "/assets/video/references"
-        params = {"images": refs(asset), "prompt": asset["prompt"], "model": asset.get("model", "griffin"),
+        params = {"images": refs(asset), "prompt": asset["prompt"], "model": asset.get("model", "griffin-hd"),
                   "duration": asset.get("duration", 5), "aspect_ratio": asset.get("aspect", "ar_16_9")}
         job = run_job(endpoint, params, rid)
         charged(calls, endpoint, job)

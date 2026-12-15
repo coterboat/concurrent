@@ -22,6 +22,7 @@ var _row: HBoxContainer
 var _value: Label
 var _status: Label
 var _turn_in: Button
+var _best: Button ## v2.8.1: "Pick the best set", put out when the hand holds none
 var _undo: Button
 
 
@@ -31,6 +32,7 @@ static func card_name(kind: String) -> String:
 
 
 func _ready() -> void:
+	add_to_group("veil") ## v2.8.1 (F13): faces' words stay under it (leader_face.gd veiled)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
@@ -70,17 +72,34 @@ func _ready() -> void:
 	act.alignment = BoxContainer.ALIGNMENT_CENTER
 	act.add_theme_constant_override("separation", 12)
 	v.add_child(act)
-	act.add_child(Style.chip("Pick the best set", func(): _pick_best(), Style.CREAM, 17))
+	_best = Style.chip("Pick the best set", func(): _pick_best(), Style.CREAM, 17)
+	## v2.8.2 (a second first-time player: lit with one card, and a press said nothing): out, it is drawn as
+	## the turn-in is, and a press on either while it's out says why in the status line
+	## v2.8.7 (round 7, M5: with one card its faint edge still read as a live button): out, it has no edge at all and
+	## its words are dimmer than the line beside it that says what a set takes
+	_best.add_theme_stylebox_override("disabled", Style.flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 5, 8))
+	_best.add_theme_color_override("font_disabled_color", Color(Style.MUTED, 0.42))
+	act.add_child(_best)
 	_turn_in = Style.button("Turn in", func(): _turn()) as Button
+	## v2.8.1 (a first-time player, 9 Dec: "Turn in for +4" with one card looked live and did nothing): disabled, it is
+	## no plate at all, its words dim, and they say what it waits for
+	## v2.8.3 (a third player: "A set takes 3 cards (you hold 1)" was drawn as the chip beside it): out, it is a line of
+	## words with no edge at all; Pick the best set keeps its faint edge, a chip that is out
+	_turn_in.add_theme_stylebox_override("disabled", Style.flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 6, 14))
+	_turn_in.add_theme_color_override("font_disabled_color", Color(Style.MUTED, 0.75))
 	_turn_in.custom_minimum_size = Vector2(260, 56)
 	act.add_child(_turn_in)
+	for ob in [_best, _turn_in]:
+		(ob as Button).gui_input.connect(func(e: InputEvent):
+			if (ob as Button).disabled and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				out_said())
 	_undo = Style.chip("Keep my cards", func():
 		session.set_cash(PackedStringArray())
 		Audio.sfx("card")
 		_picked = []
 		_build(), Style.MUTED, 16)
 	act.add_child(_undo)
-	var rules := Style.label("Three alike, or one of each, turns in for fresh troops this round. Every set turned in by anyone raises the next: 4, 6, 8, 10, then 5 more each time. Each card names a land: if you hold it when you turn the card in, a free soldier joins you there. At five cards you draw no more.", 15, Style.MUTED)
+	var rules := Style.label("Three alike, or one of each, turns in for fresh troops this round. Every set turned in by anyone raises the next: 4, 6, 8, 10, then 5 more each time (sets turned in the same round all pay that round's price, and each counts). Each card names a land: if you hold it when you turn the card in, a free soldier joins you there. At five cards you draw no more.", 15, Style.MUTED)
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rules.custom_minimum_size = Vector2(640, 0)
 	v.add_child(rules)
@@ -121,7 +140,15 @@ func _build() -> void:
 	var queued: bool = session.sheet().cash_set.size() == 3
 	var is_set: bool = picked.size() == 3 and Cards.is_set(picked)
 	_turn_in.disabled = not is_set or queued
-	_turn_in.text = ("Turning in: +%d" % value) if queued else ("Turn in for +%d" % value)
+	var has_set: bool = session.best_set().size() == 3
+	_best.disabled = not has_set or queued
+	_best.tooltip_text = "" if has_set else "No set in this hand yet: three alike, or one of each"
+	if queued:
+		_turn_in.text = "Turning in: +%d" % value
+	elif not has_set:
+		_turn_in.text = "A set takes 3 cards (you hold %d)" % hand.size() if hand.size() < 3 else "No set in this hand yet"
+	else:
+		_turn_in.text = "Turn in for +%d" % value
 	_undo.visible = queued
 	if queued:
 		var bl: Array = session.card_bonus_lands()
@@ -179,7 +206,10 @@ func _card(i: int, card: String) -> Control:
 		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(nl)
-		var bl := Style.label("★ yours: +1 soldier there" if mine else "not yours", 13, Style.GOOD if mine else Style.MUTED, "italic")
+		## v2.8.2 (a second first-time player: "not yours" under Shoal meant nothing): it says what it costs
+		var bl := Style.label("★ yours: +1 soldier there" if mine else "not your land: no free soldier", 13, Style.GOOD if mine else Style.MUTED, "italic")
+		bl.name = "LandLine"
+		b.tooltip_text = ("You hold %s: turn this card in and a free soldier joins you there." if mine else "%s isn't yours. Take it before you turn this card in, and a free soldier joins you there; the card counts toward a set either way.") % session.hex_name(ln)
 		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(bl)
@@ -199,6 +229,18 @@ func _card(i: int, card: String) -> Control:
 		Audio.sfx("card", -4.0)
 		_build.call_deferred())
 	return b
+
+
+func out_said() -> void:
+	## a press on a button that's out: why, in the status line (v2.8.2)
+	var hand: PackedStringArray = session.hand()
+	if session.sheet().cash_set.size() == 3:
+		_status.text = "These three are already turned in this round. Keep my cards takes them back."
+	elif session.best_set().size() < 3:
+		_status.text = "No set yet: a set is three cards alike, or one of each kind, and you hold %d. A card comes with the first land you take in a round." % hand.size()
+	else:
+		_status.text = "Pick three cards that make a set: three alike, or one of each."
+	Audio.sfx("error")
 
 
 func _pick_best() -> void:

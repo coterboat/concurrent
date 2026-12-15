@@ -17,6 +17,13 @@ var fade_in := true ## up out of the dark at a launch; false when the title arri
 var primary: Button ## the lit one (null when there is no saved war and the tutorial has been seen)
 var road_button: Button ## the doors, when their screens are in the build (main.has_tour, main.has_record)
 var record_button: Button
+## v2.9.1 (round 8, F1: after his first war the Tutorial button went into the grid, every row moved, and Quit stood
+## where Settings had: his click on "Settings" closed the game without a word). Settings and Quit stand in a row of
+## their own at the foot of the column, in the same place on every title, and nothing else is ever drawn there
+var settings_button: Button
+var quit_button: Button
+var tutorial_done := -1 ## -1: read from the career and the Road; 0 or 1: a probe's stand-in
+const FOOT := 118 ## the foot row's top, from the bottom of the screen
 ## v2.8: the player's rank, in the top-right corner, when the record lane's badge is in the build (its own
 ## Control: it reads the career itself, sizes itself, and hides itself or shows the first rank before any war)
 const RANK_BADGE := "res://game/ui/rank_badge.gd"
@@ -46,7 +53,7 @@ func _ready() -> void:
 	col.offset_left = 90
 	col.offset_right = 620
 	col.offset_top = 0
-	col.offset_bottom = 0
+	col.offset_bottom = -(FOOT + GAP) ## (centred in the room above the foot row)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", GAP)
 	add_child(col)
@@ -71,7 +78,7 @@ func _ready() -> void:
 	## seen through after the tutorial was opened. Once it's won, the Road is the lit door
 	var seen: bool = bool(Settings.get_value("seen_tutorial", false))
 	var road: Dictionary = road_state(str(main.tour_data)) if main != null and main.has_tour() else {}
-	var done: bool = tutorial_won(road, seen, wars_seen_through())
+	var done: bool = tutorial_won(road, seen, wars_seen_through()) if tutorial_done < 0 else tutorial_done == 1
 	if not info.is_empty():
 		primary = _wide("Continue  ·  %s, round %s" % [info.get("map", ""), info.get("round", "?")], func(): main.continue_game(), 68, 23)
 		col.add_child(primary)
@@ -85,10 +92,10 @@ func _ready() -> void:
 		var posts: Array = road.get("postings", [])
 		if primary == null and done and int(road.get("won", 0)) < posts.size():
 			primary = road_button ## (lit, it's first in the column, as the lit door always is)
-			col.add_child(road_button)
-	col.add_child(_wide("New War", func(): main.show_setup(), 56, 21)) ## (v2.7: one game is a war, everywhere)
-	if road_button != null and road_button.get_parent() == null:
+		## v2.8.1 (a first-time player, 9 Dec): the Road stands above New War whatever is lit. It went under New War
+		## when a Continue came in, so a hand going back to where the Road had been opened a New War
 		col.add_child(road_button)
+	col.add_child(_wide("New War", func(): main.show_setup(), 56, 21)) ## (v2.7: one game is a war, everywhere)
 	if primary != null:
 		Style.light(primary)
 		if primary == road_button:
@@ -107,8 +114,19 @@ func _ready() -> void:
 	if main != null and main.has_record():
 		record_button = _small("Service Record", func(): main.show_record())
 		grid.add_child(record_button)
-	grid.add_child(_small("Settings", func(): main.open_settings()))
-	grid.add_child(_small("Quit", func(): get_tree().quit()))
+	var foot := HBoxContainer.new()
+	foot.name = "Foot"
+	foot.add_theme_constant_override("separation", GAP)
+	foot.set_anchors_preset(PRESET_BOTTOM_LEFT)
+	foot.offset_left = 90
+	foot.offset_top = -FOOT
+	foot.offset_bottom = -FOOT + 50
+	foot.offset_right = 90 + COL_W
+	add_child(foot)
+	settings_button = _small("Settings", func(): main.open_settings())
+	foot.add_child(settings_button)
+	quit_button = _small("Quit", func(): get_tree().quit())
+	foot.add_child(quit_button)
 	if notice != "":
 		var nl := Style.label(notice, 18, Style.PARCH, "italic")
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -133,8 +151,30 @@ func _ready() -> void:
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.6)
 
 
+static func button_tip(text: String) -> String:
+	## v2.9.1 (round 9, G: "hovering the title buttons showed nothing"): what each door opens, said on hover
+	if text.begins_with("Continue"):
+		return "Back to the war you left, at the round it had reached."
+	if text.contains("Tutorial"):
+		return "A short war on a small map, the advisor explaining each step as it comes: recruits, orders, the seal, the battles."
+	if text.begins_with("The Marshal's Road"):
+		return "A run of postings, each a war with its own task. Win one and the next opens."
+	if text.begins_with("New War"):
+		return "Choose a map, how long the war runs, your rivals and the table's rules, then start."
+	if text.begins_with("How to Play"):
+		return "Every rule, a page each: orders, battles, digging in, cards, Fortune, capitals and the ways to win."
+	if text.begins_with("Service Record"):
+		return "Your rank, your medals and every war you have fought."
+	if text.begins_with("Settings"):
+		return "Sound, text size, battle speed, the 3D land and the rest."
+	if text.begins_with("Quit"):
+		return "Close the game. A war in progress is kept at the round it had reached."
+	return ""
+
+
 func _wide(text: String, cb: Callable, height: int, font: int) -> Button:
 	var b := Style.button(text, cb, COL_W, font)
+	b.tooltip_text = button_tip(text)
 	b.custom_minimum_size = Vector2(COL_W, height)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return b
@@ -143,6 +183,7 @@ func _wide(text: String, cb: Callable, height: int, font: int) -> Button:
 func _small(text: String, cb: Callable) -> Button:
 	## (50 high: 45 real pixels on a 1366×768 laptop at Large text, the smallest the title is drawn)
 	var b := Style.button(text, cb, 0, 19)
+	b.tooltip_text = button_tip(text)
 	b.custom_minimum_size = Vector2((COL_W - GAP) / 2.0, 50)
 	return b
 
@@ -153,7 +194,9 @@ static func tutorial_won(road: Dictionary, seen: bool, wars: int) -> bool:
 	var posts: Array = road.get("postings", [])
 	if not posts.is_empty() and str((posts[0] as Dictionary).get("medal", "")) != "":
 		return true
-	return seen and wars > 0
+	## v2.8.5 (the director, round 5: "First time? Play the Tutorial" was still the first door for a Major with a war
+	## finished): a war of the player's own seen through is enough, tutorial opened or not. It stays two to a row
+	return wars > 0
 
 
 static func wars_seen_through() -> int:
@@ -213,6 +256,10 @@ func _hide_words(b: Button) -> void:
 		b.add_theme_color_override(c, Color(0, 0, 0, 0))
 
 
+const ROAD_PAD_TOP := 19.0
+const ROAD_PAD_BOTTOM := 21.0
+
+
 func _road_card(state: Dictionary) -> Button:
 	## The Marshal's Road: the game's centrepiece, so a card rather than a button: its name in the display
 	## face, where the player stands on it, and its postings as a row of medals. The button keeps its text
@@ -223,8 +270,11 @@ func _road_card(state: Dictionary) -> Button:
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	row.offset_left = 22
 	row.offset_right = -22
-	row.offset_top = 10
-	row.offset_bottom = -12
+	## v2.8.7 (the director, rounds 6 and 7: the name sat on the crimson line at 1440×900, the medals on the one below):
+	## the words stand inside the plate's painted frame (the gilt edge and the crimson line inside it reach about 16 px
+	## in from the card's rect: measured on the shot), not on it
+	row.offset_top = ROAD_PAD_TOP
+	row.offset_bottom = -ROAD_PAD_BOTTOM
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 14)
 	b.add_child(row)
@@ -251,6 +301,14 @@ func _road_card(state: Dictionary) -> Button:
 	## grows to hold it, whatever a posting is called)
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(sub)
+	## v2.8.5 (a second-evening player, a Major: "what the Road gives me beyond merit, and why I would follow it
+	## rather than play a free war"): what following it is, in one line
+	if int(state.get("won", 0)) < (state.get("postings", []) as Array).size() or (state.get("postings", []) as Array).is_empty():
+		var gives := Style.label(ROAD_GIVES, 15, Style.MUTED, "italic")
+		gives.name = "RoadGives"
+		gives.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gives.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(gives)
 	row.minimum_size_changed.connect(func(): _road_height.call_deferred(b, row))
 	var posts: Array = state.get("postings", [])
 	if not posts.is_empty():
@@ -263,9 +321,9 @@ func _road_card(state: Dictionary) -> Button:
 
 
 func _road_height(b: Button, row: Control) -> void:
-	## the Road's card stands 100 high, or as tall as its words need (the row's 10 px above and 12 below)
+	## the Road's card stands 100 high, or as tall as its words need (the row's padding above and below)
 	if is_instance_valid(b) and is_instance_valid(row):
-		b.custom_minimum_size.y = maxf(100.0, ceilf(row.get_combined_minimum_size().y) + 22.0)
+		b.custom_minimum_size.y = maxf(100.0, ceilf(row.get_combined_minimum_size().y) + ROAD_PAD_TOP + ROAD_PAD_BOTTOM)
 
 
 static func road_state(tour_data: String) -> Dictionary:
@@ -303,6 +361,9 @@ static func road_state(tour_data: String) -> Dictionary:
 	return {"postings": posts, "won": won, "next": next}
 
 
+const ROAD_GIVES := "Wars set for you: a briefing, a task, three medals. Each win opens the next."
+
+
 static func road_line(state: Dictionary) -> String:
 	var posts: Array = state.get("postings", [])
 	var n: int = posts.size()
@@ -327,7 +388,60 @@ static func _count_word(n: int, what: String) -> String:
 func _tutorial() -> void:
 	main.new_war(func():
 		Settings.set_value("seen_tutorial", true)
-		main.start_tutorial(), true) ## v2.5: asks first when a war is saved
+		loading_then(func(): main.start_tutorial()), true) ## v2.5: asks first when a war is saved
+
+
+var loading: Control = null ## v2.9.1: the "Loading" veil while the war is built (the probe reads it)
+
+
+func loading_then(start: Callable) -> void:
+	## v2.9.1 (round 8, F11: "the first click on the tutorial button seemed to do nothing for ~14 s with no loading
+	## sign; my repeat click then landed on the map and opened a Beacon popup"): the word comes up at once, drawn
+	## before the war is built, and every click made while it is built is caught, there and just after
+	if loading != null:
+		return
+	loading = Control.new()
+	loading.name = "Loading"
+	loading.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	loading.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.03, 0.06, 0.55)
+	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	loading.add_child(dim)
+	var l := Style.label("Loading the war…", 34, Style.GOLD, "display")
+	l.name = "Word"
+	l.set_anchors_and_offsets_preset(PRESET_CENTER)
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.grow_vertical = Control.GROW_DIRECTION_BOTH
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	loading.add_child(l)
+	add_child(loading)
+	var tree: SceneTree = get_tree()
+	await tree.process_frame
+	await tree.process_frame ## (the frame with the word in it is drawn before the long one)
+	## the clicks made during the long frame arrive in the next: a shield over the new screen takes them, and goes
+	## by itself two frames on (this screen is gone by then)
+	var shield := _Shield.new()
+	shield.name = "LoadingShield"
+	shield.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	shield.mouse_filter = Control.MOUSE_FILTER_STOP
+	if main != null and is_instance_valid(main):
+		main.add_child(shield)
+	start.call()
+	if main != null and is_instance_valid(main) and shield.is_inside_tree():
+		main.move_child(shield, main.get_child_count() - 1)
+
+
+class _Shield extends Control:
+	var frames := 0
+
+	func _process(_d: float) -> void:
+		frames += 1
+		if frames > 2:
+			queue_free()
 
 
 func _process(delta: float) -> void:

@@ -153,6 +153,7 @@ static func saved_war_line() -> String:
 
 
 func _ready() -> void:
+	add_to_group("veil") ## v2.8.1 (F13): faces' words stay under it (leader_face.gd veiled)
 	_born = Time.get_ticks_msec()
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -235,6 +236,8 @@ func _war_line() -> String:
 	var world: Variant = (s as Node).get("world")
 	var name_of: String = str(map.get("display_name"))
 	var round_now: int = int(world.get("round"))
+	if host.has_method("round_played"):
+		round_now = int(host.call("round_played")) ## v2.8.3: the round on the plate, not the world's next one
 	return name_of if round_now < 1 else "%s  ·  round %d" % [name_of, round_now]
 
 

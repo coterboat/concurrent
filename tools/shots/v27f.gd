@@ -120,7 +120,9 @@ func _measure_marks(step: String, key: String, cap: String, sent: Dictionary) ->
 		if n > worst:
 			worst = n
 			worst_land = t
-		if int(split[0]) == 0 and int(split[1]) > 0 and not b.drawn_home_face.has(t):
+		if int(split[0]) == 0 and int(split[1]) > 0 and not b.drawn_home_face.has(t) and not sent.has(t):
+			## (v2.8.7, M1: a land whose columns are leaving keeps its "0 can march" on the disc and the garrison on
+			## its shoulder, as before the order: the shield on the face read as a different number. v28m holds it)
 			zeros.append(t)
 	p.ok(b.drawn_threats.keys().all(func(t): return str(t) == cap or sent.has(str(t))),
 		"%s: a sword plate only on the capital%s (%s)" % [step, " and the lands the sheet marches out of" if not sent.is_empty() else "", str(b.drawn_threats)])

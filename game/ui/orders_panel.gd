@@ -5,6 +5,7 @@ const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
+const LandTip := preload("res://game/ui/land_tip.gd") ## v2.8.7 (M1)
 const Cards := preload("res://engine/cards.gd")
 const Session := preload("res://game/core/session.gd")
 ## v2.7 (the gate's pre-walk): the odds word from the number the player is shown, as the order card says it
@@ -82,12 +83,16 @@ func refresh() -> void:
 		_body.remove_child(c)
 		c.queue_free()
 	_header()
+	## v2.8.3 (a third first-time player: Review showed one of his two orders, the second below the fold under the
+	## recruits and the cards): the drawer is opened to look the orders over, so they come first in it
+	if drawer and session.phase == Session.Phase.PLANNING:
+		_orders()
 	_reinforcements()
 	if session.phase == Session.Phase.PLANNING and session.map.cards:
 		_cards()
 	if not drawer:
 		_selected()
-	if session.phase == Session.Phase.PLANNING:
+	if session.phase == Session.Phase.PLANNING and not drawer:
 		_orders()
 	_warnings()
 	_seal.text = "Seal Deployment" if session.phase == Session.Phase.OPENING else ("Seal Final Orders" if session.is_last_round() and not session.conquest() else "Seal Orders")
@@ -161,9 +166,12 @@ func _reinforcements() -> void:
 			parts.append("cards %d" % b["cards"])
 		if int(b.get("cut", 0)) > 0:
 			parts.append("(%d cut off pay nothing)" % b["cut"])
-		v.add_child(Style.label(" + ".join(parts), 15, Style.MUTED))
+		var said := Style.label(" + ".join(parts), 15, Style.MUTED)
+		said.mouse_filter = Control.MOUSE_FILTER_PASS
+		said.tooltip_text = income_words(b, session.hex_name(session.capital_shown(session.planner)) if int(b.get("capital", 0)) > 0 else "")
+		v.add_child(said)
 	else:
-		v.add_child(Style.label("each land takes up to 2 × (1 + your neighbors)", 15, Style.MUTED))
+		v.add_child(Style.label("at deployment each land takes up to 2 × (1 + your neighbors): twice a round's recruits", 15, Style.MUTED))
 	h.add_child(v)
 	box.add_child(h)
 	var row := HBoxContainer.new()
@@ -177,6 +185,23 @@ func _reinforcements() -> void:
 	clear.disabled = session.placed_total() == 0
 	row.add_child(clear)
 	box.add_child(row)
+
+
+static func income_words(b: Dictionary, capital: String) -> String:
+	## v2.8.3 (a third first-time player: "what 'connected' and 'levée' are, and which land is my capital"): each
+	## part of the recruits, in a line of its own
+	var out := ["lands %d: a recruit for every three lands you hold" % int(b["lands"])]
+	if int(b.get("bloc", 0)) > 0:
+		out.append("connected %d: one for every six lands in your biggest unbroken stretch" % int(b["bloc"]))
+	if int(b.get("regions", 0)) > 0:
+		out.append("regions %d: the bonus of every region you hold whole" % int(b["regions"]))
+	if int(b.get("capital", 0)) > 0:
+		out.append("capital %d: your capital's treasury%s, paid while you hold it" % [int(b["capital"]), (" (%s)" % capital) if capital != "" else ""])
+	if int(b.get("levee", 0)) > 0:
+		out.append("levée %d: the people rally to whoever trails the leader, one for every three lands behind" % int(b["levee"]))
+	if int(b.get("cards", 0)) > 0:
+		out.append("cards %d: the set you're turning in" % int(b["cards"]))
+	return "\n".join(out)
 
 
 func _cards() -> void:
@@ -248,9 +273,8 @@ func _selected() -> void:
 	## own land
 	var placed: int = session.placed_on(id)
 	var cap: int = session.place_cap(id)
-	var info := Style.plural(ts.armies, "army", "armies")
-	if int(Income.home_split(ts)[1]) > 0:
-		info += " + %d in the garrison" % int(Income.home_split(ts)[1])
+	## v2.8.7 (M1): it said "5 armies + 1 in the garrison" of a land of 5 (the armies counted the man held back twice)
+	var info: String = LandTip.men_words(int(Income.home_split(ts)[0]), int(Income.home_split(ts)[1]))
 	box.add_child(Style.label(info, 18, Style.CREAM, "bold"))
 	var pr := HBoxContainer.new()
 	pr.add_theme_constant_override("separation", 8)
@@ -372,7 +396,7 @@ func _orders() -> void:
 		top.add_child(t)
 		var idx := i
 		top.add_child(Style.chip("✕", func():
-			session.remove_packet(idx)
+			gs.attack_called_off(idx)
 			Audio.sfx("unplace"), Style.MUTED, 14))
 		v.add_child(top)
 		var mid := HBoxContainer.new()

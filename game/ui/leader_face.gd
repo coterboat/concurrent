@@ -32,6 +32,7 @@ var who := "player" ## portrait/voice id: commander id, "advisor", or "player"
 var pid := "" ## seat colour for the ring glow
 var display_name := ""
 var bubble_side := "right" ## right | left | top | bottom | none
+var clear_of: Array = [] ## v2.8.3 (H8): Controls whose words the bubble must not sit on (a battle's title); it drops below them
 var show_name := false
 var ring_scale := 1.0
 var animate := true ## idle/talk loops (off for tiny faces if ever needed)
@@ -43,6 +44,7 @@ var _name: Label
 var _mood := "neutral"
 var _dead := false
 var _bubble_timer := 0.0
+var _veil_hid := false ## v2.8.1: the bubble put away under a veil (the pause, a question), to come back after
 var _talk_in := -1.0 ## seconds until the talk loop starts
 var _talk_left := 0.0 ## seconds of talking left
 var _revert_in := -1.0 ## seconds until an emotional face relaxes
@@ -364,6 +366,7 @@ func say_text(text: String, hold: float = 2.8, to: String = "", words_only: bool
 			_bubble.global_position = gp + Vector2(gs.x + 10, gs.y * 0.5 - bs.y * 0.5)
 	var vp: Vector2 = get_viewport_rect().size
 	_bubble.global_position = _bubble.global_position.clamp(Vector2(6, 6), vp - bs - Vector2(6, 6))
+	_bubble.global_position = clear_spot(Rect2(_bubble.global_position, bs), _clear_rects())
 	## v2.7: two commanders' words never sit on each other (a quarrel's answer, side by side in the
 	## roster): the one that spoke first gives way
 	var mine := Rect2(_bubble.global_position, bs)
@@ -384,9 +387,61 @@ func say_text(text: String, hold: float = 2.8, to: String = "", words_only: bool
 	_bubble_timer = hold
 
 
+func _clear_rects() -> Array:
+	var out := []
+	for c in clear_of:
+		if c is Control and is_instance_valid(c) and (c as Control).is_visible_in_tree():
+			var r: Rect2 = (c as Control).get_global_rect()
+			if c is Label:
+				## a label's words, not its box: a centred line is only as wide as what it says
+				var l: Label = c
+				if l.text == "":
+					continue
+				var w: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x * l.get_global_transform().get_scale().x
+				r = Rect2(r.position.x + (r.size.x - w) * 0.5, r.position.y, w, r.size.y)
+			out.append(r)
+	return out
+
+
+static func clear_spot(mine: Rect2, rects: Array) -> Vector2:
+	## v2.8.3 (H8, a third first-time player: Oren's "Tally ho!" sat on the start of the battle's title): the
+	## bubble drops below whatever words it would cover, as many times as it takes
+	var at: Vector2 = mine.position
+	for _i in 4:
+		var moved := false
+		for r in rects:
+			if Rect2(at, mine.size).intersects(r):
+				at.y = (r as Rect2).end.y + 6.0
+				moved = true
+		if not moved:
+			break
+	return at
+
+
+func veiled() -> bool:
+	## a veil (Confirm, the pause, the settings, the cards, the plan, How to Play) is up, and not around this face
+	for v in get_tree().get_nodes_in_group("veil"):
+		if v is CanvasItem and (v as CanvasItem).is_visible_in_tree() and not (v as Node).is_ancestor_of(self):
+			return true
+	return false
+
+
+func face_shown() -> bool:
+	## the face itself is on the screen: visible, and not faded below a tenth by anything it stands in
+	if not is_visible_in_tree():
+		return false
+	var a := 1.0
+	var n: Node = self
+	while n != null and n is CanvasItem:
+		a *= (n as CanvasItem).modulate.a
+		n = n.get_parent()
+	return a > 0.1
+
+
 func hush() -> void:
 	if _fade != null and _fade.is_valid():
 		_fade.kill()
+	_veil_hid = false
 	_bubble.visible = false
 	_bubble_timer = 0.0
 	if _hold:
@@ -400,6 +455,19 @@ func hush() -> void:
 
 
 func _process(delta: float) -> void:
+	## v2.8.1 (F13): the words stand over the board and the bar, never over a question, the pause or a panel.
+	## The bubble is top_level (drawn over the whole screen, whatever its z), so while a veil is up it is put
+	## away, and comes back when the veil goes if the line still has time to run
+	## v2.9.1 (round 8: "speech bubbles hang over fly-over shots"): nor when its face has gone, hidden or faded out
+	## with the battle's words (BattleTheater._ui_alpha) while the field is shown alone. The bubble is top_level, so
+	## it follows neither by itself
+	if veiled() or not face_shown():
+		if _bubble.visible:
+			_bubble.visible = false
+			_veil_hid = true
+	elif _veil_hid:
+		_veil_hid = false
+		_bubble.visible = _bubble_timer > 0.0
 	if _bubble_timer > 0.0:
 		_bubble_timer -= delta
 		if _bubble_timer <= 0.0:

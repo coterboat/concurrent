@@ -122,8 +122,10 @@ def dip(x, dur):
     return round(best * 0.01, 3)
 
 
-def pitch(x):
-    """[(t, f0 or None, energy)] per 10 ms frame (see the module doc)."""
+def pitch(x, gate=0.2, rmin=0.45):
+    """[(t, f0 or None, energy)] per 10 ms frame (see the module doc). gate and rmin are the voicing
+    gate (energy over gate x the 90th-percentile frame, correlation peak over rmin); the defaults are
+    the measures' own, tail_pitch() uses a looser energy gate and a stricter peak."""
     n = len(x)
     P = [0]
     P.extend(itertools.accumulate(v * v for v in x))
@@ -131,7 +133,7 @@ def pitch(x):
     if not starts:
         return []
     energies = [P[s + W] - P[s] for s in starts]
-    thr = 0.2 * sorted(energies)[int(0.9 * (len(energies) - 1))]
+    thr = gate * sorted(energies)[int(0.9 * (len(energies) - 1))]
     mul = operator.mul
     frames = []
     for s, e0 in zip(starts, energies):
@@ -146,7 +148,7 @@ def pitch(x):
             if el > 0:
                 r[lag] = sum(map(mul, seg, x[s + lag:s + lag + W])) / math.sqrt(e0 * el)
         rmax = max(r[LMIN:LMAX + 1])
-        if rmax < 0.45:
+        if rmax < rmin:
             frames.append((t, None, e0))
             continue
         pick = None
@@ -208,10 +210,36 @@ def contour_measures(frames):
     return out
 
 
+## v2.8.2 (the 9 Dec audio eval, docs/v28/voice-audit-1209.md): four takes re-intoned to rise over their last
+## 400 ms measured as falling as their originals (-4.57 -> -4.48 st), because a line's last syllable is
+## quiet: under 20% of the 90th-percentile frame the voicing gate drops it, and the measure looks at the
+## word before. The tail measure keeps frames down to 1% (-20 dB) and asks a cleaner peak (0.6) instead.
+TAIL_GATE = 0.01
+TAIL_RMIN = 0.6
+TAIL_S = 0.30
+
+
+def tail_measures(frames):
+    """end_tail_st: the median pitch of the last 300 ms of voice, quiet frames included, against the
+    clip's median (negative = falls). tail_end: when the last voiced frame is (s)."""
+    voiced = [(t, f) for t, f, e in frames if f]
+    out = {"end_tail_st": None, "tail_end": None}
+    if len(voiced) < 10:
+        return out
+    med = statistics.median(f for t, f in voiced)
+    t_last = voiced[-1][0]
+    end = [f for t, f in voiced if t > t_last - TAIL_S]
+    out["tail_end"] = round(t_last, 3)
+    if len(end) >= 5:
+        out["end_tail_st"] = round(st(statistics.median(end), med), 2)
+    return out
+
+
 def measure(path, detail=False):
     """{"dur", "gap", "f0", "end_slope_st"} (None where it can't tell; never raises). With
     detail=True also gap_at, gap_merged, dip, end_vs_prev_st, end_trend_st_per_s, voiced_frames,
-    and the pitch frames under "_frames" (for callers that measure more)."""
+    end_tail_st and tail_end (the ending with its quiet last syllable, tail_measures), and the pitch
+    frames under "_frames" (for callers that measure more)."""
     m = {"dur": None, "gap": None, "f0": None, "end_slope_st": None}
     try:
         x = decode(path)
@@ -229,6 +257,7 @@ def measure(path, detail=False):
             m["dip"] = dip(x, dur)
             m.update({k: v for k, v in c.items() if k not in m})
             m["_frames"] = frames
+            m.update(tail_measures(pitch(decode(path, PITCH_BAND), TAIL_GATE, TAIL_RMIN)))
     except Exception as e:  # a bad or short file: whatever was measured, None for the rest
         if detail:
             m["error"] = str(e)[:200]

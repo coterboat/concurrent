@@ -66,7 +66,178 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
-## v2.8: weather, the Charge and the Globe (this push)
+## v2.9.3: the release candidate (the exported game, every mode)
+
+No rule changed; every kept war replays as it was. This version is about the **exported** game, not the editor's tree.
+
+- **Builds:** `./scripts/export.sh --smoke` builds the Mac zip, the Windows exe and a Linux build (a new preset) and runs
+  the smoke inside each pack. The Mac build could not be made before (the ETC2/ASTC switch).
+  **Poke:** on your Linux box, `./scripts/export.sh linux --smoke`: do the sizes and sha256 lines print, and does the
+  smoke pass inside the pack? Then run `build/linux/CONCURRENT.x86_64` itself: the title, a war, Quit, run again,
+  Continue.
+- **The four ways to play, walked in the build:** `./scripts/export.sh linux --walk` (an hour or more a mode on a slow
+  box) starts a Capital war, Secret orders, the Road and hotseat on fresh user folders, plays three rounds, quits,
+  relaunches and continues.
+- **What a fresh player tripped on, fixed in words and on the screen:** the Advisor's plan chip pressed is parchment, not
+  a blank outline; a melee's line under its title keeps clear of a second face on the left; the plate says "Round 1 of
+  8" over round 1's regroup (it said round 2); a land's tip says who holds it once it is claimed under the pointer (it
+  said "Empty"); Skip battles says the round's fights still left play out on the map.
+  **Poke:** a three-sided melee: is the line under MELEE AT … whole? Claim a land with the pointer on it: does its tip
+  change? After round 1's battles, what round does the plate name?
+
+## v2.9.2: a second-evening player's full war on v2.9.1 (this push)
+
+Words and the screen only; no rule changed, every kept war replays as it was.
+
+- **Landings:** a battle on a coast, attacked from over the water, puts your army under your portrait like any other.
+  **Poke:** an assault from a ship onto a land with sea on two sides: whose colour stands where?
+- **The round report:** every line is there; when they don't fit, the list scrolls and says how many more are below.
+  **Poke:** a big round (eight or more fights) at Large text: can you read every line, inside the window?
+- **Numbers that must add up:** a fight's "9 against 6" says the reserves the officers called up and from where; a
+  column's "came through" counts them; a land's line puts the fresh man after the battle; two sets traded in one round
+  both pay that round's price, and the report says so. The strip's "up to 15" and the plan's "up to 9" are said
+  together where they differ; a land that would fall even with its column home is named in the plan.
+  **Poke:** any number in the report you can't square with the map or another line.
+- **The seal:** after Go back, the second SEAL goes through and says "Sealed as warned". A double click on ORDERS
+  can't seal the round. **Poke:** double-click the dial as fast as you can on a slow machine.
+- **Small:** no "throw it again" on the last round's favour; "owed" is explained where it is said and on the Fortune
+  button; a brass plate never covers the line over the dice; "WALK-IN?" rises above the token; a commander's bubble
+  goes when his face does.
+
+## v2.9.1: a first-time player's tutorial evening, and a second evening's full war
+
+Words and the screen only; no rule changed, every kept war replays as it was.
+
+- **Title:** Settings and Quit stand at the foot of the title, the same place before and after the tutorial is won.
+  The tutorial's button says "Loading the war…" at once. **Poke:** does any click on the title land on a button you
+  didn't aim at?
+- **The battlefield:** your men stand on your side under your portrait, attacking or defending. The brass plates sit
+  above the dial. After Fortune the old dice, plates and "Decided." go, and the fallen stand up. **Poke:** a battle
+  where Oren attacks you: whose colour stands where?
+- **Words that must be true:** "walk-in" only for a land nobody stood in; the report names the road a column came by,
+  each of your columns' fate, what a held assault cost, and any Fortune spent. "Up to N" names every land it counts.
+  The land card says when men march out. The "If it turns" line says what the reserves are and what stays.
+  **Poke:** read the round report against the battles you watched: does any number disagree?
+- **The open land:** the tutorial stops you every turn a sheet leaves a land open (round 5's Ridge 3 against 8), the
+  plan rings it with "Ridge keeps 3 · Oren could bring up to 8?", and the tutorial's words follow the advisor's plan
+  once you take it. **Poke:** does the tutorial ever tell you to do something the plan on your sheet contradicts?
+- **Things covering things:** the order card stands off its target; the plan's notes stand off the land names; the
+  plan closes a land's popup first. A drag let go over the sea says so. **Poke:** at Large text, anything covered?
+- **The plan that empties a land** (round 9): take the advisor's plan when it sends a land's men down the road to the
+  rival's land beside it. Its card says "It leaves Cairn with 2 dug in, and Quill could bring up to 6", the map rings
+  Cairn, and the seal stops for it, as it would for a sheet you wrote. **Poke:** does the plan ever leave a land open
+  without a word?
+- **Cards whose men can't stand** (round 9): trade a set when your lands are full. The plan's card says "15 troops: 6
+  of them fit on our lands, 9 would go home"; the advisor keeps the cards unless it is the last round; sealing a set you
+  traded asks first ("Keep the cards" or "Seal anyway"); the final reckoning says "15 of 24 recruits placed, 9 went
+  home". **Poke:** is there a round where the plan still trades for men who go home without saying so?
+- **Counting your men** (round 9): the advisor says a land's men as the token draws them ("2 and 2 dug in"); the round
+  report gives a line per land of yours that changed ("Wold: 7, +4 recruits, +1 fresh to the garrison: now 12").
+  **Poke:** pick a land and check the line against what you saw on the map before and after.
+- **The dice table** (round 9): a "−1" stays over every die that lost a man until the throw is taken up; each brass
+  plate names its terms under the totals ("6×5+4 men · 1×5+4 men+1 wall"). **Poke:** can you rebuild every total?
+- **The ending** (round 9): it covers the map from its first frame; the standings wear the rank you were promoted to;
+  the chart's names never print on each other; no "Next income" on the final reckoning. Title buttons and the sword
+  plate beside a threatened land say what they are on hover. **Poke:** the "If it turns" list on an attack card (under
+  More): does it open on a click, on the words and on the arrow?
+
+## v2.9: open doors, and the plan that explains itself
+
+Screen only; no rule changed, every kept war replays as it was.
+
+- **Open doors:** order an attack and empty the land behind it. A faint dashed arrow comes in from the rival who could
+  walk in, "up to N?" at its head; keep more men home and it goes. The attack card shows the column as "GO" and
+  "STAY" piles, the STAY edge red while the land is open. At most three doors at once. Settings, "On the map", Open
+  doors turns them off. **Poke:** does a door ever look like a promise rather than a possibility? On the Ring or a big
+  map, are three doors enough, or too many? Does a door ever show for a land no rival borders?
+- **The advisor's plan:** press Advisor's plan. Its attacks are drawn on the map, numbered, each with one reason
+  (a capital, a region it completes, "nobody holds it", or the numbers), and the lands it leaves open are ringed. The
+  dialog sits on the side away from the plan. Close it and the map is as it was; Use this plan puts it on the sheet.
+  **Poke:** is every reason true when you check it against the map? Does a note ever sit under the dialog or over a
+  token you need to read, at Large text?
+
+## v2.8.1: your report on b2a5766 (this push)
+
+- **B-019:** order an attack, lower how many go on its card, then click the same enemy land again (or drag the same
+  arrow, or press the Attack chip if it shows). **Poke:** the log keeps one `Attack ordered` line, the card opens, and
+  the number you chose stays. Probe `v28b` checks it through the board's own click.
+- **Your critic's notes on b2a5766, the words:** the weather plate's NEXT ROUND row now says "next round"; a storm's
+  report line says "It shut your ports at …" (not "your ships stayed in harbour"); a standing order to charge shows on
+  the order card as "⚔ If it turns: CHARGE" in crimson without opening More; a charge that broke is one report line
+  with the land held; the sealed Far Postings say "0 of 5 far postings won" and "(the Road: 4 of 5 won so far)", and
+  "Under seal" no longer looks like a button. **Poke:** a war with weather and the Charge on; set Charge on one attack
+  and look at the card; read the report after a storm and after a charge that fails.
+
+- **A first-time player's first hour (9 Dec, `docs/playtests/1209-ledger.md`):** "Use this plan" no longer moves you to
+  the orders (the dial still says ORDERS, the log says the plan is on your sheet); the order card says what the odds are
+  against (field and dug in); the log's "Attack ordered" follows the card's number; "X does not border Y" lists what Y
+  does border, and no toast outlives the orders; a turn-in that can't be pressed looks it and says a set takes three;
+  the Road stands above New War on the title; a rival's words are put away under the pause; a phase banner goes when
+  the pointer moves onto it or the map is clicked; the fate marks (red cross, broken banner, chevron) have tooltips;
+  the land tip says what the shield is; the advisor's plan names the lands it leaves open; the report joins a road
+  clash to the assault that followed and says "at once" only of several commanders; Hurry hurries the dice for the
+  order; "Laying out the land…" shows while the 3D land builds; the Road's header names the posting that's next.
+  **Poke:** play a first war with the Advisor's plan in round 2; drag to a land that isn't a neighbour; pause while a
+  rival is talking; quit mid-war and look at the title; start a war on The Ring with the land on.
+
+- **A second first-time player (9 Dec, round 2):** Pick the best set with one card looks out and says why when
+  pressed; a card names what "not your land" costs; a click past a land's cap says "Full: N at most" on the land; a
+  click in the regroup says what the regroup is; the first battle that rolls on its own points at Skip battles; an
+  attack's card warns when the columns can meet on the road; tooltips for "If it turns", the ≤N tags, a region's dots
+  and Score; a film never outlasts its sound by more than 2.5 s. **Poke:** one card in hand, press Pick the best set;
+  click a land six times at the regroup; press Auto-roll in the first battle; hover a region's +3 and its dots; win a
+  war on a slow machine and listen to the ending.
+
+- **Polish from the pitch book (10 Dec, v2.8.8):** drag an order and the lands it can land on glow while the rest dim;
+  in a battle's call, PRESS ON shows its odds on the dial, Reserves theirs and Fall back the men it saves. **Poke:**
+  drag from a land to one it doesn't border and let go (no order, and the toast names its borders); drag in the
+  regroup from a port; take a battle to a call with reserves at home and read the three buttons at Large text.
+
+- **A by-hand veteran (9 Dec, round 7, v2.8.7):** a land's tip and card say its men once ("11 armies + 3 in the
+  garrison = 14 in all"); the token's disc keeps counting who can march after you order them out (a dim 0, the shield
+  on its shoulder); the attack box says what stays is the garrison; a land held only by its garrison wears its
+  owner's colour; the phase banner goes after 2 s of real time, or at your first click or key; Esc twice over the
+  battles never leaves the pause open; Pick the best set looks out with one card; a region one to three lands short
+  names them in the tip and the medal standing; the odds line shows the reinforced figure beside the headline; the
+  Fortune line, the commanders' stars and a cut log line explain themselves under the pointer; the title's Road card
+  holds its words inside its frame. **Poke:** order every marcher out of a dug-in land and watch its disc; look at a
+  rival's capital with nobody but its garrison; press Esc, Esc over the report in round 3 of a war; hover the stars.
+
+- **A Road player (9 Dec, round 6, v2.8.6):** in a posting war the round's plate names the posting and its task;
+  point at it for the three medals and where each stands now, click it for the Rules, which open on them; a lost
+  war's promotion says why; an open posting says two stand open in any order; the record shows the Road (n of 10,
+  each posting's best medal) and names posting wars; no advisor prompt after the war is decided; the plan's buttons
+  stay put; Fight it again no longer wears the seal; the gold +N square is named. **Poke:** play Posting II and
+  watch the plate's walk-in counts after each round; lose a posting and read the rank line; open the record after
+  two postings; take the advisor's plan every round and click where its button was.
+
+- **A second-evening player (9 Dec, round 5, v2.8.5):** with your claim standing, the advisor names the claim's lands
+  an enemy can out-number however you place, and the cap, and Auto-place fills them first; the last round says the
+  claim decides first, then the points; a refusal's note goes when the orders open or a card opens over it; Cancel
+  attack is logged; Auto-place keeps its place in the last round; the Score note opens above the table; "Take your
+  capital" (not "You's"); one count of cards; tips name the shield's small number and the dice's army size; the
+  Road's card says what it gives; a finished war takes the tutorial off the title's first door. **Poke:** complete a
+  Secret order on a border land and read the advisor before you place; play the last round with Auto-place; turn in
+  a set and compare the roster with the bar; cancel an attack from its card.
+
+- **A fourth first-time player (9 Dec, round 4, v2.8.4):** NEXT clicked while the camera swoops down to a battle no
+  longer settles it behind your back (a call that answered nothing); a call with only PRESS ON live isn't asked; the
+  ending says the promotion in words at once and finishes its ceremony within 8 s on a slow machine, naming the medals
+  the shelf can't hold; Back from the Service record returns to the ending; the first report says how score is counted;
+  a battle says what changed since your orders; a fallen capital's line says where the court fled; the walk-in card
+  names your long shots. **Poke:** at a battle you ordered, click NEXT repeatedly as the camera swoops down, then play
+  the call; win a war and open the Service record, then Back; attack a land its owner can reinforce.
+
+- **A third first-time player (9 Dec, round 3, v2.8.3):** Esc over the battles asks once a war before it skips them
+  (a second Esc within 4 s does); "2 attacks on 1 land" in the bar; Review shows the orders first; a land's card counts
+  the recruits just placed; the pause names the round on the plate and the round you'd come back to; nothing of one
+  report shows under the next; a commander's words stay off the battle's title; plates read "35 beats 7"; ? Dice opens
+  mid-field; the first battle says the base is the side; the out turn-in is plain words; an attack's card names the
+  most that could reach the land it leaves; the music no longer dies after Quit to title. **Poke:** press Esc once on
+  the battle report's map, then again; open ? Dice and press Esc twice; order two columns at one land; Quit to title
+  from a round's planning and open the Service Record, listening.
+
+## v2.8: weather, the Charge and the Globe
 
 **Rules 25** for new games. Its two new rules are a table's choice, off in Standard, and with both off a war is exactly
 rules 24's: the same 16 AI wars give the arena's fingerprint `c8eb04e0cf68` on v2.6.1, v2.7 and v2.8 (the table's

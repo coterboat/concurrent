@@ -337,7 +337,7 @@ func _report(report: Callable, tree: SceneTree) -> void:
 	var texts: Array = lines.map(func(l): return str(l["text"]))
 	report.call(texts.size() >= 4 and texts[0] == "Walk-in! Dad marched into Ridge while Grand Marshal Varek was away." and texts[1] == "Dad holds all of Northshore! +2 recruits every round."
 		and bool(lines[0]["big"]) and bool(lines[1]["big"]), "the report opens on his triumphs: his walk-in, his region (%s)" % str(texts.slice(0, 2)))
-	report.call(texts.has("Grand Marshal Varek beat Dad's column on the road between The Gate and Harbor, 8 against 9.") and texts.has("Grand Marshal Varek took Quarry from Dad, 8 against 3."),
+	report.call(texts.has("Grand Marshal Varek beat Dad's column on the road between The Gate and Harbor, 8 against 9.") and texts.has("Grand Marshal Varek took Quarry from Dad, 8 against 3, marching from The Gate."),
 		"his fights say how many against how many, and a land he lost reads as his loss (%s)" % str(texts))
 	var ranks: Array = lines.map(func(l): return int(l["rank"]))
 	var sorted_ok := true
@@ -390,7 +390,7 @@ func _red_seat(report: Callable, tree: SceneTree) -> void:
 	var by := {}
 	for l in lines:
 		by[str(l["text"])] = l
-	var took: Dictionary = by.get("Dad took Ridge from Grand Marshal Varek, 3 against 3.", {})
+	var took: Dictionary = by.get("Dad took Ridge from Grand Marshal Varek, 3 against 3, marching from Beacon.", {})
 	var stormed: Dictionary = by.get("Dad took Quarry from Commodore Hask, 6 against 3.", {})
 	report.call(not took.is_empty() and (took["color"] as Color).is_equal_approx(Style.GOOD) and not stormed.is_empty() and (stormed["color"] as Color).is_equal_approx(Style.GOOD),
 		"a red seat's gains read as gains, never the loss colour: his assault won and his melee won on two fronts, with its numbers (%s)" % str(lines.map(func(l): return str(l["text"]))))
@@ -424,7 +424,7 @@ func _red_seat(report: Callable, tree: SceneTree) -> void:
 		{"kind": Types.EVENT_SPOILS, "to": "ridge", "playerA": "green", "playerB": "red", "sizeA": 6, "sizeB": 4, "winnerId": "green", "winnerRemaining": 3},
 		{"kind": Types.EVENT_OCCUPIED, "terrId": "ridge", "playerId": "green", "previousOwner": "red", "armies": 3}]
 	var texts3: Array = rc.lines_of_round().map(func(l): return str(l["text"]))
-	report.call(texts3.has("Dad took Ridge from Grand Marshal Varek, 5 against 2.") and texts3.has("Commodore Hask took Ridge from Dad, 6 against 4."),
+	report.call(texts3.has("Dad took Ridge from Grand Marshal Varek, 5 against 2, marching from Beacon.") and texts3.has("Commodore Hask took Ridge from Dad, 6 against 4."),
 		"spoils say their own numbers, and Dad's assault's numbers stay his (%s)" % str(texts3))
 	## a rival's region whole: the others' parchment, not his seat's green (which read as a gain at the table)
 	var m: Types.MapDef = s.map
@@ -503,7 +503,7 @@ func _drafted(report: Callable, tree: SceneTree) -> void:
 		two.packets.append(q)
 	var said2: Array = Counsel.explain(s, two).filter(func(l): return str(l[0]) == "attack").map(func(l): return str(l[1]))
 	var card2: String = _card_word(s, two, to)
-	report.call(said2.size() == 1 and str(said2[0]).ends_with("— %s." % card2) and card2 != "near certain", "an attack from two lands: his word is the card's for the two fronts (%s; the card: %s)" % [str(said2), card2])
+	report.call(said2.size() == 1 and str(said2[0]).contains("— %s." % card2) and card2 != "near certain", "an attack from two lands: his word is the card's for the two fronts (%s; the card: %s)" % [str(said2), card2])
 	## his own plan, on the table as it stands: no line says "lock", each attack the card's word
 	s.world = H.paint(m, {"beacon": ["red", 14], "ridge": ["blue", 2], "mill": ["blue", 1], "gate": ["neutral", 2], "harbor": ["red", 12], "docks": ["green", 1], "quarry": ["green", 3]})
 	s.world.round = 3

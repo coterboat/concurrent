@@ -1,6 +1,6 @@
 ## v2.8 the voices lane: the weather's words (rules 25). As facts, on the real war table:
 ## - the round report says the round's weather in a sentence, naming the region, in the others' parchment, and
-##   where it touched Dad's round (his ships kept in harbour) it is his line, after his own fights;
+##   where it touched Dad's round (the ports of his it shut) it is his line, after his own fights;
 ## - a round with nothing but the weather in it is still a quiet round;
 ## - at Large text (1252×783) the weather's line wraps inside the report;
 ## - (wave 2) a battle settled by the bayonet: who charged, the men left, carried or broke, in what it was to the table;
@@ -224,7 +224,7 @@ func _set_round() -> Array:
 	s.events = [_sky("midsea", Weather.STORM),
 		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "attackerSize": 6, "defenderSize": 3, "attackerWon": false, "winnerRemaining": 1, "to": vr[1], "from": vr[0]}]
 	_hist(3)
-	return ["Storm over Midsea: its crossings by sea were closed. Dad's ships at %s stayed in harbour." % s.hex_name("throne"),
+	return ["Storm over Midsea: its crossings by sea were closed. It shut Dad's port at %s." % s.hex_name("throne"),
 		"Grand Marshal Varek held %s against Dad, 3 against 6." % s.hex_name(vr[1])]
 
 
@@ -241,7 +241,7 @@ func _report() -> void:
 	var wi: int = texts.find(want[0])
 	var fi: int = texts.find(want[1])
 	p.ok(wi >= 0 and (shown[wi][1] as Color).is_equal_approx(Style.PARCH),
-		"the report says the round's weather, naming the region and the ships of Dad's it kept in harbour, in parchment: %s" % (texts[wi] if wi >= 0 else str(texts)))
+		"the report says the round's weather, naming the region and the port of Dad's it shut (not \"ships stayed in harbour\": he ordered none), in parchment: %s" % (texts[wi] if wi >= 0 else str(texts)))
 	p.ok(fi >= 0 and wi > fi, "...after his own fights (his fight at line %d, the weather at %d)" % [fi + 1, wi + 1])
 	await _snap("01_weather_report")
 	gs.recap.visible = false
@@ -275,13 +275,14 @@ func _charge_report() -> void:
 	_shown_lines(gs.recap, shown)
 	var texts: Array = shown.map(func(x): return str(x[0]))
 	var mine: String = "Dad charged with the bayonet at %s, 6 men left against 3, and carried it." % s.hex_name(vr[1])
-	var theirs: String = "Grand Marshal Varek charged with the bayonet at %s, 4 men left against 5, and the charge broke." % s.hex_name(br[1])
+	var theirs: String = "Dad held %s against Grand Marshal Varek, 5 against 6, and broke Grand Marshal Varek's bayonet charge: 4 men left against 5." % s.hex_name(br[1])
 	var mi: int = texts.find(mine)
 	var ti: int = texts.find(theirs)
 	var took: int = texts.find("Dad took %s from Grand Marshal Varek, 8 against 4." % s.hex_name(vr[1]))
 	p.ok(mi >= 0 and (shown[mi][1] as Color).is_equal_approx(Style.GOOD) and took == mi + 1,
 		"the report says Dad's bayonet charge: who, the men left, carried, in the gain colour, just before the land it took: %s" % (texts[mi] if mi >= 0 else str(texts)))
 	p.ok(ti >= 0 and (shown[ti][1] as Color).is_equal_approx(Style.GOOD), "...and a rival's charge that broke on him, his gain: %s" % (texts[ti] if ti >= 0 else "none"))
+	p.ok(texts.filter(func(t): return str(t).contains(s.hex_name(br[1]))).size() == 1, "...told in one line with the land he held, not two lines with different numbers for one fight (%s)" % str(texts.filter(func(t): return str(t).contains(s.hex_name(br[1])))))
 	await _snap("05_charge_report")
 	gs.recap.visible = false
 	s.world = was

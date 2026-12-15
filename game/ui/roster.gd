@@ -77,11 +77,10 @@ func refresh() -> void:
 			var nc: int = int(r["cards"])
 			if view != null and view.players.has(r["id"]):
 				nc = view.players[r["id"]].cards.size() ## the report hasn't reached the draws yet
-			var turning := ""
+			var turning := 0
 			if s.phase == Session.Phase.PLANNING and s.planner == r["id"] and not s.sheet().cash_set.is_empty():
-				nc -= s.sheet().cash_set.size()
-				turning = " (3 turned in)"
-			bits += " · %d card%s%s" % [nc, "" if nc == 1 else "s", turning]
+				turning = s.sheet().cash_set.size()
+			bits += " · " + Style.cards_said(nc, turning)
 		## v1.8: the favours Fortune owes each commander, for everyone to see (v1.9: as stars,
 		## the next one filling with gold)
 		var tip := "%s %d recruits next round, as the map stands." % [Style.says(s.name_of(r["id"]), "raises"), inc] if r["alive"] else ""
@@ -97,9 +96,13 @@ func refresh() -> void:
 				pips.visible = true
 				pips.set_state(ps.fortune, share)
 				var nm: String = s.name_of(r["id"])
-				tip += "\n\n" + "Fortune ✦ %d of %d: %s. After an exchange that goes badly, %s can throw it again (once a battle).\nThe next star fills with gold as the dice rob %s: about half a battle's worth of bad luck owes another (%d%% of the way there)." % [
+				var luck: String = "Fortune ✦ %d of %d: %s. After an exchange that goes badly, %s can throw it again (once a battle).\nThe next star fills with gold as the dice rob %s: about half a battle's worth of bad luck owes another (%d%% of the way there)." % [
 					ps.fortune, Fortune.MOST, "no favours in hand" if ps.fortune == 0 else ("%d favour%s in hand" % [ps.fortune, "" if ps.fortune == 1 else "s"]),
 					Style.who(nm), Style.who(nm), int(round(share * 100.0))]
+				tip += "\n\n" + luck
+				## v2.8.7 (a wargame veteran: "the small star-like marks" he never understood): the stars say what they
+				## are under the pointer, first thing, not after the recruits in the card's own words
+				pips.tooltip_text = "These stars are Fortune's favours. " + luck
 		if not r["alive"]:
 			bits = "fallen"
 		(ui["sub"] as Label).text = bits
@@ -260,7 +263,8 @@ func _make_row(seat: Dictionary) -> Dictionary:
 	pips.star_px = 14.0
 	pips.align = 1.0
 	pips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pips.mouse_filter = Control.MOUSE_FILTER_PASS ## v2.8.7: the stars answer the pointer themselves (refresh)
+	pips.name = "FortuneStars"
 	pips.visible = false
 	nh.add_child(pips)
 	v.add_child(nh)

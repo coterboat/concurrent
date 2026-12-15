@@ -227,7 +227,7 @@ def item_takes(d: Path, item: dict) -> list[dict]:
     info = meta.get("take_info") if isinstance(meta.get("take_info"), dict) else {}
     for t in out:
         if isinstance(info.get(t["file"]), str) and info[t["file"]]:
-            t["label"] += " · " + info[t["file"]][:40]
+            t["label"] += " · " + info[t["file"]][:90]  ## (v2.8.2: 90, so the pre-screen's flags, first, leave room for the ending)
     return out
 
 

@@ -6,12 +6,14 @@
 extends Control
 
 const Style := preload("res://game/core/style.gd")
+const AssetHooks := preload("res://game/core/asset_hooks.gd") ## v2.8.8: the hooks for assets in review
 const Career := preload("res://game/core/career.gd")
 const Chronicle := preload("res://game/ui/chronicle.gd")
 const Medal := preload("res://game/ui/medal.gd")
 const RankBadge := preload("res://game/ui/rank_badge.gd")
 const ServiceRecord := preload("res://game/ui/service_record.gd")
 const Lines := preload("res://game/core/lines.gd")
+const Recap := preload("res://game/ui/recap.gd")
 
 const TOUR := "res://game/tour/tour.gd"
 const TOUR_SCREEN := "res://game/ui/tour_screen.gd"
@@ -39,6 +41,7 @@ func show_result() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_tweens.clear()
+	_shown_ms = Time.get_ticks_msec()
 	film = null
 	var s = session
 	var humans_won: bool = s.is_human(s.winner)
@@ -59,8 +62,9 @@ func show_result() -> void:
 	var good: bool = humans_won or not any_human or medal_led()
 	var art: Control = load("res://game/ui/living_painting.gd").new()
 	art.name = "Backdrop"
-	art.setup("res://assets/art/victory.webp" if good else "res://assets/art/defeat.webp",
-		"res://assets/video/victory_loop.ogv" if good else "res://assets/video/defeat_loop.ogv", Color(0.55, 0.55, 0.6))
+	## (v2.8.8: a Capital war's and a Secret Orders war's own ending once installed: asset_hooks.gd)
+	var ending: Array = AssetHooks.ending(str((s.config as Dictionary).get("victory", "")), good)
+	art.setup(str(ending[0]), str(ending[1]), Color(0.55, 0.55, 0.6))
 	add_child(art)
 	var shade := ColorRect.new()
 	shade.name = "Shade"
@@ -149,11 +153,15 @@ func show_result() -> void:
 		btns.add_child(b)
 	v.add_child(btns)
 	visible = true
-	modulate.a = 0.0
+	## v2.9.1 (round 9, F: "for a few seconds the results panel was half-transparent over the board, with the map,
+	## tokens and advisor bar all showing through"): the painting and its shade cover the war from the first frame;
+	## only the tally fades in over them
+	content = m
+	m.modulate.a = 0.0
 	## (the fade in is the ceremony's too: finish() brings it to its end with the rest, so a click while it fades
-	## settles the whole ending at once, opaque over the war)
+	## settles the whole ending at once)
 	var fade := create_tween()
-	fade.tween_property(self, "modulate:a", 1.0, 0.6)
+	fade.tween_property(m, "modulate:a", 1.0, 0.6)
 	_tweens.append(fade)
 	set_process(true)
 
@@ -235,6 +243,9 @@ func _sentence(t: String) -> String:
 
 # ================================================================ the table and the chart
 
+var content: Control ## v2.9.1: the tally over the painting (it fades in; the painting doesn't)
+
+
 func worn_name(pid: String, name: String, prose: bool = false) -> String:
 	## v2.8: the player's rank before their name, the rank the war was fought at (the promotion is the plate's to tell).
 	## Only the record's own player, at a war that isn't their first, on their own save slot (Career.on: never a probe's)
@@ -244,7 +255,16 @@ func worn_name(pid: String, name: String, prose: bool = false) -> String:
 		return name
 	if prose and name.strip_edges().to_lower() == "you":
 		return name
-	return Career.worn(name, career["rank_before"])
+	return Career.worn(name, rank_shown(career, not prose))
+
+
+static func rank_shown(rec: Dictionary, now: bool) -> Dictionary:
+	## v2.9.1 (round 9, F: "my row in Final Standings says Captain (you), while the same screen says I was promoted to
+	## MAJOR"): the standings wear the rank the war ends at; the prose (the headline) the rank it was fought at
+	var after: Dictionary = rec.get("rank_after", {})
+	if now and not after.is_empty():
+		return after
+	return rec.get("rank_before", {})
 
 
 func _standings() -> Control:
@@ -270,7 +290,7 @@ func _standings() -> Control:
 		"Points": "A point for every land held, and each region's bonus once it is all yours.",
 		"Lands taken": "Lands taken from another commander, or from nobody, over the whole war.",
 		"Walked into": "Lands taken because their own commander had marched every man out.",
-		"Battles won": "Battles won, of all the battles fought.",
+		"Battles won": "Battles won, of the battles that commander fought: a battle between two commanders is in both their counts, one against the neutral lands in one.",
 		"The dice": "Did the dice give a commander more battles than the odds said, or fewer?",
 	}
 	for h in cols:
@@ -303,6 +323,15 @@ func _standings() -> Control:
 			g.add_child(_dice(str(r["id"])))
 		place += 1
 	lv.add_child(g)
+	## v2.9.1 (round 8, F6): "Battles won 5 of 8 / 4 of 8" read as nine wins of eight battles. Each count is that
+	## commander's own; in a two-commander war the line under them says how they add up
+	var bl: String = Career.battles_said(s, Career.annals(s).get("rounds", [])) if s.seats.size() == 2 else ""
+	if bl != "":
+		var bll := Style.label(bl, 14, Style.PARCH, "italic")
+		bll.name = "BattlesLine"
+		bll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bll.custom_minimum_size = Vector2(200, 0)
+		lv.add_child(bll)
 	var key := Style.label("Points: a land each, and a region's bonus once all of it is yours." + ("" if short else " The dice: kinder or crueller than the odds."), 14, Style.MUTED, "italic")
 	key.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	key.custom_minimum_size = Vector2(200, 0)
@@ -480,6 +509,8 @@ func _chart_panel() -> Control:
 			chart.queue_redraw()
 			Audio.sfx("click", -6.0), Style.CREAM, 14)
 		chip.custom_minimum_size = Vector2(0, 34)
+		if mkey == "score":
+			chip.tooltip_text = Recap.score_said(session.map) ## v2.8.2; v2.9.1: this map's figure
 		chip.modulate = Color.WHITE if mkey == "terr" else Color(1, 1, 1, 0.55)
 		chips.append(chip)
 		ch_head.add_child(chip)
@@ -794,6 +825,8 @@ func _posting_name(id: String) -> String:
 	return str((p as Dictionary).get("name", id)) if typeof(p) == TYPE_DICTIONARY else id
 
 
+const CEREMONY_MS := 8000 ## the longest the ending's ceremony runs on the clock before it is shown at its end
+var _shown_ms := 0 ## when the ending was shown (0: its ceremony is over)
 var _rank_name: Label
 var _rank_board: Control ## v2.8: the rank's board on the plate, stepped through the ranks with its name
 var _rank_note: Label
@@ -824,7 +857,7 @@ func _rank_plate() -> Control:
 	(_rank_bar as _Progress).value = float(before.get("progress", 0.0))
 	(_rank_bar as _Progress).aim = float(before.get("progress", 0.0)) if promoted or unsaved else float(after.get("progress", 0.0))
 	v.add_child(_rank_bar)
-	_rank_note = Style.label(_merit_words() if promoted else _rank_words(after), 14, Style.PARCH, "italic")
+	_rank_note = Style.label((("%s %s" % [ranks_words(before, after).replace(" this war.", "."), _merit_words()]) + _lost_too()) if promoted else _rank_words(after), 14, Style.PARCH, "italic")
 	_rank_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_rank_note.custom_minimum_size = Vector2(200, 0)
 	v.add_child(_rank_note)
@@ -843,6 +876,17 @@ func _rank_plate() -> Control:
 	return v
 
 
+func _lost_too() -> String:
+	## v2.8.6 (round 6: "PROMOTED COLONEL" on a lost war read as a contradiction): on a loss, why
+	var s = session
+	if s == null or str(s.winner) == "" or s.is_human(str(s.winner)):
+		return ""
+	return " " + LOST_MERIT
+
+
+const LOST_MERIT := "Merit counts every war, lost or won."
+
+
 func _rank_words(r: Dictionary) -> String:
 	return "%s %s" % [_merit_words(), next_words(r)]
 
@@ -852,6 +896,16 @@ func _merit_words() -> String:
 	for m in career.get("merit", []):
 		gained += int(m["n"])
 	return "+%d merit this war." % gained
+
+
+static func ranks_words(before: Dictionary, after: Dictionary) -> String:
+	## v2.8.4 (J1): the promotion in words from the first frame, before the ceremony steps through it: "Ensign to
+	## Major: three ranks this war."
+	var n: int = int(after.get("index", 0)) - int(before.get("index", 0))
+	if n <= 0:
+		return ""
+	var count: Array = ["", "one rank", "two ranks", "three ranks", "four ranks", "five ranks", "six ranks"]
+	return "%s to %s: %s this war." % [str(before.get("name", "")), str(after.get("name", "")), count[n] if n < count.size() else "%d ranks" % n]
 
 
 static func next_words(r: Dictionary) -> String:
@@ -902,8 +956,8 @@ func _promotion_at(delay: float) -> void:
 				_promoted.text = "FIRST WAR · PROMOTED" if first else "PROMOTED"
 				(_rank_bar as _Progress).value = 0.0
 				(_rank_bar as _Progress).aim = float(after.get("progress", 0.0))
-				_rank_note.text = _rank_words(after)
-				_sfx("fanfare_order", -5.0)
+				_rank_note.text = "%s %s%s" % [ranks_words(before, after), next_words(after), _lost_too()]
+				_sfx(AssetHooks.sfx_or("promotion", "fanfare_order", Audio.has_sfx), -5.0) ## (v2.8.8: its own once installed)
 			else:
 				_sfx("drum_tap", -9.0))
 		if not final:
@@ -918,6 +972,7 @@ func _pinned(id: String, fresh: bool, delay: float) -> Control:
 	var holder := _Holder.new()
 	holder.custom_minimum_size = Vector2(112, 108)
 	holder.tooltip_text = "%s\n%s%s" % [str(spec.get("name", id)), str(spec.get("for", "")), "" if fresh else "\n(Held before: once more.)"]
+	holder.set_meta("said", [str(spec.get("name", id)).trim_prefix("The "), str(spec.get("for", ""))]) ## (named by the count of the rest when the shelf can't hold it: J1)
 	holder.mouse_filter = Control.MOUSE_FILTER_PASS
 	var md: Control = Medal.new()
 	md.name = "Medal_" + id
@@ -942,7 +997,7 @@ func _pinned(id: String, fresh: bool, delay: float) -> Control:
 	if fresh:
 		md.scale = Vector2(1.9, 1.9)
 		md.rotation = -0.3
-		tw.tween_callback(func(): _sfx("drum_boom", -7.0))
+		tw.tween_callback(func(): _sfx(AssetHooks.sfx_or("medal_pin", "drum_boom", Audio.has_sfx), -7.0))
 		tw.tween_property(md, "modulate:a", 1.0, 0.12)
 		tw.parallel().tween_property(md, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.parallel().tween_property(md, "rotation", 0.0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -995,7 +1050,7 @@ func _road_medal(delay: float) -> Control:
 	tw.tween_interval(delay)
 	if medal != "":
 		md.scale = Vector2(2.1, 2.1)
-		tw.tween_callback(func(): _sfx("drum_boom", -5.0))
+		tw.tween_callback(func(): _sfx(AssetHooks.sfx_or("medal_pin", "drum_boom", Audio.has_sfx), -5.0))
 		tw.tween_property(md, "modulate:a", 1.0, 0.12)
 		tw.parallel().tween_property(md, "scale", Vector2.ONE, 0.36).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(nm, "modulate:a", 1.0, 0.25)
@@ -1054,6 +1109,9 @@ func _go_record() -> void:
 	var mn: Node = _main()
 	if mn == null:
 		return
+	if mn.has_method("show_record_from") and mn.get("current") == get_parent():
+		mn.show_record_from(get_parent()) ## v2.8.4 (J5): and Back returns here
+		return
 	if mn.has_method("show_record"):
 		mn.show_record()
 		return
@@ -1087,6 +1145,13 @@ func _quiet_bubbles() -> void:
 func _process(_delta: float) -> void:
 	if visible and not _faces.is_empty():
 		_quiet_bubbles()
+	## v2.8.4 (J1): the ceremony takes its few seconds by the clock, however slowly the frames come. A first-time
+	## player's box drew the ending a frame every second or two (the game's time steps at most an eighth of a
+	## second a frame), so after 45 s on the Victory screen it still said Ensign with two medals of six pinned
+	## on, and the Service Record said Major: the promotions were the war's biggest news and he never saw them
+	if _shown_ms > 0 and visible and Time.get_ticks_msec() - _shown_ms > CEREMONY_MS:
+		_shown_ms = 0
+		finish()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -1144,7 +1209,20 @@ class _Shelf extends Container:
 			else:
 				fit_child_in_rect(items[i], Rect2(size.x + 2000.0, 0, w, size.y))
 		if more != null:
-			more.text = ("and %d more %s" % [left, "in your service record" if kept else "this war"]) if left > 0 else ""
+			## v2.8.4 (J1): the ones the shelf can't hold, by name (a first-time player saw two medals of six and never
+			## learned the rest were his), each with what it was for on hover
+			var rest: Array = []
+			var why: Array = []
+			for i in range(fit, items.size()):
+				if items[i].has_meta("said"):
+					rest.append(str(items[i].get_meta("said")[0]))
+					why.append("%s: %s" % items[i].get_meta("said"))
+			if left > 0 and rest.size() == left:
+				more.text = "and %s" % (", ".join(PackedStringArray(rest.slice(0, rest.size() - 1))) + " and " + str(rest[-1]) if rest.size() > 1 else str(rest[0]))
+				more.tooltip_text = "\n".join(PackedStringArray(why))
+				more.mouse_filter = Control.MOUSE_FILTER_STOP
+			else:
+				more.text = ("and %d more %s" % [left, "in your service record" if kept else "this war"]) if left > 0 else ""
 			fit_child_in_rect(more, Rect2(x + 4.0, 0, maxf(0.0, minf(126.0, size.x - x - 4.0)), size.y))
 
 	func _fit(widths: Array, room: float, gap: float) -> int:
@@ -1196,8 +1274,27 @@ class _Chart extends Control:
 	const Style := preload("res://game/core/style.gd")
 	var session: Node
 	var mode := "terr" ## terr | armies | score
+	var mark_rects: Array = [] ## v2.8.4 (J10): where the markers were drawn, and the names kept clear of them
+	var grid_lines: Array = [] ## v2.9.1: [value, y] of each line drawn (the probe reads it)
+	var first_points: Dictionary = {} ## v2.9.1: pid -> [value, y] of the first round's point
+	var name_rects: Array = []
+
+	static func clear_of(r: Rect2, marks: Array, top: float, bottom: float) -> Rect2:
+		## a name's box moved up (or, at the top, down) until it sits on no marker
+		var out := r
+		for dir in [-1.0, 1.0]:
+			out = r
+			var tries := 0
+			while tries < 8 and marks.any(func(m): return (m as Rect2).intersects(out)):
+				out.position.y += dir * 9.0
+				tries += 1
+			if out.position.y >= top and out.end.y <= bottom and not marks.any(func(m): return (m as Rect2).intersects(out)):
+				return out
+		return r
 
 	func _draw() -> void:
+		mark_rects = []
+		name_rects = []
 		var h: Array = session.history
 		if h.size() < 2:
 			return
@@ -1209,10 +1306,15 @@ class _Chart extends Control:
 			for pid in series.keys():
 				max_v = maxi(max_v, int(series[pid]))
 		var f := Style.font("body")
-		for k in 5:
-			var y: float = area.position.y + area.size.y * (1.0 - float(k) / 4.0)
+		## v2.9.1 (round 8, F11): the lines at whole steps, the top on one (Recap.chart_grid)
+		var grid: Array = Recap.chart_grid(max_v)
+		max_v = int(grid[1])
+		grid_lines = []
+		for k in range(0, max_v + 1, int(grid[0])):
+			var y: float = area.end.y - area.size.y * float(k) / float(max_v)
 			draw_line(Vector2(area.position.x, y), Vector2(area.end.x, y), Color(1, 1, 1, 0.08), 1.0)
-			draw_string(f, Vector2(4, y + 5), str(int(round(max_v * k / 4.0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Style.MUTED)
+			draw_string(f, Vector2(4, y + 5), str(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Style.MUTED)
+			grid_lines.append([k, y])
 		var ends: Array = []
 		for seat in session.seats:
 			var pid: String = seat["id"]
@@ -1221,6 +1323,8 @@ class _Chart extends Control:
 				var x: float = area.position.x + area.size.x * float(i) / float(h.size() - 1)
 				var v: float = float((h[i] as Dictionary).get(mode, h[i]["terr"]).get(pid, 0))
 				pts.append(Vector2(x, area.end.y - area.size.y * v / float(max_v)))
+				if i == 0:
+					first_points[pid] = [v, pts[0].y]
 			var col: Color = Style.seat_color(pid).lightened(0.2)
 			draw_polyline(pts, Color(0, 0, 0, 0.5), 6.0, true)
 			draw_polyline(pts, col, 3.5, true)
@@ -1248,6 +1352,7 @@ class _Chart extends Control:
 			stack[idx] = k + 1
 			var at := Vector2(x3 - 7, maxf(area.position.y + 2.0, y3 - 30 - k * 22))
 			var col2: Color = Style.seat_color(pid2).lightened(0.2)
+			mark_rects.append(Rect2(at - Vector2(2, 2), Vector2(18 + 8 + Style.font("bold").get_string_size("+%d" % int(c["value"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x, 23)))
 			draw_rect(Rect2(at, Vector2(14, 19)), Color(0.08, 0.05, 0.03), true)
 			draw_rect(Rect2(at + Vector2(1.5, 1.5), Vector2(11, 16)), col2, true)
 			draw_rect(Rect2(at + Vector2(3.5, 3.5), Vector2(7, 12)), Color(0.97, 0.93, 0.82, 0.9), false, 1.2)
@@ -1272,6 +1377,7 @@ class _Chart extends Control:
 			at2.y = clampf(at2.y, area.position.y + 14.0, area.end.y - 14.0)
 			var ring: Color = Style.seat_color(str(cl["by"])).lightened(0.2)
 			draw_line(Vector2(cx, cy), at2, Color(ring, 0.7), 2.0, true)
+			mark_rects.append(Rect2(at2 - Vector2(16, 16), Vector2(32, 32)))
 			draw_circle(at2, 14.0, Color(0.06, 0.04, 0.03, 0.95))
 			draw_arc(at2, 14.0, 0.0, TAU, 32, ring, 3.0, true)
 			if crown != null:
@@ -1283,9 +1389,24 @@ class _Chart extends Control:
 		for k in range(1, ends.size()):
 			if float(ends[k]["y"]) - float(ends[k - 1]["y"]) < 17.0:
 				ends[k]["y"] = float(ends[k - 1]["y"]) + 17.0
+		## v2.9.1 (round 9, F: "Governor Quill" and "You" printed on each other, "Governor Qyou"): a stack pushed past the
+		## chart's foot moves up whole, rather than the foot pressing its last names back onto each other
+		if not ends.is_empty():
+			var over: float = float(ends[-1]["y"]) - (area.end.y - 2.0)
+			if over > 0.0:
+				for en0 in ends:
+					en0["y"] = float(en0["y"]) - over
 		var nf := Style.font("bold")
 		for en in ends:
 			var nw: float = nf.get_string_size(str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-			var at_n := Vector2(minf(float(en["x"]) - nw - 8.0, size.x - nw - 4.0), clampf(float(en["y"]), area.position.y + 12.0, area.end.y - 2.0))
+			## v2.9.3 (the release-candidate run's Secret-orders player: "the Governor Quill and Captain Oren labels sit near the
+			## 8 line, while their lines end at 5 and 6"): a name ended 8 px short of its line's last point, and a card mark
+			## there starts 9 px short of it, so the two touched by a pixel and the names climbed off their lines. They end 12
+			## px short now
+			var at_n := Vector2(minf(float(en["x"]) - nw - 12.0, size.x - nw - 4.0), clampf(float(en["y"]), area.position.y + 12.0, area.end.y - 2.0))
+			## (and off the names already written: a name moved off a marker had landed on the name above it)
+			var box: Rect2 = clear_of(Rect2(at_n - Vector2(0, 13), Vector2(nw, 17)), mark_rects + name_rects, 0.0, size.y)
+			at_n = box.position + Vector2(0, 13)
+			name_rects.append(box)
 			draw_string_outline(nf, at_n, str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(0, 0, 0, 0.8))
 			draw_string(nf, at_n, str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, en["col"])

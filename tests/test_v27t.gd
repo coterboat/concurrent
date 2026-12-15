@@ -465,7 +465,8 @@ func _progress(report: Callable, tree: SceneTree) -> void:
 
 
 func _fences(report: Callable, players_path: String) -> void:
-	## only a player's own wars move the Road on
+	## only a player's own wars move the Road on (players_path: the path before this test, the player's own, or since
+	## v2.8.1 the runner's fence, user://test_tour.json)
 	var test_path: String = Tour.PATH
 	var slot: String = Session.SAVE_PATH
 	Tour.PATH = Tour.DEFAULT_PATH
@@ -474,7 +475,7 @@ func _fences(report: Callable, players_path: String) -> void:
 	var players: bool = Tour.writes()
 	Session.SAVE_PATH = slot
 	Tour.PATH = test_path
-	report.call(slot != WarRecords.PLAYERS_SLOT and fenced and players and Tour.writes() and players_path == Tour.DEFAULT_PATH,
+	report.call(slot != WarRecords.PLAYERS_SLOT and fenced and players and Tour.writes() and (players_path == Tour.DEFAULT_PATH or players_path == "user://test_tour.json"),
 		"the Road is written only when the save slot is the player's own (a test, a probe or a trial writes none), or to a file a test has named")
 
 

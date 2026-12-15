@@ -63,8 +63,17 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 		var facts: Array = pr[1]
 		var took := {} ## by -> {"n", "from": {pid: n}}
 		var walks := {} ## by -> [facts]
+		## v2.9.1 (round 8, F3): the story's "walkin" is any land its commander marched men out of; the chronicle's
+		## words ("left nobody behind", "without a man") are true only of one nobody stood in. Where the round's
+		## events say men stood and fought for it, it is told as taken
+		var stood := {} ## land -> men who stood in it when it was fought for this round
+		for e in (recs.get(rn, {}) as Dictionary).get("events", []):
+			if typeof(e) == TYPE_DICTIONARY and str(e.get("kind", "")) in [Types.EVENT_INVASION, Types.EVENT_MELEE]:
+				stood[str(e.get("to", ""))] = maxi(int(stood.get(str(e.get("to", "")), 0)), int(e.get("defenderSize", 0)))
 		for f in facts:
 			var kind: String = str(f.get("kind", ""))
+			if kind == "walkin" and int(stood.get(str(f.get("land", "")), 0)) > 0:
+				kind = "took"
 			var by: String = str(f.get("by", ""))
 			var from: String = str(f.get("from", ""))
 			var land: String = str(f.get("land", ""))
@@ -271,6 +280,17 @@ static func _choose(cands: Array, opening: Dictionary, ending: Dictionary) -> Ar
 			continue
 		kinds[k] = int(kinds.get(k, 0)) + 1
 		per_round[int(c["round"])] = int(per_round.get(int(c["round"]), 0)) + 1
+		kept.append(c)
+	## v2.9.2: a short war still gets its six lines. Since round 8's F3 (a "walk-in" where men stood is told as taken,
+	## in the line of the land taken) a short war on the Knife had three moments and two in a round were turned away:
+	## a chronicle short of LEAST takes them, the kinds' limits kept
+	for c in by_weight:
+		if kept.size() >= LEAST - 2:
+			break
+		var k: String = str(c["kind"])
+		if kept.has(c) or int(kinds.get(k, 0)) >= int(most_of.get(k, 9)):
+			continue
+		kinds[k] = int(kinds.get(k, 0)) + 1
 		kept.append(c)
 	kept.sort_custom(func(a, b): return int(a["round"]) < int(b["round"]) if int(a["round"]) != int(b["round"]) else int(a["i"]) < int(b["i"]))
 	var out: Array = [opening]

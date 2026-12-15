@@ -454,7 +454,7 @@ func _fresh() -> void:
 	rec.show_page("honours")
 	await p.frames(4)
 	var hon: Control = rec.find_child("HonoursPage", true, false)
-	p.ok(hon != null and _text_of(hon).contains("No wars yet") and hon.find_child("Cards", true, false) == null, "and Honours of war says what it will hold")
+	p.ok(hon != null and _text_of(hon).contains("No wars") and hon.find_child("Cards", true, false) == null, "and Honours of war says what it will hold")
 	await _snap("08_fresh_honours")
 	main.show_setup()
 	await p.frames(20)

@@ -37,6 +37,7 @@ var _b: PanelContainer ## the advisor's dispatches
 var _foot: HBoxContainer ## under his words: his plan, the dispatches, the pages
 var _pager: HBoxContainer ## the pages of his advice: ‹ 1 / 6 ›
 var _tally_title: Label
+var _tally_col: Control ## v2.8.5 (K6): its width is set by the widest usual title, so no title moves the buttons
 var _tally: Label
 var _tally_sub: Label
 var _tally_row: HBoxContainer
@@ -148,6 +149,7 @@ func _ready() -> void:
 	row.add_child(c)
 	_tally_title = Style.label("ORDERS", 15, Style.GOLD, "display")
 	c.add_child(_tally_title)
+	_tally_col = c
 	_tally = Style.label("", 20, Style.CREAM, "bold")
 	_tally.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	c.add_child(_tally)
@@ -237,6 +239,11 @@ func _process(_d: float) -> void:
 		_clock.queue_redraw() ## (the ring's last stretch moves every frame)
 
 
+## v2.9.3 (the release-candidate run's Secret-orders player: "two different rules for how many armies a land can take",
+## 2 × (1 + …) here and 1 + … for a round's recruits): both are the rules; the deployment's says it is twice a round's
+const DEPLOY_CAP_SAID := "At deployment each land takes up to 2 × (1 + your lands touching it): twice a round's recruits."
+
+
 func _chip(t: String, cb: Callable, color: Color = Style.CREAM) -> Button:
 	## v2.6: a chip on the bar, Style.CHIP_H tall (Alex's call C17)
 	var b := Style.chip(t, cb, color, CHIP_FS)
@@ -252,6 +259,13 @@ func _parch_chip(t: String, cb: Callable) -> Button:
 	b.custom_minimum_size.x = Style.CHIP_H
 	b.add_theme_stylebox_override("normal", Style.flat(Color(0.98, 0.93, 0.8), ink, 1, 5, 8))
 	b.add_theme_stylebox_override("hover", Style.flat(Color(1, 0.97, 0.86), Color(0.6, 0.2, 0.1), 2, 5, 8))
+	## v2.9.3 (the release-candidate run's Capital-war player: "the Advisor's plan button lost its label and showed as
+	## an empty red outline"): pressed, it kept the bar's dark chip under its dark ink. Pressed is parchment too
+	var down := Style.flat(Color(0.88, 0.8, 0.64), Color(0.6, 0.2, 0.1), 2, 5, 8)
+	b.add_theme_stylebox_override("pressed", down)
+	b.add_theme_stylebox_override("hover_pressed", down)
+	for k in ["font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(k, ink)
 	return b
 
 
@@ -418,12 +432,29 @@ func _worn(s: Node, pid: String) -> String:
 	return w if _ribbon.get_theme_font("font").get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= _ribbon.size.x - 10.0 else nm
 
 
+static func reinforce_title(round: int, last: bool) -> String:
+	## v2.8.5 (K6, a second-evening player): "FINAL ROUND · REINFORCEMENT PHASE · ROUND 8" widened the column and
+	## moved Auto-place a hundred pixels left, so his usual click opened the Cards. The column now stands as wide as
+	## the widest usual title (TITLE_ROOM), and the last round's is worded within it: the buttons keep their places
+	return "FINAL ROUND · RECRUITS" if last else "REINFORCEMENT PHASE · ROUND %d" % round
+
+
+const TITLE_ROOM := "REINFORCEMENT PHASE · ROUND 88"
+
+
+func _hold_column() -> void:
+	var f: Font = _tally_title.get_theme_font("font")
+	var w: float = f.get_string_size(TITLE_ROOM, HORIZONTAL_ALIGNMENT_LEFT, -1, _tally_title.get_theme_font_size("font_size")).x
+	_tally_col.custom_minimum_size.x = maxf(250.0, ceilf(w) + 2.0)
+
+
 func refresh() -> void:
 	if session == null or session.world == null:
 		return
 	var s = session
 	var ph: int = s.phase
 	var planning: bool = ph == Session.Phase.PLANNING or ph == Session.Phase.OPENING
+	_hold_column()
 	_tally.tooltip_text = ""
 	var focus_pid: String = s.planner if planning or ph == Session.Phase.MANEUVER else ""
 	if focus_pid != "":
@@ -446,6 +477,11 @@ func refresh() -> void:
 	for l in lines:
 		var lab := Style.label("· " + str(l[0]), 14, Color(l[1]).darkened(0.35), "italic")
 		lab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS ## (v2.6: beside his plan on a narrow bar, cut with …)
+		## v2.8.7 (a wargame veteran: "Your rivals marched 34 soldiers toward their fronts (the pale arro…"): the
+		## whole line under the pointer, cut or not
+		lab.tooltip_text = str(l[0])
+		lab.mouse_filter = Control.MOUSE_FILTER_PASS
+		lab.name = "LogLine"
 		_log.add_child(lab)
 	## tally + dial
 	for c in _tally_row.get_children():
@@ -455,7 +491,7 @@ func refresh() -> void:
 		Session.Phase.OPENING:
 			_tally_title.text = "DEPLOYMENT"
 			_tally.text = "%d of %d placed" % [s.placed_total(), s.income_total()]
-			_hint = "Each land takes up to 2 × (1 + your neighboring lands)."
+			_hint = DEPLOY_CAP_SAID
 			_tally_row.add_child(_chip("Auto-place", func():
 				s.auto_deploy()
 				Audio.sfx("place"), Style.CREAM))
@@ -463,11 +499,11 @@ func refresh() -> void:
 			_dial.set_label("SEAL", "deployment")
 		Session.Phase.PLANNING when s.plan_step == "reinforce":
 			## v1.5 the reinforcement phase: recruits (and cards) first
-			_tally_title.text = ("FINAL ROUND · " if s.is_last_round() and not s.conquest() else "") + "REINFORCEMENT PHASE · ROUND %d" % s.world.round
+			_tally_title.text = reinforce_title(s.world.round, s.is_last_round() and not s.conquest())
 			_tally.text = "%d of %d recruits placed" % [s.placed_total(), s.income_total()]
 			var sub_r := "Click your lands to place them · right-click takes one back"
 			if s.map.cards and s.hand().size() > 0:
-				sub_r = "%d card%s in hand · %s" % [s.hand().size(), "" if s.hand().size() == 1 else "s", sub_r]
+				sub_r = "%s · %s" % [Style.cards_said(s.hand().size(), s.sheet().cash_set.size()), sub_r]
 			var cant: int = s.no_room()
 			if cant > 0:
 				## v2.7 (the review of Dad's first hour): "3 of 5 recruits placed · 2 no room" while his advisor said
@@ -506,16 +542,16 @@ func refresh() -> void:
 				targets[(raw as Types.Packet).to_id] = true
 			var parts: Array = []
 			if targets.size() > 0:
-				parts.append("%d attack%s" % [targets.size(), "" if targets.size() == 1 else "s"])
+				parts.append(attacks_said(sh.packets.size(), targets.size()))
 			if sh.regroup != null:
 				parts.append("1 move")
 			_tally_title.text = "FINAL ORDERS" if s.is_last_round() and not s.conquest() else "ORDERS PHASE · ROUND %d" % s.world.round
 			_tally.text = ", ".join(parts) if not parts.is_empty() else "Holding everything"
 			var sub := "%d of %d troops placed" % [s.placed_total(), s.income_total()]
 			if s.map.cards and s.hand().size() > 0:
-				sub += " · %d card%s" % [s.hand().size(), "" if s.hand().size() == 1 else "s"]
+				sub += " · " + Style.cards_said(s.hand().size(), s.sheet().cash_set.size())
 				if not s.sheet().cash_set.is_empty():
-					sub += " (trading +%d)" % s.set_value_now()
+					sub += ", +%d" % s.set_value_now()
 			_hint = sub
 			_tally_row.add_child(_chip("◀ Recruits", func(): s.back_to_reinforce(), Style.PARCH))
 			_tally_row.add_child(_chip("Review", func(): gs.open_drawer(), Style.CREAM))
@@ -555,6 +591,8 @@ func refresh() -> void:
 			else:
 				_tally_row.add_child(_chip("Hurry ▶▶" if not gs.draft_fast else "Normal pace", func():
 					gs.draft_fast = not gs.draft_fast
+					if gs.has_method("draft_hurried"):
+						gs.draft_hurried()
 					refresh(), Style.PARCH))
 				_dial.set_label("…", "")
 		Session.Phase.MANEUVER:
@@ -573,7 +611,7 @@ func refresh() -> void:
 		Session.Phase.CINEMA:
 			_tally_title.text = "BATTLE REPORT"
 			_tally.text = gs.cinema_progress()
-			_hint = "Space: next · P: pause · Esc: skip"
+			_hint = "Space: next · P: pause · Esc twice: skip the battles"
 			_tally_row.add_child(_chip("❚❚ / ▶", func(): gs.cinema.toggle_pause(), Style.CREAM))
 			_tally_row.add_child(_chip("Skip ▶▶", func(): gs.cinema.skip(), Style.PARCH))
 			_dial.set_label("NEXT", "")
@@ -715,10 +753,15 @@ class _Clock extends Control:
 class _Dial extends Control:
 	const Style := preload("res://game/core/style.gd")
 	signal pressed
+	## v2.9.1 (round 8: the dial said ORDERS, then SEAL in the same spot, and a double click on it sealed a round the
+	## player never saw): a press within this long of the last one is a hand's double click, not a second decision.
+	## Every press of the dial moves the war on a step, so none is ever meant twice that fast
+	const SEAL_GUARD_MS := 600
 	var label := "SEAL"
 	var sub := ""
 	var _hover := false
 	var _down := false
+	var _last_ms := -100000
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -749,8 +792,11 @@ class _Dial extends Control:
 			elif _down:
 				_down = false
 				queue_redraw()
-				Audio.sfx("click")
-				pressed.emit()
+				var now := Time.get_ticks_msec()
+				if now - _last_ms >= SEAL_GUARD_MS:
+					_last_ms = now
+					Audio.sfx("click")
+					pressed.emit()
 			accept_event()
 
 	func _draw() -> void:
@@ -810,3 +856,11 @@ class _CoinButton extends Control:
 		var f := Style.font("bold")
 		var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		draw_string(f, Vector2(size.x * 0.5 - w * 0.5, size.y * 0.5 + 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.25, 0.14, 0.04))
+
+
+static func attacks_said(columns: int, lands: int) -> String:
+	## v2.8.3 (a third first-time player: "1 attack" with two ordered at one land, and the log naming both, read as
+	## the second order lost): every column the log names is counted, and the lands they go for when fewer
+	if columns <= lands:
+		return "%d attack%s" % [columns, "" if columns == 1 else "s"]
+	return "%d attacks on %d land%s" % [columns, lands, "" if lands == 1 else "s"]

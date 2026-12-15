@@ -14,16 +14,24 @@ Two to five commanders on one of eight maps. Any seat can be a person at this co
 
 That puts `CONCURRENT.app` on the Desktop. Drag it to the Dock. It runs through the Godot 4.5 already installed in `~/Downloads/Godot.app`.
 
-**On another computer** (no Godot needed there): install Godot's export templates once (Godot → Editor → Manage Export Templates → Download and Install), then:
+**On another computer** (no Godot needed there): install Godot's export templates once (Godot → Editor → Manage Export Templates → Download and Install), then, on the Mac, in the repo folder:
 
 ```bash
-./scripts/export.sh
+./scripts/export.sh --smoke
 ```
 
-That builds `build/CONCURRENT-mac.zip` and `build/windows/CONCURRENT.exe`. On the Windows PC (Git Bash),
-`./scripts/export.sh windows` builds just the `.exe`. The `.exe` is the whole game in one file (about
-460 MB): copy it, with `scripts/dad_readme.txt` beside it as "Read me first.txt", to the other computer.
-It isn't code-signed, so Windows shows "Windows protected your PC" the first time: More info → Run anyway.
+That builds all three: `build/CONCURRENT-mac.zip` (544 MB), `build/windows/CONCURRENT.exe` (578 MB, the whole game in one
+file) and `build/linux/` (the game and its `.pck`), proves each build's pack (every map loads and a war starts on each,
+inside the pack itself), and prints each one's size and sha256. `./scripts/export.sh mac` builds just one (or `windows`,
+`linux`). On the Windows PC (Git Bash), `./scripts/export.sh windows` builds the `.exe`: copy it, with
+`scripts/dad_readme.txt` beside it as "Read me first.txt", to the other computer.
+
+Neither build is signed by a developer account, so each asks once:
+- **Mac:** unzip `CONCURRENT-mac.zip`, drag `CONCURRENT.app` to Applications, then **right-click (or Control-click) it →
+  Open → Open**. (A double-click the first time says it "can't be opened because Apple cannot check it"; on macOS 15
+  and later, open System Settings → Privacy & Security, scroll down to "CONCURRENT was blocked", and press **Open
+  Anyway**.) After that it opens with a double-click.
+- **Windows:** "Windows protected your PC" the first time: **More info → Run anyway**.
 
 **First time?** Choose *First time? Play the Tutorial* on the title screen (*Finish the Tutorial* until you've won it; after that it is just *Tutorial*, and the win counts as the Marshal's Road's first posting). It is a designed war of five rounds on The Isthmus against Captain Oren (the easy commander), the same position every time: the advisor teaches one idea a round, and stops you once, in round 2, before you leave a land open to him. Then *New War* sets up a single game. The illustrated *How to Play* pages are always one click away, including mid-game via the **Rules** coin.
 

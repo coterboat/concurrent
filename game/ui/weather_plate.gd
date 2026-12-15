@@ -153,7 +153,7 @@ func _row(s: Node, head: String, ws: Array) -> Control:
 		big.add_theme_constant_override("line_spacing", -6) ## (the display face's lines stand far apart when a long name wraps)
 		big.custom_minimum_size = Vector2(WIDE - 64, 0)
 		v.add_child(big)
-		var what := Style.label(Facts.effect(str(w["kind"])), 13, Style.CREAM)
+		var what := Style.label(Facts.effect(str(w["kind"]), head == "NEXT ROUND"), 13, Style.CREAM)
 		what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		what.custom_minimum_size = Vector2(WIDE - 64, 0)
 		v.add_child(what)

@@ -3,6 +3,7 @@ extends PanelContainer
 
 const Style := preload("res://game/core/style.gd")
 const Income := preload("res://engine/income.gd")
+const LandTip := preload("res://game/ui/land_tip.gd") ## v2.8.7 (M1): a land's men, said as the sum they are
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Combat := preload("res://engine/combat.gd")
@@ -13,6 +14,8 @@ const WeatherFacts := preload("res://game/ui/weather_facts.gd") ## v2.8 (the war
 var session: Node
 var gs: Control
 var land := ""
+var opened_at := 0 ## v2.9.3: when a click on a land last showed this card (msec), for the capital chip's guard
+const CAPITAL_GUARD_MS := 800 ## a press on "Make this our capital" this soon after a click on the land is that click
 var _box: VBoxContainer
 
 
@@ -26,8 +29,13 @@ func _ready() -> void:
 	visible = false
 
 
+static func capital_said(now: String, was: String) -> String:
+	return ("%s is our capital now, not %s. Open %s's card to move it back." % [now, was, was]) if was != "" else "%s is our capital now." % now
+
+
 func show_for(id: String) -> void:
 	land = id
+	opened_at = Time.get_ticks_msec()
 	visible = id != ""
 	if visible:
 		rebuild()
@@ -71,7 +79,7 @@ func rebuild() -> void:
 		var d: Dictionary = s.expected_defense(land)
 		if ts.owner != Types.UNOCCUPIED:
 			var sp: Array = Income.home_split(ts)
-			var line := "%s  ·  %d in the garrison" % [Style.plural(int(sp[0]), "army", "armies"), int(sp[1])]
+			var line: String = LandTip.men_words(int(sp[0]), int(sp[1]))
 			if int(d["ceiling"]) > int(d["now"]):
 				line += "  ·  could reach %d" % d["ceiling"]
 			_box.add_child(Style.label(line, 17, Style.CREAM, "bold"))
@@ -90,19 +98,40 @@ func rebuild() -> void:
 	## ours
 	if s.capital_choosable() and s.capital_shown(s.planner) != land:
 		var cb := Style.chip("★  Make this our capital", func():
+			## v2.9.3 (the third Capital-war player: three quick clicks on Throne to place recruits, and the capital moved
+			## from Marsh to Throne unasked: the card opened under the pointer, and a click meant for the land pressed
+			## this). A press within CAPITAL_GUARD_MS of a click on the land is that click; and the change is said aloud
+			if Time.get_ticks_msec() - opened_at < CAPITAL_GUARD_MS:
+				return
+			var was: String = s.capital_shown(s.planner)
+			var here: String = s.hex_name(land) ## (named first: set_capital refreshes the screen, which may close this card)
 			var err: String = s.set_capital(land)
 			if err == "":
 				Audio.sfx("order_attack", -4.0)
-				gs.log_line("%s is our capital." % s.hex_name(land), Style.GOLD)
+				gs.log_line("%s is our capital." % here, Style.GOLD)
+				gs._toast(capital_said(here, s.hex_name(was) if was != "" else ""))
 			rebuild(), Style.GOLD, 15)
 		cb.tooltip_text = "Your capital pays 2 recruits a round, its defenders fire a line of six, and one more man digs in. If it falls, the captor takes half your cards and raises 3 troops there."
 		_box.add_child(cb)
 	var placed: int = s.placed_on(land)
-	var sp2: Array = Income.home_split(ts)
-	var line2 := "%s  ·  %d in the garrison" % [Style.plural(int(sp2[0]), "army", "armies"), int(sp2[1])]
+	## v2.8.3 (a third first-time player: "0 armies · 1 in the garrison (+3 arriving)" beside a token of 3): the
+	## card counts the recruits placed in, as the token does, and says how many of them are new
+	var sp2: Array = Income.home_split(with_placed(ts, placed))
+	var line2: String = LandTip.men_words(int(sp2[0]), int(sp2[1]))
 	if placed > 0:
-		line2 += "  (+%d arriving)" % placed
+		line2 += "  (%d of them just placed)" % placed
+	## v2.9.1 (round 8, F6: the token read 3 and the card "9 armies + 1 in the garrison"): the token counts who will
+	## still be here once the columns march; the card says how many of these are marching out
+	var going := 0
+	if planning:
+		for raw in s.sheet().packets:
+			if (raw as Types.Packet).from_id == land:
+				going += (raw as Types.Packet).strength
 	_box.add_child(Style.label(line2, 17, Style.CREAM, "bold"))
+	if going > 0:
+		var gl := Style.label("%d march out this round: the token and its shield count the %d who stay" % [going, int(sp2[0]) + int(sp2[1]) - going], 14, Style.PARCH, "italic")
+		gl.name = "GoingLine"
+		_box.add_child(gl)
 	if planning and s.plan_step == "orders":
 		## the recruits are placed; the card is about the orders now
 		pass
@@ -172,7 +201,7 @@ func _rebuild_maneuver(ts: Types.TerritoryState, td: Types.TerritoryDef, mine: b
 			if str(m["to"]) == land:
 				inbound += int(m["n"])
 	var sp3: Array = gs.board.shown_split(now, inbound)
-	var line := "%s  ·  %d in the garrison" % [Style.plural(int(sp3[0]), "army", "armies"), int(sp3[1])]
+	var line: String = LandTip.men_words(int(sp3[0]), int(sp3[1]))
 	if inbound > 0:
 		line += "  ·  +%d marching in" % inbound
 	_box.add_child(Style.label(line, 17, Style.CREAM, "bold"))
@@ -229,7 +258,9 @@ func _strike_row(from_id: String, to_id: String, from_view: bool) -> Control:
 	if from_view:
 		lbl = "from %s" % s.hex_name(from_id)
 	else:
-		lbl = "%s  %s" % [s.hex_name(to_id), "–" if ns.owner == Types.UNOCCUPIED else str(d["now"])]
+		## v2.9.1 (round 8, F6: "Ridge 4" beside a token of 3): the number here is everyone who would defend it,
+		## its shield's men too, and says so
+		lbl = "%s  %s" % [s.hex_name(to_id), "–" if ns.owner == Types.UNOCCUPIED else "%d defend" % int(d["now"])]
 	var l := Style.label(lbl, 16, Style.CREAM)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.clip_text = true
@@ -332,3 +363,14 @@ class _Dot extends Control:
 			draw_arc(size * 0.5, 6.0, 0, TAU, 16, Style.PARCH, 1.5)
 			return
 		Style.draw_shape(self, Style.seat_shape(pid), size * 0.5, minf(size.x, size.y) * 0.42, Style.seat_color(pid), Style.CREAM, 1.2)
+
+
+static func with_placed(ts: Types.TerritoryState, placed: int) -> Types.TerritoryState:
+	## the land as the map draws it while recruits are being placed: its men and the new ones
+	if ts == null or placed <= 0:
+		return ts
+	var t := Types.TerritoryState.new()
+	t.owner = ts.owner
+	t.armies = ts.armies + placed
+	t.garrison = ts.garrison
+	return t

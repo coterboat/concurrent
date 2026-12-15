@@ -7,6 +7,8 @@ const Rules := preload("res://game/core/rules.gd")
 var main: Control
 var overlay := false
 var start_page := 0
+var _note: Control ## the posting's note, when there is one (its height comes off the page's room)
+var posting_note := "" ## v2.8.6 (round 6, L1): in a posting war, its task and medals as they stand, above the rules
 var page := 0
 var pages: Array = [] ## v2.7: the pages this build has (pages_here)
 ## (probe v27s: every page, whatever the build holds, to see that each one fits)
@@ -39,7 +41,7 @@ const PAGES := [
 	["Attack — and leave home", "howto_march",
 	"To attack, pick one of your lands and send armies at a neighboring land. Those armies LEAVE HOME the moment orders are sealed. They do not defend the land they left.\n\nEvery land keeps its garrison at home (the shield beside its number, see Digging in); everyone else may march. Attack one land from two of yours and they go as two fronts, not one army: the defenders hold both (see Battles).\n\nThe attack's card says what it costs before you seal: \"5 go · Wold keeps 1 at home\", in crimson when a rival could walk in, with how many he could bring."],
 	["The walk-in", "howto_walkin",
-	"While your armies are away, somebody else may attack the land you just emptied. If you left one army behind, one attacker might be all it takes.\n\nThis is the groan the game is built on. The faded ghost arrows on the map show where everyone marched last round."],
+	"While your armies are away, somebody else may attack the land you just emptied. If you left one army behind, one attacker might be all it takes.\n\nThis is the groan the game is built on. The faded ghost arrows on the map show where everyone marched last round.\n\nOPEN DOORS: while you write orders, a land your orders leave open shows a faint dashed arrow from the rival land that could bring the most against it, \"up to 7?\": what he could do, not what he will. The attack's card shows the column as two piles, GO and STAY. (Settings: On the map, Open doors.)\n\nTHE ADVISOR'S PLAN is drawn on the map before you take it: each attack numbered, the reason beside it, and any land it leaves open ringed. Use it or keep your own."],
 	["Battles", "howto_clash",
 	"Roll by roll (the usual way): each volley, both sides roll a die, multiply it by five and add the men in their firing line (at most five). The lower score loses one man; an even volley is fired again. Roll until one side is gone — or the attacker calls it off (next page). In your own battles you press ROLL.\n\nOne decisive roll (a setup option): armies plus one die, higher total wins, and the winner loses half the loser's size. It is quicker, and kinder to the bigger army.\n\nTwo lands attacking each other meet in the field first — a border clash. On the map their two arrows meet on the border, and when the dice land the winner's drives the loser's back and carries on to the land it marched on, with the men still standing.\n\nA melee: when two or more commanders storm the same land, they all fight at once. Every salvo each front fires its own volley, and the defenders' whole firing line answers every front, so a defender can lose a man on every front at once, or win them all. An even volley on a front is fired again, as in any assault. (Without the firing line, a setup option, the defenders split their strength across the fronts.)\n\nYour own columns from different lands are separate fronts too: storm a land from two sides and it's a melee, the defenders holding both. Your fronts never fight each other: whichever stand when the walls fall take the land together. A border clash is fought only by the column crossing that border."],
 	["The dice", "howto_dice",
@@ -79,8 +81,8 @@ const PAGES := [
 	"A table can turn the Charge on. {how:charge}\n\nWith it on, an attacker can settle what is left of a battle in one throw with the bayonet. After each exchange of three volleys, the call plate offers the Charge beside Press on, Reserves and Fall back.\n\n•  WHO — the attacker only, in an assault by a single column (into a pass too). Never in a melee, a border clash, the spoils or a scramble, never into mud or snow, and not in a war of one-roll battles.\n•  THE THROW — each side adds its men to twice its die, every defender counting, the dug-in garrison too. Walls add a pip to the defenders. An even throw is thrown again.\n•  WHAT IT COSTS — the battle is over: the winner loses half as many men as the loser had, and keeps at least one. Fortune can't throw a charge again, but its luck still counts toward your next favour.\n•  THE STANDING ORDER “{stance:charge}” — {stance_help:charge} “{stance:bold}” and “{stance:judgment}” charge too when it's the better chance; “{stance:hold}” and “{stance:careful}” never do.",
 	"charge"],
 	["Reading the map", "howto_draft",
-	"While you plan, the map says what it knows. Hover any land to read it in words.\n\n•  LAST ROUND'S COLUMNS stay on the map, faint. One that failed ends in a mark where it was stopped: a red cross, thrown back; a pale chevron, fell back (it points the way they went); a broken banner, beaten in a scramble. One beaten in a border clash stops halfway, where the columns met.\n•  A SWORD PLATE on a land of yours: the most one enemy could bring against it next round, when that could clearly outnumber you, and only where it matters: on your capital before the first battles; while you place recruits, on the two lands in the worst danger and your capital; while you give orders, on the lands your orders march out of. Your capital rings crimson as soon as it could be outnumbered at all. Place recruits or keep men home, and it updates.\n•  ≤N on an enemy land that borders yours: the most it could hold once its commander places recruits. Hover any other enemy land to see its ceiling too.
-•  AN AMBER RING (maps with supply): this land holds the road home for others. Lose it and they're cut off.\n•  THE PIPS beside a region's bonus: one per land, in its holder's colour. A pulsing ring marks the last land someone needs.\n•  THE LAND IN 3D (L, or the 3D chip): the map can stand on its own ground: hills, woods and rivers, a village in every land, every land's garrison beside its token, and in the battle report the columns marching their arrows. Everything above still reads the same; L puts the chart back.\n\nThe roster shows what each commander raises next round (+N)."],
+	"While you plan, the map says what it knows. Hover any land to read it in words.\n\n•  LAST ROUND'S COLUMNS stay on the map, faint. One that failed ends in a mark where it was stopped: a red ✕, thrown back; a pale chevron, fell back (it points the way they went); a broken banner, beaten in a scramble. One beaten in a border clash stops halfway, where the columns met.\n•  A SWORD PLATE on a land of yours: the most one enemy could bring against it next round, where that could clearly outnumber you: your capital, the two lands in most danger while you place recruits, the lands your orders march out of. Your capital rings crimson as soon as it could be outnumbered at all.\n•  ≤N on an enemy land that borders yours: the most it could hold once its commander places recruits. Hover any other enemy land to see its ceiling too.
+•  AN AMBER RING (maps with supply): this land holds the road home for others. Lose it and they're cut off.\n•  ON A TOKEN: the big number is who can march; the small one on the shield is the garrison, dug in. Together they are everyone there. A gold +N square: recruits you are placing there this round. A dashed +N: men marching in during the regroup.\n•  +N BY A REGION'S NAME: what holding every land of it pays each round. THE PIPS beside it: one per land, in its holder's colour. A pulsing ring marks the last land someone needs.\n•  THE LAND IN 3D (L, or the 3D chip): hills, woods, rivers and a village in every land; in the report the columns march. Everything above reads the same; L puts the chart back.\n•  THE ROSTER: what each commander raises next round (+N)."],
 	["The Marshal's Road", "howto_pass",
 	"Between wars there is the Road, on the title: ten postings, each a war with a task of its own, from a first command against Captain Oren to Varek, Ysolde and Imre at one table. Your advisor's dispatch says what each one asks.\n\n•  THREE MEDALS — bronze is for doing what a posting asks; silver and gold ask more on top. The best you have earned is kept, and you can go back for a better one.\n•  TWO STAND OPEN — win a posting and the next seal on the Road breaks. Two are always open, so a posting that beats you can wait.\n•  THE BATON — win all ten and the marshal's baton is yours.\n\nA posting is saved and picked up like any other war, from Continue on the title.", "tour"],
 	["The service record", "victory",
@@ -89,6 +91,7 @@ const PAGES := [
 
 
 func _ready() -> void:
+	add_to_group("veil") ## v2.8.1 (F13): faces' words stay under it (leader_face.gd veiled)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var bg := ColorRect.new()
@@ -115,6 +118,17 @@ func _ready() -> void:
 				main.start_tutorial(), true), 0))
 	head.add_child(Style.button("Close" if overlay else "Back", func(): _close(), 140))
 	v.add_child(head)
+	if posting_note != "":
+		var note := PanelContainer.new()
+		note.name = "PostingNote"
+		note.add_theme_stylebox_override("panel", Style.flat(Color(0.05, 0.07, 0.11, 0.95), Color(Style.GOLD, 0.5), 1, 8, 12))
+		var nl := Style.label(posting_note, 15, Style.CREAM, "body")
+		nl.name = "Words"
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nl.custom_minimum_size = Vector2(400, 0)
+		note.add_child(nl)
+		v.add_child(note)
+		_note = note
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 30)
@@ -276,7 +290,7 @@ func _fit() -> void:
 	if not is_instance_valid(_body):
 		return
 	var room: float = get_viewport_rect().size.y - 96.0 - _head.get_combined_minimum_size().y - _nav.get_combined_minimum_size().y \
-		- 32.0 - _title.get_combined_minimum_size().y - 14.0
+		- 32.0 - _title.get_combined_minimum_size().y - 14.0 - (_note.get_combined_minimum_size().y + 16.0 if _note != null else 0.0)
 	var fs: int = BODY_SIZE
 	while fs > 16 and body_height() > room:
 		fs -= 1

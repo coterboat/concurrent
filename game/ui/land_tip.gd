@@ -24,7 +24,10 @@ static func lines(s: Node, board: Control, id: String) -> Array:
 		## v2.4: the men there now; in the regroup phase those marching in, and those marching out, apart
 		var inbound: int = int(board.arriving.get(id, 0)) if ts.owner == board.viewer else 0
 		var sp: Array = board.shown_split(ts, inbound)
-		out.append("%s · %s · %d in the garrison" % [s.name_of(ts.owner), Style.plural(int(sp[0]), "army", "armies"), int(sp[1])])
+		out.append("%s · %s" % [s.name_of(ts.owner), men_words(int(sp[0]), int(sp[1]))])
+		## v2.8.1 (a first-time player, 9 Dec, never knew the small shield's number): every tip of a land with a garrison says it
+		if int(sp[1]) > 0:
+			out.append(shield_words(int(sp[1])))
 		var outbound := 0
 		if ts.owner == s.planner:
 			for m in s.my_moves():
@@ -37,6 +40,16 @@ static func lines(s: Node, board: Control, id: String) -> Array:
 			moving.append("%d marching out" % outbound)
 		if not moving.is_empty():
 			out.append(" · ".join(moving))
+		## v2.8.6 (round 6: a player who placed by auto-place "played through" the "+2" squares): the gold square named
+		var queued: int = int(board.placements.get(id, 0)) if ts.owner == board.viewer else 0
+		if queued > 0:
+			out.append(queued_words(queued))
+	## v2.8.2 (a first-time player, 9 Dec, round 2: "what is ≤8?"): an enemy land's ceiling on the map, in words
+	if board.show_ceiling and ts.owner != board.viewer and ts.owner != Types.UNOCCUPIED and ts.owner != Income.NEUTRAL_ID:
+		var held: int = ts.armies + ts.garrison
+		var most: int = held + Income.cap_of(w, s.map, id) * int(board.ceiling_mult)
+		if most > held:
+			out.append(ceiling_words(s.name_of(ts.owner), held, most))
 	if board.threats.has(id):
 		var th: Dictionary = board.threats[id]
 		if int(th["max"]) > 0:
@@ -71,6 +84,10 @@ static func _region(s: Node, w: Types.World, region: String, here: String = "") 
 			line += " · %s it all" % Style.says(s.name_of(str(sh["leader"])), "holds")
 		else:
 			line += " · %s %d of %d" % [Style.says(s.name_of(str(sh["leader"])), "holds"), int(sh["led"]), n]
+			## v2.8.7 (round 7, M6: "You hold 5 of 6" and a hunt for the sixth): the lands still wanting, by name
+			var want: String = BoardFacts.missing_words(w, s.map, region, str(sh["leader"]), s.name_of, s.hex_name)
+			if want != "":
+				line += ": " + want
 	var ways: Array = BoardFacts.ways_in(s.map, region)
 	if ways.size() <= 3:
 		var bits: Array = []
@@ -146,3 +163,44 @@ static func stale(board: Control, hovered: Control, just_covered: bool) -> bool:
 	## report took the mouse)
 	var on_board: bool = hovered != null and (hovered == board or board.is_ancestor_of(hovered))
 	return just_covered or not on_board
+
+
+static func men_words(march: int, home: int) -> String:
+	## v2.8.7 (round 7, M1: a by-hand player couldn't tell whether the token's number took in the garrison). The two
+	## numbers a land shows, said as the sum they are: the big number on the token (who can march) and the shield's
+	## (who stays home). Every place that counts a land's men says it this way: the tip, the land's card, the orders
+	## list
+	var a: String = Style.plural(march, "army", "armies")
+	return a if home <= 0 else "%s + %d in the garrison = %d in all" % [a, home, march + home]
+
+
+static func threat_words(land: String, most: int) -> String:
+	## v2.9.1 (round 9, G): the sword plate beside a land, said
+	return "The sword plate: up to %d could come against %s next round (everyone beside it who can march, with the most they could place there). Hover the land for whose." % [most, land]
+
+
+static func shield_words(g: int) -> String:
+	## v2.8.5 (a second-evening player: "the shield and garrison numbers... dug in"): the mark named as it is drawn
+	return "The big number on the token is who can march; the small one on the shield (%d) is the garrison: men dug in. They never march, and they defend with the rest." % g
+
+
+static func queued_words(n: int) -> String:
+	return "The gold +%d is %s you are placing here this round." % [n, "the recruit" if n == 1 else "recruits"]
+
+
+static func ceiling_words(who: String, held: int, most: int) -> String:
+	## the "≤N" by an enemy land: what it stands for (v2.8.2)
+	return "≤%d on the map: the most %s could have here once this round's recruits are placed (%d now, and a land takes at most %d new)." % [most, who, held, most - held]
+
+
+static func region_words(s: Node, w: Types.World, region: String) -> String:
+	## a region's bonus and its row of dots, hovered (v2.8.2: a first-time player asked what the dots were)
+	var rname: String = str(s.map.region_names.get(region, region))
+	var bonus: int = int(s.map.region_bonus.get(region, 0))
+	var sh: Dictionary = BoardFacts.shares(w, s.map).get(region, {})
+	var n: int = (sh["members"] as PackedStringArray).size() if not sh.is_empty() else 0
+	var out: String = "%s: +%d. Hold all %d of its lands when the recruits are counted and you get %d more recruits that round, every round you keep it." % [rname, bonus, n, bonus]
+	out += "\nEach dot is one of its lands, in its holder's colour, the biggest holder first; a hollow ring is a land no commander holds."
+	if not sh.is_empty() and str(sh["leader"]) != "":
+		out += "\n%s %d of %d." % [Style.says(s.name_of(str(sh["leader"])), "holds"), int(sh["led"]), n]
+	return out

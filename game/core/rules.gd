@@ -31,9 +31,9 @@ const RULES := [
 	{"id": "cards", "name": "Cards", "choices": [[true, "Capture cards, turn in sets"], [false, "No cards"]],
 		"help": "Capture a land in a round to draw a card; three alike or one of each turn in for fresh troops (on the maps that use cards)."},
 	{"id": "charge", "name": "Charge", "choices": [[false, "Volleys only"], [true, "Bayonet charges"]],
-		"help": "At a battle call the attacker may charge: one throw settles the rest. Each side adds its men to twice its die (walls add a pip); the winner loses half as many as the loser had. Not in a melee, nor into mud or snow."},
+		"help": "When on, at a battle call the attacker may charge: one throw settles the rest. Each side adds its men to twice its die (walls add a pip); the winner loses half as many as the loser had. Not in a melee, nor into mud or snow."},
 	{"id": "weather", "name": "Weather", "choices": [[false, "Fair skies"], [true, "Storms, mud and snow"]],
-		"help": "Each round one region has weather, shown while you plan, with the next round's forecast. Storm: no crossing by sea touching it. Mud: every border into it holds six, like a pass. Snow (mountains): no surge goes into it."},
+		"help": "When on, one region a round has weather, shown while you plan with the next round's forecast. Storm: no crossing by sea touching it. Mud: every border into it holds six, like a pass. Snow (mountains): no surge goes into it."},
 ]
 
 ## v2.7: the two new ways to win are Standard's war with another way to win it (arena tables:

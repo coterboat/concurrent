@@ -238,6 +238,9 @@ def write_batch():
                                 {"flag": "--no-notes", "label": "Ignore the notes", "type": "bool", "default": False}]}],
                "items": items}, open(out + ".tmp", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     os.replace(out + ".tmp", out)
+    ## v2.8.2: the pre-screen's flags on the takes' chips, flagged takes last (words checked with PRESCREEN_WORDS=1)
+    import prescreen
+    prescreen.annotate_batch(BATCH_DIR, check_words=os.environ.get("PRESCREEN_WORDS") == "1")
     print("batch: %d briefings with takes (of %d), in review/%s" % (len(items), len(plan()), BATCH))
 
 

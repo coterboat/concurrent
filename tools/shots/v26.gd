@@ -174,6 +174,7 @@ func _orders() -> void:
 	await _click(_bar_dial())
 	await _until(func(): return s.plan_step == "orders", 120)
 	p.ok(s.plan_step == "orders" and s.sheet().packets.size() == attacks, "the orders: the dial comes back to them, the %d attacks kept" % attacks)
+	await p.secs(0.7) ## (v2.9.1: the dial takes a second press only after its guard, as a hand that has read its orders)
 	await _click(_bar_dial())
 	await _until(func(): return s.phase != Session.Phase.PLANNING, 300)
 	p.ok(s.phase != Session.Phase.PLANNING, "the orders: the dial (SEAL) seals them (phase %d)" % s.phase)
@@ -314,7 +315,7 @@ func _long_tally() -> void:
 	## hand. The hint gives way in its column, a point at a time, then cut short with every word in its tooltip, or
 	## steps aside where not a word fits; the chips under it stay on the screen
 	var bar: Control = gs.bar
-	var hint := "3 cards in hand · Click your lands to place them · right-click takes one back"
+	var hint := "4 cards (3 turning in) · Click your lands to place them · right-click takes one back" ## (v2.8.5: the longest the cards say it)
 	(bar.get("_tally") as Label).text = "12 of 12 recruits placed · 2 no room"
 	bar.set("_hint", hint)
 	(bar.get("_tally_sub") as Label).text = hint

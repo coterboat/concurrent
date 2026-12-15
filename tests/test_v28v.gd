@@ -1,6 +1,6 @@
 ## v2.8 the voices lane: the weather's words (rules 25, engine/weather.gd). The round report says the round's
 ## weather in a sentence a kind, naming the region, and where it touched the round of a commander at the table:
-## his ships kept in harbour by a storm, his columns into the mud held to six, no second wave behind his attack
+## his ports a storm shut, his columns into the mud held to six, no second wave behind his attack
 ## into the snow. Display only: no rules change.
 extends RefCounted
 
@@ -32,6 +32,9 @@ func _charge_report(report: Callable, tree: SceneTree) -> void:
 	var bad: Color = Style.CRIMSON.lightened(0.35)
 	var ch := func(a: int, d: int, w: String) -> Dictionary:
 		return {"at": 1, "a": a, "d": d, "da": 4, "db": 2, "pip": 2, "fort": 0, "w": w, "left": 3, "rethrown": 0}
+	## (v2.9.3: the board as the orders saw it agrees with the staged fight at Vale, 4 defending: since v2.9.3 the report
+	## says when a land held more than the orders saw, and the table's 3 there read as Varek putting in 1 more)
+	s.pre_world.set_hex("vale", "blue", 4)
 	s.events = [
 		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "attackerSize": 8, "defenderSize": 4, "attackerWon": true, "winnerRemaining": 4, "to": "vale", "from": "keep", "charge": ch.call(6, 3, "a")},
 		{"kind": Types.EVENT_OCCUPIED, "terrId": "vale", "playerId": "red", "previousOwner": "blue", "armies": 4},
@@ -45,13 +48,16 @@ func _charge_report(report: Callable, tree: SceneTree) -> void:
 	for l in lines:
 		by[str(l["text"])] = l
 	var mine: Dictionary = by.get("Dad charged with the bayonet at %s, 6 men left against 3, and carried it." % s.hex_name("vale"), {})
-	var theirs: Dictionary = by.get("Grand Marshal Varek charged with the bayonet at %s, 4 men left against 5, and the charge broke." % s.hex_name("throne"), {})
+	## v2.8.1: a charge that broke is one line with the land held, not a second line with other numbers beside it
+	## (v2.9.1, round 9's rulings: a held assault says what it cost, and a land taken the road it was taken by)
+	var theirs: Dictionary = by.get("Dad held %s against Grand Marshal Varek, 5 against 6, and broke Grand Marshal Varek's bayonet charge: 4 men left against 5; Dad lost 2." % s.hex_name("throne"), {})
 	var others: Dictionary = by.get("Commodore Hask charged with the bayonet at %s, 5 men left against 3, and carried it." % s.hex_name("strait"), {})
-	var took: int = texts.find("Dad took %s from Grand Marshal Varek, 8 against 4." % s.hex_name("vale"))
+	var took: int = texts.find("Dad took %s from Grand Marshal Varek, 8 against 4, marching from %s." % [s.hex_name("vale"), s.hex_name("keep")])
 	report.call(not mine.is_empty() and (mine["color"] as Color).is_equal_approx(Style.GOOD) and int(mine["rank"]) == Recap.HIS and took > texts.find(mine["text"]),
 		"Dad's charge that carried: who, how many against how many, carried; a gain, his line, just before the land taken (%s)" % str(texts))
 	report.call(not theirs.is_empty() and (theirs["color"] as Color).is_equal_approx(Style.GOOD) and int(theirs["rank"]) == Recap.HIS,
-		"a rival's charge that broke on Dad's land: his gain")
+		"a rival's charge that broke on Dad's land: his gain, in one line with the land he held, no second line for the fight (%s)" % str(texts.filter(func(t): return str(t).contains(s.hex_name("throne")))))
+	report.call(texts.filter(func(t): return str(t).contains(s.hex_name("throne"))).size() == 1, "...one line for the fight at %s" % s.hex_name("throne"))
 	report.call(not others.is_empty() and (others["color"] as Color).is_equal_approx(Style.PARCH) and int(others["rank"]) == Recap.OTHERS,
 		"a charge between rivals: the others' parchment, among the others' lines")
 	report.call(texts.filter(func(t): return str(t).contains("bayonet")).size() == 3, "a battle fought by volleys alone says no charge")
@@ -217,15 +223,15 @@ func _report(report: Callable, tree: SceneTree) -> void:
 	var vale: String = s.hex_name("vale")
 	var pass_name: String = s.hex_name("pass")
 
-	## a storm over the Midsea: Dad's ships at The Throne stayed in harbour; his line, after his fights
+	## a storm over the Midsea: it shut Dad's port at The Throne (v2.8.1: not "his ships stayed in harbour"); his line, after his fights
 	s.events = [_sky("midsea", Weather.STORM),
 		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "attackerSize": 6, "defenderSize": 3, "attackerWon": false, "winnerRemaining": 1, "to": "vale", "from": "keep"}]
 	var lines: Array = rc.lines_of_round()
 	var texts: Array = lines.map(func(l): return str(l["text"]))
 	var storm: Array = lines.filter(func(l): return l.has("weather"))
-	var want: String = "Storm over Midsea: its crossings by sea were closed. Dad's ships at %s stayed in harbour." % throne
+	var want: String = "Storm over Midsea: its crossings by sea were closed. It shut Dad's port at %s." % throne
 	report.call(storm.size() == 1 and str(storm[0]["text"]) == want and int(storm[0]["rank"]) == Recap.HIS and (storm[0]["color"] as Color).is_equal_approx(Style.PARCH),
-		"a storm: one sentence naming the region, and the ships of his it kept in harbour, his line in parchment (%s)" % str(texts))
+		"a storm: one sentence naming the region, and the ports of his it shut, his line in parchment (%s)" % str(texts))
 	var fought := -1
 	for i in lines.size():
 		if fought < 0 and not lines[i].has("weather") and str(lines[i]["text"]).contains(vale):
@@ -234,11 +240,13 @@ func _report(report: Callable, tree: SceneTree) -> void:
 
 	## ...and where he holds no end of a closed crossing, the sky is a moment of the round, no more
 	s.pre_world.set_hex("throne", "blue", 5)
+	s.world.set_hex("throne", "blue", 5) ## (v2.9.2: before and after alike: a land can't change hands with no event, and since round 9 (C) the report reads each land of his that changed)
 	s.events = [_sky("midsea", Weather.STORM)]
 	lines = rc.lines_of_round()
 	report.call(lines.size() == 1 and str(lines[0]["text"]) == "Storm over Midsea: its crossings by sea were closed." and int(lines[0]["rank"]) == Recap.MOMENT,
 		"a storm that touched nothing of his is the round's moment, no more (%s)" % str(lines.map(func(l): return str(l["text"]))))
 	s.pre_world.set_hex("throne", "red", 5)
+	s.world.set_hex("throne", "red", 5)
 
 	## mud in the Crownlands: his columns into Vale came six at most from each land
 	s.events = [_sky("crownlands", Weather.MUD),
@@ -270,7 +278,7 @@ func _report(report: Callable, tree: SceneTree) -> void:
 	y.events = [_sky("spine", Weather.SNOW),
 		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "green", "attackerSize": 5, "defenderSize": 3, "attackerWon": false, "winnerRemaining": 1, "to": "pass", "from": "peak"}]
 	var t2: Array = rc2.lines_of_round().filter(func(l): return l.has("weather")).map(func(l): return str(l["text"]))
-	report.call(t1.size() == 1 and str(t1[0]).ends_with("Your ships at %s stayed in harbour." % throne) and t2.size() == 1 and str(t2[0]).ends_with("Your attack on %s had no second wave behind it." % pass_name),
-		"the seat called You reads \"Your ships\" and \"your attack\" (%s / %s)" % [str(t1), str(t2)])
+	report.call(t1.size() == 1 and str(t1[0]).ends_with("It shut your port at %s." % throne) and not str(t1[0]).contains("harbour") and t2.size() == 1 and str(t2[0]).ends_with("Your attack on %s had no second wave behind it." % pass_name),
+		"the seat called You reads \"your port\" and \"your attack\" (%s / %s)" % [str(t1), str(t2)])
 	rc2.free()
 	y.queue_free()

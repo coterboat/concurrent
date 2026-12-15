@@ -20,6 +20,7 @@ const Types := preload("res://engine/types.gd")
 const Combat := preload("res://engine/combat.gd")
 const MapLib := preload("res://engine/map.gd")
 
+const OWED_SAID := ": half what that exchange was worth goes on their Fortune ledger, toward a favour of their own. It costs you nothing more than the favour." ## v2.9.2 (round 10, F9; rules 22, `Fortune.REBATE_22`)
 const UPSET := 0.3 ## the winner's chance, before the fight, below which it was against the odds
 const LAST_LANDS := 2 ## v2.7: this few lands left is a last stand...
 const LAST_LANDS_FROM := 4 ## ...for a commander who once held this many
@@ -208,6 +209,15 @@ static func last_round(round_now: int, total: int, conquest: bool) -> bool:
 	return not conquest and total > 0 and round_now >= total
 
 
+static func favour_said(held: int, last: bool) -> String:
+	## Fortune pays a favour as the round's battles are told. v2.9.2 (round 10, F7: the last round's reckoning said
+	## "after an exchange that goes badly, throw it again" with no round left to throw in): on the war's last round
+	## the favour is said for what it is, kept with nothing left to spend it on
+	if last:
+		return "The dice have been cruel. ✦ %d in hand, but the war ends with this round: there is no battle left to throw again." % held
+	return "The dice have been cruel. ✦ %d in hand: after an exchange that goes badly, throw it again." % held
+
+
 static func claims(events: Array, kind: String = Types.EVENT_CLAIMED) -> Array:
 	## v2.7 (rules 24): the claims to the war made as the round ended (a Capital war's crowns, an order done
 	## and revealed), or with EVENT_CLAIM_BROKEN the claims broken: the events themselves, in order
@@ -235,12 +245,14 @@ static func offences(events: Array, pre: Types.World, map: Types.MapDef) -> Arra
 	## story (history[i]["story"], engine/story.gd: docs/V27_PLAN.md, contract 2), for a war whose
 	## session keeps none: [{kind, by, from, land, region}]
 	##   took:    by took a land of from; "region" when that broke a region from held whole
-	##   walkin:  the same, when from had marched men out of the land this round (the tallies' walk-in)
+	##   walkin:  the same, when from had marched men out of the land this round and nobody stood to fight for it
+	##            (v2.9.1: a land that fell with men in it was told "left nobody behind")
 	##   capital: by took the capital of from        out: by took the last land of from
 	var out: Array = []
 	if pre == null or map == null:
 		return out
 	var vacated := {} ## land -> the commander who marched men out of it this round
+	var stood := {} ## land -> how many stood in it when it was fought for this round
 	var emptied := {} ## land -> who held it when it was emptied this round
 	var last_loss := {} ## commander -> [by, land]
 	var broken := {}
@@ -248,6 +260,9 @@ static func offences(events: Array, pre: Types.World, map: Types.MapDef) -> Arra
 		var k: String = str(e.get("kind", ""))
 		if k == Types.EVENT_VACATED:
 			vacated[str(e.get("from", ""))] = str(e.get("playerId", ""))
+		elif k == Types.EVENT_INVASION or k == Types.EVENT_MELEE:
+			## v2.9.1 (round 8, F3): who stood in the land when it was taken; a walk-in is only one nobody fought
+			stood[str(e.get("to", ""))] = int(e.get("defenderSize", 0))
 		elif k == Types.EVENT_BECAME_UNOCCUPIED:
 			emptied[str(e.get("terrId", ""))] = str(e.get("previousOwner", ""))
 		elif k == Types.EVENT_OCCUPIED:
@@ -258,7 +273,7 @@ static func offences(events: Array, pre: Types.World, map: Types.MapDef) -> Arra
 			emptied.erase(land)
 			if not _real(from) or from == by or not _real(by):
 				continue
-			var f := {"kind": "walkin" if str(vacated.get(land, "")) == from else "took", "by": by, "from": from, "land": land}
+			var f := {"kind": "walkin" if str(vacated.get(land, "")) == from and int(stood.get(land, 0)) == 0 else "took", "by": by, "from": from, "land": land}
 			var td: Types.TerritoryDef = map.get_territory(land)
 			if td != null and td.region != "" and not broken.has(td.region) and region_holder(pre, map, td.region) == from:
 				broken[td.region] = true
