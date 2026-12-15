@@ -1,0 +1,174 @@
+{
+ "batch": "v28x_endings",
+ "title": "v2.8.6 assets lane: the ending's painting by the way the war was won",
+ "items": [
+  {
+   "id": "endings_capitals_victory",
+   "kind": "image",
+   "group": "Endings",
+   "label": "Ending: A Capital war won: the crowns held a round",
+   "text": "A Capital war won: the crowns held a round. Every ending shows victory.webp or defeat.webp today (game_over.gd); it would pick this one by session.config['victory'] once a few lines there read it.",
+   "prompt": "The great square before a conquered capital's cathedral at sunset, our crimson-and-gold standard raised over the palace gate, columns of infantry in crimson coats and white crossbelts marching in under a triumphal arch, three royal crowns carried before them on cushions by mounted officers, cheering crowds, cannon smoke, triumphant",
+   "target": "assets/art/capitals_victory.webp",
+   "file": "takes/capitals_victory_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/capitals_victory_a.webp",
+     "label": "take A"
+    },
+    {
+     "file": "takes/capitals_victory_c.webp",
+     "label": "take C"
+    }
+   ],
+   "meta": {
+    "context": "A Capital war won: the crowns held a round. Every ending shows victory.webp or defeat.webp today (game_over.gd); it would pick this one by session.config['victory'] once a few lines there read it.",
+    "take_info": {
+     "takes/capitals_victory_a.webp": "the three crowns on the throne's steps don't read: a throne room without its crowns",
+     "takes/capitals_victory_b.webp": "Claude ranks first; the crowns carried on cushions read; busy at 1440, the arch dead centre behind the title. FILM: loop seam 1.3% (clean), sound -20.5 LUFS",
+     "takes/capitals_victory_c.webp": "one officer and one crown: clearest at a glance, but the town's flags are a generic tricolour"
+    },
+    "lane": "cloud run 1210, assets",
+    "video_target": "assets/video/capitals_victory_loop.ogv"
+   },
+   "video": "takes/film_capitals_victory_b.mp4"
+  },
+  {
+   "id": "endings_capitals_defeat",
+   "kind": "image",
+   "group": "Endings",
+   "label": "Ending: A Capital war lost: a rival held the crowns",
+   "text": "A Capital war lost: a rival held the crowns. Every ending shows victory.webp or defeat.webp today (game_over.gd); it would pick this one by session.config['victory'] once a few lines there read it.",
+   "prompt": "Our own palace throne room at night, the enemy's dark blue standards hung over ours, our torn crimson-and-gold standard trampled on the marble floor, enemy grenadiers in blue coats guarding the throne where a gold crown sits on the seat, firelight through the broken windows, sombre",
+   "target": "assets/art/capitals_defeat.webp",
+   "file": "takes/capitals_defeat_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/capitals_defeat_b.webp",
+     "label": "take B"
+    },
+    {
+     "file": "takes/capitals_defeat_c.webp",
+     "label": "take C"
+    }
+   ],
+   "meta": {
+    "context": "A Capital war lost: a rival held the crowns. Every ending shows victory.webp or defeat.webp today (game_over.gd); it would pick this one by session.config['victory'] once a few lines there read it.",
+    "take_info": {
+     "takes/capitals_defeat_a.webp": "Claude ranks first; FILM: the trampled standard catches fire on the floor (not asked for; strong); loop seam 1.7%, sound -21.5 LUFS",
+     "takes/capitals_defeat_b.webp": "no crown on the enemy officer's sword (the prompt asked for it): the gate and the fallen standard carry it",
+     "takes/capitals_defeat_c.webp": "the crown floats just above the sword's point instead of on it; otherwise the clearest 'they have our crown' (no film made of it)"
+    },
+    "lane": "cloud run 1210, assets",
+    "video_target": "assets/video/capitals_defeat_loop.ogv"
+   },
+   "video": "takes/film_capitals_defeat_a.mp4"
+  },
+  {
+   "id": "endings_orders_victory",
+   "kind": "image",
+   "group": "Endings",
+   "label": "Ending: A Secret-orders war won: the orders carried out",
+   "text": "A Secret-orders war won: the orders carried out. Every ending shows victory.webp or defeat.webp today (game_over.gd); it would pick this one by session.config['victory'] once a few lines there read it.",
+   "prompt": "A field commander's tent at night lit by one lantern, a dispatch of secret orders lying open on a campaign table beside a broken red wax seal and a map with every objective circled in red, through the open tent flap our crimson-and-gold standard flies over a taken hilltop fortress in the dawn, triumphant",
+   "target": "assets/art/orders_victory.webp",
+   "file": "takes/orders_victory_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/orders_victory_b.webp",
+     "label": "take B"
+    },
+    {
+     "file": "takes/orders_victory_c.webp",
+     "label": "take C"
+    }
+   ],
+   "meta": {
+    "context": "A Secret-orders war won: the orders carried out. Every ending shows victory.webp or defeat.webp today (game_over.gd); it would pick this one by session.config['victory'] once a few lines there read it.",
+    "take_info": {
+     "takes/orders_victory_a.webp": "Claude ranks first; the flag over the fort reads like a real red ensign with a blue canton. FILM: the page turns and the dawn moves on, loop seam 7.4% (near the 8% jump); its sound is nearly silent (-49 LUFS): a redo, or the still alone",
+     "takes/orders_victory_b.webp": "the rider holds up a letter, but no seal or orders read at the ending's size",
+     "takes/orders_victory_c.webp": "clean (second look)"
+    },
+    "lane": "cloud run 1210, assets",
+    "video_target": "assets/video/orders_victory_loop.ogv"
+   },
+   "video": "takes/film_orders_victory_a.mp4"
+  },
+  {
+   "id": "endings_orders_victory_film2",
+   "kind": "video",
+   "group": "Endings",
+   "label": "Ending: A Secret-orders war won: the orders carried out: second film (of take A)",
+   "text": "A second living painting of take A, after the first jumped at its loop. Install puts it at assets/video/orders_victory_loop.ogv in place of the first (accept one of the two).",
+   "prompt": "A living oil painting, the camera stays completely still and the light stays exactly the same from the first frame to the last. Only small things move: the lantern flame flickers gently, the tent flap stirs a little in the breeze, the distant standard ripples. The book and the papers lie still. Sound: a steady night wind against canvas, a lantern's soft hiss, a far-off bugle call once, crickets, no music.",
+   "file": "takes/film_orders_victory_a2.mp4",
+   "target": "assets/video/orders_victory_loop.ogv",
+   "meta": {
+    "context": "the ending's living painting",
+    "take_info": {
+     "takes/film_orders_victory_a2.mp4": "second film: the light holds, loop seam 1.2% (clean); its sound is still faint (-43.5 LUFS against -20 to -23 for the others)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "endings_orders_defeat",
+   "kind": "image",
+   "group": "Endings",
+   "label": "Ending: A Secret-orders war lost: a rival's orders carried out",
+   "text": "A Secret-orders war lost: a rival's orders carried out. Every ending shows victory.webp or defeat.webp today (game_over.gd); it would pick this one by session.config['victory'] once a few lines there read it.",
+   "prompt": "A captured courier's satchel lying in the mud of a rainy road, our sealed orders spilled from it with the red wax seal broken, an enemy officer in a blue coat on horseback reading them, our crimson column retreating in the rain beyond, sombre",
+   "target": "assets/art/orders_defeat.webp",
+   "file": "takes/orders_defeat_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/orders_defeat_b.webp",
+     "label": "take B"
+    },
+    {
+     "file": "takes/orders_defeat_c.webp",
+     "label": "take C"
+    }
+   ],
+   "meta": {
+    "context": "A Secret-orders war lost: a rival's orders carried out. Every ending shows victory.webp or defeat.webp today (game_over.gd); it would pick this one by session.config['victory'] once a few lines there read it.",
+    "take_info": {
+     "takes/orders_defeat_a.webp": "Claude ranks first; FILM: rain and the horse move, loop seam 2.9%, sound -23.5 LUFS",
+     "takes/orders_defeat_b.webp": "the two officers at the map share one face",
+     "takes/orders_defeat_c.webp": "the general's head is cut off by the top of the frame"
+    },
+    "lane": "cloud run 1210, assets",
+    "video_target": "assets/video/orders_defeat_loop.ogv"
+   },
+   "video": "takes/film_orders_defeat_a.mp4"
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take to its target (a painting's film too, as Theora); nothing else. Most of these need a hook in game code before they show: see each item's text.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v28x_content.py",
+    "--install",
+    "--batch-name",
+    "v28x_endings"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

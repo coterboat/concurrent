@@ -1,0 +1,59 @@
+{
+ "batch": "v28x_music",
+ "title": "v2.8.6 assets lane: a march for the Marshal's Road",
+ "items": [
+  {
+   "id": "music_road",
+   "kind": "audio",
+   "group": "Music",
+   "label": "Music: the Road",
+   "text": "The Road's screen and the service record play on under the title's menu theme. A mood 'road' in Audio.PLAYLISTS would play this there.",
+   "prompt": "the same melody played as a period fife and drum corps march, wooden fifes carrying the tune over snare and bass drums, steady walking tempo, around 1800, outdoors",
+   "target": "assets/audio/music/road.mp3",
+   "file": "takes/road_a.mp3",
+   "take_label": "take A: menu theme as fife and drum",
+   "takes": [
+    {
+     "file": "takes/road_b.mp3",
+     "label": "take B: menu theme in the map room"
+    },
+    {
+     "file": "takes/road_c.mp3",
+     "label": "take C: a new march"
+    }
+   ],
+   "meta": {
+    "context": "The Road's screen and the service record play on under the title's menu theme. A mood 'road' in Audio.PLAYLISTS would play this there.",
+    "take_info": {
+     "takes/road_a.mp3": "106.0 s, -18.1 LUFS, peak -3.3 dB, silent gap 1.0 s; the silence is its last 1.0 s (a tail, not a gap)",
+     "takes/road_b.mp3": "106.0 s, -18.8 LUFS, peak -4.4 dB; a remix of the menu theme at 0.55: the closest to the title's music",
+     "takes/road_c.mp3": "90.0 s, -17.2 LUFS, peak -2.9 dB, silent gap 1.7 s; the silence is its last 1.7 s (a tail, not a gap)"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take to its target (a painting's film too, as Theora); nothing else. Most of these need a hook in game code before they show: see each item's text.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v28x_content.py",
+    "--install",
+    "--batch-name",
+    "v28x_music"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

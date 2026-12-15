@@ -1,0 +1,209 @@
+{
+ "batch": "v28x_stingers",
+ "title": "v2.8.6 assets lane: stingers for moments that borrow another's sound",
+ "items": [
+  {
+   "id": "stingers_promotion",
+   "kind": "audio",
+   "group": "Stingers",
+   "label": "Sound: promotion",
+   "text": "Today the promotion beat on the ending (game_over.gd `_promotion_at`) plays fanfare_order, the order chip's sound. Audio.has_sfx('promotion') lets the caller fall back until it's installed.",
+   "prompt": "a short bright military bugle fanfare of four rising notes ending on a held proud note, a single bass drum stroke under the last note, outdoors, one bugle",
+   "target": "assets/audio/sfx/promotion.mp3",
+   "file": "takes/promotion_a.mp3",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/promotion_b.mp3",
+     "label": "take B"
+    },
+    {
+     "file": "takes/promotion_c.mp3",
+     "label": "take C"
+    }
+   ],
+   "meta": {
+    "context": "Today the promotion beat on the ending (game_over.gd `_promotion_at`) plays fanfare_order, the order chip's sound. Audio.has_sfx('promotion') lets the caller fall back until it's installed.",
+    "take_info": {
+     "takes/promotion_a.mp3": "2.3 s, -19.3 LUFS, peak -1.0 dB; loud from its first instant, still sounding at its last frame (22% of peak): may be cut off",
+     "takes/promotion_b.mp3": "2.3 s, -19.9 LUFS, peak -8.9 dB; swells to its peak at 0.6 s and decays; measures almost the same as A (spectral likeness 0.98)",
+     "takes/promotion_c.mp3": "2.9 s, -21.1 LUFS, peak -2.4 dB; a drum roll into a fife flourish, 2.9 s (asked 4), decays fully: the different one"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "stingers_medal_pin",
+   "kind": "audio",
+   "group": "Stingers",
+   "label": "Sound: medal pin",
+   "text": "Today a decoration pinned on the ending plays drum_boom (the battle drum). Audio.has_sfx('medal_pin') lets the caller fall back until it's installed.",
+   "prompt": "a heavy bronze medal on its ribbon pinned to a wool coat: a small bright metallic clink and the soft snap of a clasp, close up, quiet room",
+   "target": "assets/audio/sfx/medal_pin.mp3",
+   "file": "takes/medal_pin_a.mp3",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/medal_pin_b.mp3",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Today a decoration pinned on the ending plays drum_boom (the battle drum). Audio.has_sfx('medal_pin') lets the caller fall back until it's installed.",
+    "take_info": {
+     "takes/medal_pin_a.mp3": "1.5 s, -19.1 LUFS, peak -0.5 dB; a short clink, decays fully",
+     "takes/medal_pin_b.mp3": "1.5 s, -18.8 LUFS, peak -3.7 dB; bright (76% above 2.5 kHz) and still ringing at its last frame (40% of peak): may be cut off"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "stingers_seal_break",
+   "kind": "audio",
+   "group": "Stingers",
+   "label": "Sound: seal break",
+   "text": "Today a posting won breaks the next posting's seal on the Road (tour_screen.gd) with `seal`, the order sheet's sealing sound. Audio.has_sfx('seal_break') lets the caller fall back until it's installed.",
+   "prompt": "a stiff red wax seal snapped by hand on a folded letter, a sharp crack and crumble of wax and the rustle of thick paper opening, close up",
+   "target": "assets/audio/sfx/seal_break.mp3",
+   "file": "takes/seal_break_a.mp3",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/seal_break_b.mp3",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Today a posting won breaks the next posting's seal on the Road (tour_screen.gd) with `seal`, the order sheet's sealing sound. Audio.has_sfx('seal_break') lets the caller fall back until it's installed.",
+    "take_info": {
+     "takes/seal_break_a.mp3": "0.8 s, -24.6 LUFS, peak -1.3 dB; a sharp crack, 0.8 s, bright, decays",
+     "takes/seal_break_b.mp3": "1.1 s, -21.4 LUFS, peak -1.2 dB; its loudest moment comes late (0.7 s) and it's still sounding at the end (31%): paper more than wax"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "stingers_claim_staked",
+   "kind": "audio",
+   "group": "Stingers",
+   "label": "Sound: claim staked",
+   "text": "Today a claim to the war staked (objective_plate.gd) plays `banner` or `drum_boom`. Audio.has_sfx('claim_staked') lets the caller fall back until it's installed.",
+   "prompt": "a regimental side drum rolls for one second and a large heavy silk flag snaps open in a strong wind, outdoors",
+   "target": "assets/audio/sfx/claim_staked.mp3",
+   "file": "takes/claim_staked_a.mp3",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/claim_staked_b.mp3",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Today a claim to the war staked (objective_plate.gd) plays `banner` or `drum_boom`. Audio.has_sfx('claim_staked') lets the caller fall back until it's installed.",
+    "take_info": {
+     "takes/claim_staked_a.mp3": "2.2 s, -22.6 LUFS, peak -3.7 dB; a roll building to 0.5 s with several hits: drum then flag",
+     "takes/claim_staked_b.mp3": "2.0 s, -18.9 LUFS, peak -1.1 dB; 81% of it under 400 Hz: a boom that a laptop's speakers may barely play"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "stingers_claim_broken",
+   "kind": "audio",
+   "group": "Stingers",
+   "label": "Sound: claim broken",
+   "text": "Today a claim broken plays the same drum as a claim staked. Audio.has_sfx('claim_broken') lets the caller fall back until it's installed.",
+   "prompt": "a wooden flagpole cracks and splinters and a heavy flag falls to the ground with a thud, a crowd of soldiers gasps",
+   "target": "assets/audio/sfx/claim_broken.mp3",
+   "file": "takes/claim_broken_a.mp3",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/claim_broken_b.mp3",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Today a claim broken plays the same drum as a claim staked. Audio.has_sfx('claim_broken') lets the caller fall back until it's installed.",
+    "take_info": {
+     "takes/claim_broken_a.mp3": "2.5 s, -23.5 LUFS, peak -1.1 dB; ten hits of splintering, decays: the crack is there",
+     "takes/claim_broken_b.mp3": "2.4 s, -23.1 LUFS, peak -1.7 dB; one smooth swell, no distinct hits: the crash may read as a whoosh"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "stingers_seal_warning",
+   "kind": "audio",
+   "group": "Stingers",
+   "label": "Sound: seal warning",
+   "text": "Today the walk-in warning at the seal (seal_warning.gd) plays `walkin`, the report's sting, quieter. Audio.has_sfx('seal_warning') lets the caller fall back until it's installed.",
+   "prompt": "a sentry's warning: a single short urgent bugle note cut off, with one sharp snare drum tap, outdoors",
+   "target": "assets/audio/sfx/seal_warning.mp3",
+   "file": "takes/seal_warning_a.mp3",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/seal_warning_b.mp3",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Today the walk-in warning at the seal (seal_warning.gd) plays `walkin`, the report's sting, quieter. Audio.has_sfx('seal_warning') lets the caller fall back until it's installed.",
+    "take_info": {
+     "takes/seal_warning_a.mp3": "0.6 s, -19.6 LUFS, peak -1.4 dB; 0.5 s, low and dark: a short note",
+     "takes/seal_warning_b.mp3": "0.9 s, -20.7 LUFS, peak -2.2 dB; two bright rings (94% above 2.5 kHz), 0.9 s: the handbell"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  },
+  {
+   "id": "stingers_record_open",
+   "kind": "audio",
+   "group": "Stingers",
+   "label": "Sound: record open",
+   "text": "Today the service record opens in silence. Audio.has_sfx('record_open') lets the caller fall back until it's installed.",
+   "prompt": "a heavy leather-bound regimental ledger set down on a wooden desk and opened, the creak of its spine and a page turned, quiet room",
+   "target": "assets/audio/sfx/record_open.mp3",
+   "file": "takes/record_open_a.mp3",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/record_open_b.mp3",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Today the service record opens in silence. Audio.has_sfx('record_open') lets the caller fall back until it's installed.",
+    "take_info": {
+     "takes/record_open_a.mp3": "0.9 s, -22.8 LUFS, peak -0.6 dB; 0.9 s, its loudest at the very start (the book set down)",
+     "takes/record_open_b.mp3": "1.0 s, -19.8 LUFS, peak -0.5 dB; 1.0 s, its loudest at 0.6 s (the lid), decays"
+    },
+    "lane": "cloud run 1210, assets"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take to its target (a painting's film too, as Theora); nothing else. Most of these need a hook in game code before they show: see each item's text.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v28x_content.py",
+    "--install",
+    "--batch-name",
+    "v28x_stingers"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}
