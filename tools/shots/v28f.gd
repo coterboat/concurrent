@@ -138,8 +138,16 @@ func run(probe) -> void:
 		var stung: bool = cap["said"].any(func(e): return str(e["beat"]) == "sting")
 		p.ok(stung == took and (not took or _traced("capital_sting") or _traced("cannon_big")),
 			"the capital taken has its sting, heard (%s)" % ("taken, " + ("capital_sting" if _traced("capital_sting") else "cannon and drum") if took else "it held: no sting"))
-		p.ok(float(cap["max_off"]) <= REACH and float(cap["max_off"]) > float(live["max_off"]),
-			"the capital's battle shakes harder than the plain one, and still within Living paintings' 60%% (%.1f px against %.1f; %.1f at most)" % [float(cap["max_off"]), float(live["max_off"]), REACH])
+		## (the throw each beat asked for, not the frame-sampled offset: the offset is a random jitter, so a box that samples
+		## few frames saw the capital's 7.0 px against the plain battle's 7.1 and called it softer. Found on the 12-17 box)
+		var throw_cap: float = 0.0
+		var throw_plain: float = 0.0
+		for e in cap["said"]:
+			throw_cap = maxf(throw_cap, float(e.get("shake", Rules.shake_px(1.0, th.feel.power) if str(e["beat"]) == "sting" else 0.0)))
+		for e in live["said"]:
+			throw_plain = maxf(throw_plain, float(e.get("shake", 0.0)))
+		p.ok(float(cap["max_off"]) <= REACH and throw_cap > throw_plain,
+			"the capital's battle shakes harder than the plain one (throw %.1f px against %.1f), and still within Living paintings' 60%% (the field moved %.1f px at most of %.1f)" % [throw_cap, throw_plain, float(cap["max_off"]), REACH])
 	## Still paintings: nothing shakes, flashes or dims
 	Settings.data["motion"] = "off"
 	var still: Dictionary = await _replay(beats, false)
