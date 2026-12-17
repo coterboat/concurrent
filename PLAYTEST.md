@@ -66,6 +66,21 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
+## v2.10: moments (the war better to watch and to feel)
+
+No rule changed; every kept war replays as it was. What to poke at:
+
+- **The Gazette.** Finish any war. Under the chronicle on the ending, "Read the Gazette" sits beside "Watch it played
+  back". It opens a newspaper front page over the ending: a headline, the round the war turned on, the war's bitterest
+  quarrel, who the dice loved and robbed, the butcher's bill, notices, a chart of the count with the turn marked.
+  - Is every sentence true of the war you just played? (The turn's round, who took what from whom, the capital and its
+    round, who was put out and where.) A wrong fact here is a bug.
+  - Does everything fit the paper at 1440×900 with Large text, in a long war with five commanders? Nothing should be
+    cut off at the bottom of a column.
+  - Esc, "Fold the paper" and a click beside the paper each close it, and the ending is as it was.
+  - Settings, films set to Still paintings: the paper is there at once, with no drop.
+  - `./scripts/probes.sh v210g` checks it on three kept wars (93 facts).
+
 ## v2.9.3: the release candidate (the exported game, every mode)
 
 No rule changed; every kept war replays as it was. This version is about the **exported** game, not the editor's tree.

@@ -2,6 +2,40 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.10 — 17 Dec 2026: moments (the war better to watch and to feel)
+
+No rule changed and nothing in `engine/` or in `session.gd`'s rules: new games are still rules 25 and every kept war
+replays as it was. Words, picture and pacing only, from what the war already keeps. The run's log, what its three
+fresh players said, the pictures and what was never verified are in `docs/v29/cloud-run-1217-moments.md`.
+
+**The Gazette: the war's front page, on the ending.**
+- The ending had the chronicle (the war in six to ten lines, in order) and the map played back. It had no telling of
+  what a table argues about afterwards. "Read the Gazette" now sits beside "Watch it played back" under the chronicle
+  and opens a broadsheet over the ending (`game/ui/gazette.gd` the words, `game/ui/gazette_page.gd` the page):
+  - **the headline** by the way the war was won, and under it the ending's own sentence (`Chronicle.how_said`);
+  - **the turn:** the round the winner took the lead and was never headed again (from `session.history`'s scores), or
+    the round the claim was made in a Capital or Secret orders war, or "led from the first count to the last", or
+    "took it at the close"; and what was done in that round, from the story's facts;
+  - **the great battle:** the war's biggest assault, won or lost, with the men on each side and how many fell (the
+    third player's ending "omits the war's only clash": 32 thrown at Ridge against 36, and not a word of it);
+  - **Old scores:** the two commanders who hurt each other most, counted from the same facts the rivals' grudges are
+    kept from (`engine/story.gd` and its `HEAT` weights), uncooled: lands taken, walk-ins, capitals, claims broken;
+  - **Fortune's ledger:** who the dice loved and who they robbed (`session.luck_of`, the ending's "kind"/"cruel" bar of
+    0.75 of a battle), in battles' worth;
+  - **the butcher's bill** (men lost, battles, battles won), **against the odds** (the war's longest shot that came
+    off), **notices** (who was put out, where and by whom; doors left open), the table's closing words quoted;
+  - **the count round by round** as an ink chart, the winner's line heavy, a dashed rule on the turn;
+  - the winner's portrait as an engraving (a sepia shader over the portrait the game already has).
+- A war with much to say is set in smaller type, a step at a time (to 75%), until every column holds its words.
+- It reads the war and writes nothing: no RNG, no Node in the words, the same edition every time it is told.
+- The paper drops onto the table turned and settles flat (a third of a second); with films set to Still paintings it
+  is simply there. Esc, its button or a click beside it folds it away.
+- Evidence: `tests/test_v210.gd` (45 facts: every kept war in `wars/` prints a clean edition, the same twice, the turn
+  checked against the scores independently, the quarrel and the turn worked by hand, reading changes no hash); probe
+  `v210g` (93 facts on three kept wars at 1440×900 and Large text: the button beside the playback, the paper whole on
+  the screen, nothing cut off, the drop and its Still-paintings path, both ways out).
+  `tools/study/gazette.gd -- wars/<id>.json` prints any kept war's edition.
+
 ## v2.9.3 — 11 Dec 2026: the release candidate (the exported game, proven in every mode)
 
 No rule changed: new games are still rules 25, every kept war replays as it was. The run's log, its questions for the

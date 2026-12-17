@@ -1,0 +1,189 @@
+## v2.10, the Gazette (game/ui/gazette.gd): the war's front page, written only from what the war keeps.
+##   - every kept war (wars/) prints an edition: a masthead, a headline, a lead, no stray format marks, the
+##     default seat's grammar kept ("You carry", never "You carries"), and the same words when told twice
+##   - the turn is the round the scores say: the winner not ahead after the round before it, ahead alone
+##     after it and after every round since; a war won by a claim turns the round the claim was made
+##   - the quarrel is counted from the story's own facts, uncooled; a single land taken is not a quarrel
+##   - Fortune's column names the largest swings in session.luck_of, and nobody inside LUCK_SAID
+##   - reading changes nothing: the war's hashes and its world are as they were
+extends RefCounted
+
+const Session := preload("res://game/core/session.gd")
+const Gazette := preload("res://game/ui/gazette.gd")
+const Hash := preload("res://engine/hash.gd")
+
+const WARS := "res://wars"
+
+var _save_was := ""
+
+
+func run(report: Callable, tree: SceneTree = null) -> void:
+	_quarrels(report)
+	_turns(report)
+	if tree == null:
+		return
+	_save_was = Session.SAVE_PATH
+	Session.SAVE_PATH = "user://test_v210_save_%d.json" % OS.get_process_id()
+	var n := 0
+	var kinds := {}
+	for f in DirAccess.get_files_at(WARS):
+		if not f.ends_with(".json"):
+			continue
+		var s: Node = _load(tree, WARS.path_join(f))
+		if s == null:
+			report.call(false, "the kept war %s loads" % f)
+			continue
+		n += 1
+		_edition(report, s, f.get_basename().right(10))
+		kinds[str(Gazette.edition(s)["facts"]["turn_how"])] = true
+		s.free()
+	report.call(n >= 9 and kinds.has("lead") and kinds.has("claim") and kinds.has("late") and kinds.has("never"),
+		"every kept war prints a Gazette, and between them every kind of turn is told (%d wars: %s)" % [n, ", ".join(PackedStringArray(kinds.keys()))])
+	if FileAccess.file_exists(Session.SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
+	Session.SAVE_PATH = _save_was
+
+
+func _load(tree: SceneTree, path: String) -> Node:
+	var text: String = FileAccess.get_file_as_string(path)
+	if typeof(JSON.parse_string(text)) != TYPE_DICTIONARY:
+		return null
+	var f := FileAccess.open(Session.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+	var s: Node = Session.new()
+	s.instant = true
+	tree.root.add_child(s)
+	if not s.load_save():
+		s.free()
+		return null
+	return s
+
+
+func _words(ed: Dictionary) -> String:
+	var out: String = "%s\n%s\n%s\n%s\n%s\n" % [ed["masthead"], ed["dateline"], ed["headline"], ed["deck"], ed["caption"]]
+	for para in ed["lead"]:
+		out += str(para) + "\n"
+	for c in ed["columns"]:
+		out += str(c["head"]) + "\n"
+		for para in c["body"]:
+			out += str(para) + "\n"
+	return out
+
+
+func _leads(sc: Dictionary, w: String) -> bool:
+	for pid in sc.keys():
+		if str(pid) != w and int(sc[pid]) >= int(sc.get(w, 0)):
+			return false
+	return true
+
+
+func _edition(report: Callable, s: Node, tag: String) -> void:
+	var hashes: Array = (s.hashes as Array).duplicate()
+	var world: String = str(Hash.world_hash(s.world))
+	var ed: Dictionary = Gazette.edition(s)
+	var words: String = _words(ed)
+	var again: String = _words(Gazette.edition(s))
+	var bad: Array = []
+	for mark in ["%s", "%d", "  .", " ,", "You is", "You was", "You takes", "You stands", "You carries", "you was", "nobody's", "()", ", ."]:
+		if words.contains(mark):
+			bad.append(mark)
+	report.call(str(ed["masthead"]).ends_with("Gazette") and str(ed["headline"]) != "" and not (ed["lead"] as Array).is_empty() and bad.is_empty() and words == again,
+		"%s: a front page in clean words, the same told twice (\"%s\"%s)" % [tag, str(ed["headline"]), "" if bad.is_empty() else "; stray: " + ", ".join(PackedStringArray(bad))])
+	report.call(hashes == s.hashes and world == str(Hash.world_hash(s.world)), "%s: reading the war changed nothing in it" % tag)
+	var facts: Dictionary = ed["facts"]
+	var w: String = str(s.winner)
+	var tr: int = int(facts["turn_round"])
+	var ok := true
+	match str(facts["turn_how"]):
+		"lead":
+			for h in s.history:
+				var rn: int = int(h["round"])
+				if rn == tr - 1:
+					ok = ok and not _leads(h["score"], w)
+				elif rn >= tr:
+					ok = ok and _leads(h["score"], w)
+		"claim":
+			ok = int((s.outcome()["detail"] as Dictionary).get("since", -1)) == tr
+		"never":
+			for h in s.history:
+				if int(h["round"]) >= 1:
+					ok = ok and _leads(h["score"], w)
+		"late":
+			var last := 0
+			var before_last := true
+			for h in s.history:
+				last = maxi(last, int(h["round"]))
+			for h in s.history:
+				if int(h["round"]) == last - 1:
+					before_last = not _leads(h["score"], w)
+			ok = tr == last and before_last
+	report.call(ok and (w == "" or (tr >= 1 and tr <= (s.rounds_log as Array).size())), "%s: the turn is the round the scores say (round %d, %s)" % [tag, tr, str(facts["turn_how"])])
+	var best := ""
+	var worst := ""
+	var hi := Gazette.LUCK_SAID
+	var lo := -Gazette.LUCK_SAID
+	for seat in s.seats:
+		var lk: Dictionary = s.luck_of(str(seat["id"]))
+		if int(lk["n"]) > 0 and float(lk["swing"]) >= hi:
+			hi = float(lk["swing"]) + 0.0001
+			best = str(seat["id"])
+		if int(lk["n"]) > 0 and float(lk["swing"]) <= lo:
+			lo = float(lk["swing"]) - 0.0001
+			worst = str(seat["id"])
+	report.call(str(facts["lucky"]) == best and str(facts["unlucky"]) == worst, "%s: Fortune's favourite and Fortune's fool are the ledger's (%s / %s)" % [tag, best if best != "" else "nobody", worst if worst != "" else "nobody"])
+
+
+# ---------------------------------------------------------------- by hand
+
+func _quarrels(report: Callable) -> void:
+	var seats := ["red", "blue", "green"]
+	## blue takes three of red's lands and his capital; red takes one back; green takes one of blue's, once
+	var stories := [
+		[1, [{"kind": "took", "by": "blue", "from": "red", "land": "a", "n": 3}, {"kind": "took", "by": "green", "from": "blue", "land": "x", "n": 2}]],
+		[2, [{"kind": "walkin", "by": "blue", "from": "red", "land": "b", "n": 1}, {"kind": "took", "by": "red", "from": "blue", "land": "a", "n": 2}]],
+		[3, [{"kind": "took", "by": "blue", "from": "red", "land": "c", "n": 4}, {"kind": "capital", "by": "blue", "from": "red", "land": "c"}]],
+	]
+	var q: Dictionary = Gazette.quarrel(stories, seats)
+	report.call(str(q.get("a", "")) == "blue" and str(q.get("b", "")) == "red" and int(q["ab"]["lands"]) == 3 and int(q["ab"]["walkins"]) == 1 and q["ab"]["capital"] == ["c", 3] and int(q["ba"]["lands"]) == 1,
+		"the quarrel: the pair who hurt each other most, the one who did more of it first (blue on red: 3 lands, a walk-in among them, the capital in round 3; red took 1 back)")
+	var cooled: Dictionary = Gazette.quarrel([[1, stories[2][1]], [2, []], [3, []], [4, []], [5, []], [6, []], [7, []], [8, [{"kind": "took", "by": "green", "from": "blue", "land": "x", "n": 2}]]], seats)
+	report.call(str(cooled.get("a", "")) == "blue" and str(cooled.get("b", "")) == "red", "the paper remembers all of it: a capital taken in round 1 outweighs a land taken in round 8")
+	report.call(Gazette.quarrel([[1, [{"kind": "took", "by": "green", "from": "blue", "land": "x", "n": 2}]]], seats).is_empty(), "one land, taken once, is not a quarrel")
+	report.call(Gazette.quarrel([[1, [{"kind": "took", "by": "green", "from": "neutral", "land": "x", "n": 2}, {"kind": "took", "by": "green", "from": "neutral", "land": "y", "n": 2}, {"kind": "took", "by": "green", "from": "neutral", "land": "z", "n": 2}]]], seats).is_empty(),
+		"lands taken from the neutral garrison are nobody's quarrel")
+
+
+class _War extends Node:
+	var winner := ""
+	var history: Array = []
+	var early := false
+
+	func standings() -> Array:
+		return []
+
+
+func _turns(report: Callable) -> void:
+	var w := _War.new()
+	w.winner = "red"
+	## red trails through round 2, leads from round 3
+	for row in [[0, 3, 3], [1, 3, 5], [2, 5, 5], [3, 7, 5], [4, 8, 6]]:
+		w.history.append({"round": row[0], "score": {"red": row[1], "blue": row[2]}})
+	var t: Dictionary = Gazette.turning_point(w, [])
+	report.call(str(t["how"]) == "lead" and int(t["round"]) == 3 and str(t["from"]) == "blue", "the turn: level after round 2, ahead alone from round 3, so round 3, from blue (%s, round %d)" % [str(t["how"]), int(t["round"])])
+	w.history.clear()
+	for row in [[0, 3, 3], [1, 5, 3], [2, 6, 5], [3, 10, 5]]:
+		w.history.append({"round": row[0], "score": {"red": row[1], "blue": row[2]}})
+	t = Gazette.turning_point(w, [])
+	report.call(str(t["how"]) == "never" and int(t["round"]) == 3, "never headed after the first count: the round told is the one the lead grew most (%s, round %d)" % [str(t["how"]), int(t["round"])])
+	w.history.clear()
+	for row in [[0, 3, 3], [1, 3, 5], [2, 4, 6], [3, 7, 6]]:
+		w.history.append({"round": row[0], "score": {"red": row[1], "blue": row[2]}})
+	t = Gazette.turning_point(w, [])
+	report.call(str(t["how"]) == "lead" and int(t["round"]) == 3, "behind until the last round and ahead after it: the last round is the turn (%s, round %d)" % [str(t["how"]), int(t["round"])])
+	w.history.clear()
+	for row in [[0, 3, 3], [1, 3, 5], [2, 4, 6], [3, 6, 6]]:
+		w.history.append({"round": row[0], "score": {"red": row[1], "blue": row[2]}})
+	t = Gazette.turning_point(w, [])
+	report.call(str(t["how"]) == "late" and int(t["round"]) == 3, "level on points at the end (won on the regions): told as taken at the close (%s, round %d)" % [str(t["how"]), int(t["round"])])
+	w.free()
