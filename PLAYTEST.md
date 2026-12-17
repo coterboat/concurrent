@@ -118,6 +118,9 @@ No rule changed; every kept war replays as it was. What to poke at:
 - **Small things a third player found:** a commander out of the war says nothing more; a melee's or scramble's outcome
   no longer shows under the map before its battle; the bar never says 100% while both sides stand; a capital taken on
   the map is named on its card. **Poke:** knock a rival out early: does he ever speak again?
+- **A Capital war, from your side:** take your own capital back ("You take Docks back!", not "YOUR CAPITAL FALLS!"); hold
+  your land against an assault that falls back ("DOCKS HOLDS!"). **Poke:** does a rival's brink win over you read as a
+  loss, not a cheer?
 - **From the brink:** a battle you (or anyone) were favoured to win, where the bar fell under 30% and you won anyway,
   ends on FROM THE BRINK! with "Decided, from N% down." under the bar.
   **Poke:** watch a big assault go wrong and come right: did the shout come? Does it ever come for a fight that never

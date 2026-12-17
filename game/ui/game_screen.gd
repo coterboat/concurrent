@@ -1838,7 +1838,12 @@ func _on_beat(b: Dictionary) -> void:
 		## v1.13: when the fall plays as a film, the commander speaks after it (the film's own
 		## line used to cut theirs off, its bubble hidden under the film)
 		var filmed := false
-		if session.is_human(by2):
+		if by2 == victim2:
+			## v2.10 (player D): a Capital war's crown taken back by its founder is no fall: no film of one
+			filmed = true
+			if session.is_human(by2):
+				bar.advisor.react("happy", "capital_back", 3.4)
+		elif session.is_human(by2):
 			filmed = _film("capital_taken", "%s capital falls" % Style.owns(session.name_of(victim2), true), "capital_taken", commander_says)
 			if not filmed:
 				bar.advisor.react("happy", "capital_taken", 3.4)

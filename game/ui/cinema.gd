@@ -578,8 +578,8 @@ func _build_beats() -> Array:
 				var up4 := i
 				if i + 1 < n and bool((evs[i + 1] as Dictionary).get("capitalLevy", false)):
 					up4 = i + 1 ## the levy shows with the fall
-				out.append({"upto": up4, "caption": "%s capital falls!" % Style.owns(_name(str(e["playerId"])), true), "sub": sub4, "sound": "capital_fall", "delay": 2.6,
-					"focus": [fell], "flash": fell, "flash_text": "CAPITAL TAKEN", "capital_taken": str(e["playerId"]), "capital_by": by})
+				out.append({"upto": up4, "caption": CrownMoments.fall_caption(session, str(e["playerId"]), by, _hex(fell)), "sub": sub4, "sound": "capital_fall", "delay": 2.6,
+					"focus": [fell], "flash": fell, "flash_text": "CAPITAL TAKEN" if str(e["playerId"]) != by else "TAKEN BACK", "capital_taken": str(e["playerId"]), "capital_by": by})
 				i = up4
 			Types.EVENT_FORTUNE:
 				## v1.8: the dice have been cruel to someone: Fortune pays what she owes

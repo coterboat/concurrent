@@ -2744,8 +2744,13 @@ func _finish_engagement() -> void:
 	_last_stand = true ## the verdict has its own word
 	_update_counts()
 	if fell:
-		_result.text = ("%s back to %s — %d saved" % [Style.says(session.name_of(_a_pid), "falls"), session.hex_name(str(e.get("refuge", ""))), _a_left]).to_upper()
+		_result.text = BattleClose.fell_back_said(session, _a_pid, _b_pid, land, str(e.get("refuge", "")), _a_left).to_upper()
 		Audio.sfx("hold")
+		if session.is_human(_b_pid) and not session.is_human(_a_pid):
+			## v2.10 (player D: "My capital held the decisive assault, but the banner read QUILL FALLS BACK"): the land that
+			## held is a cheer from the defender's side
+			_shout_text("%s HOLDS!" % session.hex_name(land).to_upper(), Style.GOLD)
+			_advisor_verdict(false, true, int(b["a_size"]), int(b["b_size"]), int(b["left"]), 0.4)
 	elif kind == "Invasion":
 		_result.text = ("%s %s" % [Style.says(session.name_of(winner), "takes"), session.hex_name(land)]).to_upper() if a_won else ("%s %s" % [Style.says(session.name_of(winner) if winner != "neutral" else "The garrison", "holds"), session.hex_name(land)]).to_upper()
 		Audio.sfx("capture" if a_won else "hold")
@@ -2776,7 +2781,9 @@ func _finish_engagement() -> void:
 		brink = str(mo["kind"]) == "brink"
 		closing_kind = str(mo["kind"])
 		if str(mo["shout"]) != "":
-			_shout_text(str(mo["shout"]), mo["color"])
+			## (v2.10, player D: Oren's win from 6% shouted in gold while their six men fell: a rival's moment over ours is
+			## said in our loss's colour)
+			_shout_text(str(mo["shout"]), BattleClose.shout_color(mo["color"], session.is_human(winner), session.is_human(loser)))
 			Audio.sfx(str(mo["sfx"]), float(mo["db"]))
 		if str(mo["kind"]) == "" and crown_home != "" and kind == "Invasion":
 			_shout_text(CrownMoments.shout(session, crown_home, winner), Style.GOLD) ## v2.10: the crown's own word

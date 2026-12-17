@@ -28,6 +28,7 @@ func run(report: Callable, tree: SceneTree = null) -> void:
 	_last_war(report)
 	_fallen_quiet(report, tree)
 	_fortune_told(report, tree)
+	_crown_back(report, tree)
 	report.call(TurnBeats.bar_words({"caption": "Scramble for The Gate", "sub": "You (4), Captain Oren (2) — every man for himself. You are left standing with 1.", "said": "You (4), Captain Oren (2) — every man for himself."}) == "Scramble for The Gate — You (4), Captain Oren (2) — every man for himself."
 		and TurnBeats.bar_words({"caption": "The dust settles", "sub": ""}) == "The dust settles",
 		"the bar names a scramble before it is fought, not who is left standing (player C's round 1)")
@@ -118,6 +119,8 @@ func _close(report: Callable) -> void:
 	var lost_side: Dictionary = BC.moment(true, 4, 4, false, 0, 2, 0.31)
 	report.call(BC.doomed(1, 4, true, false) and BC.doomed(4, 1, true, true) and not BC.doomed(1, 4, false, false) and not BC.doomed(1, 4, true, true),
 		"ONE MAN LEFT only for a man who isn't about to fall in the battle's last exchange")
+	report.call(BC.shout_color(Color.GOLD, false, true) != Color.GOLD and BC.shout_color(Color.GOLD, true, false) == Color.GOLD and BC.shout_color(Color.GOLD, false, false) == Color.GOLD,
+		"a rival's win from the brink over us is shouted in our loss's colour, ours and rivals' between themselves in gold (player D)")
 	report.call(BC.live_pct(0.996) == 99 and BC.live_pct(0.003) == 1 and BC.live_pct(0.5) == 50 and BC.live_pct(1.0) == 99,
 		"a fight not yet decided is never 100%% or 0%% on the bar (%d, %d)" % [BC.live_pct(0.996), BC.live_pct(0.003)])
 	report.call(str(plain["kind"]) == "" and str(plain["closing"]) == "Decided." and str(lost_side["kind"]) == "",
@@ -248,4 +251,37 @@ func _fortune_told(report: Callable, tree: SceneTree) -> void:
 	report.call(none.is_empty(), "a favour spent on a fight then lost is not told as one that paid")
 	s.clear_save()
 	s.queue_free()
+	_d = keep
+
+
+func _crown_back(report: Callable, tree: SceneTree) -> void:
+	## player D's Capital war (wars/20261217T101525-1797503383.json): retaking their own capital read "YOUR CAPITAL FALLS!",
+	## and the summary "You took your capital, Docks." / "Captain Oren took Captain Oren's capital, Harbor."
+	var CM = load("res://game/ui/crown_moments.gd")
+	var Recap = load("res://game/ui/recap.gd")
+	var keep: Dictionary = _d
+	_d = JSON.parse_string(FileAccess.get_file_as_string("res://wars/20261217T101525-1797503383.json"))
+	var said: Array = []
+	var captions: Array = []
+	for rn in range(1, (_d["sheets"] as Array).size() + 1):
+		var s: Node = _at_round(tree, rn)
+		for rec in load("res://game/core/career.gd").annals(s).get("rounds", []):
+			if int(rec.get("round", 0)) != rn:
+				continue
+			for e in rec.get("events", []):
+				if str(e.get("kind", "")) == "CapitalTaken" and str(e.get("playerId", "")) == str(e.get("by", "")):
+					captions.append("%d: %s" % [rn, CM.fall_caption(s, str(e["playerId"]), str(e["by"]), s.hex_name(str(e["terrId"])))])
+					said.append("%d: %s" % [rn, CM.took_line(s, str(e["playerId"]), str(e["by"]), s.hex_name(str(e["terrId"])))])
+		s.clear_save()
+		s.queue_free()
+	report.call(captions.has("2: You take Docks back!") and said.has("2: You took Docks back: your crown is home.") and said.has("2: Captain Oren took Harbor back: the crown is home."),
+		"player D's round 2: Docks taken back is told so on the banner and in the summary (%s; %s)" % [str(captions), str(said)])
+	var full: Node = _at_round(tree, (_d["sheets"] as Array).size())
+	var paper: String = JSON.stringify(load("res://game/ui/war_gazette.gd").edition(full))
+	report.call(not paper.contains("every one a walk-in") and not paper.contains("Harbor by walking in"),
+		"player D's Gazette no longer calls Harbor's two fights walk-ins (%s)" % paper.substr(maxi(0, paper.find("walk") - 120), 240))
+	full.clear_save()
+	full.queue_free()
+	report.call(not str(captions).contains("falls") and not str(said).contains("took Captain Oren's capital") and not str(said).contains("took your capital") and not str(captions + said).contains("their own"),
+		"no crown taken back by its founder is told as a fall (%s)" % str(said))
 	_d = keep

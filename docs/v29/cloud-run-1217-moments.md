@@ -22,6 +22,9 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
   | A melee's or scramble's outcome not under the map before its battle | `TurnBeats.bar_words` | (`test_v29m`) |
   | The title remembers the last war | `game/ui/last_war.gd` | `v29mw` |
   | The chronicle tells a Fortune favour that paid | `Chronicle.fortune_paid` | (`test_v29m`) |
+- **Player D (a Capital war, 10:15–11:00Z):** retaking your own capital, a defence told from your side, a rival's brink in
+  the loss's colour (probe `v29md`). The Gazette's walk-ins fixed (`WarGazette.stood_said`); **next to check:** its
+  "You: 11 lost" (their shot 095), and the Capital war's points read as the race.
 - The first session's `gazette*.gd` are `war_gazette*.gd` now (the 12-10 Gazette has its own `gazette_page.gd`).
 - **Players:** A and B (one shared war, see Misses) before the changes; C after them (the whole war, won; "the gamble
   held" was "relief"). Their wars are kept in `wars/`.
@@ -47,6 +50,11 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
 6. **Two newspapers.** The first session's ending Gazette is now `war_gazette*.gd`; the 12-10 per-round Gazette
    (`claude/concurrent-gazette-1210`, not on GitHub from this box) has `gazette_page.gd`. They no longer collide by
    path; whether a table wants both is yours.
+
+7. **"Men fell in this war" leaves out border clashes and spoils** (player D's Gazette: "You: 11 lost", their reports far
+   more). `session.gd` `_absorb` counts a clash or a spoils fight as a battle, never its dead (`armies_lost`), and the
+   Gazette's bill, the career and the service record read that count. a) Count them (my pick; `session.gd`, so not done
+   by this lane: every count of men lost would grow). b) Leave the count, and have the bill say "fell in the assaults".
 
 ## Wants (no Ludo or ElevenLabs tonight; prompts written by docs/PROMPTING.md)
 

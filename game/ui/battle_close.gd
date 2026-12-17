@@ -46,3 +46,23 @@ static func live_pct(p: float) -> int:
 	## v2.10 (player C: "100% to take Ridge" while Quill still had a man, and eight minutes of volleys after it): a fight
 	## not yet decided is never shown at 0% or 100% on the bar's line
 	return clampi(int(round(100.0 * clampf(p, 0.0, 1.0))), 1, 99)
+
+
+static func fell_back_said(session: Node, att: String, def: String, land: String, refuge: String, saved: int) -> String:
+	## the verdict of an assault beaten off that fell back: from the defender's side when a player at the table held the
+	## land ("Docks holds: Quill falls back to The Gate, 8 saved"), else as it was ("Quill falls back to The Gate — 8 saved")
+	var back: String = "%s back to %s" % [Style.says(str(session.name_of(att)) if session.is_human(att) else _short(session, att), "falls"), str(session.hex_name(refuge))]
+	if session.is_human(def) and not session.is_human(att):
+		return "%s holds: %s, %d saved" % [str(session.hex_name(land)), back, saved]
+	return "%s back to %s — %d saved" % [Style.says(str(session.name_of(att)), "falls"), str(session.hex_name(refuge)), saved]
+
+
+static func _short(session: Node, pid: String) -> String:
+	var full: String = str(session.name_of(pid))
+	return full.get_slice(" ", full.get_slice_count(" ") - 1) if full.contains(" ") else full
+
+
+static func shout_color(col: Color, winner_ours: bool, loser_ours: bool) -> Color:
+	## the closing shout in gold for a win of a player at the table or between rivals; in our loss's crimson when a rival
+	## took it from us
+	return Style.CRIMSON.lightened(0.3) if loser_ours and not winner_ours else col

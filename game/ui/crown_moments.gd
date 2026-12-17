@@ -113,3 +113,20 @@ static func winner_first(rows: Array, winner: String) -> Array:
 		if str(r.get("id", "")) != winner:
 			out.append(r)
 	return out
+
+
+static func fall_caption(session: Node, founder: String, by: String, land_name: String = "") -> String:
+	## v2.10 (the second session, player D: retaking their own capital in a Capital war, the report's banner read "YOUR
+	## CAPITAL FALLS!"): a Capital war's crown is named for its founder, so a crown taken back by its founder is told so
+	if founder == by:
+		return "%s %s back!" % [Style.says(str(session.name_of(by)), "takes"), land_name if land_name != "" else "the capital"]
+	return "%s capital falls!" % Style.owns(str(session.name_of(founder)), true)
+
+
+static func took_line(session: Node, founder: String, by: String, land_name: String) -> String:
+	## the round's summary line: "You took Docks back: your crown is home." (it read "You took your capital, Docks.", and
+	## "Captain Oren took Captain Oren's capital, Harbor.")
+	if founder == by:
+		var who: String = str(session.name_of(by))
+		return "%s %s back: %s crown is home." % [Style.says(who, "took"), land_name, "your" if who.strip_edges().to_lower() == "you" else "the"]
+	return "%s took %s capital, %s." % [str(session.name_of(by)), Style.owns(str(session.name_of(founder))), land_name]

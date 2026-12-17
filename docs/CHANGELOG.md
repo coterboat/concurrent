@@ -170,6 +170,25 @@ on its kept hash. Its log is the second half of `docs/v29/cloud-run-1217-moments
     last, its "this round" still blank; the first session's `v210f` checks the finished count); the "wiped out" film's
     flag colours (an asset: see the run log's wants); words rising over the map onto land and region names ("BROKEN",
     "HELD", "NEW CAPITAL": every rising word starts at its land's point, a board-wide matter, not changed tonight).
+- **A fourth fresh player, a Capital war** (player D, on 7b6fe11: the Isthmus against Oren and Quill, won with 2 of the 3
+  crowns; their war kept, `wars/20261217T101525-1797503383.json`). The gamble beat again ("relief: it paid off a risk I
+  had chosen myself"), the brink, the officers' call and Quill's 16 against their capital landed. Fixed:
+  - **Retaking your own capital read "YOUR CAPITAL FALLS!"** (a Capital war's crown is named for its founder): "You take
+    Docks back!" on the banner, "You took Docks back: your crown is home." in the summary (it read "You took your capital,
+    Docks." and "Captain Oren took Captain Oren's capital, Harbor."), TAKEN BACK over the land, no film of a fall, and the
+    advisor's own "capital_back" line (`CrownMoments.fall_caption`, `took_line`).
+  - **The decisive defence told from the attacker's side** ("GOVERNOR QUILL FALLS BACK TO THE GATE — 8 SAVED"): when a
+    player at the table holds against a rival, the verdict leads "DOCKS HOLDS: Quill falls back to The Gate, 8 saved",
+    "DOCKS HOLDS!" is shouted, and the advisor has his word (`BattleClose.fell_back_said`).
+  - **A rival's win over the player from the brink was cheered in gold**: it is shouted in the loss's crimson
+    (`BattleClose.shout_color`).
+  Proof: `test_v29m` and probe **`v29md`** (their rounds 2 and 4 played again on the battlefield, on their kept hashes,
+  at 1440 and Large).
+  - **The Gazette called Harbor's two fights walk-ins** ("You took three lands from Oren, every one a walk-in"): the
+    paper reads a walk-in where men stood and fought as a land taken, as the chronicle has since v2.9.1
+    (`WarGazette.stood_said`). `test_v29m` on their war, red on the paper as it was.
+  Passed on, not changed tonight: the Gazette's "You: 11 lost" (to be checked against the war); points read as the race in a Capital war; the last round's crowns
+  advice; the Fortune offer under "Decided"; "PRESS ON NEAR CERTAIN 100%" overflowing its button; a bubble with no face.
 - **The war's Gazette is `game/ui/war_gazette.gd` and `war_gazette_page.gd`** (were `gazette.gd`, `gazette_page.gd`):
   the 12-10 Gazette waiting on Alex has its own `game/ui/gazette_page.gd`, and the two would have collided at a merge.
 - **`tools/playbox.sh`:** two boxes started at the same moment both took display :90 and the two players drove one war

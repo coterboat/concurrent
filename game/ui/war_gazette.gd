@@ -37,7 +37,7 @@ static func edition(session: Node, an: Dictionary = {}) -> Dictionary:
 	var rounds: Array = an.get("rounds", [])
 	var stories: Array = [] ## [[round, facts]]
 	for rec in rounds:
-		stories.append([int(rec.get("round", 0)), rec.get("story", [])])
+		stories.append([int(rec.get("round", 0)), stood_said(rec)])
 	var played: int = (session.rounds_log as Array).size()
 	var seats: Array = []
 	for st in session.seats:
@@ -97,6 +97,25 @@ static func edition(session: Node, an: Dictionary = {}) -> Dictionary:
 
 
 # ---------------------------------------------------------------- the headline
+
+static func stood_said(rec: Dictionary) -> Array:
+	## a round's story with a "walkin" where men stood and fought for the land told as "took" (as the chronicle has since
+	## v2.9.1: the story's walk-in is any land its commander marched men out of). v2.10, the second session: player D's
+	## Gazette said both of Harbor's fights were walk-ins
+	var stood := {}
+	for e in rec.get("events", []):
+		if typeof(e) == TYPE_DICTIONARY and str(e.get("kind", "")) in [Types.EVENT_INVASION, Types.EVENT_MELEE]:
+			stood[str(e.get("to", ""))] = maxi(int(stood.get(str(e.get("to", "")), 0)), int(e.get("defenderSize", 0)))
+	var out: Array = []
+	for f in rec.get("story", []):
+		if typeof(f) == TYPE_DICTIONARY and str(f.get("kind", "")) == "walkin" and int(stood.get(str(f.get("land", "")), 0)) > 0:
+			var f2: Dictionary = (f as Dictionary).duplicate()
+			f2["kind"] = "took"
+			out.append(f2)
+		else:
+			out.append(f)
+	return out
+
 
 static func headline(session: Node) -> String:
 	## the war in a banner line, by the way it was won
