@@ -84,3 +84,16 @@ advisor's "up to 18" against the walk-in warning's "up to 9" for one land; odds 
 (50% to 26%) with no word; the Capital war's report still shows Score/Change beside "3 TO WIN" crowns. The player
 could not find a "Capital war" button on the title (it lives in Customize, Way to win). Window black borders (108/67 px)
 are most likely the box's windowing, not the game.
+
+**Road player** (Posting I, one war, lost in round 3 of 5 to Oren's domination; no crash; the log tail is Vulkan/GL
+fallback noise). The domination rule ("four-fifths of the map wins at once", 6 of 7 here) is in the rules and How to
+Play but was never told at the table before it ended the war; the player read "Four-fifths of the world lay under
+one flag" as odd for 6 of 7 (it is the rule's own rounding). Reported, not checked by me: the result banners
+("YOU TAKE THE GATE", "CAPTAIN OREN TAKES THE GATE") drawn across the dice tray and the melee title touching both
+portraits (`/tmp/playbox/road/shots/020.png`); the top score bars covering Beacon/Ridge tokens in an assault's zoom;
+the advisor's log line cut with an ellipsis; "up to 18 against Docks" while the red tag sat on Harbor; round-report
+"7 → now 7" against a token showing 5 (+2 on the shield); Skip on the report opening the next battle; the dice
+tray's tiny captions; "Gold And: walk into a land he marched out of" cryptic. The two players agree on: tiny
+text on the battlefield (captions, rules line, Fortune note), the clipped name plate, and the garrison/army number
+mismatch between token, report and tooltip. These belong to the sister lane (battle_theater) or need a look
+by someone with the screen: not built here.
