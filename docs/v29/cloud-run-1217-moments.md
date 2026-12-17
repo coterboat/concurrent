@@ -40,25 +40,25 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
 
 ## For Alex
 
-1. **Short names on the second session's banners** ("Oren breaks your South Crown", "Oren draws level with you"); the line under
-   the banner and the bar keep the full names. a) Keep (my pick: the full "Captain Oren breaks your hold on The South
-   Crown" ran off the banner at 1440 under Oren's own speech bubble). b) Full names, with the banner's font shrunk to fit.
-2. **A rival drawing level is a turn of its own** ("Oren draws level with you · 11 points each at the top"): the players
-   read round 4's tie as a lead lost. a) Keep (my pick). b) Only a lead taken alone is told (as `Moments.lead_change`).
-3. **The brink is 30%** (`BattleClose.BRINK`, the same line as an upset, `Moments.UPSET`). a) Keep. b) Lower (25%: rarer).
-4. **The title's "Last war" line** (over the credit, from the career's log). a) Keep (my pick: the pause between wars
+Shortest first; each with my pick.
+
+1. **The brink is 30%** (`BattleClose.BRINK`, the same line as an upset, `Moments.UPSET`). a) Keep. b) Lower (25%: rarer).
+2. **The title's "Last war" line** (over the credit, from the career's log). a) Keep (my pick: the pause between wars
    remembers one). b) Drop it: one call in `title_screen.gd` `_last_war()`.
-5. **The gamble's beat says so for every land left open that nobody came for**, warned or "he knows" (sealed anyway
+3. **The gamble's beat says so for every land left open that nobody came for**, warned or "he knows" (sealed anyway
    twice: the seal stops no more but the beat still comes). a) Keep (my pick). b) Only after a warning was shown.
-6. **Two newspapers.** The first session's ending Gazette is now `war_gazette*.gd`; the 12-10 per-round Gazette
+4. **A rival drawing level is a turn of its own** ("Oren draws level with you · 11 points each at the top"): the players
+   read round 4's tie as a lead lost. a) Keep (my pick). b) Only a lead taken alone is told (as `Moments.lead_change`).
+5. **Two newspapers.** The first session's ending Gazette is now `war_gazette*.gd`; the 12-10 per-round Gazette
    (`claude/concurrent-gazette-1210`, not on GitHub from this box) has `gazette_page.gd`. They no longer collide by
    path; whether a table wants both is yours.
-
+6. **Short names on the second session's banners** ("Oren breaks your South Crown", "Oren draws level with you"); the line under
+   the banner and the bar keep the full names. a) Keep (my pick: the full "Captain Oren breaks your hold on The South
+   Crown" ran off the banner at 1440 under Oren's own speech bubble). b) Full names, with the banner's font shrunk to fit.
 7. **"Men fell in this war" leaves out border clashes and spoils** (player D's Gazette: "You: 11 lost", their reports far
    more). `session.gd` `_absorb` counts a clash or a spoils fight as a battle, never its dead (`armies_lost`), and the
    Gazette's bill, the career and the service record read that count. a) Count them (my pick; `session.gd`, so not done
    by this lane: every count of men lost would grow). b) Leave the count, and have the bill say "fell in the assaults".
-
 8. **Three battlefield legibility items, seen by four fresh players, not fixed tonight** (`battle_theater.gd`). The
    director passed them from the bugs lane at 08:07Z; the messages reached this session only at 11:56Z (held through the
    10:10Z restart), too late to fix behind a green suite by the 12:30Z wrap-up. Each wants a fix with its probe:
