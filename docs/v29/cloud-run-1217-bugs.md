@@ -97,3 +97,17 @@ tray's tiny captions; "Gold And: walk into a land he marched out of" cryptic. Th
 text on the battlefield (captions, rules line, Fortune note), the clipped name plate, and the garrison/army number
 mismatch between token, report and tooltip. These belong to the sister lane (battle_theater) or need a look
 by someone with the screen: not built here.
+
+## B-028 (from the director, the moments lane's fresh players): the camera stuck on a battlefield after Skip through regroup / next orders
+
+**Not reproduced; no probe written; not fixed.** The players' screenshots and steps were asked for from the moments
+session (`session_01YZ1zEiffgowc6Brttz4CNv`) and had not come when I stopped. Read, not run:
+- `Cinema.skip()` (cinema.gd:223) aborts the theater (`battle_theater.gd` `abort()` → `_land_field.abort()`, which
+  bumps `_seq` so a `close()` already awaiting is dropped), restores the map camera (`map_board.gd` `restore_view()`), and
+  `_finish()` calls `stand_back`, a no-op once `_cam_home` is cleared. It returns at once when the cinema isn't active,
+  so a Skip pressed in the Regroup (MANEUVER) phase or in the next round's orders does nothing to the camera.
+- The one path I could not rule out: a Skip pressed while the battlefield's own `_close()` is awaiting
+  (`battle_theater.gd:562`), between the words fading and the land sinking, so that `abort()` and `_close()` both finish
+  (`_on_land` cleared by `abort()`, then `_close()` resumes and emits `finished`). A probe would start a land battle
+  (see v20/v24b for the setup), call `cinema.skip()` at each stage of the close, then assert the land field is hidden,
+  `board.camera_moving()` is false and the board is at the view the report found. Next session: start there.
