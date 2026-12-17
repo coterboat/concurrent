@@ -59,7 +59,7 @@ static func advice(s: Node) -> Array:
 			var rank: int = 70 + mini(20, int(th["max"]) - have)
 			if _in_held_region(w, map, pid, t):
 				rank += 10
-			out.append(_item("threat_" + t, threat_said(s, w, t, th) + " We will have %s there." % held_said(proj.get_territory(t)), "alarmed", "", [t, th["from"]], rank))
+			out.append(_item("threat_" + t, threat_said(s, w, t, th) + " We will have %s there." % (str(proj.get_territory(t).held()) if Tutorial.staged(s) and int(w.round) < 3 else held_said(proj.get_territory(t))), "alarmed", "", [t, th["from"]], rank))
 	## 3. vacate warnings from the sheet itself
 	for wtxt in s.warnings():
 		if wtxt.contains("walk right in"):

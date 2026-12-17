@@ -126,6 +126,7 @@ func _ready() -> void:
 
 
 var _sheet: HBoxContainer
+var _tight := false ## B-025: the window is short (under 800 design px): the dispatch is set a notch tighter
 
 
 func _new_road() -> void:
@@ -330,11 +331,16 @@ func choose(id: String, by_hand: bool = false) -> void:
 		c.queue_free()
 	var open: bool = _is_open(id)
 	var mine: Dictionary = prog.get(id, {})
+	## B-025 (v27t, 1440x900 with Large text: a 1252x782 design window): a page with its chart, brief and three medals
+	## ran 14 px past the bottom. A short window ties the page up a notch (the gaps, the brief, the button), as the
+	## war's bar does (command_bar.gd _fit); a taller one is as it was
+	_tight = get_viewport_rect().size.y < 800.0
+	dispatch.add_theme_constant_override("separation", 4 if _tight else 8)
 	dispatch.add_child(Style.label("POSTING %s   ·   %s" % [Tour.number_of(id), Tour.place_of(p).to_upper()], 15, Style.GOLD, "bold"))
 	var title := Style.label(str(p["name"]), 30, Style.CREAM, "display")
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dispatch.add_child(title)
-	var task := Style.label(str(p["task"]), 19, Style.PARCH, "italic")
+	var task := Style.label(str(p["task"]), 17 if _tight else 19, Style.PARCH, "italic")
 	task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dispatch.add_child(task)
 	chart = null
@@ -359,7 +365,7 @@ func choose(id: String, by_hand: bool = false) -> void:
 	elif not can:
 		words = "Not in this build yet"
 	take_button = Style.button(words, func(): take(), 0, 24)
-	take_button.custom_minimum_size = Vector2(0, 66)
+	take_button.custom_minimum_size = Vector2(0, 56 if _tight else 66)
 	take_button.disabled = not can
 	if not open:
 		## v2.8.1: a sealed posting's button is no plate at all, just its words, dim (the play critic on b2a5766: the
@@ -423,7 +429,7 @@ func _page(p: Dictionary, mine: Dictionary) -> void:
 	adv.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	adv.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	bh.add_child(adv)
-	var brief := Style.label(str(p["brief"]), 18, Style.CREAM)
+	var brief := Style.label(str(p["brief"]), 16 if _tight else 18, Style.CREAM)
 	brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	brief.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bh.add_child(brief)

@@ -62,7 +62,7 @@ func run(probe) -> void:
 			other = str(t)
 			break
 	gs.select(other)
-	await p.frames(8)
+	await p.secs(0.9) ## the card ignores a press within 800 ms of the click on the land (B-021): wall-clock, not frames
 	var btn: Button = _find_button(gs.land_card, "capital")
 	p.ok(btn != null, "the land card offers 'Make this our capital'")
 	if btn != null:

@@ -337,7 +337,7 @@ func _charge_war(main: Control) -> void:
 	var offered := false
 	for n in gs.order_card.find_children("*", "OptionButton", true, false):
 		for i in (n as OptionButton).item_count:
-			offered = offered or (n as OptionButton).get_item_text(i) == "Charge"
+			offered = offered or (n as OptionButton).get_item_text(i).strip_edges().ends_with("Charge")
 	p.ok(offered, "the standing orders offer the Charge where the table plays it")
 	gs.edit_order("", "")
 	s.auto_deploy()

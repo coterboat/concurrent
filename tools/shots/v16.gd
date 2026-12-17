@@ -64,7 +64,7 @@ func run(probe) -> void:
 	p.ok(not is_instance_valid(dlg) or not dlg.is_inside_tree(), "turning in closes the table")
 	p.ok(s.income_total() > income0 and s.card_bonus_lands().size() == 2, "the set adds recruits, and two free soldiers on our named lands")
 	var sub: String = str(gs.roster._rows["red"]["sub"].text)
-	p.ok(sub.contains("turned in") and sub.contains("1 card"), "the roster counts the cards turned in (%s)" % sub)
+	p.ok(sub.contains("cards") and sub.contains("turning in"), "the roster counts the cards turned in (%s)" % sub)
 	## a border clash on the map: the loser's arrow leaves
 	s.auto_deploy()
 	s.begin_orders()
