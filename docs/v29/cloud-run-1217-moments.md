@@ -124,6 +124,28 @@ the warning. Pictures `m3_gamble_*`.
    (the players' round 2 on the battlefield at three sizes). Pictures: `m2_brink_before_player065.jpg` (the player's own
    shot: "Decided.") and `m2_brink_after_*.jpg`.
 
+(4) **The reveal says whose the attacks are** and (5) **ONE MAN LEFT not over a verdict**, from the first session's player
+list (d901aba). (6) **The title remembers the last war** (43511b0). Then a fresh player on that build (player C, below),
+and from their report (c8a75d1, 7b6fe11 and after): (7) a fallen commander's words, (8) the bar's words before a melee
+or a scramble, (9) never 100% while a man stands, (10) a capital named on the map's card, fitted inside it, (11) the
+chronicle's Fortune favour and an assault beaten off, (12) a quiet "dust settles" passing in half the time.
+
+### Player C (a fresh player on d901aba, 07:28–08:05Z, the Isthmus against Oren and Quill, won in round 4)
+
+- **Landed:** "THE CAPITAL FALLS!" and its film; the walk-in warning, then "Nobody walked into The Gate… the gamble held"
+  ("relief"); the herald "A GREAT BATTLE AT RIDGE… 20% to take it", then FALL BACK; the Fortune re-throw at Beacon ("the
+  best moment of the war"); "GOVERNOR QUILL'S CAPITAL IS AT STAKE".
+- **Flat or wrong:** the scramble's outcome under the map before its battle; Oren's elimination line 11 of the report; the
+  "wiped out" film in Quill's green; the fallen Oren still talking (twice); the retreat on auto-roll ("did I decide
+  that?"); 22 against 22 at Ridge a plain "YOU TAKE RIDGE"; the count's 7 against 8 (caught mid-count); "100% to take
+  Ridge" with a man left; an earthwork and a fort hiding the field; words over names and dice; "Harbor vs Quarry" on a
+  scramble at The Gate; "4 placed · 1 can't fit" with 4 recruits.
+- **Ending:** "mostly told my war", but not the 41% assault beaten off nor the Fortune re-throw.
+- **Fixed** as listed above; **not changed** (with reasons in the CHANGELOG): the count, the film's colours (wants), the
+  words over names (board-wide), the battlefield's camera and props (another lane's ground), the scramble's front tags
+  and the recruits' note (not moments: passed on in this list for the bugs lane).
+
+
 ---
 
 # The first session's log (to 05:10 UTC), whole

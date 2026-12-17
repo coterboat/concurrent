@@ -163,7 +163,9 @@ on its kept hash. Its log is the second half of `docs/v29/cloud-run-1217-moments
   - **The war's story remembers a Fortune favour that paid** ("The war, as it will be told … left out the two moments
     I'll remember"): a commander who spent Fortune's favour in a fight and won it gets a chronicle line ("You asked
     Fortune for a favour at Beacon, and got it."), one a war (`Chronicle.fortune_paid`). `test_v29m` on their kept war
-    (round 4). Their other one, the 41% assault beaten off, is not told (a gamble lost is a new kind of line: next).
+    (round 4). And their other one, an assault beaten off with men brought home, the biggest of the war, when the chronicle
+    has room ("At Ridge you threw 12 at Quill's 16, were beaten off, and brought 9 home.", `Chronicle.fell_back`).
+  - **The near-empty "The dust settles"** passes in half the time (0.65 s) when it has nothing to say. `v29mt`.
   - Not changed: the final count's 7 against the standings' 8 (their shot caught the count mid-way: the winner is counted
     last, its "this round" still blank; the first session's `v210f` checks the finished count); the "wiped out" film's
     flag colours (an asset: see the run log's wants); words rising over the map onto land and region names ("BROKEN",

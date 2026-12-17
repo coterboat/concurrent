@@ -204,11 +204,10 @@ func _fallen_quiet(report: Callable, tree: SceneTree) -> void:
 	var RW = load("res://game/ui/rival_words.gd")
 	var keep: Dictionary = _d
 	_d = JSON.parse_string(FileAccess.get_file_as_string("res://wars/20261217T072920-1797492837.json"))
-	var before: Node = _at_round(tree, 0)
-	var pre = before.world.clone()
-	before.clear_save()
-	before.queue_free()
+	## (round 2 paused on a battle's call: the log's last sheets are round 1's, read against round 2's map, where Oren's
+	## round-1 column was aimed at a land that had become yours)
 	var s: Node = _at_round(tree, 1)
+	var pre = s.world.clone()
 	var oren := ""
 	for seat in s.seats:
 		if str(seat.get("ai", "")) == "oren":
@@ -221,7 +220,7 @@ func _fallen_quiet(report: Callable, tree: SceneTree) -> void:
 				if ts != null and s.is_human(ts.owner):
 					marched_on_you = true
 	var all: Array = RW.taunters(s, pre, func(_pid): return true)
-	report.call(oren != "" and not RW.in_war(s, oren) and not all.has(oren),
+	report.call(oren != "" and marched_on_you and not RW.in_war(s, oren) and not all.has(oren),
 		"Oren, out after round 1, is not among the rivals who taunt (he marched on you: %s; taunters %s)" % [str(marched_on_you), str(all)])
 	s.clear_save()
 	s.queue_free()
@@ -238,6 +237,13 @@ func _fortune_told(report: Callable, tree: SceneTree) -> void:
 	var told: Array = lines.filter(func(l): return str(l.get("text", "")).contains("Fortune"))
 	report.call(told.size() == 1 and int(told[0]["round"]) == 4 and str(told[0]["text"]).contains("Beacon"),
 		"player C's war tells the Fortune favour that saved Beacon, in round 4 (%s)" % str(told))
+	var back: Dictionary = {}
+	for rec in load("res://game/core/career.gd").annals(s).get("rounds", []):
+		if int(rec.get("round", 0)) == 2:
+			back = Chronicle.fell_back(s, rec.get("events", []))
+	report.call(str(back.get("land", "")) == "ridge" and int(back.get("sent", 0)) == 12 and int(back.get("against", 0)) == 16 and int(back.get("home", 0)) == 9 and not lines.filter(func(l): return str(l.get("kind", "")) == "fell_back").is_empty(),
+		"round 2's Ridge: 12 thrown at Quill's 16, beaten off, 9 brought home (%s; told when the chronicle has room: %s)" % [str(back),
+		str(lines.filter(func(l): return str(l.get("kind", "")) == "fell_back"))])
 	var none: Dictionary = Chronicle.fortune_paid([{"kind": "Invasion", "attackerId": "red", "defenderId": "green", "to": "beacon", "attackerWon": false, "calls": [{"call": "F", "by": "red"}]}])
 	report.call(none.is_empty(), "a favour spent on a fight then lost is not told as one that paid")
 	s.clear_save()

@@ -657,7 +657,8 @@ func _build_beats() -> Array:
 					sub3 = "%d held land%s dug in deeper." % [dug, "" if dug == 1 else "s"]
 				if not drawn.is_empty():
 					sub3 += " Cards drawn by %s." % ", ".join(drawn)
-				out.append({"upto": i, "caption": "The dust settles", "sub": sub3.strip_edges(), "sound": "round", "delay": 1.3, "dig": true})
+				## (v2.10, player C: "the near-empty dust settles steps": with nothing to say it passes in half the time)
+				out.append({"upto": i, "caption": "The dust settles", "sub": sub3.strip_edges(), "sound": "round", "delay": 1.3 if sub3.strip_edges() != "" else 0.65, "dig": true})
 				out.append_array(_region_beats(i))
 				## v2.10: a new leader on points is the round's news too, told on the map
 				var lb: Dictionary = RoundBeats.lead_beat(session, _pre.round if _pre != null else -1, n - 1)

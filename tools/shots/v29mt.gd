@@ -144,6 +144,10 @@ func _round(rn: int, kind: String, want: String, tag: String) -> void:
 				c.paused = false
 				p.ok(said.begins_with("You ") and said.contains(" · Oren ") and c.get("_banner").visible,
 					"%s round %d: the reveal says whose the attacks are (\"%s\")" % [tag, rn, said])
+			if str(b.get("caption", "")) == "The dust settles" and not seen.has("dust_pace"):
+				seen["dust_pace"] = true
+				p.ok(float(b.get("delay", 0.0)) == (1.3 if str(b.get("sub", "")) != "" else 0.65),
+					"%s round %d: the dust settles holds %.2f with \"%s\" to say" % [tag, rn, float(b.get("delay", 0.0)), str(b.get("sub", ""))])
 			if str(b.get("caption", "")) == "The dust settles" and not seen.has("dust") and tag == "1440":
 				seen["dust"] = true ## what the round's report ended on before (the "before" picture)
 				c.paused = true ## (the report waits while the probe looks)

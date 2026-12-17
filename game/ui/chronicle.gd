@@ -72,6 +72,12 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 				stood[str(e.get("to", ""))] = maxi(int(stood.get(str(e.get("to", "")), 0)), int(e.get("defenderSize", 0)))
 		## v2.10 (the second session, player C: the war's story "left out the two moments I'll remember", the Fortune
 		## re-throw that saved Beacon among them): a favour of Fortune that paid, told when the one who called it won
+		## v2.10 (player C's other one: "the failed 41% assault and retreat"): a player's assault beaten off, the men brought
+		## home: the biggest of the war, told when the chronicle has room (weight 5: the small things)
+		var back: Dictionary = fell_back(session, (recs.get(rn, {}) as Dictionary).get("events", []))
+		if not back.is_empty():
+			cands.append(_c(rn, "fell_back", 5 if int(back["sent"]) >= 8 else 3, "At %s %s %d at %s %d, were beaten off, and brought %d home." % [
+				_land(ctx, str(back["land"])), _who(ctx, str(back["by"])) + " threw", int(back["sent"]), _owns(ctx, str(back["from"])), int(back["against"]), int(back["home"])]))
 		var favour: Dictionary = fortune_paid((recs.get(rn, {}) as Dictionary).get("events", []))
 		if not favour.is_empty():
 			cands.append(_c(rn, "fortune", 7, _pick(ctx, rn, "fortune", [
@@ -272,7 +278,7 @@ static func _choose(cands: Array, opening: Dictionary, ending: Dictionary) -> Ar
 		cands[i]["i"] = i
 	var by_weight: Array = cands.duplicate()
 	by_weight.sort_custom(func(a, b): return int(a["w"]) > int(b["w"]) if int(a["w"]) != int(b["w"]) else int(a["i"]) < int(b["i"]))
-	var most_of := {"walkin": 2, "region": 2, "upset": 2, "lead": 2, "sweep": 2, "held": 1, "busiest": 1, "peak": 1, "set": 1, "claim": 2, "claim_broken": 2, "fortune": 1}
+	var most_of := {"walkin": 2, "region": 2, "upset": 2, "lead": 2, "sweep": 2, "held": 1, "busiest": 1, "peak": 1, "set": 1, "claim": 2, "claim_broken": 2, "fortune": 1, "fell_back": 1}
 	var kinds := {}
 	var per_round := {}
 	var kept: Array = []
@@ -307,6 +313,22 @@ static func _choose(cands: Array, opening: Dictionary, ending: Dictionary) -> Ar
 		c.erase("i")
 		c.erase("w")
 	return out
+
+
+static func fell_back(session: Node, evs: Array) -> Dictionary:
+	## {by, from, land, sent, against, home}: the biggest assault by a player at the table this round that was beaten off and
+	## fell back with men ({} when none)
+	var best := {}
+	for e in evs:
+		if typeof(e) != TYPE_DICTIONARY or str(e.get("kind", "")) != Types.EVENT_INVASION or not bool(e.get("fellBack", false)):
+			continue
+		var by: String = str(e.get("attackerId", ""))
+		if not session.is_human(by) or int(e.get("attackerLeft", 0)) <= 0:
+			continue
+		if best.is_empty() or int(e.get("attackerSize", 0)) > int(best["sent"]):
+			best = {"by": by, "from": str(e.get("defenderId", "")), "land": str(e.get("to", "")), "sent": int(e.get("attackerSize", 0)),
+				"against": int(e.get("defenderSize", 0)), "home": int(e.get("attackerLeft", 0))}
+	return best
 
 
 static func fortune_paid(evs: Array) -> Dictionary:
