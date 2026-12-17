@@ -59,6 +59,21 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
    Gazette's bill, the career and the service record read that count. a) Count them (my pick; `session.gd`, so not done
    by this lane: every count of men lost would grow). b) Leave the count, and have the bill say "fell in the assaults".
 
+8. **Three battlefield legibility items, seen by four fresh players, not fixed tonight** (`battle_theater.gd`). The
+   director passed them from the bugs lane at 08:07Z; the messages reached this session only at 11:56Z (held through the
+   10:10Z restart), too late to fix behind a green suite by the 12:30Z wrap-up. Each wants a fix with its probe:
+   a) **The rival's name plate clipped** ("GOVERNOR QUIL"), cut by the speech bubble beside it: bugs lane's Capital-war
+      player `/tmp/playbox/capital/shots/042_a3.png` (on that box); here, player D's `pb/dina/shots/083*.png` (Quill's
+      bubble over his name).
+   b) **Result banners over the dice tray**, the tray's "-1" marks over the words ("YOU TAKE THE GATE"): bugs lane's Road
+      player `/tmp/playbox/road/shots/020.png`; here, player C's `pb/carla/shots/034_rep1i.png`, `083_rep2j.png`,
+      `148_b5i.png`, player D's `022_clash1*.png`, `031_harb1.png`, `053*.png`, and this lane's own probe picture
+      `docs/v29/moments-1217/m8_docks_holds_after_large.jpg`.
+   c) **Text too small on the battlefield** (the tray's captions, the rules line under both portraits, the Fortune note
+      over the horse): both of the bugs lane's players; here, player C's `031_b1b.png`, player D's `025*.png`, `071*.png`.
+   (Paths under `pb/` are in this box's scratchpad, `/tmp/claude-0/s/890871794685/scratchpad/pb/`, gone when the box is;
+   the pictures in `docs/v29/moments-1217/` are kept.)
+
 ## Wants (no Ludo or ElevenLabs tonight; prompts written by docs/PROMPTING.md)
 
 - **The "wiped out" film in the fallen commander's taker's colours** (player C: the film flew Quill's green when they had
