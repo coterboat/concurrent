@@ -8,6 +8,7 @@
 ## - the round's report on the map gives the claim a beat of its own: its caption says who claims the war, its
 ##   line what he holds and what happens next, it stands at least three seconds' worth, and it comes after
 ##   "The dust settles" (the last word of the round, not a line among the garrisons);
+## - the assault on the capital is heralded on the map before it is fought ("Captain Oren's capital is at stake");
 ## - the round's written report still says it first (unchanged), and the war ends on the claim held;
 ## - the ending's table is headed by the winner, though the rival has more points.
 ##   SHOT_DIR=/dir ./scripts/shot.sh v210c
@@ -105,6 +106,13 @@ func _war(tag: String) -> void:
 	## round 1's report: the battlefield, then the map
 	await _until(func(): return _skip_shows() and _watch(tag) and (s.phase == Session.Phase.RECAP or s.phase == Session.Phase.GAME_OVER), 20000)
 	p.ok(_saw_verdict, "%s: the battle for the capital was shown on the battlefield" % tag)
+	var heralded := -1
+	var bts: Array = gs.cinema.beats
+	for i in bts.size():
+		if str((bts[i] as Dictionary).get("herald", "")) == _target and bool(bts[i].get("herald_capital", false)):
+			heralded = i
+	p.ok(heralded >= 0 and heralded + 1 < bts.size() and bool(bts[heralded + 1].get("fight", false)) and str(bts[heralded + 1].get("resolves", "")) == _target and str(bts[heralded]["caption"]) == "Captain Oren's capital is at stake",
+		"%s: and it was heralded on the map first: \"%s\" / \"%s\"" % [tag, str(bts[heralded]["caption"]) if heralded >= 0 else "", str(bts[heralded]["sub"]) if heralded >= 0 else ""])
 	p.ok(_saw_claim, "%s: the claim had its beat in the round's report" % tag)
 	await _until(func(): return gs.recap.visible, 600)
 	await p.frames(10)

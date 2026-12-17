@@ -71,6 +71,24 @@ was a ledger line"; the ending ranked "1. Captain Oren, 2. You" under "VICTORY F
   the winner counted last, 4.9 s of a 5.1 s count by the clock, every score the session's, the button's two presses,
   Still paintings, the report whole on the screen).
 
+**The herald and the lead (the Standard-war player: "The war's biggest battle (Gate, 17 v 16) got no build-up and no
+payoff"; "Lead changes are buried ... line 9 of 13 ... Nothing on the map"). `game/ui/round_beats.gd`:**
+- **A great battle is heralded on the map before it is fought:** "A great battle at Crest" / "20 of your men against 16
+  of the garrison's. Likely: 77% to take it.", a drumroll, both lands in the camera, two beats long. Great is 24 men in
+  the fight with 8 on its smaller side (20 against 4 is a mop-up and gets none). An assault on a capital its own
+  commander holds three strong or more is heralded as "Captain Oren's capital is at stake". The rule is the fight's
+  own, so a report that grows as battle calls are made keeps every beat it has shown.
+- **A new sole leader on points closes the round on the map:** "You take the lead" / "Grand Marshal Varek led until
+  now. 12 points to 7." (with "Last at the halfway mark, first now." for the comeback), after "The dust settles" and
+  before a claim. Not in the war's last round (the final count says it), and not while a battle still waits on a call.
+- Evidence: `tests/test_v210.gd` (7 more facts, 60 in all); probe `v210b` (20 facts: a real Standard war on the Known
+  World at both sizes, one round set by hand to hold both: the herald's words whole on the screen, the fight the very
+  next beat, one herald among six fights, the lead after the dust, the written report unchanged); `v210c` checks the
+  capital's herald (24 facts now).
+- **Not changed:** the battle's "ONE MAN LEFT" after "Decided.", the advisor's "giving as good as they get" after three
+  lost to none, and a 98% battle rolling volley by volley are the battlefield's own timing and words: noted in the run
+  log for a session that can hear the battle.
+
 ## v2.9.3 — 11 Dec 2026: the release candidate (the exported game, proven in every mode)
 
 No rule changed: new games are still rules 25, every kept war replays as it was. The run's log, its questions for the

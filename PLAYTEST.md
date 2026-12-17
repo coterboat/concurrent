@@ -95,6 +95,12 @@ No rule changed; every kept war replays as it was. What to poke at:
   count ends nothing on it should tell you the result. NEXT, Space or the button during the count ends it; the next
   press goes to the ending. With five commanders, does it feel long (about 8 s)? `./scripts/probes.sh v210f` (53 facts).
 
+- **The herald and the lead.** Send a big column at a big stack (24 men in the fight, 8 or more on the smaller side):
+  the report on the map should stop on "A great battle at …" with both numbers and the odds, then fight it. Small
+  fights get no herald. Does a late-war round with four or five great battles feel slow? (Each herald is two beats.)
+  - When the lead on points changes hands, the round's report should close on "… takes the lead" after "The dust
+    settles". `./scripts/probes.sh v210b` (20 facts).
+
 ## v2.9.3: the release candidate (the exported game, every mode)
 
 No rule changed; every kept war replays as it was. This version is about the **exported** game, not the editor's tree.

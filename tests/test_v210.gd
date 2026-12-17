@@ -13,6 +13,7 @@ const Gazette := preload("res://game/ui/gazette.gd")
 const Hash := preload("res://engine/hash.gd")
 const CrownMoments := preload("res://game/ui/crown_moments.gd")
 const Types := preload("res://engine/types.gd")
+const RoundBeats := preload("res://game/ui/round_beats.gd")
 
 const WARS := "res://wars"
 
@@ -23,6 +24,7 @@ func run(report: Callable, tree: SceneTree = null) -> void:
 	_quarrels(report)
 	_turns(report)
 	_crowns(report)
+	_round_beats(report)
 	if tree == null:
 		return
 	_save_was = Session.SAVE_PATH
@@ -208,6 +210,18 @@ class _Table extends Node:
 	func is_human(pid: String) -> bool:
 		return pid == "red"
 
+	var history: Array = []
+	var winner := ""
+
+	func seat(pid: String) -> Dictionary:
+		return {"id": pid, "name": names[pid]} if names.has(pid) else {}
+
+	func conquest() -> bool:
+		return false
+
+	func rounds_total() -> int:
+		return 8
+
 
 func _crowns(report: Callable) -> void:
 	var t := _Table.new()
@@ -248,4 +262,38 @@ func _crowns(report: Callable) -> void:
 	var first: Array = CrownMoments.winner_first(rows, "red")
 	report.call(str(first[0]["id"]) == "red" and str(first[1]["id"]) == "blue" and str(first[2]["id"]) == "green" and CrownMoments.winner_first(rows, "") == rows and CrownMoments.winner_first(rows, "blue") == rows,
 		"the ending's table: the winner at its head, the rest as the points have them; a war nobody won, as it was")
+	t.free()
+
+
+# ---------------------------------------------------------------- the herald and the lead (round_beats.gd)
+
+func _round_beats(report: Callable) -> void:
+	var t := _Table.new()
+	var fight := {"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "green", "attackerSize": 17, "defenderSize": 16, "from": "a", "to": "c"}
+	var h: Dictionary = RoundBeats.herald(t, fight, null, 6)
+	report.call(str(h.get("caption", "")) == "A great battle at Keep" and str(h.get("sub", "")).begins_with("17 of your men against 16 of Governor Quill's. ") and str(h["sub"]).ends_with("% to take it.") and h["focus"] == ["a", "c"] and int(h["upto"]) == 6 and float(h["delay"]) >= 2.0,
+		"a great battle is heralded: the men on each side and the odds, both lands in sight (\"%s\" / \"%s\")" % [str(h.get("caption", "")), str(h.get("sub", ""))])
+	var small := fight.duplicate()
+	small["attackerSize"] = 20
+	small["defenderSize"] = 4
+	var skirmish := fight.duplicate()
+	skirmish["attackerSize"] = 3
+	skirmish["defenderSize"] = 2
+	report.call(RoundBeats.herald(t, small, null, 6).is_empty() and RoundBeats.herald(t, skirmish, null, 6).is_empty() and RoundBeats.herald(t, {"kind": Types.EVENT_CLASH}, null, 6).is_empty(),
+		"twenty against four is a mop-up and three against two a skirmish: neither is heralded, nor is a border clash")
+	var w := Types.World.new()
+	w.players["green"] = Types.PlayerState.new()
+	(w.players["green"] as Types.PlayerState).capital = "c"
+	report.call(RoundBeats.capital_at_stake(w, "c", "green", 3) and not RoundBeats.capital_at_stake(w, "c", "green", 2) and not RoundBeats.capital_at_stake(w, "a", "green", 9) and not RoundBeats.capital_at_stake(w, "c", "neutral", 9),
+		"a capital is at stake when its own commander stands in it three strong or more")
+	t.history = [{"round": 0, "score": {"red": 3, "blue": 3, "green": 3}}, {"round": 1, "score": {"red": 4, "blue": 6, "green": 3}}, {"round": 2, "score": {"red": 8, "blue": 6, "green": 3}}]
+	var lb: Dictionary = RoundBeats.lead_beat(t, 2, 30)
+	report.call(str(lb.get("caption", "")) == "You take the lead" and str(lb.get("sub", "")) == "Captain Oren led until now. 8 points to 6." and str(lb["lead"]) == "red" and int(lb["upto"]) == 30,
+		"a new leader on points closes the round on the map (\"%s\" / \"%s\")" % [str(lb.get("caption", "")), str(lb.get("sub", ""))])
+	report.call(RoundBeats.lead_beat(t, 3, 30).is_empty(), "...but not while the round's count is still to be made (a report waiting on a battle's call)")
+	t.history.append({"round": 3, "score": {"red": 9, "blue": 7, "green": 3}})
+	report.call(RoundBeats.lead_beat(t, 3, 30).is_empty(), "...nor when the leader is who it was")
+	t.winner = "red"
+	t.history.append({"round": 4, "score": {"red": 9, "blue": 12, "green": 3}})
+	report.call(RoundBeats.lead_beat(t, 4, 30).is_empty(), "...nor when the war is over: the final count says it")
 	t.free()

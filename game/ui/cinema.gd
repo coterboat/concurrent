@@ -13,6 +13,7 @@ const Moments := preload("res://game/ui/moments.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
 const Victory := preload("res://engine/victory.gd")
 const CrownMoments := preload("res://game/ui/crown_moments.gd")
+const RoundBeats := preload("res://game/ui/round_beats.gd")
 
 signal finished
 signal shown ## the map now shows a new moment of the report (the roster follows it)
@@ -455,6 +456,10 @@ func _build_beats() -> Array:
 				var upto := i
 				if bool(e["attackerWon"]) and i + 1 < n and str(evs[i + 1]["kind"]) == Types.EVENT_OCCUPIED:
 					upto = i + 1
+				## v2.10: a great battle, or a capital at stake, is heralded first (game/ui/round_beats.gd)
+				var hb: Dictionary = RoundBeats.herald(session, e, _pre, i - 1)
+				if not hb.is_empty():
+					out.append(hb)
 				var b := _fight_beat(upto, "Assault on %s" % _hex(to), "",
 					str(e["attackerId"]), int(e["attackerSize"]), int(e["attackerDie"]), str(e["defenderId"]), int(e["defenderSize"]), int(e["defenderDie"]),
 					bool(e["attackerWon"]), int(e["winnerRemaining"]), "", [str(e["from"]), to], to)
@@ -649,6 +654,10 @@ func _build_beats() -> Array:
 					sub3 += " Cards drawn by %s." % ", ".join(drawn)
 				out.append({"upto": i, "caption": "The dust settles", "sub": sub3.strip_edges(), "sound": "round", "delay": 1.3, "dig": true})
 				out.append_array(_region_beats(i))
+				## v2.10: a new leader on points is the round's news too, told on the map
+				var lb: Dictionary = RoundBeats.lead_beat(session, _pre.round if _pre != null else -1, n - 1)
+				if not lb.is_empty():
+					closing.push_front(lb)
 		i += 1
 	out.append_array(closing)
 	return out
