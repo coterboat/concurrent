@@ -1,6 +1,13 @@
 # Cloud run 12-17: the bugs lane (branch `claude/concurrent-bugs-1217`)
 
-## HANDOFF (second session, 08:00Z; newest state)
+## HANDOFF (final, 13:40Z): head = the commit that carries this line
+
+- B-019 to B-027 fixed or stale-probed; B-028 (camera stuck after Skip) reproduced, fixed (`map_board.gd` `restore_view`), probe v29s.
+- Full suite 1733/0 (before B-028; only check.sh since). Whole probe set, one pass: 64 probes, 63 ok, v19 a probe-timing red, fixed and re-run ok.
+- The moments lane's report of B-028 (round 4's report, Skip with Elmspire up, camera stayed, Fit/zoom didn't bring the map back, 2D showed no tokens) is from two players on ONE game by accident: unconfirmed. My reproduction matches its first half (camera left on the fight); I could not test "Fit didn't help". If it recurs after this fix, it is something else.
+- Open, For Alex (shortest first): the sealed card's tease, the charge run-in, the globe's three, and the tutorial words (items 1-6 below).
+
+## HANDOFF (second session, 08:00Z; 08:00Z state, kept for the table)
 
 Branch `claude/concurrent-bugs-1217`, merged with the first session's five commits (their fixes stand on every overlap).
 Version bumped to **v2.9.4** (project.godot + CHANGELOG + PLAYTEST section written).
