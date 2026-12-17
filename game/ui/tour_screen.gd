@@ -34,6 +34,9 @@ var news: Label ## the line under the title: what the last war earned, or what w
 var dispatch: VBoxContainer ## the chosen posting's page (the probe reads it)
 var chart: Control ## the posting's map on its page, as the war opens (the probe reads it)
 var _tally: HBoxContainer
+var _head: HBoxContainer ## the title's row (B-025: what the page's room is measured under)
+var _brief: Label ## the advisor's word on the chosen posting (B-025: the last thing to give when a page is too tall)
+var _fit_seq := 0
 var _maps := {}
 var _touched := false ## the player has chosen a posting themselves since the screen opened
 var _spoken := {} ## briefings already heard on this visit
@@ -76,6 +79,7 @@ func _ready() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 22)
 	v.add_child(head)
+	_head = head
 	var titles := VBoxContainer.new()
 	titles.add_theme_constant_override("separation", 0)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -121,12 +125,12 @@ func _ready() -> void:
 		_rest()
 	else:
 		_ceremony()
+	resized.connect(_fit_soon)
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.45)
 
 
 var _sheet: HBoxContainer
-var _tight := false ## B-025: the window is short (under 800 design px): the dispatch is set a notch tighter
 
 
 func _new_road() -> void:
@@ -331,16 +335,11 @@ func choose(id: String, by_hand: bool = false) -> void:
 		c.queue_free()
 	var open: bool = _is_open(id)
 	var mine: Dictionary = prog.get(id, {})
-	## B-025 (v27t, 1440x900 with Large text: a 1252x782 design window): a page with its chart, brief and three medals
-	## ran 14 px past the bottom. A short window ties the page up a notch (the gaps, the brief, the button), as the
-	## war's bar does (command_bar.gd _fit); a taller one is as it was
-	_tight = get_viewport_rect().size.y < 800.0
-	dispatch.add_theme_constant_override("separation", 4 if _tight else 8)
 	dispatch.add_child(Style.label("POSTING %s   ·   %s" % [Tour.number_of(id), Tour.place_of(p).to_upper()], 15, Style.GOLD, "bold"))
 	var title := Style.label(str(p["name"]), 30, Style.CREAM, "display")
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dispatch.add_child(title)
-	var task := Style.label(str(p["task"]), 17 if _tight else 19, Style.PARCH, "italic")
+	var task := Style.label(str(p["task"]), 19, Style.PARCH, "italic")
 	task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dispatch.add_child(task)
 	chart = null
@@ -365,7 +364,7 @@ func choose(id: String, by_hand: bool = false) -> void:
 	elif not can:
 		words = "Not in this build yet"
 	take_button = Style.button(words, func(): take(), 0, 24)
-	take_button.custom_minimum_size = Vector2(0, 56 if _tight else 66)
+	take_button.custom_minimum_size = Vector2(0, 66)
 	take_button.disabled = not can
 	if not open:
 		## v2.8.1: a sealed posting's button is no plate at all, just its words, dim (the play critic on b2a5766: the
@@ -379,8 +378,63 @@ func choose(id: String, by_hand: bool = false) -> void:
 		take_button.expand_icon = true
 		take_button.add_theme_constant_override("icon_max_width", 42)
 	dispatch.add_child(take_button)
+	_fit_soon()
 	if by_hand and open:
 		_speak(id)
+
+
+const PAGE_GAP := 8 ## between the page's lines, where it has the room
+const PAGE_GAPS := [5, 3] ## ...and where it hasn't, tighter by steps
+const BRIEF_SIZE := 18
+const BRIEF_SIZES := [16, 15]
+
+
+func _fit_soon() -> void:
+	## the page's words are wrapped once the screen has laid them out: measure it then (two frames on), the last
+	## page asked for only
+	_fit_seq += 1
+	var mine: int = _fit_seq
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if mine == _fit_seq and is_inside_tree():
+		fit_page()
+
+
+func page_room() -> float:
+	## the height the page may take: the screen, less its margins, the title's row and the panel's own frame
+	var panel: PanelContainer = dispatch.get_parent()
+	var sb: StyleBox = panel.get_theme_stylebox("panel")
+	return size.y - 44.0 - _head.size.y - 10.0 - sb.get_margin(SIDE_TOP) - sb.get_margin(SIDE_BOTTOM)
+
+
+func fit_page() -> void:
+	## B-025 (the playtester on bb21007, 1440×900 at Large text: a 1252×782 screen): the Crown Besieged's page, four
+	## commanders in two rows and the rule that two postings stand open, stood 14 px taller than the screen had, and
+	## its panel and the Road's sheet beside it ran off the window's foot (the baton's page by 18). A page that is
+	## too tall for its screen closes up its lines, then sets the advisor's word a size or two smaller; one that
+	## fits is left as it was. It is measured again when the window changes
+	if dispatch == null or _head == null:
+		return
+	var brief: Label = _brief if _brief != null and is_instance_valid(_brief) and not _brief.is_queued_for_deletion() else null
+	var gaps: Array = [PAGE_GAP] + PAGE_GAPS
+	var sizes: Array = [BRIEF_SIZE] + BRIEF_SIZES
+	var steps: Array = [] ## [gap, brief's size], loosest first
+	for g in gaps:
+		steps.append([g, BRIEF_SIZE])
+	if brief != null:
+		for z in BRIEF_SIZES:
+			steps.append([gaps[-1], z])
+	var room: float = page_room()
+	for st in steps:
+		dispatch.add_theme_constant_override("separation", int(st[0]))
+		if brief != null:
+			brief.add_theme_font_size_override("font_size", int(st[1]))
+		if dispatch.get_combined_minimum_size().y <= room:
+			break
 
 
 static func take_icon(p: Dictionary) -> String:
@@ -429,7 +483,8 @@ func _page(p: Dictionary, mine: Dictionary) -> void:
 	adv.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	adv.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	bh.add_child(adv)
-	var brief := Style.label(str(p["brief"]), 16 if _tight else 18, Style.CREAM)
+	var brief := Style.label(str(p["brief"]), BRIEF_SIZE, Style.CREAM)
+	_brief = brief
 	brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	brief.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bh.add_child(brief)

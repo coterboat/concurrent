@@ -5,6 +5,7 @@ extends RefCounted
 
 const Session := preload("res://game/core/session.gd")
 const Types := preload("res://engine/types.gd")
+const Style := preload("res://game/core/style.gd")
 
 var p
 
@@ -64,7 +65,9 @@ func run(probe) -> void:
 	p.ok(not is_instance_valid(dlg) or not dlg.is_inside_tree(), "turning in closes the table")
 	p.ok(s.income_total() > income0 and s.card_bonus_lands().size() == 2, "the set adds recruits, and two free soldiers on our named lands")
 	var sub: String = str(gs.roster._rows["red"]["sub"].text)
-	p.ok(sub.contains("cards") and sub.contains("turning in"), "the roster counts the cards turned in (%s)" % sub)
+	## B-020: K9 (v2.8.5) made the roster say what the bar says: the whole hand, and how many of it are going in
+	p.ok(sub.contains(Style.cards_said(4, 3)) and not sub.contains("turned in"),
+		"the roster says the hand as the bar does, and the three going in: \"%s\" in \"%s\"" % [Style.cards_said(4, 3), sub])
 	## a border clash on the map: the loser's arrow leaves
 	s.auto_deploy()
 	s.begin_orders()

@@ -345,8 +345,9 @@ func _charge_war(main: Control) -> void:
 	var offered := false
 	for n in gs.order_card.find_children("*", "OptionButton", true, false):
 		for i in (n as OptionButton).item_count:
-			offered = offered or (n as OptionButton).get_item_text(i).strip_edges().ends_with("Charge")
-	p.ok(offered, "the standing orders offer the Charge where the table plays it")
+			## B-027: the Charge carries its swords in the list (e0d49c6), so the item is "⚔ Charge", not "Charge"
+			offered = offered or (n as OptionButton).get_item_text(i) == "⚔ " + Combat.stance_name(Combat.STANCE_CHARGE)
+	p.ok(offered, "the standing orders offer the Charge, marked with its swords (\"⚔ %s\"), where the table plays it" % Combat.stance_name(Combat.STANCE_CHARGE))
 	gs.edit_order("", "")
 	s.auto_deploy()
 	gs.try_seal()

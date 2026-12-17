@@ -62,9 +62,19 @@ func run(probe) -> void:
 			other = str(t)
 			break
 	gs.select(other)
-	await p.secs(0.9) ## the card ignores a press within 800 ms of the click on the land (B-021): wall-clock, not frames
+	## B-021: a press that comes with the click that opened the card is that click (v2.9.3's guard), on any box:
+	## it is eaten; the player's own press, once the card has stood a moment, moves the crown
 	var btn: Button = _find_button(gs.land_card, "capital")
 	p.ok(btn != null, "the land card offers 'Make this our capital'")
+	if btn != null:
+		btn.pressed.emit()
+	p.ok(s.capital_shown("red") == auto, "a press in the click that opened the card is the click on the land: the crown stays on %s" % auto)
+	var waited := 0
+	while gs.land_card.capital_guarded() and waited < 600:
+		waited += 1
+		await p.frames(1)
+	p.ok(not gs.land_card.capital_guarded() and waited >= 1, "the guard lifts once the card has stood a frame and %d ms (%d frames here)" % [gs.land_card.CAPITAL_GUARD_MS, waited])
+	btn = _find_button(gs.land_card, "capital")
 	if btn != null:
 		btn.pressed.emit()
 	await p.frames(8)

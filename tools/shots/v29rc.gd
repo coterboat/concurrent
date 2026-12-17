@@ -181,7 +181,6 @@ func _capital_chip() -> void:
 		p.ok(false, "capital: a Capital war's deployment lets Dad choose his capital (%s, %s)" % [str(s.capital_choosable()), other])
 		return
 	gs.land_card.show_for(other)
-	await p.frames(2)
 	var chip: Button = null
 	for c in gs.land_card.find_children("*", "Button", true, false):
 		if (c as Button).text.contains("Make this our capital"):
@@ -192,7 +191,12 @@ func _capital_chip() -> void:
 	chip.pressed.emit() ## (the next click, at once)
 	await p.frames(2)
 	var kept: bool = s.capital_shown("red") == was
-	gs.land_card.opened_at -= 2000 ## (a deliberate press, later)
+	## (a deliberate press, later. B-021: the guard is waited out, not wound back: two frames at a frame a second
+	## were already past its 800 ms, and the first press above moved the crown on a slow box)
+	var waited := 0
+	while gs.land_card.capital_guarded() and waited < 600:
+		waited += 1
+		await p.frames(1)
 	for c in gs.land_card.find_children("*", "Button", true, false):
 		if (c as Button).text.contains("Make this our capital"):
 			chip = c

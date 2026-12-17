@@ -20,6 +20,7 @@ var _last_us := 0
 var _frame := 1.0 / 60.0 ## the slowest recent frame, in real seconds (as the box sees them)
 var _lap_frames := 0
 var _lap_us := 0
+var _steps_was: int = Engine.max_physics_steps_per_frame ## the engine's own cap on a frame's ticks (8), kept outside steady()
 var _slow_ms := 0 ## (v2.4.2) --slow=MS: every frame takes MS longer to draw, as a slow box's do (--box only moves the game)
 var _sound := false ## (v2.7) --sound: let a probe be heard. Without it every probe is silent, whatever the player's volumes
 
@@ -138,7 +139,20 @@ func _process(_delta: float) -> void:
 func _pace() -> void:
 	## (v2.4.2: down to a thousandth, so a 60th of a second holds on a box as slow as 16 s a frame;
 	## at a hundredth, a box slower than 1.7 s a frame was given more than it asked for)
-	Engine.time_scale = clampf(_step / maxf(_frame, 1e-4) * _box, 0.001, _box) if _steady else _box
+	## (v2.9.4, the bugs night: why v22 "hung" on the cloud box.) The engine gives a frame no more of the game's time
+	## than max_physics_steps_per_frame ticks, 8 by default: 0.133 s, however long the frame took to draw. The pace
+	## above divided `step` by the whole frame, so on a box drawing two frames a second a quarter-second step came
+	## out as 0.067 s and a 60th as a 240th: a melee's exchange took 390 frames, v22 never left its first battle in
+	## 3300 s, and v28f ran out its 900. The step is divided by what the engine will really give, and the engine is
+	## let give a frame as many ticks as the step asks for. A box that draws faster than the step sees no change
+	if not _steady:
+		Engine.time_scale = _box
+		Engine.max_physics_steps_per_frame = _steps_was
+		return
+	var tps: float = float(Engine.physics_ticks_per_second)
+	Engine.max_physics_steps_per_frame = maxi(_steps_was, ceili(_step * tps / _box))
+	var given: float = minf(_frame / _box, float(Engine.max_physics_steps_per_frame) / tps) ## the real seconds a frame is given
+	Engine.time_scale = clampf(_step / maxf(given, 1e-4), 0.001, _box)
 
 
 func _parse_args() -> void:
