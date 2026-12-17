@@ -2,6 +2,30 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.9.4 — 17 Dec 2026: the bugs lane (B-019 to B-027, the playtester's nine against bb21007)
+
+No rule changed; no engine file touched: new games are still rules 25, every kept war replays as it was. The run's log
+(what was reproduced how, what stayed red, what was never verified, questions for the owner) is
+`docs/v29/cloud-run-1217-bugs.md`.
+
+- **B-019** (order log repeats "Attack ordered"): already fixed in v2.8.1 (`order_attack` opens the existing order's card and
+  logs nothing; `set_attack` keeps a lowered column). Re-run: probe `v28b` green, 8 facts, 4 of them naming B-019.
+- **B-020, B-024, B-027** (stale probes): v16 (K9 made the roster say "4 cards (3 turning in)"), v27s (the credit's
+  version follows the project's), v28f (the Charge item reads "⚔ Charge") now state what the screen says.
+- **B-021** (capital guard eats a press): the guard is 800 ms *or* fewer than 2 frames since the card opened, so a
+  box drawing a frame a second no longer lets queued clicks through; v18 and v29rc press at once (eaten) and wait it out.
+- **B-022** (the tutorial's lesson order): the advisor's threat lines in rounds 1 and 2 of the designed war no longer
+  say "dug in" (round 3 teaches the shield); v23's stop fact is the one v2.9.1 (F4) made true: the stop comes every
+  turn a sheet leaves a land open, so round 4's stop is by design (first stop round 2, never two in a round).
+- **B-023** (v24m after skipping the film): a probe bug: the probe held the film's clock at "just started", so its
+  `skip()` fell inside the cutscene's first 350 ms; v24m now waits for the war's music, the tent's sounds and the
+  draft title. The game is right.
+- **B-025** (the Road's dispatch off the window at 1440×900 Large): `tour_screen.gd` closes the page up to fit.
+- **B-026** (v27v, v28v after the report rewrites): the report says "…, marching from Cairn." and "…; Dad lost 6.";
+  the probes look for the lines that open with the old words.
+- **The probe pacer** (`tools/probe.gd`): `steady()` gives the step it promises on a slow box (it gave a 240th of what it
+  said at two frames a second), and v28f's replay loop stops after a pair when a box is that slow.
+
 ## v2.9.3 — 11 Dec 2026: the release candidate (the exported game, proven in every mode)
 
 No rule changed: new games are still rules 25, every kept war replays as it was. The run's log, its questions for the

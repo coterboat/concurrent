@@ -100,7 +100,12 @@ func run(probe) -> void:
 	var on: Array = []
 	p.steady(true) ## (no leap over a slow frame)
 	await p.frames(1)
+	var t_replays: int = Time.get_ticks_msec()
 	for k in 8:
+		## (a box that draws a few frames a second, like the bot's software GL and this one's: eight replays of a battle
+		## are an hour. After 4 minutes a pair is the sample (2 runs each), said in the fact; the medians are the same fact)
+		if k >= 4 and k % 2 == 0 and Time.get_ticks_msec() - t_replays > 240000:
+			break
 		var with_feel: bool = k % 2 == 1
 		th.feel.enabled = with_feel
 		seed(2828)
@@ -116,7 +121,7 @@ func run(probe) -> void:
 	var m_on: float = _median(on)
 	var spread: float = maxf(0.6, off.max() - off.min())
 	p.log("battle length off %s (median %.2f) on %s (median %.2f)" % [str(off), m_off, str(on), m_on])
-	p.ok(m_on <= m_off + spread, "the battle is no longer with the feel on: %.2f s against %.2f s without it (medians of four runs each, the same log; the runs without it spread %.2f s)" % [m_on, m_off, off.max() - off.min()])
+	p.ok(m_on <= m_off + spread, "the battle is no longer with the feel on: %.2f s against %.2f s without it (medians of %d runs each, the same log; the runs without it spread %.2f s)" % [m_on, m_off, off.size(), off.max() - off.min()])
 	th.feel.enabled = true
 	## a capital's last stand: the Gate made Varek's capital, the same battle played again
 	var was_cap: bool = s.map.capitals

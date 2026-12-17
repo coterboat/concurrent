@@ -66,6 +66,21 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
+## v2.9.4: the bugs lane (B-019 to B-027)
+
+No rule changed; every kept war replays as it was. Most of the nine were probes that had fallen behind the screen;
+the game changes are three.
+
+- **Capital chip, quick clicks (B-021).** "★ Make this our capital" ignores a press that comes with the click that opened
+  the card (under 800 ms, or under 2 frames, which is what a slow box turns a quick double-click into).
+  **Poke:** click a land of yours twice in a row, fast: the crown must not move. Wait a second and press the chip: it moves.
+- **Tutorial, rounds 1 and 2 (B-022).** The advisor's "could bring up to N against X. We will have ..." says a land's men
+  as its token does and never "dug in" (round 3 teaches the shield). **Poke:** play the tutorial; read round 1 and 2's
+  danger lines, then round 3's shield lesson.
+- **The Road's page on a short window (B-025).** At 1440×900 with Large text the posting's page closes up to stay inside
+  the window. **Poke:** the Road, any posting, Large text: the "Take the posting" button must be whole and on screen.
+- **The report's lines** ("…, marching from Cairn.", "…; Dad lost 6.") are by design; their probes were stale.
+
 ## v2.9.3: the release candidate (the exported game, every mode)
 
 No rule changed; every kept war replays as it was. This version is about the **exported** game, not the editor's tree.
