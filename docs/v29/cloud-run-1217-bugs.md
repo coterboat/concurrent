@@ -70,3 +70,17 @@ notes (sealed card's empty space, the globe's three) were not built (see For Ale
    session with the globe open. b) Offset the badges only.
 6. **B-023 was the probe's, not the game's** (its `_holding()` kept the film's clock at "just started", so `skip()` sat
    inside the first 350 ms). Nothing in the game changed. If the bot's box still reds v24m, the cause is not the skip.
+
+## Fresh players (exported Linux build, tools/playbox.sh; nothing fixed from these, they came in at the end)
+
+**Capital-war player** (2 rounds in ~22 min; no crash, log tail only `Attempt to disconnect a nonexistent connection`
+on tree_exited/focus_entered). Seen in a screenshot by me: on the battlefield "GOVERNOR QUIL" is cut off by the
+speech bubble beside his plate, and the rules line ("The higher total wins the volley…") runs under both portraits
+(`/tmp/playbox/capital/shots/042_a3.png`, battle_theater.gd: the sister lane's ground). Reported, not checked by me:
+walk-in overlay drawn over the Ridge/Southshore labels; "PRESS ON / LIKELY 94%" overflowing its round button; "Fortune:
+offered when an exchange goes badly" clipped at the left wall; the round report covering the NEXT pill; the title still
+"ROUND 2 OF 5" in the Regroup; Auto-place first click read "0 of 8 placed"; the Customize help text about 7 px; the
+advisor's "up to 18" against the walk-in warning's "up to 9" for one land; odds that moved after sealing
+(50% to 26%) with no word; the Capital war's report still shows Score/Change beside "3 TO WIN" crowns. The player
+could not find a "Capital war" button on the title (it lives in Customize, Way to win). Window black borders (108/67 px)
+are most likely the box's windowing, not the game.
