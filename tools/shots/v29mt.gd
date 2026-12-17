@@ -7,6 +7,9 @@
 ##            whole; BROKEN over Warmwater; every land of the region answering (the players: "only red lines in the report")
 ##   round 4  "Oren draws level with you" (11 points each): the camera stands back until every land is in view, his
 ##            lands answering (a new sole leader is v2.10's beat, probe v210b)
+##   rounds 2 and 5, sealed through the seal's walk-in warning ("Seal anyway"): "Nobody walked into Olivespire", "Nobody
+##            walked into Warmwater or Ironford" (Olivespire, walked into in round 5, left out), HELD over the land, "You
+##            left it open, and the gamble held."
 ##   SHOT_DIR=/dir ./scripts/shot.sh v29mt
 extends RefCounted
 
@@ -18,6 +21,8 @@ const WAR := "res://wars/20261217T043806-1797482928.json"
 const CASES := [
 	[7, "broken", "Oren breaks your South Crown"],
 	[4, "level", "Oren draws level with you"],
+	[2, "gamble", "Nobody walked into Olivespire"],
+	[5, "gamble", "Nobody walked into Warmwater or Ironford"],
 ]
 const SCALES := [[1.0, "1440", "paintings"], [1.15, "large", "paintings"], [1.0, "still", "off"]]
 
@@ -76,7 +81,23 @@ func _round(rn: int, kind: String, want: String, tag: String) -> void:
 	for raw in (_d["sheets"] as Array)[rn - 1]:
 		if str(raw.get("playerId", raw.get("player_id", ""))) == me:
 			s.drafts[me] = Types.Sheet.from_dict(raw)
-	var err: String = s.lock()
+	var err: String = ""
+	if kind == "gamble":
+		## sealed as a player seals: the walk-in warning stops the seal, and "Seal anyway" sends it
+		gs._seal()
+		await p.frames(6)
+		var anyway: Button = null
+		for bt in gs.find_children("*", "Button", true, false):
+			if (bt as Button).is_visible_in_tree() and (bt as Button).text.contains("Seal anyway"):
+				anyway = bt
+		p.ok(anyway != null, "%s round %d: the seal warned of the walk-in first" % [tag, rn])
+		if anyway != null:
+			anyway.pressed.emit()
+		await p.frames(4)
+		if s.phase == Session.Phase.PLANNING:
+			err = "still planning"
+	else:
+		err = s.lock()
 	if err != "":
 		p.ok(false, "%s round %d: the player's own sheet seals (%s)" % [tag, rn, err])
 		return
@@ -134,7 +155,14 @@ func _facts(b: Dictionary, rn: int, kind: String, want: String, tag: String) -> 
 	p.ok(banner.visible and cap.text == want and view.encloses(rect) and whole,
 		"%s round %d: the banner says \"%s\", inside the window (%s in %s), its words whole (%d px of text in %d)" % [tag, rn, cap.text, str(rect), str(view.size), int(text_w), int(cap.get_global_rect().size.x)])
 	var board: Control = gs.board
-	if kind == "broken":
+	if kind == "gamble":
+		var held := false
+		for fx in board.fx:
+			if str(fx.get("text", "")) == "HELD":
+				held = true
+		p.ok(held and str(c.get("_sub").text) == ("You left it open, and the gamble held." if rn == 2 else "You left them open, and the gamble held."),
+			"%s round %d: HELD over %s, and \"%s\"" % [tag, rn, str(b.get("flash", "")), c.get("_sub").text])
+	elif kind == "broken":
 		var floated := false
 		for fx in board.fx:
 			if str(fx.get("text", "")) == "BROKEN":

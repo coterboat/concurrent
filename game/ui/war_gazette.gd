@@ -9,7 +9,7 @@
 ##
 ## Words only, and only from what the war keeps: `edition(session)` reads the annals (game/core/career.gd),
 ## the scores round by round (session.history) and the tallies (session.stats). No Node, no RNG, nothing
-## written: a war told twice is told the same. The page that prints it is game/ui/gazette_page.gd.
+## written: a war told twice is told the same. The page that prints it is game/ui/war_gazette_page.gd.
 ##
 ## A paper is written in the third person, but the default human seat is called You, and "You takes the
 ## Known World" is not a headline: Style.says and Chronicle's helpers keep the grammar, as the chronicle does.

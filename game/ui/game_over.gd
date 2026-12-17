@@ -14,7 +14,7 @@ const RankBadge := preload("res://game/ui/rank_badge.gd")
 const ServiceRecord := preload("res://game/ui/service_record.gd")
 const Lines := preload("res://game/core/lines.gd")
 const Recap := preload("res://game/ui/recap.gd")
-const GazettePage := preload("res://game/ui/gazette_page.gd")
+const GazettePage := preload("res://game/ui/war_gazette_page.gd")
 const CrownMoments := preload("res://game/ui/crown_moments.gd")
 
 const TOUR := "res://game/tour/tour.gd"
@@ -693,7 +693,7 @@ func can_gazette() -> bool:
 
 
 func open_gazette() -> Control:
-	## v2.10 the war's front page (game/ui/gazette_page.gd), over the ending; Esc or its button folds it away
+	## v2.10 the war's front page (game/ui/war_gazette_page.gd), over the ending; Esc or its button folds it away
 	if gazette != null and is_instance_valid(gazette):
 		return gazette
 	finish()

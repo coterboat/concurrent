@@ -14,6 +14,9 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
   (`game/ui/battle_close.gd`, probe `v29mb`); `tests/test_v29m.gd`. The second session's first form also told a new sole
   leader; the first session's `round_beats.gd` already did, so that part was dropped at the merge (the level beat stays:
   theirs says nothing of a tie at the top).
+- **Since the merge:** **the walk-in gamble answered** ("Nobody walked into Olivespire · You left it open, and the gamble
+  held", `TurnBeats.gamble_beats`, the seal's stop keeping its lands with `SealSaid.remember`), and the Gazette's files
+  renamed `war_gazette*.gd` so the 12-10 Gazette's `gazette_page.gd` can merge beside them.
 - **Ranked next** (both sessions' players): the map between orders (the first session's #1: "only the ships and the smoke
   move"); the dead air of the report's camera over empty land between fights (the second's players: "fill the
   fly-overs with marching columns"); the capital's painting after the map already shows it fallen. The ending is the
@@ -79,6 +82,12 @@ Player A (95 minutes, round 8 of 10, leading 14 to 8) and player B (90 minutes, 
   list"; "keep the armies and arrows on the map during every transition".
 
 ### Built, in the order the players ranked it
+
+(3, after the merge) **The walk-in gamble answered**: the players' study (`SealSaid.found` on each round's sheet, then
+who held the land): rounds 2 (Olivespire), 4 (Blackford walked into, Ironford held), 5 (Olivespire walked into, Warmwater
+and Ironford held), 8 (Olivespire held). `test_v29m` 17 facts; probe `v29mt` 72 facts with rounds 2 and 5 sealed through
+the warning. Pictures `m3_gamble_*`.
+
 
 1. **The round's turning points on the map** (`turn_beats.gd`): a region broken, the lead taken, a rival drawing level,
    each a held beat at the report's end. `test_v29m` 9 facts on the players' war; probe `v29mt` 42 facts (rounds 4, 5, 7

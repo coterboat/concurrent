@@ -1,4 +1,4 @@
-## v2.10, the Gazette (game/ui/gazette.gd): the war's front page, written only from what the war keeps.
+## v2.10, the Gazette (game/ui/war_gazette.gd): the war's front page, written only from what the war keeps.
 ##   - every kept war (wars/) prints an edition: a masthead, a headline, a lead, no stray format marks, the
 ##     default seat's grammar kept ("You carry", never "You carries"), and the same words when told twice
 ##   - the turn is the round the scores say: the winner not ahead after the round before it, ahead alone
@@ -9,7 +9,7 @@
 extends RefCounted
 
 const Session := preload("res://game/core/session.gd")
-const Gazette := preload("res://game/ui/gazette.gd")
+const Gazette := preload("res://game/ui/war_gazette.gd")
 const Hash := preload("res://engine/hash.gd")
 const CrownMoments := preload("res://game/ui/crown_moments.gd")
 const Types := preload("res://engine/types.gd")

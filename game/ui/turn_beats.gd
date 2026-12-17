@@ -37,10 +37,58 @@ static func beats(session: Node, pre: Types.World, upto: int) -> Array:
 	var hist: Array = session.history
 	if hist.is_empty() or int((hist[hist.size() - 1] as Dictionary).get("round", -1)) != pre.round:
 		return []
-	var out: Array = broken_beats(session, pre, upto)
+	var out: Array = gamble_beats(session, pre, upto)
+	out.append_array(broken_beats(session, pre, upto))
 	var level: Dictionary = level_beat(session, upto)
 	if not level.is_empty():
 		out.append(level)
+	return out
+
+
+const OPEN := "walkin_open" ## seal_said.gd `OPEN`: the lands each commander's sealed sheet left open this round
+
+
+static func gamble_beats(session: Node, pre: Types.World, upto: int) -> Array:
+	## v2.10 (the second session): the seal's walk-in warning, answered. Both fresh players named it among the best of
+	## the war ("felt like a good officer at my elbow"), and the first session's player: "a walk-in warned of that never
+	## came, and nothing said the gamble held". A commander at this table who sealed with a land left open, which nobody
+	## then marched on and which is still his: "Nobody walked into Olivespire · You left it open, and the gamble held."
+	## (One that was walked into has the report's WALK-IN; one fought for and held, its battle.)
+	var out: Array = []
+	var kept: Dictionary = session.get_meta(OPEN, {}) if session.has_meta(OPEN) else {}
+	if kept.is_empty() or int(kept.get("round", -1)) != pre.round:
+		return out
+	var fought := {}
+	for e in session.events:
+		var k: String = str(e.get("kind", ""))
+		if k in [Types.EVENT_INVASION, Types.EVENT_MELEE, Types.EVENT_SCRAMBLE, Types.EVENT_OCCUPIED, Types.EVENT_SPOILS]:
+			fought[str(e.get("to", e.get("terrId", "")))] = true
+		elif k == Types.EVENT_CLASH:
+			## (columns that met on the road by it: somebody came, and was met)
+			fought[str(e.get("hexA", ""))] = true
+			fought[str(e.get("hexB", ""))] = true
+	for pid in kept.keys():
+		if str(pid) == "round" or not session.is_human(str(pid)):
+			continue
+		var held: Array = []
+		for land in kept[pid]:
+			var ts: Types.TerritoryState = session.world.get_territory(str(land))
+			if ts != null and ts.owner == str(pid) and not fought.has(str(land)):
+				held.append(str(land))
+		if held.is_empty():
+			continue
+		var names: Array = held.map(func(l): return str(session.hex_name(l)))
+		var listed: String = names[0] if names.size() == 1 else "%s or %s" % [", ".join(names.slice(0, names.size() - 1)), names[-1]]
+		var who: String = Style.who(str(session.name_of(str(pid))), true)
+		var caption: String = "Nobody walked into %s" % listed
+		var sub: String = "%s left %s open, and the gamble held." % [who, "it" if held.size() == 1 else "them"]
+		if held.size() > 2:
+			## (three names don't hold one line at Large text: they go under it)
+			caption = "Nobody walked in"
+			sub = "%s left %s open, and the gamble held." % [who, listed.replace(" or ", " and ")]
+		out.append({"upto": upto, "caption": caption, "sub": sub,
+			"sound": "hold", "delay": 2.0, "focus": held, "pulse": held, "flash": held[0], "flash_text": "HELD",
+			"flash_color": Style.GOLD, "turn": "gamble", "holder": str(pid)})
 	return out
 
 

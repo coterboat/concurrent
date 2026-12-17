@@ -23,6 +23,7 @@ func run(report: Callable, tree: SceneTree = null) -> void:
 	_broken(report, tree)
 	_leads(report, tree)
 	_close(report)
+	_gamble(report, tree)
 	Session.SAVE_PATH = was
 
 
@@ -110,3 +111,51 @@ func _close(report: Callable) -> void:
 	var lost_side: Dictionary = BC.moment(true, 4, 4, false, 0, 2, 0.31)
 	report.call(str(plain["kind"]) == "" and str(plain["closing"]) == "Decided." and str(lost_side["kind"]) == "",
 		"a plain win, and a defender who was never under 30%% (%s), are only \"Decided.\"" % str(lost_side["kind"]))
+
+
+func _gamble(report: Callable, tree: SceneTree) -> void:
+	## the seal's walk-in warning, answered at the report's end: the players' rounds 2 (Olivespire left open, nobody came),
+	## 4 (Blackford walked into, Ironford not) and 5 (Olivespire walked into; Warmwater and Ironford not), sealed as they
+	## sealed them and resolved live (Oren plans as he did: each round ends on its kept hash)
+	var SealSaid = load("res://game/ui/seal_said.gd")
+	var Hash = load("res://engine/hash.gd")
+	var Types = load("res://engine/types.gd")
+	var got := {}
+	var hashes_ok := true
+	for rn in [2, 4, 5]:
+		var s: Node = _at_round(tree, rn - 1)
+		var me: String = s.planner
+		for raw in (_d["sheets"] as Array)[rn - 1]:
+			if str(raw.get("playerId", "")) == me:
+				s.drafts[me] = Types.Sheet.from_dict(raw)
+		SealSaid.remember(s, SealSaid.found(s))
+		s.lock() ## (instant: the round resolves at once)
+		hashes_ok = hashes_ok and Hash.world_hash(s.world) == str((_d["hashes"] as Array)[rn - 1])
+		var bs: Array = TurnBeats.gamble_beats(s, s.pre_world, 40)
+		got[rn] = bs.map(func(b): return "%s · %s" % [str(b["caption"]), str(b["sub"])])
+		if rn == 5:
+			## staged: two more of his lands, untouched this round, on the list the seal kept
+			var kept: Dictionary = s.get_meta(SealSaid.OPEN)
+			var more: Array = (kept[me] as Array).duplicate()
+			var touched := {}
+			for e in s.events:
+				if str(e.get("kind", "")) in [Types.EVENT_INVASION, Types.EVENT_MELEE, Types.EVENT_SCRAMBLE, Types.EVENT_OCCUPIED, Types.EVENT_SPOILS, Types.EVENT_CLASH]:
+					for key in ["to", "terrId", "hexA", "hexB"]:
+						touched[str(e.get(key, ""))] = true
+			for t in load("res://engine/map.gd").player_territory_ids(s.world, me):
+				if more.size() < 4 and not touched.has(str(t)) and not more.has(str(t)):
+					more.append(str(t))
+			got["four_lands"] = more
+			kept[me] = more
+			var four: Array = TurnBeats.gamble_beats(s, s.pre_world, 40)
+			got["four"] = four.map(func(b): return "%s · %s" % [str(b["caption"]), str(b["sub"])])
+		s.clear_save()
+		s.queue_free()
+	report.call(hashes_ok, "the rounds sealed as the players sealed them end on their kept hashes")
+	report.call(got.get(2, []) == ["Nobody walked into Olivespire · You left it open, and the gamble held."], "round 2: Olivespire left open and nobody came (%s)" % str(got.get(2)))
+	report.call(got.get(4, []) == ["Nobody walked into Ironford · You left it open, and the gamble held."], "round 4: Ironford held untouched; Blackford, walked into, is not said (%s)" % str(got.get(4)))
+	report.call(got.get(5, []) == ["Nobody walked into Warmwater or Ironford · You left them open, and the gamble held."], "round 5: two held, the one walked into left out (%s)" % str(got.get(5)))
+	## (Olivespire, walked into, is on the seal's list and not in the words)
+	var names: Array = (got.get("four_lands", []) as Array).filter(func(l): return l != "olivespire").map(func(l): return l.capitalize())
+	report.call(names.size() == 3 and got.get("four", []) == ["Nobody walked in · You left %s, %s and %s open, and the gamble held." % names],
+		"three lands held: the names go under the banner's line (%s; %s)" % [str(got.get("four")), str(got.get("four_lands"))])

@@ -109,6 +109,9 @@ No rule changed; every kept war replays as it was. What to poke at:
   **Poke:** play until somebody breaks a region or ties the lead: did the banner come, hold long enough to read, and
   say the right names and points? At Large text, does the banner's line fit? With battles skipped (Skip ▶▶ on the report),
   the banner is skipped too: is the round's summary enough then?
+- **The walk-in gamble:** seal with a land left open ("Seal anyway"). If nobody comes, the report ends on "Nobody walked
+  into …, you left it open, and the gamble held."
+  **Poke:** does it ever say so for a land that someone did come for (a column met on the road, a battle there)? It should not.
 - **From the brink:** a battle you (or anyone) were favoured to win, where the bar fell under 30% and you won anyway,
   ends on FROM THE BRINK! with "Decided, from N% down." under the bar.
   **Poke:** watch a big assault go wrong and come right: did the shout come? Does it ever come for a fight that never

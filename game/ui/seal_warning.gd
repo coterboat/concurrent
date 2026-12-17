@@ -34,6 +34,7 @@ static func stop(gs: Control) -> bool:
 	## true: the seal waits while the walk-in is shown. False: nothing to say, or it has been said
 	var s: Node = gs.session
 	var open: Array = found(s)
+	SealSaid.remember(s, open) ## v2.10: kept for the report's end (turn_beats.gd `gamble_beats`)
 	var said: Dictionary = gs.get_meta(SAID, {})
 	var fresh: Array = to_say(s, open, said)
 	if fresh.is_empty():

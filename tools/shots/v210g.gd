@@ -17,7 +17,7 @@ extends RefCounted
 
 const Session := preload("res://game/core/session.gd")
 const Career := preload("res://game/core/career.gd")
-const Gazette := preload("res://game/ui/gazette.gd")
+const Gazette := preload("res://game/ui/war_gazette.gd")
 const Chronicle := preload("res://game/ui/chronicle.gd")
 
 const SCREENS := [

@@ -1,4 +1,4 @@
-## v2.10 the Gazette's front page, printed: game/ui/gazette.gd's edition laid out as a broadsheet over the
+## v2.10 the Gazette's front page, printed: game/ui/war_gazette.gd's edition laid out as a broadsheet over the
 ## ending. Paper and ink, the masthead between rules, the headline, the winner as an engraving, the lead
 ## beside it, and the columns (old scores, Fortune's ledger, against the odds, the butcher's bill, notices).
 ##   var page := GazettePage.new(); page.session = s; add_child(page)     # fills its parent; `closed` when done
@@ -8,7 +8,7 @@
 extends Control
 
 const Style := preload("res://game/core/style.gd")
-const Gazette := preload("res://game/ui/gazette.gd")
+const Gazette := preload("res://game/ui/war_gazette.gd")
 const Chronicle := preload("res://game/ui/chronicle.gd")
 
 signal closed

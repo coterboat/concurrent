@@ -1,11 +1,11 @@
-## v2.10: a kept war's Gazette, printed (game/ui/gazette.gd): what the ending's front page says of it.
+## v2.10: a kept war's Gazette, printed (game/ui/war_gazette.gd): what the ending's front page says of it.
 ##   $G --headless --path . --script res://tools/study/gazette.gd -- wars/<id>.json [more wars]
 ## The war's file is only read: it's replayed from a copy in a slot of the tool's own (as tools/wars/replay.gd).
 extends SceneTree
 
 const Session := preload("res://game/core/session.gd")
 const WarRecords := preload("res://game/core/war_records.gd")
-const Gazette := preload("res://game/ui/gazette.gd")
+const Gazette := preload("res://game/ui/war_gazette.gd")
 const SLOT := "user://gazette_study_savegame.json"
 
 

@@ -11,7 +11,7 @@ fresh players said, the pictures and what was never verified are in `docs/v29/cl
 **The Gazette: the war's front page, on the ending.**
 - The ending had the chronicle (the war in six to ten lines, in order) and the map played back. It had no telling of
   what a table argues about afterwards. "Read the Gazette" now sits beside "Watch it played back" under the chronicle
-  and opens a broadsheet over the ending (`game/ui/gazette.gd` the words, `game/ui/gazette_page.gd` the page):
+  and opens a broadsheet over the ending (`game/ui/war_gazette.gd` the words, `game/ui/war_gazette_page.gd` the page; renamed from `gazette*.gd` by the second session so they never meet the 12-10 Gazette's `gazette_page.gd`):
   - **the headline** by the way the war was won, and under it the ending's own sentence (`Chronicle.how_said`);
   - **the turn:** the round the winner took the lead and was never headed again (from `session.history`'s scores), or
     the round the claim was made in a Capital or Secret orders war, or "led from the first count to the last", or
@@ -119,6 +119,17 @@ on its kept hash. Its log is the second half of `docs/v29/cloud-run-1217-moments
   STANDING!; a capital taken otherwise, the crown's own word (this version's first session). Proof: `test_v29m` (the
   five cases) and probe **`v29mb`** (the players' round 2 played again on the battlefield: the bar's lowest 26%, the
   shout inside the window, the line under the bar, at three sizes and motion off; the round on its kept hash).
+- **The walk-in gamble, answered** (`TurnBeats.gamble_beats`; the seal's stop keeps the lands it found,
+  `SealSaid.remember`, on the session, never saved). Both players named the seal's walk-in warning among the best of the
+  war ("felt like a good officer at my elbow"), and the first session's player: "a walk-in warned of that never came, and
+  nothing said the gamble held". At the report's end, a land the player sealed open which nobody marched on and which is
+  still theirs: **"Nobody walked into Olivespire · You left it open, and the gamble held."**, HELD over it, the land
+  answering (three or more: "Nobody walked in", the names under it). A land walked into keeps its WALK-IN; one fought for,
+  its battle; a column met on the road by it counts as someone coming. Proof: `test_v29m` (the players' rounds 2, 4 and 5
+  sealed as they sealed them, on their kept hashes: Olivespire; Ironford, not Blackford, walked into; Warmwater and
+  Ironford, not Olivespire) and probe `v29mt` (rounds 2 and 5 sealed through the warning's "Seal anyway", at three sizes).
+- **The war's Gazette is `game/ui/war_gazette.gd` and `war_gazette_page.gd`** (were `gazette.gd`, `gazette_page.gd`):
+  the 12-10 Gazette waiting on Alex has its own `game/ui/gazette_page.gd`, and the two would have collided at a merge.
 - **`tools/playbox.sh`:** two boxes started at the same moment both took display :90 and the two players drove one war
   between them without knowing it (the "vanished" war, the double clicks, a war "starting on its own"). The X server now
   picks a free display itself (`-displayfd`).
