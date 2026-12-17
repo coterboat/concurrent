@@ -187,7 +187,11 @@ on its kept hash. Its log is the second half of `docs/v29/cloud-run-1217-moments
   - **The Gazette called Harbor's two fights walk-ins** ("You took three lands from Oren, every one a walk-in"): the
     paper reads a walk-in where men stood and fought as a land taken, as the chronicle has since v2.9.1
     (`WarGazette.stood_said`). `test_v29m` on their war, red on the paper as it was.
-  Passed on, not changed tonight: the Gazette's "You: 11 lost" (to be checked against the war); points read as the race in a Capital war; the last round's crowns
+  - **Points read as the race in a Capital war** ("Governor Quill takes the lead, 5 points to 2" when the crowns decide):
+    in a war won by a claim the lead and level banners say "on points" ("Quill takes the lead on points") and that the
+    crowns (or the secret orders) come first; points settle only a war nobody has claimed (`TurnBeats.points_said`,
+    one call in `round_beats.gd`). `test_v29m` on their round 1.
+  Passed on, not changed tonight: the Gazette's "You: 11 lost" (the run log's For Alex 7); the last round's crowns
   advice; the Fortune offer under "Decided"; "PRESS ON NEAR CERTAIN 100%" overflowing its button; a bubble with no face.
 - **The war's Gazette is `game/ui/war_gazette.gd` and `war_gazette_page.gd`** (were `gazette.gd`, `gazette_page.gd`):
   the 12-10 Gazette waiting on Alex has its own `game/ui/gazette_page.gd`, and the two would have collided at a merge.

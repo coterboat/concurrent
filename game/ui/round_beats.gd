@@ -81,4 +81,9 @@ static func lead_beat(session: Node, round_n: int, upto: int) -> Dictionary:
 		sub = "%s led until now. %s" % [Style.who(str(session.name_of(from)), true), sub]
 	if Moments.comeback(hist, 0 if session.conquest() else session.rounds_total()) == to:
 		sub += " Last at the halfway mark, first now."
-	return {"upto": upto, "caption": "%s the lead" % Style.says(str(session.name_of(to)), "takes"), "sub": sub, "sound": "flag_flap", "delay": LEAD_HOLD, "lead": to, "lead_from": from, "focus": []}
+	## v2.10 (the second session, player D: "Governor Quill takes the lead, 5 points to 2" in a Capital war, where nothing
+	## told them they led on crowns): in a war won by a claim, the lead is on points, and the banner says what comes first
+	var on_points: String = load("res://game/ui/turn_beats.gd").points_said(session)
+	if on_points != "":
+		sub += " " + on_points
+	return {"upto": upto, "caption": ("%s the lead on points" % Style.says(load("res://game/ui/turn_beats.gd").short(session, to), "takes")) if on_points != "" else ("%s the lead" % Style.says(str(session.name_of(to)), "takes")), "sub": sub, "sound": "flag_flap", "delay": LEAD_HOLD, "lead": to, "lead_from": from, "focus": []}

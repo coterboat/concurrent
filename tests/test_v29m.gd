@@ -276,6 +276,12 @@ func _crown_back(report: Callable, tree: SceneTree) -> void:
 		s.queue_free()
 	report.call(captions.has("2: You take Docks back!") and said.has("2: You took Docks back: your crown is home.") and said.has("2: Captain Oren took Harbor back: the crown is home."),
 		"player D's round 2: Docks taken back is told so on the banner and in the summary (%s; %s)" % [str(captions), str(said)])
+	var r1: Node = _at_round(tree, 1)
+	var lb: Dictionary = load("res://game/ui/round_beats.gd").lead_beat(r1, 1, 40)
+	report.call(str(lb.get("caption", "")) == "Quill takes the lead on points" and str(lb.get("sub", "")).contains("The crowns come first"),
+		"player D's Capital war: the lead is told as on points, the crowns first (\"%s · %s\")" % [str(lb.get("caption", "")), str(lb.get("sub", ""))])
+	r1.clear_save()
+	r1.queue_free()
 	var full: Node = _at_round(tree, (_d["sheets"] as Array).size())
 	var paper: String = JSON.stringify(load("res://game/ui/war_gazette.gd").edition(full))
 	report.call(not paper.contains("every one a walk-in") and not paper.contains("Harbor by walking in"),

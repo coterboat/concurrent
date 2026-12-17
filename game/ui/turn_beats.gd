@@ -142,10 +142,13 @@ static func level_beat(session: Node, upto: int) -> Dictionary:
 		return {}
 	var who: String = level[0]
 	var caption: String = "%s level with %s" % [Style.says(short(session, who), "draws"), Style.who(short(session, was))]
+	var claim_war: String = points_said(session)
+	if claim_war != "":
+		caption += " on points"
 	var lands: Array = []
 	for t in MapLib.player_territory_ids(session.world, who):
 		lands.append(str(t))
-	return {"upto": upto, "caption": caption, "sub": "%d points each at the top." % top, "sound": "banner", "delay": HELD, "focus": [],
+	return {"upto": upto, "caption": caption, "sub": ("%d points each at the top. %s" % [top, claim_war]).strip_edges(), "sound": "banner", "delay": HELD, "focus": [],
 		"pulse": lands, "stand_back": true, "turn": "level", "to": who, "from": was}
 
 
@@ -171,3 +174,13 @@ static func bar_words(b: Dictionary) -> String:
 	## or the card's, to tell (player C: "You are left standing with 1" as the battlefield opened)
 	var sub: String = str(b.get("said", b.get("sub", "")))
 	return "%s — %s" % [str(b.get("caption", "")), sub] if sub != "" else str(b.get("caption", ""))
+
+
+static func points_said(session: Node) -> String:
+	## "" in a war for domination (points are the race); in a war won by a claim, what comes before points
+	var v: String = str(session.map.victory) if session.map != null else "domination"
+	if v == "capitals":
+		return "The crowns come first: points settle only a war nobody has claimed."
+	if v == "orders":
+		return "The secret orders come first: points settle only a war nobody has claimed."
+	return ""
