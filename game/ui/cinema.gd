@@ -12,6 +12,7 @@ const MapLib := preload("res://engine/map.gd")
 const Moments := preload("res://game/ui/moments.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
 const Victory := preload("res://engine/victory.gd")
+const CrownMoments := preload("res://game/ui/crown_moments.gd")
 
 signal finished
 signal shown ## the map now shows a new moment of the report (the roster follows it)
@@ -344,6 +345,7 @@ func _hex(id: String) -> String:
 
 func _build_beats() -> Array:
 	var out: Array = []
+	var closing: Array = [] ## v2.10: a claim made or broken, told last
 	var evs: Array = _events
 	var i := 0
 	var n := evs.size()
@@ -625,6 +627,14 @@ func _build_beats() -> Array:
 				out.append({"upto": i, "caption": "%s %s war chest" % [Style.says(_name(str(e["to"])), "seizes"), Style.owns(_name(str(e["from"])))],
 					"sub": "Every card they held changes hands: %s." % ", ".join(kinds), "sound": "", "delay": 2.8,
 					"cards_to": str(e["to"]), "cards_from": str(e["from"]), "cards": cc})
+			Types.EVENT_CLAIMED:
+				## v2.10: a claim to the war is the round's biggest news, and has a beat of its own
+				## (game/ui/crown_moments.gd); so has a claim broken
+				var cw: Types.World = ViewEvents.apply_through(_pre, evs, i) if _pre != null else null
+				## (the round's last word, after the dust settles and the regions: every event is on the map by then)
+				closing.append(CrownMoments.claim_beat(session, e, cw, n - 1, str(load("res://game/ui/recap.gd").order_said(e.get("order", {}) as Dictionary, session)) if str(e.get("how", "")) == "orders" else ""))
+			Types.EVENT_CLAIM_BROKEN:
+				closing.append(CrownMoments.broken_beat(session, e, Moments.breaker(Moments.offences(evs, _pre, session.map) if _pre != null else [], str(e.get("playerId", ""))), n - 1))
 			Types.EVENT_ENTRENCHED:
 				dug += 1
 			Types.EVENT_CARD_DRAWN:
@@ -640,6 +650,7 @@ func _build_beats() -> Array:
 				out.append({"upto": i, "caption": "The dust settles", "sub": sub3.strip_edges(), "sound": "round", "delay": 1.3, "dig": true})
 				out.append_array(_region_beats(i))
 		i += 1
+	out.append_array(closing)
 	return out
 
 
@@ -787,6 +798,9 @@ func _show(b: Dictionary) -> void:
 	if b.has("region_won"):
 		for f in focus:
 			board.pulse_token(str(f), 1.0) ## v2.7: every land of the region answers
+	if b.has("claim"):
+		for f in focus:
+			board.pulse_token(str(f), 1.6) ## v2.10: every crown he holds answers the claim
 	shown.emit()
 
 

@@ -63,7 +63,41 @@ war had. I would not show it to the friend I played." Fell flat:
 Landed: the battle theatre ("They are breaking! Press the attack!"); the walk-in warning and "TOSS-UP 45%"; the final
 round's board turning red, and Oren's introduction.
 
-**Player 1, a Standard war:** (below, when it reported)
+**Player 1, a Standard war** (The Isthmus, three commanders, Short; won 7 to 2; the whole war and its ending). Fell
+flat:
+1. "A commander died off-screen." Oren's capital and his last land fell in round 1; the first sign was a chip saying
+   "Oren fallen" under "THE RECKONING"; "CAPTAIN OREN'S CAPITAL FALLS!" came two steps later.
+2. A stale card hid a region: "CAPTAIN OREN HAS FALLEN" stayed centre-screen through the next three beats, covering
+   "YOU HOLD ALL OF NORTHSHORE".
+3. "Taking a capital in the battle screen is just YOU TAKE BEACON, small, over the dice rail." Back on the map the
+   banner still read "Assault on Beacon", with "+2 NOR…" clipped at the edge.
+4. "ONE MAN LEFT" arrives after the count reads 0 and "Decided." Twice.
+5. "Lead changes are buried." "Governor Quill takes the lead." is line 9 of 13 in the report, the same weight as
+   "Ridge: 5, +2 recruits…". Nothing on the map.
+6. The reveal had no suspense after round 1: "ORDERS REVEALED, 1 ATTACK", and it was the player's. The walk-in warned
+   of twice never came, and nothing said the gamble held.
+7. The war's biggest battle (the Gate, 17 against 16) got no build-up and no payoff.
+8. The advisor's line contradicted the screen ("They are giving as good as they get" after three lost to none).
+9. A 98 to 100% battle still rolls volley by volley.
+10. "The ending doesn't tell this war." Five lines in a tall empty panel; no Gate, no 10 dead, no Fortune; round 3
+    (repulsed at Quill's capital) missing; "See who won" under a table already reading 7 to 2.
+11. Opening overload: commander cards, dice and "THE COMMANDERS TAKE THEIR SEATS" all compete.
+12. "Between orders the map is a static board." The 14-against-11 stand-off across the Gate went unmarked. The advisor
+    repeats "Place your recruits, Commander." after all are placed.
+13. Dead air around battles: an empty field for several seconds each way.
+14. The final round's dusk is moody, but tokens get hard to read.
+Landed: Fortune ("That exchange cost you dear: 84% → 50%", then "FORTUNE! THROWN AGAIN"); round 1's reveal (four
+arrows at once, two rivals converging on the Gate); the rivals' voices.
+
+### What they agree on, and the order it set
+
+| What | Who | Built |
+|---|---|---|
+| The ending is a table; it doesn't tell this war (its one battle, its luck, its quarrel) | all three | 1. the Gazette |
+| A capital taken is "YOU TAKE X"; the claim is a ledger line; the winner second on the ending | 2, 1 | 2. the crown and the claim |
+| "See who won" under a score that already says it; the final reckoning is a garrison ledger | all three | 3 |
+| Lead changes buried; the biggest battle gets no build-up | 1, 3 | 4 |
+| The map between orders is a static board | all three | 5 |
 
 ## What was built, in order
 
@@ -92,4 +126,24 @@ turn of a war won by a claim is the round the claim was made, whatever the point
 in smaller type rather than scrolled (a front page doesn't scroll).
 
 Evidence: `tests/test_v210.gd` 45 facts; probe `v210g` 93 facts, 13 shots.
+
+### 2. The crown and the claim
+
+The Capital-war player's first three items, and the Standard player's third. `game/ui/crown_moments.gd` (new: the
+words and the beats, pure), called from `battle_theater.gd` (the verdict and its shout), `cinema.gd` (a beat for a claim
+made and one for a claim broken, the round's last) and `game_over.gd` (the winner heads the table).
+
+Before (the players' own shots) and after (probe `v210c`):
+
+| Before | After |
+|---|---|
+| ![](img-1217/crown_before_verdict.webp) | ![](img-1217/crown_1440_1_verdict.webp) |
+| ![](img-1217/crown_before_claim.webp) the claim, a line in the report | ![](img-1217/crown_1440_2_claim.webp) and first on the map, at Large: ![](img-1217/crown_large_2_claim.webp) |
+| ![](img-1217/crown_before_ending.webp) | ![](img-1217/crown_1440_4_ending.webp) |
+
+(The "CUT OFF" tags in the claim's picture are the probe's: it sets the armies by hand, and the map says what it sees.)
+
+Decisions made alone: the claim is told last in the round, after the dust settles (it is the round's conclusion, and
+every event is on the map by then, so its beat rewinds nothing); the capital's painting stays where the engine's event
+is (see the CHANGELOG's "not changed"). Evidence: test_v210 53 facts in all; `v210c` 22 facts, 8 shots.
 

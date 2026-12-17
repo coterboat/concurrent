@@ -36,6 +36,28 @@ fresh players said, the pictures and what was never verified are in `docs/v29/cl
   the screen, nothing cut off, the drop and its Still-paintings path, both ways out).
   `tools/study/gazette.gd -- wars/<id>.json` prints any kept war's edition.
 
+**The crown and the claim (the Capital-war player: "The capital fell and the game moved on to a hamlet"; "The claim
+was a ledger line"; the ending ranked "1. Captain Oren, 2. You" under "VICTORY FOR YOU!"). `game/ui/crown_moments.gd`:**
+- **The battlefield's verdict names the capital it took:** "YOU TAKE BRIARGATE, CAPTAIN OREN'S CAPITAL" where it said
+  "YOU TAKE BRIARGATE", and "A CROWN TAKEN!" is shouted over the field ("THE CAPITAL FALLS!" in a war that isn't a
+  Capital war, "THE CAPITAL RETAKEN!" for one's own). The second player saw the same from a Standard war: "Taking a
+  capital in the battle screen is just YOU TAKE BEACON". An upset's or a last man's shout still comes first.
+- **A claim to the war has a beat of its own in the round's report on the map**, and it is the round's last word (after
+  "The dust settles" and the regions): "You claim the war!" / "You hold 2 of the 2 crowns. Hold them through the next
+  round and the war is won." (a rival's: "Take one back next round, or the war is over."; sealed orders: the order read
+  out), a drumroll under it, every crown he holds pulsing, 3.4 beats long where a capital's fall has 2.6. A claim
+  broken has one too ("Governor Quill's claim is broken!" / "You broke it. The war goes on."). The written report's
+  lines and the table's voices are as they were.
+- **The ending's table is headed by the winner**, whatever the points say (a war won by a claim, or level on points
+  and won on the regions).
+- Evidence: `tests/test_v210.gd` (8 more facts: the words by hand); probe `v210c` (22 facts: a real Capital war on the
+  Marches on the game screen at both sizes, the armies set by hand at round 1 so the player's round happens every time:
+  the verdict, the shout, the claim's beat last and whole on the screen, the war won on the claim, the winner first).
+- **Not changed, and why:** the capital's painting and plunder still come where the engine puts the event (after the
+  fights, at the reckoning): the report applies events to the map in order, and moving one would show a map that never
+  was. The crowns plate's "ONE CROWN FROM VICTORY" at the start of a two-crown duel is true (both commanders are one
+  crown from it) and left for the owner (the run log's For Alex).
+
 ## v2.9.3 — 11 Dec 2026: the release candidate (the exported game, proven in every mode)
 
 No rule changed: new games are still rules 25, every kept war replays as it was. The run's log, its questions for the

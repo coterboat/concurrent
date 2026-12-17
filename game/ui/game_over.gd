@@ -15,6 +15,7 @@ const ServiceRecord := preload("res://game/ui/service_record.gd")
 const Lines := preload("res://game/core/lines.gd")
 const Recap := preload("res://game/ui/recap.gd")
 const GazettePage := preload("res://game/ui/gazette_page.gd")
+const CrownMoments := preload("res://game/ui/crown_moments.gd")
 
 const TOUR := "res://game/tour/tour.gd"
 const TOUR_SCREEN := "res://game/ui/tour_screen.gd"
@@ -303,7 +304,8 @@ func _standings() -> Control:
 			hl.mouse_filter = Control.MOUSE_FILTER_PASS
 		g.add_child(hl)
 	var place := 1
-	for r in s.standings():
+	## v2.10: the winner heads the table, whatever the points say (a war won by a claim ranked its winner second)
+	for r in CrownMoments.winner_first(s.standings(), str(s.winner)):
 		var st: Dictionary = s.stats.get(r["id"], {})
 		var col: Color = Style.seat_color(r["id"]).lightened(0.35)
 		g.add_child(Style.label("%d." % place, 18, Style.PARCH, "display"))

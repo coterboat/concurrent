@@ -81,6 +81,15 @@ No rule changed; every kept war replays as it was. What to poke at:
   - Settings, films set to Still paintings: the paper is there at once, with no drop.
   - `./scripts/probes.sh v210g` checks it on three kept wars (93 facts).
 
+- **The crown and the claim.** In a Capital war (or any war with capitals), storm a rival's capital and watch the
+  battle: the verdict should name it ("YOU TAKE BRIARGATE, CAPTAIN OREN'S CAPITAL") under a shout ("A CROWN TAKEN!").
+  Does the longer verdict fit over the dice rail with long names (Grand Marshal Varek, The Thousand Isles' lands)?
+  - Hold enough crowns as a round ends: the round's report on the map should close on "You claim the war!" (after "The
+    dust settles"), the crowns pulsing. Let a rival claim, then take a crown back: "…'s claim is broken!" closes that
+    round. A claim made in the war's last round ends the war instead (no beat).
+  - Win by a claim while behind on points: the ending's table should be headed by you.
+  - `./scripts/probes.sh v210c` (22 facts).
+
 ## v2.9.3: the release candidate (the exported game, every mode)
 
 No rule changed; every kept war replays as it was. This version is about the **exported** game, not the editor's tree.

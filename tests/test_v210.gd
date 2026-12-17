@@ -11,6 +11,8 @@ extends RefCounted
 const Session := preload("res://game/core/session.gd")
 const Gazette := preload("res://game/ui/gazette.gd")
 const Hash := preload("res://engine/hash.gd")
+const CrownMoments := preload("res://game/ui/crown_moments.gd")
+const Types := preload("res://engine/types.gd")
 
 const WARS := "res://wars"
 
@@ -20,6 +22,7 @@ var _save_was := ""
 func run(report: Callable, tree: SceneTree = null) -> void:
 	_quarrels(report)
 	_turns(report)
+	_crowns(report)
 	if tree == null:
 		return
 	_save_was = Session.SAVE_PATH
@@ -187,3 +190,62 @@ func _turns(report: Callable) -> void:
 	t = Gazette.turning_point(w, [])
 	report.call(str(t["how"]) == "late" and int(t["round"]) == 3, "level on points at the end (won on the regions): told as taken at the close (%s, round %d)" % [str(t["how"]), int(t["round"])])
 	w.free()
+
+
+# ---------------------------------------------------------------- the crown and the claim (crown_moments.gd)
+
+class _Table extends Node:
+	var names := {"red": "You", "blue": "Captain Oren", "green": "Governor Quill"}
+	var lands := {"a": "Highford", "b": "Briargate", "c": "Keep"}
+	var map: Types.MapDef = Types.MapDef.new()
+
+	func name_of(pid: String) -> String:
+		return str(names.get(pid, pid))
+
+	func hex_name(t: String) -> String:
+		return str(lands.get(t, t))
+
+	func is_human(pid: String) -> bool:
+		return pid == "red"
+
+
+func _crowns(report: Callable) -> void:
+	var t := _Table.new()
+	var w := Types.World.new()
+	for pid in ["red", "blue", "green"]:
+		w.players[pid] = Types.PlayerState.new()
+	(w.players["red"] as Types.PlayerState).capital = "a"
+	(w.players["blue"] as Types.PlayerState).capital = "b"
+	(w.players["green"] as Types.PlayerState).capital = "c"
+	w.set_hex("a", "red", 5)
+	w.set_hex("b", "red", 3)
+	w.set_hex("c", "green", 4)
+	w.set_hex("d", "blue", 2)
+	report.call(CrownMoments.capital_of(w, "b") == "blue" and CrownMoments.capital_of(w, "d") == "" and CrownMoments.capital_of(null, "b") == "",
+		"a capital is its founder's wherever it stands, and a plain land nobody's")
+	var v: String = CrownMoments.verdict(t, "red", "b", "blue")
+	var v2: String = CrownMoments.verdict(t, "blue", "a", "red")
+	var v3: String = CrownMoments.verdict(t, "red", "a", "red")
+	report.call(v == "You take Briargate, Captain Oren's capital" and v2 == "Captain Oren takes Highford, your capital" and v3 == "You take back Highford, your own capital",
+		"the battlefield's verdict names the capital it took (\"%s\"; \"%s\"; \"%s\")" % [v, v2, v3])
+	report.call(CrownMoments.crowns_of(w, "red") == ["a", "b"] and CrownMoments.crowns_of(w, "green") == ["c"] and CrownMoments.crowns_of(w, "blue").is_empty(), "the crowns a commander holds, his own first")
+	var cb: Dictionary = CrownMoments.claim_beat(t, {"kind": Types.EVENT_CLAIMED, "how": "capitals", "playerId": "red", "held": 2, "need": 2}, w, 9)
+	report.call(str(cb["caption"]) == "You claim the war!" and str(cb["sub"]) == "You hold 2 of the 3 crowns. Hold them through the next round and the war is won." and cb["focus"] == ["a", "b"] and float(cb["delay"]) >= 3.0 and int(cb["upto"]) == 9 and str(cb["claim"]) == "red",
+		"our claim's beat: who, what he holds, what happens next, both crowns in sight (\"%s\" / \"%s\")" % [str(cb["caption"]), str(cb["sub"])])
+	w.set_hex("a", "green", 5)
+	w.set_hex("b", "green", 3)
+	var rb: Dictionary = CrownMoments.claim_beat(t, {"kind": Types.EVENT_CLAIMED, "how": "capitals", "playerId": "green", "held": 3, "need": 2}, w, 4)
+	report.call(str(rb["caption"]) == "Governor Quill claims the war!" and str(rb["sub"]) == "Governor Quill holds 3 of the 3 crowns. Take one back next round, or the war is over.",
+		"a rival's claim says what must be done about it (\"%s\")" % str(rb["sub"]))
+	var ob: Dictionary = CrownMoments.claim_beat(t, {"kind": Types.EVENT_CLAIMED, "how": "orders", "playerId": "green"}, w, 4, "hold all of Midsea")
+	report.call(str(ob["sub"]) == "Governor Quill's sealed orders are done: hold all of Midsea. Break them next round, or the war is over." and (ob["focus"] as Array).is_empty(),
+		"sealed orders done: the order is read out (\"%s\")" % str(ob["sub"]))
+	var bb: Dictionary = CrownMoments.broken_beat(t, {"kind": Types.EVENT_CLAIM_BROKEN, "playerId": "green"}, "red", 7)
+	var bb2: Dictionary = CrownMoments.broken_beat(t, {"kind": Types.EVENT_CLAIM_BROKEN, "playerId": "red"}, "", 7)
+	report.call(str(bb["caption"]) == "Governor Quill's claim is broken!" and str(bb["sub"]) == "You broke it. The war goes on." and str(bb2["caption"]) == "Your claim is broken!" and str(bb2["sub"]) == "The war goes on.",
+		"a claim broken: whose, and who broke it (\"%s\" / \"%s\"; \"%s\")" % [str(bb["caption"]), str(bb["sub"]), str(bb2["caption"])])
+	var rows := [{"id": "blue", "score": 7}, {"id": "red", "score": 4}, {"id": "green", "score": 2}]
+	var first: Array = CrownMoments.winner_first(rows, "red")
+	report.call(str(first[0]["id"]) == "red" and str(first[1]["id"]) == "blue" and str(first[2]["id"]) == "green" and CrownMoments.winner_first(rows, "") == rows and CrownMoments.winner_first(rows, "blue") == rows,
+		"the ending's table: the winner at its head, the rest as the points have them; a war nobody won, as it was")
+	t.free()
