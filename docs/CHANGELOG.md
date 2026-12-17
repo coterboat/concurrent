@@ -136,6 +136,12 @@ on its kept hash. Its log is the second half of `docs/v29/cloud-run-1217-moments
   verdict has the word. Proof: `test_v29m` (the rule); probe `v29mb` holds a guard (no "ONE MAN LEFT" visible over a
   verdict in the players' round 2); not run with the change taken out, and no kept fight is known to bring it on, so the
   guard is only a guard.
+- **The title remembers the last war** (`game/ui/last_war.gd`, one call in `title_screen.gd`): "Last war · Victory on
+  the Marches over Captain Oren, in 8 rounds." or "Last war · Governor Quill took the Known World, in 10 rounds. You came
+  2nd of 3." in a line over the credit, from the career's own log (the first session's player: "After the ending the
+  title shows only a badge"). A fresh career says nothing. Proof: `test_v29m` (the words) and probe **`v29mw`** (the line
+  inside the window, whole, clear of the credit, the badge and every button, at 1440 and Large; none for a fresh
+  career; the player's own record untouched).
 - **The war's Gazette is `game/ui/war_gazette.gd` and `war_gazette_page.gd`** (were `gazette.gd`, `gazette_page.gd`):
   the 12-10 Gazette waiting on Alex has its own `game/ui/gazette_page.gd`, and the two would have collided at a merge.
 - **`tools/playbox.sh`:** two boxes started at the same moment both took display :90 and the two players drove one war

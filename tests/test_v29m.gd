@@ -25,6 +25,7 @@ func run(report: Callable, tree: SceneTree = null) -> void:
 	_close(report)
 	_gamble(report, tree)
 	_whose(report, tree)
+	_last_war(report)
 	Session.SAVE_PATH = was
 
 
@@ -174,3 +175,17 @@ func _whose(report: Callable, tree: SceneTree) -> void:
 	report.call(two == "You 1 · Oren 2." and one == "You 1 · Oren held.", "the reveal: \"%s\", and \"%s\" (the first session's player: 1 attack, and it was his)" % [two, one])
 	s.clear_save()
 	s.queue_free()
+
+
+func _last_war(report: Callable) -> void:
+	## the title's line for the last war (game/ui/last_war.gd), from the career log's own entry
+	var LW = load("res://game/ui/last_war.gd")
+	var won: String = LW.said({"map_name": "The Marches", "rounds": 8, "winner": "You", "won": true, "place": 1, "of": 2, "rivals": [{"ai": "oren", "name": "Captain Oren"}]})
+	var two: String = LW.said({"map_name": "The Isthmus", "rounds": 6, "winner": "Dad", "won": true, "rivals": [{"name": "Captain Oren"}, {"name": "Governor Quill"}]})
+	var lost: String = LW.said({"map_name": "The Known World", "rounds": 10, "winner": "Governor Quill", "won": false, "place": 2, "of": 3, "rivals": []})
+	var table: String = LW.said({"map_name": "The Marches", "rounds": 9, "winner": "Anna", "table": true})
+	report.call(won == "Last war · Victory on the Marches over Captain Oren, in 8 rounds.", "the title's last war, won: \"%s\"" % won)
+	report.call(two == "Last war · Victory on The Isthmus over Captain Oren and Governor Quill, in 6 rounds.".replace("The Isthmus", "the Isthmus"), "won over two: \"%s\"" % two)
+	report.call(lost == "Last war · Governor Quill took the Known World, in 10 rounds. You came 2nd of 3.", "lost: \"%s\"" % lost)
+	report.call(table == "Last war · Anna won the Marches, in 9 rounds.", "a table's war: \"%s\"" % table)
+	report.call(LW.of_career({}) == "" and LW.of_career({"log": []}) == "" and LW.said({}) == "", "no war seen through: nothing said")

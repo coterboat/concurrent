@@ -19,6 +19,7 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
   renamed `war_gazette*.gd` so the 12-10 Gazette's `gazette_page.gd` can merge beside them.
   Then from the first session's own list: **the reveal says whose the attacks are**, and **"ONE MAN LEFT" no longer
   stands over a verdict** (a guard only: not seen red here, no kept fight brings it on).
+  And **the title remembers the last war** (`last_war.gd`, probe `v29mw`).
 - **Ranked next** (both sessions' players): the map between orders (the first session's #1: "only the ships and the smoke
   move"); the dead air of the report's camera over empty land between fights (the second's players: "fill the
   fly-overs with marching columns"); the capital's painting after the map already shows it fallen. The ending is the
@@ -34,6 +35,13 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
 2. **A rival drawing level is a turn of its own** ("Oren draws level with you · 11 points each at the top"): the players
    read round 4's tie as a lead lost. a) Keep (my pick). b) Only a lead taken alone is told (as `Moments.lead_change`).
 3. **The brink is 30%** (`BattleClose.BRINK`, the same line as an upset, `Moments.UPSET`). a) Keep. b) Lower (25%: rarer).
+4. **The title's "Last war" line** (over the credit, from the career's log). a) Keep (my pick: the pause between wars
+   remembers one). b) Drop it: one call in `title_screen.gd` `_last_war()`.
+5. **The gamble's beat says so for every land left open that nobody came for**, warned or "he knows" (sealed anyway
+   twice: the seal stops no more but the beat still comes). a) Keep (my pick). b) Only after a warning was shown.
+6. **Two newspapers.** The first session's ending Gazette is now `war_gazette*.gd`; the 12-10 per-round Gazette
+   (`claude/concurrent-gazette-1210`, not on GitHub from this box) has `gazette_page.gd`. They no longer collide by
+   path; whether a table wants both is yours.
 
 ## Wants (no Ludo or ElevenLabs tonight; prompts written by docs/PROMPTING.md)
 
