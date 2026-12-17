@@ -31,6 +31,17 @@ adds nothing to a save, and has no seam in `_on_phase` (the CHANGELOG's v2.9 not
 `_on_phase`", so the 12-10 one was probably a round-by-round paper: if that branch turns up, the two may sit side by
 side, a paper a round and this extraordinary edition at the end, sharing `gazette_page.gd`'s sheet).
 
+**Added 05:12 UTC, from three director notes that reached this session only after it had stopped (queued 04:02,
+04:27 and 05:00; the first said not to build a Gazette).** The 12-10 Gazette is a round's headline page: 25 files
+staged on `claude/concurrent-gazette-1210` (base 4209242), with `game/core/gazette.gd`, `game/ui/gazette_page.gd`,
+`tests/test_v29g.gd`, probe `v29g`, and one hook in `game_screen.gd` `_on_phase` RECAP after `_maybe_defeat_notice()`.
+Mine is the war's ending page and touches none of that hook, but **`game/ui/gazette_page.gd` is the same path in both,
+so the two will collide when merged.** The fix is a rename on this branch before the merge (say
+`game/ui/war_gazette.gd` and `game/ui/war_gazette_page.gd`, class-less scripts: update the preloads in `game_over.gd`,
+`gazette_page.gd`, `tests/test_v210.gd`, `tools/shots/v210g.gd`, `tools/study/gazette.gd`). Not done here: the lane
+was told to start nothing new. It is its own commit (`f64025a`), so it can also be dropped whole if Alex wants one
+paper, though commits 2 to 4 add lines beside it in `game_over.gd` and `tests/test_v210.gd`.
+
 **In flight: nothing.** Everything written is committed. Nothing was backed out.
 
 **Next, ranked by what the three players said (their reports are below, whole):**
