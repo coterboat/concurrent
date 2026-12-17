@@ -23,6 +23,11 @@ No rule changed; no engine file touched: new games are still rules 25, every kep
 - **B-025** (the Road's dispatch off the window at 1440×900 Large): `tour_screen.gd` closes the page up to fit.
 - **B-026** (v27v, v28v after the report rewrites): the report says "…, marching from Cairn." and "…; Dad lost 6.";
   the probes look for the lines that open with the old words.
+- **B-028** (from the moments lane's fresh players, the camera stuck on a battlefield after Skip): reproduced by
+  probe `v29s`: a Skip pressed as a land battle's field closes left the map camera swooped down on the fight
+  (zoom 1.70 against 0.61, 942 px away), on every timing tried. `map_board.gd` `restore_view()` returned at once when no
+  home view was kept (`keep_home` keeps one only where the land's camera is on), though `swoop_to` had moved the camera;
+  it now brings the camera home (`_swooped`). Proof: v29s, seeds 41 and 7, Skip at -, 0, 0.15, 0.4 and 0.9 s.
 - **The probe pacer** (`tools/probe.gd`): `steady()` gives the step it promises on a slow box (it gave a 240th of what it
   said at two frames a second), and v28f's replay loop stops after a pair when a box is that slow.
 

@@ -79,6 +79,9 @@ the game changes are three.
   danger lines, then round 3's shield lesson.
 - **The Road's page on a short window (B-025).** At 1440×900 with Large text the posting's page closes up to stay inside
   the window. **Poke:** the Road, any posting, Large text: the "Take the posting" button must be whole and on screen.
+- **Skip as a battle closes (B-028).** The map's camera comes home however the report is skipped. **Poke:** a land
+  battle, win or lose it, and press Skip (the report's) as the battlefield fades; then in regroup and the next orders: is the
+  map at the view it had before the battles, not zoomed down on the fight?
 - **The report's lines** ("…, marching from Cairn.", "…; Dad lost 6.") are by design; their probes were stale.
 
 ## v2.9.3: the release candidate (the exported game, every mode)

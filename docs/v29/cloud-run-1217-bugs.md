@@ -98,16 +98,15 @@ text on the battlefield (captions, rules line, Fortune note), the clipped name p
 mismatch between token, report and tooltip. These belong to the sister lane (battle_theater) or need a look
 by someone with the screen: not built here.
 
-## B-028 (from the director, the moments lane's fresh players): the camera stuck on a battlefield after Skip through regroup / next orders
+## B-028 (from the director, the moments lane's fresh players): the camera stuck on a battlefield after Skip
 
-**Not reproduced; no probe written; not fixed.** The players' screenshots and steps were asked for from the moments
-session (`session_01YZ1zEiffgowc6Brttz4CNv`) and had not come when I stopped. Read, not run:
-- `Cinema.skip()` (cinema.gd:223) aborts the theater (`battle_theater.gd` `abort()` → `_land_field.abort()`, which
-  bumps `_seq` so a `close()` already awaiting is dropped), restores the map camera (`map_board.gd` `restore_view()`), and
-  `_finish()` calls `stand_back`, a no-op once `_cam_home` is cleared. It returns at once when the cinema isn't active,
-  so a Skip pressed in the Regroup (MANEUVER) phase or in the next round's orders does nothing to the camera.
-- The one path I could not rule out: a Skip pressed while the battlefield's own `_close()` is awaiting
-  (`battle_theater.gd:562`), between the words fading and the land sinking, so that `abort()` and `_close()` both finish
-  (`_on_land` cleared by `abort()`, then `_close()` resumes and emits `finished`). A probe would start a land battle
-  (see v20/v24b for the setup), call `cinema.skip()` at each stage of the close, then assert the land field is hidden,
-  `board.camera_moving()` is false and the board is at the view the report found. Next session: start there.
+**Reproduced, fixed, probed.** Probe `tools/shots/v29s.gd`: a land battle fought to its last line, the field starts to
+close, the report's Skip (`cinema.skip()`) is pressed 0, 0.4 s in (first run; the widened set is 0, 0.15, 0.4, 0.9 s on
+seeds 41 and 7), and a control with no Skip. Control: the map comes back to zoom 0.607. With the Skip, on every timing: the
+land and field were gone, the camera at rest, but at **zoom 1.701 (= fit x 2.8, the battle swoop's end) and 942 px from where
+the report found it**: stuck down on the fight's ground, as the players saw. Second Skip in the next orders changed nothing.
+Cause: `map_board.gd` `restore_view()` (what `cinema.skip()` calls) returns when `_cam_home` is empty, and `keep_home()`
+keeps a home view only when `projector.is_valid()`; the swoop (`swoop_to`) moves the camera regardless, and the natural
+end's `swoop_back` was disconnected by the skip. Fix: `_swooped` is set by `swoop_to`, cleared by `swoop_back`'s end and by
+`restore_view()`, which now resets the view when a swoop is outstanding and no home was kept. With the fix the same runs end
+at 0.607 / 0.0 px. No engine, session or `game_screen` change.
