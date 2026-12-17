@@ -28,8 +28,10 @@ rewrites 25 `.glb.import`: `git checkout` them and keep `*.uid *.png.import *.we
 Export templates: `/opt/tpl` (the 4.5.1 .tpz; linux templates copied into `~/.local/share/godot/export_templates/4.5.1.stable`);
 `./scripts/export.sh linux` takes 50 s. v28f takes 23 minutes and v22 12; menus 30-180 s a probe.
 
+**Full suite at 6cef256+docs: `CONCURRENT ok  passed=1733  failed=0`, no SCRIPT ERROR.**
+
 **Not done / not verified:** the whole probe set was not run in one pass (the ones this lane touched, and their
-neighbours v29rc, v28b, are green); the full suite is run at the end (see below if recorded); the critic's older ui/ux
+neighbours v29rc, v28b, are green); the critic's older ui/ux
 notes (sealed card's empty space, the globe's three) were not built (see For Alex); fresh-player findings below if any.
 
 ## Baseline (8de3e93, before any change)
