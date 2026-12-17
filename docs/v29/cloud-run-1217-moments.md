@@ -8,7 +8,7 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
 
 ## HANDOFF (the second session; kept current)
 
-**State at the head (pushed; every push after a green full suite):** v2.10, both sessions' work.
+**State at the head (1f9af8d, 11:55Z; every push after a green full suite, the last 1833/0):** v2.10, both sessions' work.
 - The first session's four moments (Gazette, crown and claim, final count, herald and lead; its handoff below).
 - The second session's, each with its probe and `tests/test_v29m.gd`:
   | Moment | Files | Probe |
@@ -21,13 +21,16 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
   | A fallen commander says nothing more | `leader_face.gd` `LAST_WORDS`, `game/ui/rival_words.gd` | `v29mf` |
   | A melee's or scramble's outcome not under the map before its battle | `TurnBeats.bar_words` | (`test_v29m`) |
   | The title remembers the last war | `game/ui/last_war.gd` | `v29mw` |
-  | The chronicle tells a Fortune favour that paid | `Chronicle.fortune_paid` | (`test_v29m`) |
+  | The chronicle tells a Fortune favour that paid, and an assault beaten off | `Chronicle.fortune_paid`, `fell_back` | (`test_v29m`) |
+  | A Capital war from the player's side: a crown taken back, "DOCKS HOLDS!", a rival's brink in the loss's colour | `CrownMoments.fall_caption`, `took_line`; `BattleClose.fell_back_said`, `shout_color` | `v29md` |
+  | The Gazette's walk-ins only where nobody stood | `WarGazette.stood_said` | (`test_v29m`) |
+  | In a war won by a claim, the lead is "on points", the crowns first | `TurnBeats.points_said`, `round_beats.gd` | (`test_v29m`) |
 - **Player D (a Capital war, 10:15–11:00Z):** retaking your own capital, a defence told from your side, a rival's brink in
   the loss's colour (probe `v29md`). The Gazette's walk-ins fixed (`WarGazette.stood_said`); **next to check:** its
   "You: 11 lost" (their shot 095), and the Capital war's points read as the race.
 - The first session's `gazette*.gd` are `war_gazette*.gd` now (the 12-10 Gazette has its own `gazette_page.gd`).
-- **Players:** A and B (one shared war, see Misses) before the changes; C after them (the whole war, won; "the gamble
-  held" was "relief"). Their wars are kept in `wars/`.
+- **Players:** A and B (one shared war, see Misses) before the changes; C and D after them (each a whole war, won; both
+  named "the gamble held" as relief). Their wars are kept in `wars/`; the tests and probes replay them.
 - **Ranked next:** the map between orders (both sessions' players: "only the ships and the smoke move"; needs a real frame
   rate to judge); the report's camera over empty land between fights; words rising over the map onto land and region
   names ("BROKEN", "HELD", "NEW CAPITAL": board-wide); the ending's chronicle remembering a failed gamble (player C's
