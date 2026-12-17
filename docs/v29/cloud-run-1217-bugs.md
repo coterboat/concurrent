@@ -110,3 +110,57 @@ keeps a home view only when `projector.is_valid()`; the swoop (`swoop_to`) moves
 end's `swoop_back` was disconnected by the skip. Fix: `_swooped` is set by `swoop_to`, cleared by `swoop_back`'s end and by
 `restore_view()`, which now resets the view when a swoop is outstanding and no home was kept. With the fix the same runs end
 at 0.607 / 0.0 px. No engine, session or `game_screen` change.
+
+## The whole probe set, one pass on c7d3402 (started 08:25Z; Godot 4.5.1, xvfb, this box). Partial at 12:03Z
+
+```
+ok    board (0 facts, 4 shots, 8 s)
+ok    board3d (6 facts, 8 shots, 1679 s)
+ok    calls (7 facts, 11 shots, 111 s)
+ok    dice (2 facts, 6 shots, 18 s)
+ok    diorama (14 facts, 10 shots, 328 s)
+ok    field (1 facts, 5 shots, 23 s)
+ok    input (11 facts, 0 shots, 12 s)
+ok    ui (1 facts, 16 shots, 226 s)
+ok    ui2 (0 facts, 5 shots, 25 s)
+ok    v110 (8 facts, 7 shots, 123 s)
+ok    v111 (4 facts, 6 shots, 15 s)
+ok    v112 (15 facts, 5 shots, 161 s)
+ok    v113 (36 facts, 9 shots, 91 s)
+ok    v114 (23 facts, 10 shots, 25 s)
+ok    v13 (14 facts, 10 shots, 183 s)
+ok    v14 (6 facts, 10 shots, 101 s)
+ok    v14b (4 facts, 4 shots, 41 s)
+ok    v15 (11 facts, 8 shots, 59 s)
+ok    v16 (6 facts, 4 shots, 31 s)
+ok    v17 (11 facts, 6 shots, 18 s)
+ok    v18 (21 facts, 7 shots, 52 s)
+FAIL  v19 (exit 1)
+ok    v20 (20 facts, 15 shots, 1314 s)
+ok    v201 (24 facts, 6 shots, 78 s)
+ok    v202 (34 facts, 9 shots, 690 s)
+ok    v203 (10 facts, 5 shots, 475 s)
+ok    v204 (6 facts, 8 shots, 487 s)
+ok    v20b (42 facts, 14 shots, 747 s)
+ok    v21 (13 facts, 5 shots, 397 s)
+ok    v22 (19 facts, 4 shots, 710 s)
+ok    v23 (69 facts, 11 shots, 829 s)
+ok    v23b (8 facts, 1 shots, 69 s)
+ok    v24b (28 facts, 12 shots, 531 s)
+ok    v24f (30 facts, 6 shots, 51 s)
+ok    v24m (59 facts, 21 shots, 164 s)
+ok    v24p (29 facts, 10 shots, 549 s)
+ok    v25 (43 facts, 18 shots, 305 s)
+ok    v26 (73 facts, 48 shots, 178 s)
+ok    v27f (34 facts, 17 shots, 71 s)
+ok    v27m (30 facts, 13 shots, 666 s)
+ok    v27r (119 facts, 19 shots, 239 s)
+ok    v27s (137 facts, 49 shots, 107 s)
+ok    v27t (36 facts, 28 shots, 59 s)
+ok    v27v (65 facts, 18 shots, 145 s)
+ok    v27w (134 facts, 67 shots, 380 s)
+ok    v28b (8 facts, 3 shots, 32 s)
+```
+
+- **v19** red: its 'capital-taken film plays' fact looks 70 frames in; on this box that is over the film's own length, so the film had closed. Probe fixed to wait 1.2 s (`p.secs`); **not re-run** (it needs the set to finish).
+- The pass was still running at this note (the probes after the last line above, v28 to v29s, were pending); the rest is appended below if it finished.

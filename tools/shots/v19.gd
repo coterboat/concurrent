@@ -171,7 +171,7 @@ func run(probe) -> void:
 	if gs.cutscene.available("capital_taken"):
 		gs._films_seen.erase("capital_taken")
 		var played: bool = gs._film("capital_taken", "Varek's capital falls", "capital_taken")
-		await p.frames(70)
+		await p.secs(1.2) ## (a film is closed 2.5 s after its own length: 70 frames is over before the shot on a box drawing a frame or two a second)
 		await snap("07_cutscene")
 		p.ok(played and gs.cutscene.visible, "the capital-taken film plays over the game")
 		gs.cutscene._close()
