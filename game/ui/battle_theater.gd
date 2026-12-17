@@ -27,6 +27,7 @@ const OddsSaid := preload("res://game/ui/odds_said.gd")
 const CallWords := preload("res://game/ui/call_words.gd") ## v2.8.8: what each call leaves you with, one number a button
 const BattleFeel := preload("res://game/ui/battle_feel.gd")
 const FeelRules := preload("res://game/ui/feel_rules.gd")
+const CrownMoments := preload("res://game/ui/crown_moments.gd")
 
 signal finished(skip_rest: bool)
 
@@ -95,6 +96,7 @@ var fortune_after := -1.0 ## v2.7: his odds after the last bad exchange Fortune 
 var fortune_kept := 0 ## v2.7: how many such exchanges left the battle still his, so Fortune wasn't offered
 var _quiet := false ## v2.7: a pause with nothing left to ask him (Fortune held back): it answers itself
 var _result: Label
+var crown_home := "" ## v2.10: whose capital the battle just decided took ("" when it was no capital): the verdict names it
 var _shout: Label
 var _dial: Control
 var _progress: Label
@@ -2744,6 +2746,10 @@ func _finish_engagement() -> void:
 	elif kind == "Invasion":
 		_result.text = ("%s %s" % [Style.says(session.name_of(winner), "takes"), session.hex_name(land)]).to_upper() if a_won else ("%s %s" % [Style.says(session.name_of(winner) if winner != "neutral" else "The garrison", "holds"), session.hex_name(land)]).to_upper()
 		Audio.sfx("capture" if a_won else "hold")
+		## v2.10: a capital taken is said as one, here where it was won (crown_moments.gd)
+		crown_home = CrownMoments.capital_of(view, land) if a_won else ""
+		if crown_home != "":
+			_result.text = CrownMoments.verdict(session, winner, land, crown_home).to_upper()
 		## v1.9: a capital taken burns behind its fallen defenders
 		if a_won and session.map.capitals and view != null and view.players.has(_b_pid) and str(view.players[_b_pid].capital) == land:
 			_field.burst("capital_fire", Vector2(_field.size.x * 0.78, _field.size.y * 0.72), _field.size.y * 0.95, true, 0.2, 6.0)
@@ -2769,6 +2775,8 @@ func _finish_engagement() -> void:
 		if str(mo["shout"]) != "":
 			_shout_text(str(mo["shout"]), mo["color"])
 			Audio.sfx(str(mo["sfx"]), float(mo["db"]))
+		if str(mo["kind"]) == "" and crown_home != "" and kind == "Invasion":
+			_shout_text(CrownMoments.shout(session, crown_home, winner), Style.GOLD) ## v2.10: the crown's own word
 	_bar_odds(1.0 if a_won and not fell else 0.0, _a_pid, _b_pid, verdict, closing)
 	_field.cheer(0 if a_won else 1)
 	## the colours go up on the winner's side of the table; the loser's piece goes over

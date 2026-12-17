@@ -1,34 +1,34 @@
-# Cloud run 12-17: the moments lane (branch `claude/concurrent-moments-1217`)
+# Cloud run 12-17: moments (branch `claude/concurrent-moments-1217`)
 
-Polish, legibility and moments: the war better to watch and to feel with what is in the repo. No new systems, no rule
-changes, no `engine/` edits, nothing that changes an outcome or a hash. Started from 8de3e93 (main, v2.9.3). The box: a
-4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900 (Vulkan on llvmpipe for the probes, GL compatibility for the
-players), about a frame a second, no sound card.
+Two sessions worked this lane. The first (to 05:10 UTC) built v2.10's Gazette, the crown and the claim, the final count,
+the herald and the lead; its log is the second half of this file, whole. The second took over at 04:30 UTC, started from
+main at 05:01 (the first's branch had not reached GitHub), and merged the first's work when it appeared at 06:55. Polish,
+legibility and moments: no new systems, no rule changes, no `engine/` edits, nothing that changes an outcome or a hash.
+The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a frame a second, no sound card.
 
-## HANDOFF (kept current)
+## HANDOFF (the second session; kept current)
 
-- **Where it is:** two moments in and pushed (the round's turning points on the map; FROM THE BRINK on the battlefield),
-  with `test_v29m`, probes `v29mt` and `v29mb`, a CHANGELOG entry (v2.9.4) and a PLAYTEST section.
-- **The earlier session's branch never reached GitHub** (fetched 04:30 to 05:01Z: no such ref), so the lane started again
-  from main at 05:01Z. Nothing of its Gazette is on this branch; no per-round headline page is built here and the RECAP
-  hook in `game_screen.gd` `_on_phase` is untouched (the 12-10 Gazette waits on Alex).
-- **Ranked next** (from the players' reports, below): (3) the end of the war: its turning point, its grudges
-  (`engine/story.gd` feuds) and Fortune's favourite and scorned, on the ending (neither player reached it: a probe on a
-  finished kept war is the way to look); (4) the dead air between battles on the report (the camera flying over empty
-  land; "fill the fly-overs with marching columns"); (5) the capital's fall shown red on the map before its painting.
-- **Not this lane's, passed on:** the camera stuck on a battlefield after Skip through the regroup and the next orders
-  ("I placed orders blind", player A shots 124–133; player B 086, 089) — a bug for the bugs lane; not reproduced here.
+- **On the branch (both sessions):** v2.10. The first session's four moments (Gazette, crown and claim, final count,
+  herald and lead; see its handoff below) and the second's two: **a region broken and a rival drawing level** told on the
+  map at the round's end (`game/ui/turn_beats.gd`, probe `v29mt`), and **FROM THE BRINK!** on the battlefield
+  (`game/ui/battle_close.gd`, probe `v29mb`); `tests/test_v29m.gd`. The second session's first form also told a new sole
+  leader; the first session's `round_beats.gd` already did, so that part was dropped at the merge (the level beat stays:
+  theirs says nothing of a tie at the top).
+- **Ranked next** (both sessions' players): the map between orders (the first session's #1: "only the ships and the smoke
+  move"); the dead air of the report's camera over empty land between fights (the second's players: "fill the
+  fly-overs with marching columns"); the capital's painting after the map already shows it fallen. The ending is the
+  first session's Gazette: not rebuilt.
+- **Passed on, not this lane's:** the camera stuck on a battlefield after Skip through the regroup and the next orders
+  ("I placed orders blind", player A shots 124–133; player B 086, 089): a bug for the bugs lane; not reproduced here.
 
 ## For Alex
 
-1. **Short names on the new banners** ("Oren breaks your South Crown", "Oren takes the lead from you"); the line under
+1. **Short names on the second session's banners** ("Oren breaks your South Crown", "Oren draws level with you"); the line under
    the banner and the bar keep the full names. a) Keep (my pick: the full "Captain Oren breaks your hold on The South
    Crown" ran off the banner at 1440 under Oren's own speech bubble). b) Full names, with the banner's font shrunk to fit.
 2. **A rival drawing level is a turn of its own** ("Oren draws level with you · 11 points each at the top"): the players
    read round 4's tie as a lead lost. a) Keep (my pick). b) Only a lead taken alone is told (as `Moments.lead_change`).
 3. **The brink is 30%** (`BattleClose.BRINK`, the same line as an upset, `Moments.UPSET`). a) Keep. b) Lower (25%: rarer).
-4. **The version is v2.9.4** (`project.godot`, so the title's corner and `test_v29d` agree with the CHANGELOG). If the
-   bugs lane also takes v2.9.4, the second to merge renumbers.
 
 ## Wants (no Ludo or ElevenLabs tonight; prompts written by docs/PROMPTING.md)
 
@@ -82,9 +82,311 @@ Player A (95 minutes, round 8 of 10, leading 14 to 8) and player B (90 minutes, 
 
 1. **The round's turning points on the map** (`turn_beats.gd`): a region broken, the lead taken, a rival drawing level,
    each a held beat at the report's end. `test_v29m` 9 facts on the players' war; probe `v29mt` 42 facts (rounds 4, 5, 7
-   played again; 1440, Large, motion off). Pictures: `m1_turns_before_player151.jpg` (what the player saw: the regroup
+   played again; 1440, Large, motion off). At the merge with the first session (06:55) the lead taken went (its
+   `round_beats.gd` tells it); the broken region and the level stay. Pictures: `m1_turns_before_player151.jpg` (what the player saw: the regroup
    with "You took 0 lands, lost 2 lands"), `m1_turns_before_r7_dust.jpg` (the report's last beat before), and the after
    pictures beside them.
 2. **From the brink** (`battle_close.gd`, peeled from `battle_theater.gd`): `test_v29m` 5 facts; probe `v29mb` 15 facts
    (the players' round 2 on the battlefield at three sizes). Pictures: `m2_brink_before_player065.jpg` (the player's own
    shot: "Decided.") and `m2_brink_after_*.jpg`.
+
+---
+
+# The first session's log (to 05:10 UTC), whole
+
+## HANDOFF (05:10 UTC, 17 Dec; this session stopped on the director's word, its model's limit running out)
+
+**Branch `claude/concurrent-moments-1217`, four commits on main `8de3e93`. Do not rebuild these:**
+
+| Commit | Moment | Files | Probe (facts) |
+|---|---|---|---|
+| `f64025a` | 1. The Gazette: the war's front page on the ending | `game/ui/gazette.gd` (words), `game/ui/gazette_page.gd` (page), `game/ui/game_over.gd` (button, `open_gazette`), `tools/study/gazette.gd` | `v210g` (93) |
+| `0cc05fc` | 2. The crown and the claim: the battle's verdict names the capital; a claim made or broken closes the round's report; the winner heads the ending's table | `game/ui/crown_moments.gd`, calls in `battle_theater.gd`, `cinema.gd`, `game_over.gd` | `v210c` (24) |
+| `8c621cd` | 3. The final count: the last report counts the scores out, the winner last ("See who won" is gone) | `game/ui/final_count.gd`, `recap.gd` (`go_on`, `counting`), one call in `game_screen.gd` | `v210f` (53) |
+| the head | 4. The herald and the lead: a great battle (or a capital at stake) heralded on the map; a lead change closes the round | `game/ui/round_beats.gd`, two calls in `cinema.gd` | `v210b` (20) |
+
+Tests: `tests/test_v210.gd` (60 facts, registered in `tests/runner.gd`). CHANGELOG v2.10 and PLAYTEST v2.10 cover all
+four. `project.godot` says version 2.10 (a test holds it to the CHANGELOG's newest heading).
+
+**How green.** `scripts/check.sh` green at every commit. Full suite: baseline 1726/0 on main; **on `0cc05fc`
+(moments 1 and 2) 1778 passed, 1 failed, no SCRIPT ERROR**, the one failure being the version string ("2.10.0" where
+the CHANGELOG says 2.10), fixed in the head. **The full suite has not been run on moments 3 and 4**: stopped before it
+could be. In its place, the 13 test files that touch the report, the battlefield and the ending were run one by one
+at the head (test_v114, v27v, v28b/h/j/k/l/v, v29b to v29f: all `failed=0`, no SCRIPT ERROR), and all four probes are
+green at the head. **First thing for the successor: `GODOT=… ./scripts/test.sh` at the head** (about 45 minutes on
+this box; run it in a worktree so edits don't mix into it).
+
+**This newspaper and the 12-10 Gazette.** I could not compare them: `git fetch origin claude/concurrent-gazette-1210`
+answers "couldn't find remote ref" from this box, and nothing of it is in main (two mentions, no code). What this one
+is: an ending-only front page (opened by "Read the Gazette" beside "Watch it played back"), written at the war's end
+from the annals (`Career.annals`), the scores (`session.history`), the tallies (`session.stats`), Fortune's ledger
+(`session.luck_of`) and the story's facts (`engine/story.gd`, read only). It is not a per-round paper, keeps no state,
+adds nothing to a save, and has no seam in `_on_phase` (the CHANGELOG's v2.9 note speaks of "the Gazette's seam in
+`_on_phase`", so the 12-10 one was probably a round-by-round paper: if that branch turns up, the two may sit side by
+side, a paper a round and this extraordinary edition at the end, sharing `gazette_page.gd`'s sheet).
+
+**Added 05:12 UTC, from three director notes that reached this session only after it had stopped (queued 04:02,
+04:27 and 05:00; the first said not to build a Gazette).** The 12-10 Gazette is a round's headline page: 25 files
+staged on `claude/concurrent-gazette-1210` (base 4209242), with `game/core/gazette.gd`, `game/ui/gazette_page.gd`,
+`tests/test_v29g.gd`, probe `v29g`, and one hook in `game_screen.gd` `_on_phase` RECAP after `_maybe_defeat_notice()`.
+Mine is the war's ending page and touches none of that hook, but **`game/ui/gazette_page.gd` is the same path in both,
+so the two will collide when merged.** The fix is a rename on this branch before the merge (say
+`game/ui/war_gazette.gd` and `game/ui/war_gazette_page.gd`, class-less scripts: update the preloads in `game_over.gd`,
+`gazette_page.gd`, `tests/test_v210.gd`, `tools/shots/v210g.gd`, `tools/study/gazette.gd`). Not done here: the lane
+was told to start nothing new. It is its own commit (`f64025a`), so it can also be dropped whole if Alex wants one
+paper, though commits 2 to 4 add lines beside it in `game_over.gd` and `tests/test_v210.gd`.
+
+**In flight: nothing.** Everything written is committed. Nothing was backed out.
+
+**Next, ranked by what the three players said (their reports are below, whole):**
+1. **The map between orders is a static board** (all three: "only the ships and the smoke move"). Not started. The 3D
+   land is `game/world3d` (`land_board.gd` already smoulders lands that fell and turns the day); candidates with no new
+   art: flags or pennons on tokens moving in a shader, a slow idle on the army figures, a marked stand-off across a
+   border (player 1's "14 against 11 across the Gate went unmarked").
+2. **The reveal after round 1** ("Orders revealed, 1 attack", and it was the player's own; a walk-in warned of that
+   never came, and nothing said the gamble held). A line when a warned walk-in did not come; the reveal's caption
+   saying whose attacks.
+3. **A commander's fall told late or covered** (player 1, items 1 and 2: "Oren fallen" on a chip two beats before
+   his capital's fall; the "HAS FALLEN" card covering a region won for three beats).
+4. **The capital's painting comes at step 9 of 10** (player 2, item 1). The words are fixed at the battle (moment 2);
+   the painting still waits for the engine's event at the reckoning. Moving it needs care: the report applies events
+   in order.
+5. **The crowns plate's alarm** (player 2, item 4): red "ONE CROWN FROM VICTORY" before anyone has moved in a
+   two-crown duel, calm once both are held. See For Alex.
+6. **The chronicle's gaps** (player 3: two lines saying the same fact; the playback's caption blank on rounds 2 and
+   3; its table counting lands, not the score). The Gazette covers the telling; the chronicle itself is untouched.
+7. **The battlefield's own timing and words** (player 1: "ONE MAN LEFT" after "Decided."; the advisor's "giving as
+   good as they get" after three lost to none; a 98% battle rolling volley by volley; dead air on an empty field).
+
+**Box gotchas.**
+- Windowed runs: `GODOT=/opt/godot/gw` (a wrapper: `xvfb-run -a -s "-screen 0 1440x900x24" godot --rendering-driver
+  opengl3 "$@"`), `SHOT_DIR=… ./scripts/probes.sh v210g`. Headless: `GODOT=/opt/godot/Godot_v4.5.1-stable_linux.x86_64`.
+  The pre-commit hook skips the Godot checks unless `GODOT` is exported in the shell that commits.
+- Godot 4.5.1's import rewrites 59 tracked `.import` files and makes 180-odd `.uid`/`.import` files: restore the
+  tracked ones (`git checkout -- …`), list the generated ones in `.git/info/exclude`. None is committed.
+- A wrapping Label with no least width makes a container thousands of pixels tall (the paper stood 11,037 px): give
+  it `custom_minimum_size.x`, and size a sheet yourself instead of letting a PanelContainer grow.
+- `Style.label` sets a font colour on every label: a probe that asks "has a colour override" learns nothing.
+- A staged battle against an AI's land may not happen: he can march out the same round. Stage against a garrison.
+- `tools/playbox.sh` needs `./scripts/export.sh linux` first (templates under
+  `~/.local/share/godot/export_templates/4.5.1.stable`); three players at once on four cores took 20 to 36 minutes a war.
+
+**Never verified here.** Sound, by ear: every run is muted and the box has no sound card (the claim's drumroll, the
+count's drum taps and its roll before the winner, the paper's thump, the herald's roll are chosen from existing files
+by name, unheard, and may collide with the report's own fanfare a moment later). Motion at a real frame rate: the
+paper's drop (a third of a second), the count's pace (about 5 s for three commanders, 8 for five), two-beat heralds in
+a late war with several great battles. The final count inside a played war with a long report above it at Large text
+(the probe shows it on a loaded war, whose last report has one line). The Gazette with five commanders on a long war
+(the type steps down to 75%; the kept wars have at most three). No fresh player has played any of the four.
+
+## For Alex
+
+1. **The version is 2.10.** I bumped `config/version` and headed the CHANGELOG v2.10. a) Keep (my pick). b) Call it
+   2.9.4: change both together (a test holds them equal).
+2. **The final count hides lands and armies** on the war's last report and does not re-sort the rows when it ends
+   (the winner's row is lit where it stands). a) Keep (my pick: a point is a land, so the columns give the count away).
+   b) Put the columns back once the count is made.
+3. **Heralds have no cap a round.** a) Keep and see how a late war feels (my pick). b) One a round, the first.
+4. **The crowns plate's "ONE CROWN FROM VICTORY" at the start of a two-crown duel** (player 2: "the alarm rang when
+   nothing had happened and went quiet when it had"). It is true of both commanders from the first frame. a) Say it
+   only of a commander who has taken a crown (my pick, not built: it is the plate's rule, yours to change). b) Leave.
+5. **The Gazette says "you"** for the default seat, as the chronicle does. a) Keep. b) Third person ("the Commander").
+6. **Player 3: "Utterly magnificent" for a one-point win in which the only battle was lost**, and the Captain's Spurs
+   "taken from him, beaten in the field" when nothing was taken. The advisor's voiced line is never replaced by me; a
+   closer-run line would be a new voice line (see Wants). The medal's condition is `career.gd`'s: not touched.
+
+## Wants (for a night with Ludo and the voice tools; written by docs/PROMPTING.md's rules, unreviewed)
+
+- **Voice, advisor, a narrow win** (`victory_close`): "We have it, Commander. By a whisker... but we have it." Speak:
+  relieved, a breath out before the first word, dry on "by a whisker".
+- **Voice, advisor, the claim made** (`claim_made_us`, for the new beat): "Both crowns, Commander. Now we *hold*."
+  Speak: low and urgent, the last word hard.
+- **Voice, each rival, a great battle heralded against him** (`herald_them`, one line each, in character): Oren: "Oh.
+  That is rather a lot of them." Speak: a nervous laugh on "Oh".
+- **Sound, the press**: a hand press coming down on paper, one heavy wooden thump with a short creak before it, about
+  a second, dry room, no music (the Gazette's drop now borrows `dice_clunk`).
+- **Sound, the count**: a single side-drum tap, tight and dry, and a four-second roll ending in one flam (the final
+  count borrows `drum_tap` and `drumroll`).
+- **Art, the Gazette's masthead device**: a small engraved crest for between the masthead's words, black line on
+  transparent, a crowned globe with crossed sabres, woodcut style, no lettering, square.
+- **Art, an engraving of the player**: the player's portrait is a silhouette, and the paper's engraving of it is a
+  black shape; a line-engraved bicorne-and-epaulettes bust, three-quarter view, no face detail, would print better.
+
+
+Alex's game dev night, the MOMENTS lane: make the war better to watch and to feel with what is already in the
+repo. No new systems, no rule changes, no `engine/` edits, no new art, music or voice (Ludo and ElevenLabs are not
+reachable from this box). Started from `8de3e93` (main, v2.9.3). The box: a 4-core Linux cloud container, Godot
+4.5.1, OpenGL on llvmpipe under `xvfb-run`, no sound card. The sister lane (`claude/concurrent-bugs-1217`) has the
+nine open bugs and the stale probes; nothing here touches an existing `tools/shots` file.
+
+Baseline before any change: `compile check: 177 scripts, 0 failed`; `CONCURRENT ok  passed=1726  failed=0`, no
+SCRIPT ERROR.
+
+## What the players said
+
+Three players who had never read the source each played the exported Linux build through `tools/playbox.sh`
+(screenshots, clicks, keys), with one question: where did a moment that should have landed fall flat, and where
+were you bored or lost?
+
+**Player 2, a Capital war** (The Marches, a duel with Captain Oren; took his capital in round 1, the claim stood,
+won at the end of round 2; the whole war). Fell flat:
+1. "The capital fell and the game moved on to a hamlet." The battle ended "YOU TAKE HIGHFORD" / "Decided." with no
+   word that it was a crown; the next beat was Oren's 1 army against 1 neutral; the painting "CAPTAIN OREN'S CAPITAL
+   FALLS" arrived at step 9 of 10, after two neutral skirmishes and "The Reckoning".
+2. A blue flag still flew over the palace just stormed, during a long empty camera pull-out.
+3. "The claim was a ledger line." "You claim the war with 2 of the 2 crowns!" sat in the Round 1 Report among
+   "Sunreach: 7, then +1 fresh…", just above "Captain Oren takes the lead." No banner, no beat of its own.
+4. "The alarm rang when nothing had happened and went quiet when it had." Round 1, before any move: a red "ONE CROWN
+   FROM VICTORY". Holding both crowns: a plain "THE CROWNS · 2 TO WIN".
+5. The deciding round had no tension: the usual "THE BATTLES" card, and the war's last shot was a rival's capture of a
+   neutral hamlet.
+6. "The ending hid the win." "THE FINAL RECKONING" was a garrison ledger with "Captain Oren 7 / You 4" and a button
+   "See who won"; the side panel still said "They have next round to take one back". The victory screen ranked
+   "1. Captain Oren, 2. You" under "VICTORY FOR YOU!".
+7. The big score number argued with the war all game (Oren 5 to 7 against 4 while the player held both crowns).
+8. Every 1-against-1 neutral skirmish got the same panel and pause as the capital assault.
+9. Small: a land showing 0 armies while owned; "takes Blackford with 2 left" over a token reading 1; an arrow out of a
+   land already taken; "Round 1 of 10" during the regroup; the crown reveal at deployment only a panel change.
+10. "The map between orders is a static board. Only the ships and the smoke over the sacked capital move."
+Landed: the battle screen (the zoom, miniatures falling, Oren's "That is, hm. That is not ideal."); the capital painting
+itself and "My capital?! Oh, Mother is going to be furious."; the ending's chronicle and the promotion.
+
+**Player 3, to the end of a war** (The Isthmus, a duel with Captain Oren, Short; won 6 to 5; the whole war, then the
+ending, the playback, the medals and the record). "The ending is a table of numbers that leaves out the one fight this
+war had. I would not show it to the friend I played." Fell flat:
+1. "The story omits the war's only clash." Round 3: 32 thrown at Ridge against 36, 17 lost, thrown back. The chronicle
+   has four lines, two of them the same fact; nothing on Ridge, a grudge or luck; most of the panel empty.
+2. Praise that doesn't fit: "Utterly magnificent" for a 1-point win in which the only battle was lost; the Captain's
+   Spurs says "taken from him, beaten in the field" and nothing was taken from him.
+3. The playback is silent where it matters: rounds 2 and 3 have a blank caption; its table counts lands (4 to 3), not
+   the 6 to 5 score.
+4. "The Final Reckoning" is a garrison ledger with 6 to 5 already printed above a "See who won" button.
+5. The victory film is generic (nine flags from nations not in this war).
+6. Skipping the big battle tells you nothing: about 20 s of bare landscape, then "The dust settles"; who won only in
+   the report's ledger prose.
+7. "The reveal reveals nothing." "Orders revealed, 2 attacks" (both the player's); the final round: "Nobody attacks".
+8. The advisor said the same line three rounds running.
+9. A caption contradicted the battle ("Neutral holds with 1 left", then the Gate was taken); capturing the choke got
+   no fanfare.
+10. The resolve opens dead: the counts snap back to before the recruits, and the advisor still says "Awaiting your
+    orders, Commander." for about 10 s.
+11. Small: "Your throw" needed a click, not Space; "24 beats 10" over a 6 and a 1; the Ridge battle opened on an empty
+    field; the map looked the same in every shot apart from ships drifting.
+12. After the ending the title shows only a badge, and the war can't be opened again from the record.
+Landed: the battle theatre ("They are breaking! Press the attack!"); the walk-in warning and "TOSS-UP 45%"; the final
+round's board turning red, and Oren's introduction.
+
+**Player 1, a Standard war** (The Isthmus, three commanders, Short; won 7 to 2; the whole war and its ending). Fell
+flat:
+1. "A commander died off-screen." Oren's capital and his last land fell in round 1; the first sign was a chip saying
+   "Oren fallen" under "THE RECKONING"; "CAPTAIN OREN'S CAPITAL FALLS!" came two steps later.
+2. A stale card hid a region: "CAPTAIN OREN HAS FALLEN" stayed centre-screen through the next three beats, covering
+   "YOU HOLD ALL OF NORTHSHORE".
+3. "Taking a capital in the battle screen is just YOU TAKE BEACON, small, over the dice rail." Back on the map the
+   banner still read "Assault on Beacon", with "+2 NOR…" clipped at the edge.
+4. "ONE MAN LEFT" arrives after the count reads 0 and "Decided." Twice.
+5. "Lead changes are buried." "Governor Quill takes the lead." is line 9 of 13 in the report, the same weight as
+   "Ridge: 5, +2 recruits…". Nothing on the map.
+6. The reveal had no suspense after round 1: "ORDERS REVEALED, 1 ATTACK", and it was the player's. The walk-in warned
+   of twice never came, and nothing said the gamble held.
+7. The war's biggest battle (the Gate, 17 against 16) got no build-up and no payoff.
+8. The advisor's line contradicted the screen ("They are giving as good as they get" after three lost to none).
+9. A 98 to 100% battle still rolls volley by volley.
+10. "The ending doesn't tell this war." Five lines in a tall empty panel; no Gate, no 10 dead, no Fortune; round 3
+    (repulsed at Quill's capital) missing; "See who won" under a table already reading 7 to 2.
+11. Opening overload: commander cards, dice and "THE COMMANDERS TAKE THEIR SEATS" all compete.
+12. "Between orders the map is a static board." The 14-against-11 stand-off across the Gate went unmarked. The advisor
+    repeats "Place your recruits, Commander." after all are placed.
+13. Dead air around battles: an empty field for several seconds each way.
+14. The final round's dusk is moody, but tokens get hard to read.
+Landed: Fortune ("That exchange cost you dear: 84% → 50%", then "FORTUNE! THROWN AGAIN"); round 1's reveal (four
+arrows at once, two rivals converging on the Gate); the rivals' voices.
+
+### What they agree on, and the order it set
+
+| What | Who | Built |
+|---|---|---|
+| The ending is a table; it doesn't tell this war (its one battle, its luck, its quarrel) | all three | 1. the Gazette |
+| A capital taken is "YOU TAKE X"; the claim is a ledger line; the winner second on the ending | 2, 1 | 2. the crown and the claim |
+| "See who won" under a score that already says it; the final reckoning is a garrison ledger | all three | 3 |
+| Lead changes buried; the biggest battle gets no build-up | 1, 3 | 4 |
+| The map between orders is a static board | all three | 5 |
+
+## What was built, in order
+
+### 1. The Gazette (v2.10)
+
+Built before the players reported, on the brief's word that the 12-10 Gazette was never pushed (nothing of it is in
+the repo: `grep -ri gazette` finds two mentions, no code). Player 3 then asked for exactly it: "does the ending tell the
+story of THIS war (its turning point, who had a grudge against whom, who was lucky or unlucky), or is it a table of
+numbers?" His answer was the table, and that the war's one battle was missing; the Great Battle column was added for
+that.
+
+What it is: `game/ui/gazette.gd` (the words: `edition(session)`, pure, from the annals, the scores and the tallies) and
+`game/ui/gazette_page.gd` (the broadsheet over the ending). "Read the Gazette" sits beside "Watch it played back".
+
+Before (the ending as it was, with the new button), the paper coming down, and three editions:
+
+![the ending](img-1217/gazette_points_1440_0_ending.webp)
+![the drop](img-1217/gazette_points_1440_1_dropping.webp)
+![a war won on points](img-1217/gazette_points_1440_2_gazette.webp)
+![a war won by sealed orders](img-1217/gazette_orders_1440_2_gazette.webp)
+![Large text, a commander put out](img-1217/gazette_out_large_2_gazette.webp)
+
+Decisions made alone: the paper says "you" for the default seat (as the chronicle does), not a third-person name; the
+quarrel is counted uncooled (a rival's grudge cools by a fifth a round because he plans by it; a paper remembers); the
+turn of a war won by a claim is the round the claim was made, whatever the points said; a war with much to say is set
+in smaller type rather than scrolled (a front page doesn't scroll).
+
+Evidence: `tests/test_v210.gd` 45 facts; probe `v210g` 93 facts, 13 shots.
+
+### 2. The crown and the claim
+
+The Capital-war player's first three items, and the Standard player's third. `game/ui/crown_moments.gd` (new: the
+words and the beats, pure), called from `battle_theater.gd` (the verdict and its shout), `cinema.gd` (a beat for a claim
+made and one for a claim broken, the round's last) and `game_over.gd` (the winner heads the table).
+
+Before (the players' own shots) and after (probe `v210c`):
+
+| Before | After |
+|---|---|
+| ![](img-1217/crown_before_verdict.webp) | ![](img-1217/crown_1440_1_verdict.webp) |
+| ![](img-1217/crown_before_claim.webp) the claim, a line in the report | ![](img-1217/crown_1440_2_claim.webp) and first on the map, at Large: ![](img-1217/crown_large_2_claim.webp) |
+| ![](img-1217/crown_before_ending.webp) | ![](img-1217/crown_1440_4_ending.webp) |
+
+(The "CUT OFF" tags in the claim's picture are the probe's: it sets the armies by hand, and the map says what it sees.)
+
+Decisions made alone: the claim is told last in the round, after the dust settles (it is the round's conclusion, and
+every event is on the map by then, so its beat rewinds nothing); the capital's painting stays where the engine's event
+is (see the CHANGELOG's "not changed"). Evidence: test_v210 53 facts in all; `v210c` 22 facts, 8 shots.
+
+### 3. The final count
+
+All three players, in nearly the same words. `game/ui/final_count.gd` (new), put in the last report by `recap.gd` in
+place of its standings; `recap.go_on()` is the button, the key and NEXT.
+
+| Before (player 2's shot) | Opens | Counting | Counted (and at Large, a war won by orders from behind on points) |
+|---|---|---|---|
+| ![](img-1217/count_before.webp) | ![](img-1217/count_points_1440_0_opens.webp) | ![](img-1217/count_points_1440_1_counting.webp) | ![](img-1217/count_points_1440_2_counted.webp) ![](img-1217/count_orders_large_2_counted.webp) |
+
+(The probe shows the report alone on a dark ground, with "A quiet round" for its lines: a kept war loaded at its end
+has no last round's events in hand. In a war played, the round's lines are above the count as before.)
+
+Decisions made alone: the rows stand in the order the commanders went into the round and are not re-sorted at the
+end (the winner's row is lit where it stands; a row jumping to the top read as a glitch on this box); lands and armies
+are off this table (the ending has them, and here they give the count away); the first press during a count ends the
+count rather than leaving. Evidence: `v210f` 53 facts, 13 shots.
+
+### 4. The herald and the lead
+
+The Standard-war player's items 5 and 7. `game/ui/round_beats.gd` (new), two calls in `cinema.gd` `_build_beats`.
+
+![a great battle heralded, Large text](img-1217/beats_large_1_herald.webp)
+![the lead taken closes the round](img-1217/beats_1440_2_lead.webp)
+
+A miss on the way: the probe first staged the great battle against Varek's 16, and Varek marched all 16 out the same
+round (a walk-in for us, fairly), so there was nothing to herald. It is staged against a garrison now, which cannot
+march. Decisions made alone: "great" is a rule of the fight itself (24 men, 8 on the smaller side), not "the round's
+biggest", because the report is rebuilt as battle calls are made and a beat already shown must not vanish; there is no
+cap on heralds a round (the PLAYTEST section asks whether a late war feels slow for it). Evidence: `v210b` 20 facts.
+

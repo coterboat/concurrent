@@ -1,7 +1,7 @@
 ## v2.9.4, the moments lane (12-17): the round's turning points told on the map (game/ui/turn_beats.gd), worked from
 ## the fresh players' kept war (wars/20261217T043806-1797482928.json: the Marches, You against Captain Oren, 8 rounds):
 ##   round 7  Oren took Blackford and Warmwater and broke the player's South Crown ("only red lines in the report")
-##   the lead changing hands, round by round, as the score history has it, with each beat's words
+##   a rival drawing level at the top (round 4), beside v2.10's lead beat (rounds 1, 3, 5); the battle's last word
 ## Nothing here changes the war: the beats read what the engine reported, and the war replays to its hashes.
 extends RefCounted
 
@@ -72,41 +72,25 @@ func _broken(report: Callable, tree: SceneTree) -> void:
 
 
 func _leads(report: Callable, tree: SceneTree) -> void:
-	## the war's scores: Oren 6 to 3 (round 1), You 11 to 7 (3), level at 11 (4), You 10 to 6 (5), You ahead after
-	var want := {1: "Oren takes the lead", 3: "You take the lead", 4: "Oren draws level with you", 5: "You take the lead"}
-	var got := {}
-	var subs := {}
+	## the war's scores: Oren 6 to 3 (round 1), You 11 to 7 (3), level at 11 (4), You 10 to 6 (5). A new sole leader is
+	## round_beats.gd's beat (v2.10); a rival drawing level is this one's, and only in round 4
+	var RoundBeats = load("res://game/ui/round_beats.gd")
+	var level := {}
+	var lead := {}
 	for rn in range(1, (_d["sheets"] as Array).size() + 1):
 		var s: Node = _at_round(tree, rn)
-		var b: Dictionary = TurnBeats.lead_beat(s, 40)
+		var b: Dictionary = TurnBeats.level_beat(s, 40)
 		if not b.is_empty():
-			got[rn] = str(b["caption"])
-			subs[rn] = str(b["sub"])
+			level[rn] = "%s · %s" % [str(b["caption"]), str(b["sub"])]
 			if not bool(b.get("stand_back", false)) or (b["pulse"] as Array).is_empty():
-				got[rn] += " (no stand-back or no lands answering)"
-		if rn == 5:
-			## the same round, staged: Oren the sole leader before it and You after, then the other way about
-			var red: String = str(s.seats[0]["id"])
-			var blue: String = str(s.seats[1]["id"])
-			var h: Array = s.history
-			var keep_before: Dictionary = (h[h.size() - 2]["score"] as Dictionary).duplicate()
-			var keep_now: Dictionary = (h[h.size() - 1]["score"] as Dictionary).duplicate()
-			h[h.size() - 2]["score"] = {red: 5, blue: 9}
-			h[h.size() - 1]["score"] = {red: 7, blue: 12}
-			var none: Dictionary = TurnBeats.lead_beat(s, 40)
-			h[h.size() - 2]["score"] = {red: 9, blue: 5}
-			h[h.size() - 1]["score"] = {red: 7, blue: 12}
-			var lost: Dictionary = TurnBeats.lead_beat(s, 40)
-			h[h.size() - 2]["score"] = keep_before
-			h[h.size() - 1]["score"] = keep_now
-			report.call(none.is_empty(), "a leader who stays ahead is no turning point")
-			report.call(str(lost.get("caption", "")) == "Oren takes the lead from you" and str(lost.get("sub", "")) == "12 points to your 7.",
-				"a rival taking the lead from you says so, with the points (\"%s · %s\")" % [str(lost.get("caption", "")), str(lost.get("sub", ""))])
+				level[rn] += " (no stand-back or no lands answering)"
+		var lb: Dictionary = RoundBeats.lead_beat(s, rn, 40)
+		if not lb.is_empty():
+			lead[rn] = true
 		s.clear_save()
 		s.queue_free()
-	report.call(got == want, "the lead's beats come in exactly the rounds it changed hands or was caught, in these words (%s)" % str(got))
-	report.call(str(subs.get(3, "")) == "11 points to Captain Oren's 7." and str(subs.get(4, "")) == "11 points each at the top." and str(subs.get(5, "")) == "10 points to Captain Oren's 6.",
-		"with the points, a lead taken out of a tie against the next best (\"%s\", \"%s\", \"%s\")" % [str(subs.get(3, "")), str(subs.get(4, "")), str(subs.get(5, ""))])
+	report.call(level == {4: "Oren draws level with you · 11 points each at the top."}, "a rival drawing level is told in round 4 alone, in these words (%s)" % str(level))
+	report.call(lead.keys() == [1, 3, 5], "the lead taken alone is round_beats.gd's, in rounds 1, 3 and 5, never beside a level beat (%s)" % str(lead.keys()))
 
 
 func _close(report: Callable) -> void:

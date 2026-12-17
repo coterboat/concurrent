@@ -14,6 +14,8 @@ const RankBadge := preload("res://game/ui/rank_badge.gd")
 const ServiceRecord := preload("res://game/ui/service_record.gd")
 const Lines := preload("res://game/core/lines.gd")
 const Recap := preload("res://game/ui/recap.gd")
+const GazettePage := preload("res://game/ui/gazette_page.gd")
+const CrownMoments := preload("res://game/ui/crown_moments.gd")
 
 const TOUR := "res://game/tour/tour.gd"
 const TOUR_SCREEN := "res://game/ui/tour_screen.gd"
@@ -28,6 +30,7 @@ var road: Dictionary = {} ## what Tour.war_ended said ({} unless the war was a p
 var road_given: Dictionary = {} ## a probe's own Road result, used in place of asking the Road (tools/shots/v27r.gd)
 var told: Array = [] ## the chronicle's lines
 var film: Control ## the map played back, while it is open
+var gazette: Control ## v2.10: the war's front page, while it is open
 var said: Array = [] ## [[who, text]] the closing words printed under the headline
 var _an: Dictionary = {}
 var _tweens: Array = []
@@ -43,6 +46,7 @@ func show_result() -> void:
 	_tweens.clear()
 	_shown_ms = Time.get_ticks_msec()
 	film = null
+	gazette = null
 	var s = session
 	var humans_won: bool = s.is_human(s.winner)
 	var any_human := false
@@ -300,7 +304,8 @@ func _standings() -> Control:
 			hl.mouse_filter = Control.MOUSE_FILTER_PASS
 		g.add_child(hl)
 	var place := 1
-	for r in s.standings():
+	## v2.10: the winner heads the table, whatever the points say (a war won by a claim ranked its winner second)
+	for r in CrownMoments.winner_first(s.standings(), str(s.winner)):
 		var st: Dictionary = s.stats.get(r["id"], {})
 		var col: Color = Style.seat_color(r["id"]).lightened(0.35)
 		g.add_child(Style.label("%d." % place, 18, Style.PARCH, "display"))
@@ -593,11 +598,26 @@ func _chronicle_panel() -> Control:
 		tw.tween_property(line, "modulate:a", 1.0, 0.4)
 		_tweens.append(tw)
 		k += 1
+	## v2.10: the two other tellings, side by side under the lines: the map played back, and the Gazette
+	var tellings := HBoxContainer.new()
+	tellings.name = "Tellings"
+	tellings.add_theme_constant_override("separation", 10)
 	if can_film:
 		var b := Style.button("▶  Watch it played back", func(): open_film(0), 0, 20)
 		b.name = "Watch"
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.tooltip_text = "The map, round by round: the lands as they changed hands"
-		v.add_child(b)
+		tellings.add_child(b)
+	if can_gazette():
+		var g := Style.button("Read the Gazette", func(): open_gazette(), 0, 20)
+		g.name = "GazetteButton"
+		g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		g.tooltip_text = "The war's front page: the round it turned on, its bitterest quarrel, who the dice loved"
+		tellings.add_child(g)
+	if tellings.get_child_count() > 0:
+		v.add_child(tellings)
+	else:
+		tellings.free()
 	return panel
 
 
@@ -665,6 +685,26 @@ func open_film(at: int = 0) -> Control:
 		film.show_round(at, true)
 	film.closed.connect(func(): film = null)
 	return film
+
+
+func can_gazette() -> bool:
+	## a war that is over and was fought: a round played, and its rounds kept
+	return str(session.winner) != "" and (session.rounds_log as Array).size() > 0 and (_an.get("rounds", []) as Array).size() > 1
+
+
+func open_gazette() -> Control:
+	## v2.10 the war's front page (game/ui/gazette_page.gd), over the ending; Esc or its button folds it away
+	if gazette != null and is_instance_valid(gazette):
+		return gazette
+	finish()
+	gazette = GazettePage.new()
+	gazette.name = "Gazette"
+	gazette.session = session
+	gazette.an = _an
+	gazette.said = said
+	add_child(gazette)
+	gazette.closed.connect(func(): gazette = null)
+	return gazette
 
 
 # ================================================================ what the war leaves behind

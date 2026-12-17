@@ -418,7 +418,16 @@ func show_round() -> void:
 	_box.add_child(_center(more))
 	_fit_lines.call_deferred(sc, list, more, s.winner != "" or s.rounds_log.size() == 1)
 	_box.add_child(HSeparator.new())
-	_box.add_child(_standings())
+	## v2.10: the war's last report counts the scores out, the winner last (game/ui/final_count.gd): the table
+	## used to say who won above a button that offered to
+	final_count = null
+	if s.winner != "":
+		final_count = load("res://game/ui/final_count.gd").new()
+		final_count.name = "FinalCount"
+		final_count.session = s
+		_box.add_child(final_count)
+	else:
+		_box.add_child(_standings())
 	if s.rounds_log.size() == 1 and s.winner == "":
 		## v2.8.4 (J6): the first report says how the score is counted, where the score is first seen (a first-time
 		## player found the rule only under the final standings, and an (i) a slow box never showed him)
@@ -429,14 +438,32 @@ func show_round() -> void:
 		_box.add_child(rule)
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
-	var label := "See who won" if s.winner != "" else ("Begin the final round" if s.world.round == s.rounds_total() and not s.conquest() else "Next round")
-	var b := Style.button(label + "  ▶", func(): continue_pressed.emit(), 320, 24)
+	var label := "The war is over" if s.winner != "" else ("Begin the final round" if s.world.round == s.rounds_total() and not s.conquest() else "Next round")
+	var b := Style.button(label + "  ▶", func(): go_on(), 320, 24)
+	b.name = "Continue"
 	b.custom_minimum_size = Vector2(320, 60)
 	foot.add_child(b)
 	_box.add_child(foot)
 	visible = true
 	_panel.modulate.a = 0.0
 	create_tween().tween_property(_panel, "modulate:a", 1.0, 0.25)
+
+
+var final_count: Control ## v2.10: the last report's count, while it is up
+
+
+func counting() -> bool:
+	## the war's last count is up and still running
+	return visible and final_count != null and is_instance_valid(final_count) and not bool(final_count.settled)
+
+
+func go_on() -> void:
+	## the report's button (and the key that stands for it): a count still running is brought to its end first,
+	## so nobody leaves the war's last table before it says who won
+	if counting():
+		final_count.finish()
+		return
+	continue_pressed.emit()
 
 
 func _fit_lines(sc: ScrollContainer, list: Control, more: Label, tall_foot: bool) -> void:

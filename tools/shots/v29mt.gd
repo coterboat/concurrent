@@ -5,8 +5,8 @@
 ## 1440×900 and at Large text, with the report's camera leaning (motion "paintings", as every probe) and with motion off:
 ##   round 7  "Oren breaks your South Crown" on the report's banner, inside the window, its words
 ##            whole; BROKEN over Warmwater; every land of the region answering (the players: "only red lines in the report")
-##   round 4  "Oren draws level with you" (11 points each); round 5 "You take the lead": the camera stands back
-##            until every land is in view, the leader's lands answering
+##   round 4  "Oren draws level with you" (11 points each): the camera stands back until every land is in view, his
+##            lands answering (a new sole leader is v2.10's beat, probe v210b)
 ##   SHOT_DIR=/dir ./scripts/shot.sh v29mt
 extends RefCounted
 
@@ -18,7 +18,6 @@ const WAR := "res://wars/20261217T043806-1797482928.json"
 const CASES := [
 	[7, "broken", "Oren breaks your South Crown"],
 	[4, "level", "Oren draws level with you"],
-	[5, "lead", "You take the lead"],
 ]
 const SCALES := [[1.0, "1440", "paintings"], [1.15, "large", "paintings"], [1.0, "still", "off"]]
 
@@ -46,8 +45,6 @@ func run(probe) -> void:
 	for sc in SCALES:
 		await _scale(sc)
 		for c in CASES:
-			if str(sc[1]) != "1440" and int(c[0]) == 5:
-				continue ## (the lead's own beat once is enough; level and broken read at every size)
 			await _round(int(c[0]), str(c[1]), str(c[2]), str(sc[1]))
 	await _scale(SCALES[0])
 	if s != null:

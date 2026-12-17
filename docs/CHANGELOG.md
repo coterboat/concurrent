@@ -2,43 +2,127 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
-## v2.9.4 — 17 Dec 2026: moments (the moments lane, branch `claude/concurrent-moments-1217`)
+## v2.10 — 17 Dec 2026: moments (the war better to watch and to feel)
 
-No rule changed, nothing in `engine/`: every kept war replays as it was played (the probes below play rounds of a kept
-war again through the game screen and check each ends on its kept hash). The run's log, what its players said, the
-questions for the owner and what was never verified are in `docs/v29/cloud-run-1217-moments.md`; before and after
-pictures in `docs/v29/moments-1217/`.
+No rule changed and nothing in `engine/` or in `session.gd`'s rules: new games are still rules 25 and every kept war
+replays as it was. Words, picture and pacing only, from what the war already keeps. The run's log, what its three
+fresh players said, the pictures and what was never verified are in `docs/v29/cloud-run-1217-moments.md`.
 
-Two fresh players (who never read the source) played most of a war on the Marches against Captain Oren
-(`wars/20261217T043806-1797482928.json`, kept). Both named the same two moments as the war's best and the same two as
-its flattest:
+**The Gazette: the war's front page, on the ending.**
+- The ending had the chronicle (the war in six to ten lines, in order) and the map played back. It had no telling of
+  what a table argues about afterwards. "Read the Gazette" now sits beside "Watch it played back" under the chronicle
+  and opens a broadsheet over the ending (`game/ui/gazette.gd` the words, `game/ui/gazette_page.gd` the page):
+  - **the headline** by the way the war was won, and under it the ending's own sentence (`Chronicle.how_said`);
+  - **the turn:** the round the winner took the lead and was never headed again (from `session.history`'s scores), or
+    the round the claim was made in a Capital or Secret orders war, or "led from the first count to the last", or
+    "took it at the close"; and what was done in that round, from the story's facts;
+  - **the great battle:** the war's biggest assault, won or lost, with the men on each side and how many fell (the
+    third player's ending "omits the war's only clash": 32 thrown at Ridge against 36, and not a word of it);
+  - **Old scores:** the two commanders who hurt each other most, counted from the same facts the rivals' grudges are
+    kept from (`engine/story.gd` and its `HEAT` weights), uncooled: lands taken, walk-ins, capitals, claims broken;
+  - **Fortune's ledger:** who the dice loved and who they robbed (`session.luck_of`, the ending's "kind"/"cruel" bar of
+    0.75 of a battle), in battles' worth;
+  - **the butcher's bill** (men lost, battles, battles won), **against the odds** (the war's longest shot that came
+    off), **notices** (who was put out, where and by whom; doors left open), the table's closing words quoted;
+  - **the count round by round** as an ink chart, the winner's line heavy, a dashed rule on the turn;
+  - the winner's portrait as an engraving (a sepia shader over the portrait the game already has).
+- A war with much to say is set in smaller type, a step at a time (to 75%), until every column holds its words.
+- It reads the war and writes nothing: no RNG, no Node in the words, the same edition every time it is told.
+- The paper drops onto the table turned and settles flat (a third of a second); with films set to Still paintings it
+  is simply there. Esc, its button or a click beside it folds it away.
+- Evidence: `tests/test_v210.gd` (45 facts: every kept war in `wars/` prints a clean edition, the same twice, the turn
+  checked against the scores independently, the quarrel and the turn worked by hand, reading changes no hash); probe
+  `v210g` (93 facts on three kept wars at 1440×900 and Large text: the button beside the playback, the paper whole on
+  the screen, nothing cut off, the drop and its Still-paintings path, both ways out).
+  `tools/study/gazette.gd -- wars/<id>.json` prints any kept war's edition.
 
-- **The round's turning points, on the map** (`game/ui/turn_beats.gd`, from `cinema.gd` `_region_beats`). "In round 7 I
-  lost Warmwater and Blackford and the South Crown, and my lead fell from 16 to 10. That collapse was only red lines in
-  the round report"; "You take the lead is one small line among 20". A region won had its beat since v2.7; now, after
-  "The dust settles", a **region broken** ("Oren breaks your South Crown", what it paid and that it pays again when
-  whole, BROKEN rising over the land it was broken at, every land of the region answering) and the **lead changing
-  hands** ("You take the lead · 10 points to Captain Oren's 6", or "Oren takes the lead from you", or "Oren draws level
-  with you · 11 points each at the top"; the comeback's "Last at the halfway mark, first now."; the camera standing back
-  over the whole map, the leader's lands answering) each have a held beat (2.6 s) of their own. A war already won tells
-  none (the ending does). The banner's words use short names so they hold one line at Large text clear of a rival's
-  speech (the first form ran "…THE SOUTH CROW" off the banner). Proof: `test_v29m` (the war's own rounds: exactly the
-  rounds the lead changed or was caught, in these words; round 7's broken Crown) and probe **`v29mt`** (rounds 4, 5 and
-  7 played again: the banner's words, measured in their own font, inside the banner and the window, at 1440, at Large
-  text and with motion off; BROKEN over Warmwater; the lands answering; the camera standing back until every land is in
-  view; each round on its kept hash).
+**The crown and the claim (the Capital-war player: "The capital fell and the game moved on to a hamlet"; "The claim
+was a ledger line"; the ending ranked "1. Captain Oren, 2. You" under "VICTORY FOR YOU!"). `game/ui/crown_moments.gd`:**
+- **The battlefield's verdict names the capital it took:** "YOU TAKE BRIARGATE, CAPTAIN OREN'S CAPITAL" where it said
+  "YOU TAKE BRIARGATE", and "A CROWN TAKEN!" is shouted over the field ("THE CAPITAL FALLS!" in a war that isn't a
+  Capital war, "THE CAPITAL RETAKEN!" for one's own). The second player saw the same from a Standard war: "Taking a
+  capital in the battle screen is just YOU TAKE BEACON". An upset's or a last man's shout still comes first.
+- **A claim to the war has a beat of its own in the round's report on the map**, and it is the round's last word (after
+  "The dust settles" and the regions): "You claim the war!" / "You hold 2 of the 2 crowns. Hold them through the next
+  round and the war is won." (a rival's: "Take one back next round, or the war is over."; sealed orders: the order read
+  out), a drumroll under it, every crown he holds pulsing, 3.4 beats long where a capital's fall has 2.6. A claim
+  broken has one too ("Governor Quill's claim is broken!" / "You broke it. The war goes on."). The written report's
+  lines and the table's voices are as they were.
+- **The ending's table is headed by the winner**, whatever the points say (a war won by a claim, or level on points
+  and won on the regions).
+- Evidence: `tests/test_v210.gd` (8 more facts: the words by hand); probe `v210c` (22 facts: a real Capital war on the
+  Marches on the game screen at both sizes, the armies set by hand at round 1 so the player's round happens every time:
+  the verdict, the shout, the claim's beat last and whole on the screen, the war won on the claim, the winner first).
+- **Not changed, and why:** the capital's painting and plunder still come where the engine puts the event (after the
+  fights, at the reckoning): the report applies events to the map in order, and moving one would show a map that never
+  was. The crowns plate's "ONE CROWN FROM VICTORY" at the start of a two-crown duel is true (both commanders are one
+  crown from it) and left for the owner (the run log's For Alex).
+
+**The final count (all three players: "'See who won' sits under a table already reading 7–2"). `game/ui/final_count.gd`:**
+- The war's last report no longer prints the final table above a button that offers to reveal it. Every commander
+  stands at the score he took into the last round, in the order they stood then (no lands or armies beside it: a point
+  is a land). They are counted up one at a time from the foot of the table, a drum tap a point, the war's winner kept
+  for last after a held beat and a drumroll; then the verdict is written in the war's own sentence
+  (`Chronicle.how_said`, so a claim that won from behind on points says so) and the winner's row is lit.
+- The button reads "The war is over". Pressed (or NEXT, or the key) while the count runs, it ends the count and
+  stays; the next press leaves. The count takes its seconds by the clock (about 5 s for three commanders), however
+  slowly the frames come. With films set to Still paintings the count is simply made.
+- Evidence: probe `v210f` (53 facts on three kept wars at both sizes: it opens on last round's scores with no verdict,
+  the winner counted last, 4.9 s of a 5.1 s count by the clock, every score the session's, the button's two presses,
+  Still paintings, the report whole on the screen).
+
+**The herald and the lead (the Standard-war player: "The war's biggest battle (Gate, 17 v 16) got no build-up and no
+payoff"; "Lead changes are buried ... line 9 of 13 ... Nothing on the map"). `game/ui/round_beats.gd`:**
+- **A great battle is heralded on the map before it is fought:** "A great battle at Crest" / "20 of your men against 16
+  of the garrison's. Likely: 77% to take it.", a drumroll, both lands in the camera, two beats long. Great is 24 men in
+  the fight with 8 on its smaller side (20 against 4 is a mop-up and gets none). An assault on a capital its own
+  commander holds three strong or more is heralded as "Captain Oren's capital is at stake". The rule is the fight's
+  own, so a report that grows as battle calls are made keeps every beat it has shown.
+- **A new sole leader on points closes the round on the map:** "You take the lead" / "Grand Marshal Varek led until
+  now. 12 points to 7." (with "Last at the halfway mark, first now." for the comeback), after "The dust settles" and
+  before a claim. Not in the war's last round (the final count says it), and not while a battle still waits on a call.
+- Evidence: `tests/test_v210.gd` (7 more facts, 60 in all); probe `v210b` (20 facts: a real Standard war on the Known
+  World at both sizes, one round set by hand to hold both: the herald's words whole on the screen, the fight the very
+  next beat, one herald among six fights, the lead after the dust, the written report unchanged); `v210c` checks the
+  capital's herald (24 facts now).
+- **Not changed:** the battle's "ONE MAN LEFT" after "Decided.", the advisor's "giving as good as they get" after three
+  lost to none, and a 98% battle rolling volley by volley are the battlefield's own timing and words: noted in the run
+  log for a session that can hear the battle.
+### v2.10, the second session (from 05:01 UTC): the turns the report still passed by, and the brink
+
+A second session took the lane over (the first's branch reached GitHub only after the second had started from main;
+merged). Its two fresh players (who never read the source) played most of a war on the Marches against Captain Oren
+(`wars/20261217T043806-1797482928.json`, kept). Both named the same moments as the war's best and its flattest. No rule
+changed, nothing in `engine/`; the probes play rounds of the kept war again through the game screen and check each ends
+on its kept hash. Its log is the second half of `docs/v29/cloud-run-1217-moments.md`; pictures in
+`docs/v29/moments-1217/`.
+
+- **A region broken, and a rival drawing level, on the map** (`game/ui/turn_beats.gd`, from `cinema.gd`
+  `_region_beats`). "In round 7 I lost Warmwater and Blackford and the South Crown, and my lead fell from 16 to 10. That
+  collapse was only red lines in the round report." A region won had its beat since v2.7 and a new sole leader has one
+  since this version's first session (`round_beats.gd`); now, after "The dust settles", a **region broken** ("Oren
+  breaks your South Crown", what it paid and that it pays again when whole, BROKEN rising over the land it was broken
+  at, every land of the region answering) and **a rival drawing level at the top** ("Oren draws level with you · 11
+  points each at the top", the camera standing back, his lands answering: the players read round 4's tie as a lead
+  lost) each hold a beat (2.6 s). Not while the round's count is still to be made, and not once the war is won. The
+  banner's words use short names so they hold one line at Large text clear of a rival's speech (the first form ran
+  "…THE SOUTH CROW" off the banner). Proof: `test_v29m` (round 7's broken Crown; the level beat in round 4 alone, the
+  lead beat in rounds 1, 3 and 5, never both) and probe **`v29mt`** (rounds 4 and 7 played again: the banner's words,
+  measured in their own font, inside the banner and the window, at 1440, at Large text and with motion off; BROKEN over
+  Warmwater; the lands answering; the camera standing back; each round on its kept hash).
 - **A battle won back from the brink** (`game/ui/battle_close.gd`, peeled out of `battle_theater.gd`
   `_finish_engagement`). Both players' best moment was Sunreach: 13 against 3 at 90%, then 8, 5, 2 against 3 with the bar
   at 26%, and the last throw took all three; it ended on "Decided." like any fight. A winner the bar had under 30% during
   the fight, who was favoured at its start, now gets **FROM THE BRINK!** over the field and "Decided, from 26% down."
   under the bar ("Decided by the last man, from 12%." when one man is left), and the advisor's close-run verdict. A win
   at long odds from the first volley stays AGAINST ALL ODDS!; one man left, never near the brink, THE LAST MAN
-  STANDING!. Proof: `test_v29m` (the five cases) and probe **`v29mb`** (the players' round 2 played again on the
-  battlefield: the bar's lowest 26%, the shout inside the window, the line under the bar, at three sizes and motion off;
-  the round on its kept hash).
+  STANDING!; a capital taken otherwise, the crown's own word (this version's first session). Proof: `test_v29m` (the
+  five cases) and probe **`v29mb`** (the players' round 2 played again on the battlefield: the bar's lowest 26%, the
+  shout inside the window, the line under the bar, at three sizes and motion off; the round on its kept hash).
 - **`tools/playbox.sh`:** two boxes started at the same moment both took display :90 and the two players drove one war
   between them without knowing it (the "vanished" war, the double clicks, a war "starting on its own"). The X server now
   picks a free display itself (`-displayfd`).
+
 
 ## v2.9.3 — 11 Dec 2026: the release candidate (the exported game, proven in every mode)
 

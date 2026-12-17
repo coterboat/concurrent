@@ -1598,6 +1598,9 @@ func primary_action() -> void:
 			if not theater.visible:
 				cinema.advance()
 		Session.Phase.RECAP:
+			if recap.counting():
+				recap.go_on() ## v2.10: NEXT while the war's last count is still running ends the count; the next press leaves
+				return
 			recap.visible = false
 			session.next_round()
 
@@ -3022,7 +3025,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER) and recap.visible and session.phase == Session.Phase.RECAP:
 		## (not in its first moment: a Space still being pressed through the battles mustn't skip it unread)
 		if Time.get_ticks_msec() - _recap_at > RECAP_KEY_MS:
-			recap.continue_pressed.emit() ## v1.14: the round report goes on with the key that ran the battles
+			recap.go_on() ## v1.14: the round report goes on with the key that ran the battles (v2.10: a final count still running ends first)
 		get_viewport().set_input_as_handled()
 	elif (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER) and (event.meta_pressed or event.ctrl_pressed):
 		## v1.14: what the dial does (README: "SEAL on the dial (or ⌘↩)"): in the reinforcement step it

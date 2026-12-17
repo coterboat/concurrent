@@ -2,8 +2,8 @@
 ## Two fresh players (docs/v29/cloud-run-1217-moments.md) lost a region and the lead in round 7 and saw it only as
 ## red lines in the report ("Nothing on the map or battlefield marked it as a turning point"), and took the lead in
 ## round 5 with "You take the lead" one small line among twenty. A region won had its beat since v2.7; a region
-## broken and the lead changing hands get theirs here, after "The dust settles": the camera stands back over the
-## whole map, the lands answer, and the banner says it. Words only from what the engine already reported
+## broken and a rival drawing level at the top get theirs here, after "The dust settles" (a new sole leader has his
+## in round_beats.gd, which closes the report): the lands answer, and the banner says it. Words only from what the engine already reported
 ## (game/ui/moments.gd); nothing here changes the war. No Node.
 ##   cinema.gd `_region_beats` appends `TurnBeats.beats(session, pre_world, upto)`
 extends RefCounted
@@ -29,13 +29,18 @@ static func region_short(name: String) -> String:
 
 
 static func beats(session: Node, pre: Types.World, upto: int) -> Array:
-	## [beat] in the order a table would want them: the regions broken, then the lead changing hands
+	## [beat] in the order a table would want them: the regions broken, then a rival drawing level at the top (a new
+	## sole leader is round_beats.gd's `lead_beat`, the v2.10 first session's, which closes the report after these)
 	if pre == null or session == null or session.world == null or str(session.winner) != "":
 		return []
+	## (not while the round's count is still to be made: a report waiting on a battle's call)
+	var hist: Array = session.history
+	if hist.is_empty() or int((hist[hist.size() - 1] as Dictionary).get("round", -1)) != pre.round:
+		return []
 	var out: Array = broken_beats(session, pre, upto)
-	var lead: Dictionary = lead_beat(session, upto)
-	if not lead.is_empty():
-		out.append(lead)
+	var level: Dictionary = level_beat(session, upto)
+	if not level.is_empty():
+		out.append(level)
 	return out
 
 
@@ -66,41 +71,6 @@ static func broken_beats(session: Node, pre: Types.World, upto: int) -> Array:
 			b["flash_color"] = Style.CRIMSON.lightened(0.3)
 		out.append(b)
 	return out
-
-
-static func lead_beat(session: Node, upto: int) -> Dictionary:
-	## the lead on points changing hands, with the scores, and the comeback when it is one
-	var hist: Array = session.history
-	var lc: Dictionary = Moments.lead_change(hist)
-	if lc.is_empty():
-		return level_beat(session, upto)
-	var to: String = str(lc["to"])
-	var from: String = str(lc.get("from", ""))
-	if not Moments._real(to):
-		return {}
-	var score: Dictionary = (hist[hist.size() - 1] as Dictionary).get("score", {})
-	var tn: String = short(session, to)
-	var caption: String
-	if Moments._real(from) and session.is_human(from) and not session.is_human(to):
-		caption = "%s the lead from you" % Style.says(tn, "takes")
-	else:
-		caption = "%s the lead" % Style.says(tn, "takes")
-	var sub: String = ""
-	## the points against the one he took it from, or (out of a tie) against the next best
-	var vs: String = from if Moments._real(from) and score.has(from) else ""
-	if vs == "":
-		for pid in score.keys():
-			if str(pid) != to and Moments._real(str(pid)) and (vs == "" or int(score[pid]) > int(score[vs])):
-				vs = str(pid)
-	if vs != "":
-		sub = "%d points to %s %d." % [int(score.get(to, 0)), Style.owns(str(session.name_of(vs))), int(score.get(vs, 0))]
-	if Moments.comeback(hist, 0 if session.conquest() else session.rounds_total()) == to:
-		sub = (sub + " Last at the halfway mark, first now.").strip_edges()
-	var lands: Array = []
-	for t in MapLib.player_territory_ids(session.world, to):
-		lands.append(str(t))
-	return {"upto": upto, "caption": caption, "sub": sub, "sound": "banner", "delay": HELD, "focus": [], "pulse": lands,
-		"stand_back": true, "turn": "lead", "to": to, "from": from}
 
 
 static func level_beat(session: Node, upto: int) -> Dictionary:
