@@ -16,6 +16,8 @@ var gs: Control
 var land := ""
 var opened_at := 0 ## v2.9.3: when a click on a land last showed this card (msec), for the capital chip's guard
 const CAPITAL_GUARD_MS := 800 ## a press on "Make this our capital" this soon after a click on the land is that click
+var opened_frame := 0 ## (B-021) and the frame it was shown in
+const CAPITAL_GUARD_FRAMES := 2 ## the card must have been on the screen a whole frame before a press on the chip is the player's
 var _box: VBoxContainer
 
 
@@ -33,9 +35,18 @@ static func capital_said(now: String, was: String) -> String:
 	return ("%s is our capital now, not %s. Open %s's card to move it back." % [now, was, was]) if was != "" else "%s is our capital now." % now
 
 
+func capital_guarded() -> bool:
+	## B-021: the guard was the clock alone, and a clock means nothing on a box that draws a frame a second: the
+	## card is built in the frame the click lands in, and the clicks made while that frame was being drawn arrive
+	## in the next one, a second later and past any 800 ms. So the card must also have stood on the screen for a
+	## whole frame: a press that arrives before the player could have seen the chip is the click on the land
+	return Time.get_ticks_msec() - opened_at < CAPITAL_GUARD_MS or Engine.get_process_frames() - opened_frame < CAPITAL_GUARD_FRAMES
+
+
 func show_for(id: String) -> void:
 	land = id
 	opened_at = Time.get_ticks_msec()
+	opened_frame = Engine.get_process_frames()
 	visible = id != ""
 	if visible:
 		rebuild()
@@ -101,7 +112,7 @@ func rebuild() -> void:
 			## v2.9.3 (the third Capital-war player: three quick clicks on Throne to place recruits, and the capital moved
 			## from Marsh to Throne unasked: the card opened under the pointer, and a click meant for the land pressed
 			## this). A press within CAPITAL_GUARD_MS of a click on the land is that click; and the change is said aloud
-			if Time.get_ticks_msec() - opened_at < CAPITAL_GUARD_MS:
+			if capital_guarded():
 				return
 			var was: String = s.capital_shown(s.planner)
 			var here: String = s.hex_name(land) ## (named first: set_capital refreshes the screen, which may close this card)
