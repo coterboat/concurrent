@@ -90,6 +90,11 @@ No rule changed; every kept war replays as it was. What to poke at:
   - Win by a claim while behind on points: the ending's table should be headed by you.
   - `./scripts/probes.sh v210c` (22 facts).
 
+- **The final count.** Play a war to its last round. The last report ("The final reckoning") should open on the
+  scores everyone took into the round, then count each commander up, the winner last, then write who won. Before the
+  count ends nothing on it should tell you the result. NEXT, Space or the button during the count ends it; the next
+  press goes to the ending. With five commanders, does it feel long (about 8 s)? `./scripts/probes.sh v210f` (53 facts).
+
 ## v2.9.3: the release candidate (the exported game, every mode)
 
 No rule changed; every kept war replays as it was. This version is about the **exported** game, not the editor's tree.

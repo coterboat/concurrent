@@ -147,3 +147,20 @@ Decisions made alone: the claim is told last in the round, after the dust settle
 every event is on the map by then, so its beat rewinds nothing); the capital's painting stays where the engine's event
 is (see the CHANGELOG's "not changed"). Evidence: test_v210 53 facts in all; `v210c` 22 facts, 8 shots.
 
+### 3. The final count
+
+All three players, in nearly the same words. `game/ui/final_count.gd` (new), put in the last report by `recap.gd` in
+place of its standings; `recap.go_on()` is the button, the key and NEXT.
+
+| Before (player 2's shot) | Opens | Counting | Counted (and at Large, a war won by orders from behind on points) |
+|---|---|---|---|
+| ![](img-1217/count_before.webp) | ![](img-1217/count_points_1440_0_opens.webp) | ![](img-1217/count_points_1440_1_counting.webp) | ![](img-1217/count_points_1440_2_counted.webp) ![](img-1217/count_orders_large_2_counted.webp) |
+
+(The probe shows the report alone on a dark ground, with "A quiet round" for its lines: a kept war loaded at its end
+has no last round's events in hand. In a war played, the round's lines are above the count as before.)
+
+Decisions made alone: the rows stand in the order the commanders went into the round and are not re-sorted at the
+end (the winner's row is lit where it stands; a row jumping to the top read as a glitch on this box); lands and armies
+are off this table (the ending has them, and here they give the count away); the first press during a count ends the
+count rather than leaving. Evidence: `v210f` 53 facts, 13 shots.
+

@@ -58,6 +58,19 @@ was a ledger line"; the ending ranked "1. Captain Oren, 2. You" under "VICTORY F
   was. The crowns plate's "ONE CROWN FROM VICTORY" at the start of a two-crown duel is true (both commanders are one
   crown from it) and left for the owner (the run log's For Alex).
 
+**The final count (all three players: "'See who won' sits under a table already reading 7–2"). `game/ui/final_count.gd`:**
+- The war's last report no longer prints the final table above a button that offers to reveal it. Every commander
+  stands at the score he took into the last round, in the order they stood then (no lands or armies beside it: a point
+  is a land). They are counted up one at a time from the foot of the table, a drum tap a point, the war's winner kept
+  for last after a held beat and a drumroll; then the verdict is written in the war's own sentence
+  (`Chronicle.how_said`, so a claim that won from behind on points says so) and the winner's row is lit.
+- The button reads "The war is over". Pressed (or NEXT, or the key) while the count runs, it ends the count and
+  stays; the next press leaves. The count takes its seconds by the clock (about 5 s for three commanders), however
+  slowly the frames come. With films set to Still paintings the count is simply made.
+- Evidence: probe `v210f` (53 facts on three kept wars at both sizes: it opens on last round's scores with no verdict,
+  the winner counted last, 4.9 s of a 5.1 s count by the clock, every score the session's, the button's two presses,
+  Still paintings, the report whole on the screen).
+
 ## v2.9.3 — 11 Dec 2026: the release candidate (the exported game, proven in every mode)
 
 No rule changed: new games are still rules 25, every kept war replays as it was. The run's log, its questions for the
