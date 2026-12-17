@@ -147,3 +147,19 @@ static func level_beat(session: Node, upto: int) -> Dictionary:
 		lands.append(str(t))
 	return {"upto": upto, "caption": caption, "sub": "%d points each at the top." % top, "sound": "banner", "delay": HELD, "focus": [],
 		"pulse": lands, "stand_back": true, "turn": "level", "to": who, "from": was}
+
+
+static func whose(session: Node, packets: Array) -> String:
+	## v2.10 (the second session): the reveal says whose the attacks are. The first session's player: "ORDERS REVEALED,
+	## 1 ATTACK, and it was the player's": "You 1 · Oren 3 · Quill held." in seat order, every commander still in the war
+	var n := {}
+	for pk in packets:
+		var o: String = str(pk.get("owner", ""))
+		n[o] = int(n.get(o, 0)) + 1
+	var parts: Array = []
+	for seat in session.seats:
+		var pid: String = str(seat["id"])
+		if not n.has(pid) and (session.world == null or MapLib.player_territory_ids(session.pre_world if session.pre_world != null else session.world, pid).is_empty()):
+			continue
+		parts.append("%s %s" % [short(session, pid), str(int(n[pid])) if n.has(pid) else "held"])
+	return " · ".join(parts) + "."

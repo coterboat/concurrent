@@ -24,6 +24,7 @@ func run(report: Callable, tree: SceneTree = null) -> void:
 	_leads(report, tree)
 	_close(report)
 	_gamble(report, tree)
+	_whose(report, tree)
 	Session.SAVE_PATH = was
 
 
@@ -109,6 +110,8 @@ func _close(report: Callable) -> void:
 	report.call(str(last["kind"]) == "last" and str(last["shout"]) == "THE LAST MAN STANDING!", "one man left, never near the brink: the last man (%s)" % str(last["kind"]))
 	var plain: Dictionary = BC.moment(true, 9, 3, true, 0, 6, 0.8)
 	var lost_side: Dictionary = BC.moment(true, 4, 4, false, 0, 2, 0.31)
+	report.call(BC.doomed(1, 4, true, false) and BC.doomed(4, 1, true, true) and not BC.doomed(1, 4, false, false) and not BC.doomed(1, 4, true, true),
+		"ONE MAN LEFT only for a man who isn't about to fall in the battle's last exchange")
 	report.call(str(plain["kind"]) == "" and str(plain["closing"]) == "Decided." and str(lost_side["kind"]) == "",
 		"a plain win, and a defender who was never under 30%% (%s), are only \"Decided.\"" % str(lost_side["kind"]))
 
@@ -159,3 +162,15 @@ func _gamble(report: Callable, tree: SceneTree) -> void:
 	var names: Array = (got.get("four_lands", []) as Array).filter(func(l): return l != "olivespire").map(func(l): return l.capitalize())
 	report.call(names.size() == 3 and got.get("four", []) == ["Nobody walked in · You left %s, %s and %s open, and the gamble held." % names],
 		"three lands held: the names go under the banner's line (%s; %s)" % [str(got.get("four")), str(got.get("four_lands"))])
+
+
+func _whose(report: Callable, tree: SceneTree) -> void:
+	## the reveal says whose the attacks are, in seat order; a commander with no attack "held"
+	var s: Node = _at_round(tree, 2)
+	var red: String = str(s.seats[0]["id"])
+	var blue: String = str(s.seats[1]["id"])
+	var two: String = TurnBeats.whose(s, [{"owner": red}, {"owner": blue}, {"owner": blue}])
+	var one: String = TurnBeats.whose(s, [{"owner": red}])
+	report.call(two == "You 1 · Oren 2." and one == "You 1 · Oren held.", "the reveal: \"%s\", and \"%s\" (the first session's player: 1 attack, and it was his)" % [two, one])
+	s.clear_save()
+	s.queue_free()

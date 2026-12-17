@@ -108,6 +108,17 @@ func _round(rn: int, kind: String, want: String, tag: String) -> void:
 		var c: Control = gs.cinema
 		if bool(c.get("_active")) and c.index >= 0 and c.index < c.beats.size():
 			var b: Dictionary = c.beats[c.index]
+			if bool(b.get("reveal", false)) and not seen.has("reveal") and tag == "1440":
+				seen["reveal"] = true
+				c.paused = true
+				p.steady(true)
+				await p.secs(0.8)
+				var said: String = str(c.get("_sub").text)
+				await _snap("v29mt_%s_r%d_reveal" % [tag, rn])
+				p.steady(false)
+				c.paused = false
+				p.ok(said.begins_with("You ") and said.contains(" · Oren ") and c.get("_banner").visible,
+					"%s round %d: the reveal says whose the attacks are (\"%s\")" % [tag, rn, said])
 			if str(b.get("caption", "")) == "The dust settles" and not seen.has("dust") and tag == "1440":
 				seen["dust"] = true ## what the round's report ended on before (the "before" picture)
 				c.paused = true ## (the report waits while the probe looks)

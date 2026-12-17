@@ -419,6 +419,8 @@ func _build_beats() -> Array:
 			sub2 = last_round_said(Victory.claimant(_pre) != "")
 		if not emptied.is_empty():
 			sub2 = "%s left completely empty!" % ", ".join(emptied)
+		## v2.10 (the second session): whose they are, first ("You 1 · Oren 3 · Quill held.")
+		sub2 = "%s %s" % [TurnBeats.whose(session, _packets), sub2.replace("Every commander marches at once. ", "")]
 		out.append({"upto": last_vac, "caption": ("The war's last orders — %d attack%s" if final_round else "Orders revealed — %d attack%s") % [count, "" if count == 1 else "s"], "sub": sub2, "sound": "reveal", "sound2": "march", "delay": 1.6, "reveal": true})
 		i = last_vac + 1
 	else:

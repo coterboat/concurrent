@@ -78,6 +78,7 @@ func _round(tag: String) -> void:
 		return
 	var th: Control = gs.get("theater")
 	var told := {} ## land -> closing kind
+	var late_one := {} ## v2.10: a fight whose "ONE MAN LEFT" still stood over its verdict
 	var sun := {}
 	var guard := 0
 	while guard < 20000 and (s.phase == Session.Phase.RESOLVING or s.phase == Session.Phase.CINEMA):
@@ -87,6 +88,9 @@ func _round(tag: String) -> void:
 				var bi: int = int(th.get("_bi"))
 				var bs: Array = th.get("_beats")
 				var land: String = str((bs[bi] as Dictionary).get("resolves", "")) if bi >= 0 and bi < bs.size() else ""
+				var sh: Label = th.get("_shout")
+				if sh.text == "ONE MAN LEFT" and sh.modulate.a > 0.05:
+					late_one[land] = true
 				if land != "" and not told.has(land):
 					told[land] = str(th.closing_kind)
 					if land == "sunreach":
@@ -109,6 +113,7 @@ func _round(tag: String) -> void:
 		p.ok(str(sun["kind"]) == "brink" and str(sun["shout"]) == "FROM THE BRINK!" and view.encloses(sun["rect"]),
 			"%s: its last word is \"%s\", inside the window (%s)" % [tag, str(sun["shout"]), str(sun["rect"])])
 		p.ok(str(sun["score"]).begins_with("Decided, from ") and str(sun["score"]).ends_with("% down."), "%s: under the bar, \"%s\"" % [tag, str(sun["score"])])
+	p.ok(late_one.is_empty(), "%s: no \"ONE MAN LEFT\" stands over a verdict (%s)" % [tag, str(late_one.keys())])
 	var kept: String = str((_d["hashes"] as Array)[ROUND - 1])
 	p.ok(Hash.world_hash(s.world) == kept, "%s: round %d played again as it was played (the kept hash)" % [tag, ROUND])
 	if gs.recap.visible:

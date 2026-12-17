@@ -128,6 +128,14 @@ on its kept hash. Its log is the second half of `docs/v29/cloud-run-1217-moments
   its battle; a column met on the road by it counts as someone coming. Proof: `test_v29m` (the players' rounds 2, 4 and 5
   sealed as they sealed them, on their kept hashes: Olivespire; Ironford, not Blackford, walked into; Warmwater and
   Ironford, not Olivespire) and probe `v29mt` (rounds 2 and 5 sealed through the warning's "Seal anyway", at three sizes).
+- **The reveal says whose the attacks are** (`TurnBeats.whose`): "Orders revealed — 4 attacks · You held · Oren 4.
+  Attackers leave home." (the first session's player: "ORDERS REVEALED, 1 ATTACK, and it was the player's"). Proof:
+  `test_v29m`; probe `v29mt` (the reveal of rounds 2, 4, 5 and 7 as played).
+- **"ONE MAN LEFT" no longer stands over a verdict** (`BattleClose.doomed`): the first session's player saw it after the
+  count read 0 and "Decided." twice. A man left in the battle's last exchange who falls in it is no last stand; the
+  verdict has the word. Proof: `test_v29m` (the rule); probe `v29mb` holds a guard (no "ONE MAN LEFT" visible over a
+  verdict in the players' round 2); not run with the change taken out, and no kept fight is known to bring it on, so the
+  guard is only a guard.
 - **The war's Gazette is `game/ui/war_gazette.gd` and `war_gazette_page.gd`** (were `gazette.gd`, `gazette_page.gd`):
   the 12-10 Gazette waiting on Alex has its own `game/ui/gazette_page.gd`, and the two would have collided at a merge.
 - **`tools/playbox.sh`:** two boxes started at the same moment both took display :90 and the two players drove one war

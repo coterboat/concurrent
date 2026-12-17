@@ -17,6 +17,8 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
 - **Since the merge:** **the walk-in gamble answered** ("Nobody walked into Olivespire · You left it open, and the gamble
   held", `TurnBeats.gamble_beats`, the seal's stop keeping its lands with `SealSaid.remember`), and the Gazette's files
   renamed `war_gazette*.gd` so the 12-10 Gazette's `gazette_page.gd` can merge beside them.
+  Then from the first session's own list: **the reveal says whose the attacks are**, and **"ONE MAN LEFT" no longer
+  stands over a verdict** (a guard only: not seen red here, no kept fight brings it on).
 - **Ranked next** (both sessions' players): the map between orders (the first session's #1: "only the ships and the smoke
   move"); the dead air of the report's camera over empty land between fights (the second's players: "fill the
   fly-overs with marching columns"); the capital's painting after the map already shows it fallen. The ending is the

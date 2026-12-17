@@ -32,3 +32,11 @@ static func moment(invasion: bool, a0: int, d0: int, a_won: bool, fort: int, lef
 
 static func pct(p: float) -> int:
 	return int(round(100.0 * clampf(p, 0.0, 1.0)))
+
+
+static func doomed(na: int, nb: int, last_exchange: bool, a_won: bool) -> bool:
+	## v2.10: the side down to one man falls in this, the battle's last exchange: no "ONE MAN LEFT" a moment before the
+	## verdict (the first session's player saw it after the count read 0 and "Decided.")
+	if not last_exchange:
+		return false
+	return (na == 1 and not a_won) or (nb == 1 and a_won)

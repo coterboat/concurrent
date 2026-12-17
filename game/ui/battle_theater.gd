@@ -1178,7 +1178,10 @@ func _update_counts() -> void:
 	if _fort_a != null:
 		_update_fortune()
 	## v1.13: a side down to its last man against three or more, mid-fight: the drum rolls
-	if not _last_stand and _exchange >= 1 and not _melee and not _scramble and ((na == 1 and nb >= 3) or (nb == 1 and na >= 3)):
+	## (v2.10, the first session's player: "ONE MAN LEFT arrives after the count reads 0 and Decided": a man left in the
+	## battle's last exchange who falls in it is not a last stand; the verdict has the word. BattleClose.doomed)
+	if not _last_stand and _exchange >= 1 and not _melee and not _scramble and ((na == 1 and nb >= 3) or (nb == 1 and na >= 3)) \
+			and not BattleClose.doomed(na, nb, _ri >= _rolls.size(), bool((_beats[_bi] as Dictionary).get("a_won", false)) if _bi >= 0 and _bi < _beats.size() else false):
 		_last_stand = true
 		_shout_text("ONE MAN LEFT", Style.PARCH)
 		Audio.sfx("drumroll", -6.0)
