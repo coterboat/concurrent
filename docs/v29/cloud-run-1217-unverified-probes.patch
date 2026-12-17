@@ -1,0 +1,134 @@
+diff --git a/tools/shots/v23.gd b/tools/shots/v23.gd
+index b9226bc..4f69887 100644
+--- a/tools/shots/v23.gd
++++ b/tools/shots/v23.gd
+@@ -227,7 +227,16 @@ func _play_war() -> void:
+ 	p.ok(not capital_lost, "the player who follows the lessons held his capital, Harbor, through the war")
+ 	p.ok(s.winner == "red" or int(me["score"]) >= int(him["score"]) - 1,
+ 		"...and won it, or came within a point (%s won after %d rounds, %d to %d)" % [s.name_of(s.winner), rounds, int(me["score"]), int(him["score"])])
+-	p.ok(stops.size() == 1 and int(stops[0][0]) == 2 and str(stops[0][1]) == "ridge", "the seal stopped him once, in round 2, for Ridge (%s)" % str(stops.map(func(x): return "r%d %s" % [x[0], x[1]])))
++	## B-022: the stop came once a tutorial until v2.9.1 (round 8, F4: round 5's plan left Ridge 3 against 8 and
++	## nothing came). Now it comes every turn a sheet leaves a land for the taking, each land named once a turn; the
++	## first is still round 2's, for Ridge, the lesson the war is staged around
++	var twice := {}
++	var again := false
++	for x in stops:
++		again = again or twice.has("%d|%s" % [x[0], x[1]])
++		twice["%d|%s" % [x[0], x[1]]] = true
++	p.ok(stops.size() >= 1 and int(stops[0][0]) == 2 and str(stops[0][1]) == "ridge" and not again,
++		"the seal's first stop is round 2's, for Ridge, and no land is named twice in a round (%s)" % str(stops.map(func(x): return "r%d %s" % [x[0], x[1]])))
+ 
+ 
+ func _recruits(r: int) -> void:
+diff --git a/tools/shots/v24m.gd b/tools/shots/v24m.gd
+index 4490a73..8ed8d7c 100644
+--- a/tools/shots/v24m.gd
++++ b/tools/shots/v24m.gd
+@@ -126,9 +126,23 @@ func _film_and_seats(main: Control) -> void:
+ 	await p.frames(30)
+ 	_hold_film = false
+ 	p.steady(false)
++	## B-023: while the film is held its clock is wound to now every frame (_holding), and a skip in a film's first
++	## 350 ms is the click that started the war, not a skip (cutscene.gd). So the skip this probe gave the moment it
++	## let go was that click on any box drawing faster than three frames a second, and the film played on under facts
++	## that wanted it gone. The click is a fact of its own now, and the skip comes once the film has stood its 350 ms
++	gs.cutscene._started = Time.get_ticks_msec()
+ 	gs.cutscene.skip()
+-	await _wait(func(): return not gs.cutscene.visible, 120)
++	p.ok(gs.cutscene._open and gs.cutscene.visible, "1: a skip in the film's first 350 ms is the click that started the war: the film plays on")
++	var held := 0
++	while Time.get_ticks_msec() - int(gs.cutscene._started) < 400 and held < 600:
++		held += 1
++		await p.frames(1)
++	gs.cutscene.skip()
++	p.ok(not gs.cutscene._open, "1: a skip after that closes it (%d frames on)" % held)
++	## (its fade is 0.4 s of the game's time, then the war room's sound)
++	var faded: int = await _wait(func(): return not gs.cutscene.visible, 240)
+ 	await p.frames(2)
++	p.ok(not gs.cutscene.visible, "1: the film fades out (%d frames)" % faded)
+ 	Settings.data["motion"] = "paintings"
+ 	p.ok(Audio._current == "plan", "1: the film skipped, the war's music begins (\"%s\")" % Audio._current)
+ 	p.ok(Audio._amb.playing, "1: and the tent's sounds")
+diff --git a/tools/shots/v27v.gd b/tools/shots/v27v.gd
+index d242102..c113d68 100644
+--- a/tools/shots/v27v.gd
++++ b/tools/shots/v27v.gd
+@@ -716,8 +716,8 @@ func _report() -> void:
+ 			his_after = true
+ 	p.ok(str(texts[0]).begins_with("Walk-in! Dad marched into") and bool(lines[0]["big"]) and str(texts[1]).begins_with("Dad holds all of Westreach!") and bool(lines[1]["big"]),
+ 		"the report opens on his triumphs, larger and in gold: %s / %s" % [texts[0], texts[1]])
+-	p.ok(texts.any(func(t): return str(t).ends_with(", 8 against 9.") and str(t).contains("beat Dad's column")) and texts.any(func(t): return str(t).contains("from Dad, 8 against 3.")),
+-		"his fights say how many against how many: %s" % str(texts.filter(func(t): return str(t).contains(" against "))))
++	p.ok(texts.any(func(t): return str(t).ends_with(", 8 against 9.") and str(t).contains("beat Dad's column")) and texts.any(func(t): return str(t).contains("from Dad, 8 against 3, marching from %s." % s.hex_name(vr[0]))),
++		"his fights say how many against how many, and an assault where its column marched from (B-026: v2.9.1's \"marching from\"): %s" % str(texts.filter(func(t): return str(t).contains(" against "))))
+ 	p.ok(not his_after and first_others > 0, "his lines come before the others' (the others' first at line %d of %d)" % [first_others + 1, lines.size()])
+ 	var shown: String = _texts(gs.recap)
+ 	p.ok(shown.contains("“%s”  — Grand Marshal Varek" % gs.roster.faces["blue"].said), "the round's best quip is quoted under it: %s" % gs.roster.faces["blue"].said)
+@@ -752,8 +752,10 @@ func _red_report() -> void:
+ 	var shown: Array = [] ## [text, colour] of each line on the screen, in order
+ 	_shown_lines(gs.recap, shown)
+ 	var texts: Array = shown.map(func(x): return str(x[0]))
++	p.log("the report's lines: %s" % str(texts))
+ 	var bad: Color = Style.CRIMSON.lightened(0.35)
+-	var won: String = "Dad took %s from Grand Marshal Varek, 3 against 3." % s.hex_name(vr[1])
++	## (B-026: an assault's line ends on the land its column marched from, since v2.9.1; a melee names its fronts' own)
++	var won: String = "Dad took %s from Grand Marshal Varek, 3 against 3, marching from %s." % [s.hex_name(vr[1]), s.hex_name(vr[0])]
+ 	var lost: String = "Commodore Hask took %s from Dad, 4 against 3, with Grand Marshal Varek's 2 storming it too." % s.hex_name(gr[1])
+ 	var walk: String = "Walk-in: Commodore Hask took %s while Admiral Imre was away." % s.hex_name(hg[1])
+ 	var lead: String = "Grand Marshal Varek takes the lead from Dad."
+diff --git a/tools/shots/v28v.gd b/tools/shots/v28v.gd
+index 083ceca..1ae5c8b 100644
+--- a/tools/shots/v28v.gd
++++ b/tools/shots/v28v.gd
+@@ -225,7 +225,7 @@ func _set_round() -> Array:
+ 		{"kind": Types.EVENT_INVASION, "attackerId": "red", "defenderId": "blue", "attackerSize": 6, "defenderSize": 3, "attackerWon": false, "winnerRemaining": 1, "to": vr[1], "from": vr[0]}]
+ 	_hist(3)
+ 	return ["Storm over Midsea: its crossings by sea were closed. It shut Dad's port at %s." % s.hex_name("throne"),
+-		"Grand Marshal Varek held %s against Dad, 3 against 6." % s.hex_name(vr[1])]
++		"Grand Marshal Varek held %s against Dad, 3 against 6; Dad lost 6." % s.hex_name(vr[1])] ## (B-026: a held line says what it cost, v2.9)
+ 
+ 
+ func _report() -> void:
+@@ -238,6 +238,7 @@ func _report() -> void:
+ 	var shown: Array = []
+ 	_shown_lines(gs.recap, shown)
+ 	var texts: Array = shown.map(func(x): return str(x[0]))
++	p.log("the report's lines: %s" % str(texts))
+ 	var wi: int = texts.find(want[0])
+ 	var fi: int = texts.find(want[1])
+ 	p.ok(wi >= 0 and (shown[wi][1] as Color).is_equal_approx(Style.PARCH),
+@@ -261,6 +262,11 @@ func _charge_report() -> void:
+ 	s.pre_world = pre
+ 	var vr: Array = _border("red", "blue")
+ 	var br: Array = _border("blue", "red")
++	## (B-026: the board the orders were written on agrees with the fights staged on it: 4 in Varek's land, 5 in
++	## Dad's. Where it didn't, v2.9.3's report rightly said so: "(3 there when the orders were written; … put in 1 more)")
++	pre.set_hex(str(vr[1]), "blue", 4, 0)
++	pre.set_hex(str(br[1]), "red", 5, 0)
++	s.world = pre.clone()
+ 	var ch := func(a: int, d: int, w: String) -> Dictionary:
+ 		return {"at": 1, "a": a, "d": d, "da": 4, "db": 2, "pip": 2, "fort": 0, "w": w, "left": 3, "rethrown": 0}
+ 	s.events = [
+@@ -274,11 +280,12 @@ func _charge_report() -> void:
+ 	var shown: Array = []
+ 	_shown_lines(gs.recap, shown)
+ 	var texts: Array = shown.map(func(x): return str(x[0]))
++	p.log("the report's lines: %s" % str(texts))
+ 	var mine: String = "Dad charged with the bayonet at %s, 6 men left against 3, and carried it." % s.hex_name(vr[1])
+-	var theirs: String = "Dad held %s against Grand Marshal Varek, 5 against 6, and broke Grand Marshal Varek's bayonet charge: 4 men left against 5." % s.hex_name(br[1])
++	var theirs: String = "Dad held %s against Grand Marshal Varek, 5 against 6, and broke Grand Marshal Varek's bayonet charge: 4 men left against 5; Dad lost 2." % s.hex_name(br[1])
+ 	var mi: int = texts.find(mine)
+ 	var ti: int = texts.find(theirs)
+-	var took: int = texts.find("Dad took %s from Grand Marshal Varek, 8 against 4." % s.hex_name(vr[1]))
++	var took: int = texts.find("Dad took %s from Grand Marshal Varek, 8 against 4, marching from %s." % [s.hex_name(vr[1]), s.hex_name(vr[0])])
+ 	p.ok(mi >= 0 and (shown[mi][1] as Color).is_equal_approx(Style.GOOD) and took == mi + 1,
+ 		"the report says Dad's bayonet charge: who, the men left, carried, in the gain colour, just before the land it took: %s" % (texts[mi] if mi >= 0 else str(texts)))
+ 	p.ok(ti >= 0 and (shown[ti][1] as Color).is_equal_approx(Style.GOOD), "...and a rival's charge that broke on him, his gain: %s" % (texts[ti] if ti >= 0 else "none"))
+@@ -309,6 +316,7 @@ func _quiet_round() -> void:
+ 	var shown: Array = []
+ 	_shown_lines(gs.recap, shown)
+ 	var texts: Array = shown.map(func(x): return str(x[0]))
++	p.log("the report's lines: %s" % str(texts))
+ 	p.ok(texts.has("Storm over Midsea: its crossings by sea were closed.") and texts.has("A quiet round. Nobody lost an inch."),
+ 		"a round with nothing but the weather in it is still a quiet round: %s" % str(texts.filter(func(t): return str(t).to_lower().contains("storm") or str(t).contains("quiet"))))
+ 	gs.recap.visible = false
