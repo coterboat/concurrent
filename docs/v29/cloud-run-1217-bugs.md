@@ -164,3 +164,28 @@ ok    v28b (8 facts, 3 shots, 32 s)
 
 - **v19** red: its 'capital-taken film plays' fact looks 70 frames in; on this box that is over the film's own length, so the film had closed. Probe fixed to wait 1.2 s (`p.secs`); **not re-run** (it needs the set to finish).
 - The pass was still running at this note (the probes after the last line above, v28 to v29s, were pending); the rest is appended below if it finished.
+
+## Final: the whole set finished at about 13:30Z
+
+```
+ok    v28f (43 facts, 15 shots, 1609 s)
+ok    v28h (28 facts, 10 shots, 31 s)
+ok    v28j (28 facts, 6 shots, 45 s)
+ok    v28k (18 facts, 9 shots, 22 s)
+ok    v28l (22 facts, 6 shots, 22 s)
+ok    v28m (34 facts, 25 shots, 1201 s)
+ok    v28n (33 facts, 8 shots, 105 s)
+ok    v28p (41 facts, 11 shots, 122 s)
+ok    v28q (15 facts, 3 shots, 35 s)
+ok    v28r (62 facts, 18 shots, 89 s)
+ok    v28s (104 facts, 33 shots, 59 s)
+ok    v28t (31 facts, 13 shots, 90 s)
+ok    v28v (14 facts, 5 shots, 88 s)
+ok    v28w (36 facts, 12 shots, 186 s)
+ok    v29 (22 facts, 3 shots, 27 s)
+ok    v29b (108 facts, 41 shots, 1031 s)
+ok    v29rc (23 facts, 10 shots, 209 s)
+ok    v29s (50 facts, 0 shots, 724 s)
+```
+
+**64 probes, one pass on c7d3402: 63 ok, v19 red (timing, as above). v19 re-run after the probe fix: ok (12 facts). v29s (B-028): ok, 50 facts (seeds 41 and 7, Skip at none, 0, 0.15, 0.4, 0.9 s).**
