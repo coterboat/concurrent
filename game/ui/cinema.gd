@@ -504,7 +504,8 @@ func _build_beats() -> Array:
 						sides3.append("%s (%d)" % [_hex(str(f["from"])), int(f["size"])])
 					caption3 = "%s from %s sides" % [_hex(to3), ["", "one", "two", "three", "four", "five", "six"][mini(sides3.size(), 6)]]
 					sub3 = "%s %s %d from %s at once. %s" % [Style.says(_name(str(pids3[0])), "storms"), Style.owns(_name(str(e["defenderId"]))), int(e["defenderSize"]), " and ".join(sides3), outcome]
-				out.append({"upto": upto3, "caption": caption3, "sub": sub3,
+				## v2.10 (player C: "You are left standing with 1" before the battle played): the bar's words come before the fight
+				out.append({"upto": upto3, "caption": caption3, "sub": sub3, "said": sub3.replace(outcome, "").strip_edges(),
 					"fight": true, "melee": true, "event": e, "a": human if human != "" else attackers[0], "b": str(e["defenderId"]), "attackers": attackers,
 					"focus": froms, "resolves": to3, "delay": 2.6, "sound": "melee", "a_won": not held})
 				i = upto3
@@ -530,6 +531,7 @@ func _build_beats() -> Array:
 				var after_melee: bool = str(e.get("after", "")) == "melee"
 				out.append({"upto": upto4, "caption": ("The victors turn on each other at %s" if after_melee else "Scramble for %s") % _hex(to4),
 					"sub": "%s — every man for himself. %s left standing with %d." % [", ".join(names4), Style.says(_name(str(e["winnerId"])), "is"), int(e["winnerLeft"])],
+					"said": "%s — every man for himself." % ", ".join(names4),
 					"fight": true, "scramble": true, "event": e, "a": lead4, "b": other4, "attackers": who4,
 					"focus": froms4, "resolves": to4, "delay": 2.4, "sound": "melee", "a_won": true})
 				i = upto4
@@ -1049,6 +1051,7 @@ func _reveal_result() -> void:
 	var inv: bool = bool(b.get("invasion", false))
 	var ev: Dictionary = b.get("event", {})
 	var txt := ""
+	var crowned := false
 	## v1.13: a fight won against the odds says so on the card, and on the map
 	var fell0: bool = inv and bool(ev.get("fellBack", false))
 	var fort0: int = MapLib.defender_bonus(_pre, session.map, str(b.get("resolves", ""))) if inv and _pre != null else 0
@@ -1064,7 +1067,14 @@ func _reveal_result() -> void:
 		Audio.sfx("retreat")
 	elif inv:
 		if a_won:
-			txt += "%s %s with %d left" % [Style.says(_name(winner), "takes"), _hex(str(b["resolves"])), int(b["left"])]
+			## v2.10 (the second session; both players: the capital's fall told only at the reckoning, the map already red):
+			## a capital taken in a fight the map shows is named on its card as it falls
+			var home0: String = CrownMoments.capital_of(_pre, str(b["resolves"]))
+			if home0 != "":
+				txt += "%s, with %d left" % [CrownMoments.verdict(session, winner, str(b["resolves"]), home0), int(b["left"])]
+				crowned = true
+			else:
+				txt += "%s %s with %d left" % [Style.says(_name(winner), "takes"), _hex(str(b["resolves"])), int(b["left"])]
 			if ta == tb and not volleys:
 				## (one decisive roll under rules before 17. v2.5: never a fight of volleys, where the
 				## sums are the last volley's and an even volley is fired again: it said so on 1 win in 10)
@@ -1078,15 +1088,27 @@ func _reveal_result() -> void:
 		Audio.sfx("clash")
 	_result.text = txt
 	_result.add_theme_color_override("font_color", Style.seat_color(winner).lightened(0.35))
+	_fit_result()
 	if not (inv and bool(ev.get("fellBack", false))):
 		var cheering: int = int(b["left"])
 		get_tree().create_timer(0.3).timeout.connect(func(): Audio.cheer(cheering, -12.0)) ## a distant cheer, as big as the army that won
 	_apply(b)
 	if inv and a_won:
-		board.float_text(str(b["resolves"]), "Against the odds!" if against else "Captured", Style.GOLD, 1.8, 26)
+		board.float_text(str(b["resolves"]), "Against the odds!" if against else ("A capital falls!" if crowned else "Captured"), Style.GOLD, 1.8, 26)
 	elif against:
 		board.float_text(str(b["resolves"]) if str(b["resolves"]) != "" else str((b["focus"] as Array)[0]), "Against the odds!", Style.GOLD, 1.8, 26)
 	board.pulse_token(str(b["resolves"]) if str(b["resolves"]) != "" else str((b["focus"] as Array)[0]), 0.8)
+
+
+func _fit_result() -> void:
+	## v2.10 (the second session): a long verdict ("You take Sunreach, Captain Oren's capital, with 2 left") ran into the
+	## card's corner ornaments at Large text: it steps down from 24 until it fits inside them (to 16 at least)
+	var room: float = maxf(200.0, _card.size.x - 110.0)
+	var font: Font = _result.get_theme_font("font")
+	var sz := 24
+	while sz > 16 and font.get_string_size(_result.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > room:
+		sz -= 1
+	_result.add_theme_font_size_override("font_size", sz)
 
 
 # ------------------------------------------------------------------ widgets

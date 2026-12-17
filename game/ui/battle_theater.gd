@@ -1871,13 +1871,13 @@ func _update_odds() -> void:
 	var head: String
 	var who: String = session.name_of(_melee_lead_pid() if _melee else _a_pid)
 	if _melee and _one_commander():
-		head = "%s: %d%% to take %s" % [who, int(round(p * 100.0)), land]
+		head = "%s: %d%% to take %s" % [who, BattleClose.live_pct(p), land]
 	elif _melee:
-		head = "All the attackers together: %d%% to take %s" % [int(round(p * 100.0)), land]
+		head = "All the attackers together: %d%% to take %s" % [BattleClose.live_pct(p), land]
 	elif _event_kind() == Types.EVENT_INVASION:
-		head = "%s: %d%% to take %s" % [who, int(round(p * 100.0)), land]
+		head = "%s: %d%% to take %s" % [who, BattleClose.live_pct(p), land]
 	else:
-		head = "%s: %d%% to win the field" % [who, int(round(p * 100.0))]
+		head = "%s: %d%% to win the field" % [who, BattleClose.live_pct(p)]
 	var diff: int = a - d
 	var edge: String
 	var men := func(n: int) -> String: return Style.plural(n, "man", "men")

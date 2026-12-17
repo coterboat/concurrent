@@ -115,6 +115,9 @@ No rule changed; every kept war replays as it was. What to poke at:
 - **The reveal** says whose the attacks are ("You held · Oren 4."). **Poke:** in a war of four, does the line fit?
 - **The title remembers your last war** in a line over the credit. **Poke:** finish a war, back to the title: is the line
   there and true? Lose one: does it say who took it and your place?
+- **Small things a third player found:** a commander out of the war says nothing more; a melee's or scramble's outcome
+  no longer shows under the map before its battle; the bar never says 100% while both sides stand; a capital taken on
+  the map is named on its card. **Poke:** knock a rival out early: does he ever speak again?
 - **From the brink:** a battle you (or anyone) were favoured to win, where the bar fell under 30% and you won anyway,
   ends on FROM THE BRINK! with "Decided, from N% down." under the bar.
   **Poke:** watch a big assault go wrong and come right: did the shout come? Does it ever come for a fight that never

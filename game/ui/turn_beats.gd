@@ -163,3 +163,11 @@ static func whose(session: Node, packets: Array) -> String:
 			continue
 		parts.append("%s %s" % [short(session, pid), str(int(n[pid])) if n.has(pid) else "held"])
 	return " · ".join(parts) + "."
+
+
+static func bar_words(b: Dictionary) -> String:
+	## the words under the map for a beat of the report (peeled from game_screen.gd `_say_beat`, v2.10): its caption and
+	## its line, or for a melee or a scramble the line before it is fought (`said`): its outcome is the battlefield's,
+	## or the card's, to tell (player C: "You are left standing with 1" as the battlefield opened)
+	var sub: String = str(b.get("said", b.get("sub", "")))
+	return "%s — %s" % [str(b.get("caption", "")), sub] if sub != "" else str(b.get("caption", ""))

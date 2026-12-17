@@ -20,6 +20,9 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
   Then from the first session's own list: **the reveal says whose the attacks are**, and **"ONE MAN LEFT" no longer
   stands over a verdict** (a guard only: not seen red here, no kept fight brings it on).
   And **the title remembers the last war** (`last_war.gd`, probe `v29mw`).
+- **Player C (a fresh player on the build with all of the above, 08:05Z):** the whole war, won. The gamble beat landed
+  ("relief"). Fixed from their report: a fallen commander's words (probe `v29mf`), the scramble's outcome under the
+  map before its battle, "100%" while a man stood, and a capital named on the map's card as it falls.
 - **Ranked next** (both sessions' players): the map between orders (the first session's #1: "only the ships and the smoke
   move"); the dead air of the report's camera over empty land between fights (the second's players: "fill the
   fly-overs with marching columns"); the capital's painting after the map already shows it fallen. The ending is the
@@ -44,6 +47,12 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
    path; whether a table wants both is yours.
 
 ## Wants (no Ludo or ElevenLabs tonight; prompts written by docs/PROMPTING.md)
+
+- **The "wiped out" film in the fallen commander's taker's colours** (player C: the film flew Quill's green when they had
+  taken Oren's last land; the victory film's English flags not their red). A film a colour, or a film whose flags take the
+  seat's colour: "A toy-soldier diorama on a tabletop: a small fortress whose flag is being hauled down, a plain white
+  flag going up in its place, painted tin soldiers in plain uniforms standing in front of it, the flagpole fully in frame
+  with room above it, camera still, warm lamplight." (Flags left plain so the game can tint them; the theme kept.)
 
 - **A brink line for the advisor** (the cloned voice, VoiceStudio on the Mac, never a Ludo voice): today a fight won
   from the brink takes his close-run line ("close_win"). Lines to record in his voice, by the speech lab: "*Exhales*

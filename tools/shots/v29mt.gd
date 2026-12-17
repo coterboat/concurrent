@@ -10,6 +10,8 @@
 ##   rounds 2 and 5, sealed through the seal's walk-in warning ("Seal anyway"): "Nobody walked into Olivespire", "Nobody
 ##            walked into Warmwater or Ironford" (Olivespire, walked into in round 5, left out), HELD over the land, "You
 ##            left it open, and the gamble held."
+##   round 2  the players' Sunreach, Oren's capital, taken in a fight on the map: its card says "You take Sunreach, Captain
+##            Oren's capital, with 2 left" and "A capital falls!" rises over it
 ##   SHOT_DIR=/dir ./scripts/shot.sh v29mt
 extends RefCounted
 
@@ -108,6 +110,29 @@ func _round(rn: int, kind: String, want: String, tag: String) -> void:
 		var c: Control = gs.cinema
 		if bool(c.get("_active")) and c.index >= 0 and c.index < c.beats.size():
 			var b: Dictionary = c.beats[c.index]
+			if rn == 2 and str(b.get("resolves", "")) == "sunreach" and bool(b.get("fight", false)) and not seen.has("crown_card"):
+				## the players' Sunreach, Oren's capital, on the map's card: named as it falls (battles off here)
+				seen["crown_card"] = true
+				var res: Label = c.get("_result")
+				var wait := 0
+				while not res.text.contains("Sunreach") and wait < 900:
+					wait += 1
+					await p.frames(1)
+				c.paused = true ## (the card held while the probe looks)
+				p.steady(true)
+				await p.secs(0.4)
+				await _snap("v29mt_%s_r2_crown_card" % tag)
+				p.steady(false)
+				var floated := false
+				for fx in gs.board.fx:
+					if str(fx.get("text", "")) == "A capital falls!":
+						floated = true
+				c.paused = false
+				var card: Control = c.get("_card")
+				var rw: float = res.get_theme_font("font").get_string_size(res.text, HORIZONTAL_ALIGNMENT_LEFT, -1, res.get_theme_font_size("font_size")).x
+				p.ok(rw <= card.size.x - 100.0, "%s round 2: the card's verdict fits inside its corners (%d px of %d)" % [tag, int(rw), int(card.size.x)])
+				p.ok(res.text.contains("You take Sunreach, Captain Oren's capital, with ") and floated and card.visible,
+					"%s round 2: the map's card names the capital as it falls (\"%s\"), \"A capital falls!\" over it" % [tag, res.text])
 			if bool(b.get("reveal", false)) and not seen.has("reveal") and tag == "1440":
 				seen["reveal"] = true
 				c.paused = true

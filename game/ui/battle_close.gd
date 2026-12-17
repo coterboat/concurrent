@@ -40,3 +40,9 @@ static func doomed(na: int, nb: int, last_exchange: bool, a_won: bool) -> bool:
 	if not last_exchange:
 		return false
 	return (na == 1 and not a_won) or (nb == 1 and a_won)
+
+
+static func live_pct(p: float) -> int:
+	## v2.10 (player C: "100% to take Ridge" while Quill still had a man, and eight minutes of volleys after it): a fight
+	## not yet decided is never shown at 0% or 100% on the bar's line
+	return clampi(int(round(100.0 * clampf(p, 0.0, 1.0))), 1, 99)

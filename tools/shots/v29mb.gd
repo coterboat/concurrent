@@ -78,6 +78,7 @@ func _round(tag: String) -> void:
 		return
 	var th: Control = gs.get("theater")
 	var told := {} ## land -> closing kind
+	var sure := {} ## v2.10: the bar's line said 100% or 0% while both sides still stood
 	var late_one := {} ## v2.10: a fight whose "ONE MAN LEFT" still stood over its verdict
 	var sun := {}
 	var guard := 0
@@ -101,6 +102,13 @@ func _round(tag: String) -> void:
 						await _snap("v29mb_%s_sunreach_brink" % tag)
 						p.steady(false)
 				th.press()
+			elif str(th.get("_state")) in ["ready", "call", "rolling"] and int(th.get("_a_left")) > 0 and int(th.get("_b_left")) > 0:
+				## v2.10: while both sides stand, the bar's line never says 100% or 0%
+				var head: String = str(th.get("_odds_bar").head)
+				if head.contains(" 100%") or head.contains(": 0%"):
+					sure[head] = true
+				if str(th.get("_state")) != "rolling":
+					th.press()
 			elif str(th.get("_state")) in ["ready", "call"]:
 				th.press()
 		elif bool(gs.cinema.get("_active")) and not bool(gs.cinema.get("_waiting")):
@@ -113,6 +121,7 @@ func _round(tag: String) -> void:
 		p.ok(str(sun["kind"]) == "brink" and str(sun["shout"]) == "FROM THE BRINK!" and view.encloses(sun["rect"]),
 			"%s: its last word is \"%s\", inside the window (%s)" % [tag, str(sun["shout"]), str(sun["rect"])])
 		p.ok(str(sun["score"]).begins_with("Decided, from ") and str(sun["score"]).ends_with("% down."), "%s: under the bar, \"%s\"" % [tag, str(sun["score"])])
+	p.ok(sure.is_empty(), "%s: while both sides stand, the bar never says 100%% or 0%% (%s)" % [tag, str(sure.keys())])
 	p.ok(late_one.is_empty(), "%s: no \"ONE MAN LEFT\" stands over a verdict (%s)" % [tag, str(late_one.keys())])
 	var kept: String = str((_d["hashes"] as Array)[ROUND - 1])
 	p.ok(Hash.world_hash(s.world) == kept, "%s: round %d played again as it was played (the kept hash)" % [tag, ROUND])

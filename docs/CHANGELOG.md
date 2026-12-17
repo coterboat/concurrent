@@ -142,6 +142,28 @@ on its kept hash. Its log is the second half of `docs/v29/cloud-run-1217-moments
   title shows only a badge"). A fresh career says nothing. Proof: `test_v29m` (the words) and probe **`v29mw`** (the line
   inside the window, whole, clear of the credit, the badge and every button, at 1440 and Large; none for a fresh
   career; the player's own record untouched).
+- **A third fresh player, on this build** (player C: the Isthmus against Oren and Quill, won in round 4; their war kept,
+  `wars/20261217T072920-1797492837.json`): "Nobody walked into The Gate… the gamble held" was relief; the herald, the
+  capital's fall and the Fortune re-throw landed. What they tripped on, fixed:
+  - **A fallen commander kept talking:** Oren, wiped out in round 1, "Ready or not, here I come!" in round 2's report, and
+    "Right. New capital. Nobody panic" as his capital fell with his last land. A face that is down says nothing more but
+    its fall and the ending (`leader_face.gd` `LAST_WORDS`); the taunt reads the round's own sheets, not the last round
+    logged (in a round paused for a battle's call that is the round before), and only a commander still in the war
+    taunts or mourns a capital (`game/ui/rival_words.gd`, peeled from `game_screen.gd`). Probe **`v29mf`** (Oren down
+    in round 2, asked for a taunt and a lament, says nothing; Quill still can; red with the face's guard taken out).
+  - **A scramble's outcome under the map as its battle opened** ("You are left standing with 1"): the bar names a melee
+    or a scramble before it is fought (`TurnBeats.bar_words`, peeled from `game_screen.gd` `_say_beat`); the outcome
+    is the battlefield's, or the card's. `test_v29m`.
+  - **"100% to take Ridge" while Quill still had a man:** the bar's line says 1% to 99% while both sides stand
+    (`BattleClose.live_pct`). `test_v29m`; `v29mb` holds a guard (round 2 never reaches 99.5%).
+  - **A capital taken in a fight on the map is named on its card as it falls** ("You take Sunreach, Captain Oren's
+    capital, with 2 left", "A capital falls!" over it), so the reckoning's painting is the payoff, not the news (both
+    earlier players: "the map already showed Sunreach red"). The card's verdict steps down from 24 px to fit inside its
+    corners (at Large text the long line ran into them). Probe `v29mt` (round 2, three sizes).
+  - Not changed: the final count's 7 against the standings' 8 (their shot caught the count mid-way: the winner is counted
+    last, its "this round" still blank; the first session's `v210f` checks the finished count); the "wiped out" film's
+    flag colours (an asset: see the run log's wants); words rising over the map onto land and region names ("BROKEN",
+    "HELD", "NEW CAPITAL": every rising word starts at its land's point, a board-wide matter, not changed tonight).
 - **The war's Gazette is `game/ui/war_gazette.gd` and `war_gazette_page.gd`** (were `gazette.gd`, `gazette_page.gd`):
   the 12-10 Gazette waiting on Alex has its own `game/ui/gazette_page.gd`, and the two would have collided at a merge.
 - **`tools/playbox.sh`:** two boxes started at the same moment both took display :90 and the two players drove one war

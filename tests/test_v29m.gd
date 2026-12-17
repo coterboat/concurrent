@@ -26,6 +26,10 @@ func run(report: Callable, tree: SceneTree = null) -> void:
 	_gamble(report, tree)
 	_whose(report, tree)
 	_last_war(report)
+	_fallen_quiet(report, tree)
+	report.call(TurnBeats.bar_words({"caption": "Scramble for The Gate", "sub": "You (4), Captain Oren (2) — every man for himself. You are left standing with 1.", "said": "You (4), Captain Oren (2) — every man for himself."}) == "Scramble for The Gate — You (4), Captain Oren (2) — every man for himself."
+		and TurnBeats.bar_words({"caption": "The dust settles", "sub": ""}) == "The dust settles",
+		"the bar names a scramble before it is fought, not who is left standing (player C's round 1)")
 	Session.SAVE_PATH = was
 
 
@@ -113,6 +117,8 @@ func _close(report: Callable) -> void:
 	var lost_side: Dictionary = BC.moment(true, 4, 4, false, 0, 2, 0.31)
 	report.call(BC.doomed(1, 4, true, false) and BC.doomed(4, 1, true, true) and not BC.doomed(1, 4, false, false) and not BC.doomed(1, 4, true, true),
 		"ONE MAN LEFT only for a man who isn't about to fall in the battle's last exchange")
+	report.call(BC.live_pct(0.996) == 99 and BC.live_pct(0.003) == 1 and BC.live_pct(0.5) == 50 and BC.live_pct(1.0) == 99,
+		"a fight not yet decided is never 100%% or 0%% on the bar (%d, %d)" % [BC.live_pct(0.996), BC.live_pct(0.003)])
 	report.call(str(plain["kind"]) == "" and str(plain["closing"]) == "Decided." and str(lost_side["kind"]) == "",
 		"a plain win, and a defender who was never under 30%% (%s), are only \"Decided.\"" % str(lost_side["kind"]))
 
@@ -189,3 +195,33 @@ func _last_war(report: Callable) -> void:
 	report.call(lost == "Last war · Governor Quill took the Known World, in 10 rounds. You came 2nd of 3.", "lost: \"%s\"" % lost)
 	report.call(table == "Last war · Anna won the Marches, in 9 rounds.", "a table's war: \"%s\"" % table)
 	report.call(LW.of_career({}) == "" and LW.of_career({"log": []}) == "" and LW.said({}) == "", "no war seen through: nothing said")
+
+
+func _fallen_quiet(report: Callable, tree: SceneTree) -> void:
+	## player C's war (wars/20261217T072920-1797492837.json): Captain Oren wiped out in round 1, then "Ready or not, here
+	## I come!" in round 2's report. A commander out of the war neither taunts nor mourns a capital (rival_words.gd)
+	var RW = load("res://game/ui/rival_words.gd")
+	var keep: Dictionary = _d
+	_d = JSON.parse_string(FileAccess.get_file_as_string("res://wars/20261217T072920-1797492837.json"))
+	var before: Node = _at_round(tree, 0)
+	var pre = before.world.clone()
+	before.clear_save()
+	before.queue_free()
+	var s: Node = _at_round(tree, 1)
+	var oren := ""
+	for seat in s.seats:
+		if str(seat.get("ai", "")) == "oren":
+			oren = str(seat["id"])
+	var marched_on_you := false
+	for d in s.rounds_log[-1]:
+		if str(d.get("playerId", "")) == oren:
+			for pk in d.get("packets", []):
+				var ts = pre.get_territory(str(pk.get("to", "")))
+				if ts != null and s.is_human(ts.owner):
+					marched_on_you = true
+	var all: Array = RW.taunters(s, pre, func(_pid): return true)
+	report.call(oren != "" and not RW.in_war(s, oren) and not all.has(oren),
+		"Oren, out after round 1, is not among the rivals who taunt (he marched on you: %s; taunters %s)" % [str(marched_on_you), str(all)])
+	s.clear_save()
+	s.queue_free()
+	_d = keep
