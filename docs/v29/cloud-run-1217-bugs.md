@@ -1,69 +1,36 @@
 # Cloud run 12-17: the bugs lane (branch `claude/concurrent-bugs-1217`)
 
-## HANDOFF (first session, stopped on the director's order; the successor session owns the branch from here)
+## HANDOFF (second session, 08:00Z; newest state)
 
-The first session's five commits (afbd3dd..4a24faf) are merged here with the successor's a0c38a7. Where both had fixed
-the same thing the first session's version stands, because it had been run green on this box; the successor's
-duplicates are noted below so they can be dropped or argued for.
+Branch `claude/concurrent-bugs-1217`, merged with the first session's five commits (their fixes stand on every overlap).
+Version bumped to **v2.9.4** (project.godot + CHANGELOG + PLAYTEST section written).
 
-**Each bug's state**
+| Bug | State | Proof on this box (Godot 4.5.1, xvfb) |
+|---|---|---|
+| B-019 | already fixed (v2.8.1) | `v28b` green |
+| B-020 | stale probe fixed | `v16` green (6) |
+| B-021 | game: guard = 800 ms or <2 frames; v18 presses, waits | `v18` 21 facts, `v29rc` 23 green |
+| B-022 | game (a) + probe (b): the stop is every turn by v2.9.1 design | `v23` green (69 facts, 802 s) |
+| B-023 | probe: the film's clock was held at "started", skip() inside 350 ms; v24m waits for the music/tent/title | `v24m` green (59). Not reproduced as a game fault |
+| B-024 | stale probe fixed | `v27s` green (137), also at 2.9.4 |
+| B-025 | game: `fit_page()` | `v27t` green (36) |
+| B-026 | stale probes: report lines now end ", marching from X." / "; Dad lost N." | `v27v` (65), `v28v` (14) green |
+| B-027 | stale probe fixed | `v28f` green (43 facts, 1384 s) |
+| v22 hang | the probe pacer (first session's 4a24faf): a step is divided by what the engine gives | `v22` green (19 facts, 704 s) |
 
-| Bug | State | Commit | Proof on this box |
-|---|---|---|---|
-| B-019 | already fixed in v2.8.1 (`order_attack`, `set_attack`); nothing to change. Both Attack chips call `order_attack`, and neither is offered once the order exists | none | probe `v28b` green, 8 facts (4 name B-019) |
-| B-020 | stale probe, fixed: the roster says `Style.cards_said(4, 3)` | afbd3dd | `v16` green, 6 facts |
-| B-024 | stale probe, fixed: the corner begins with project.godot's `config/version` | afbd3dd | `v27s` green, 137 facts |
-| B-027 | stale probe, fixed: the item is "⚔ Charge" | afbd3dd | **not proven**: `v28f` was killed at 900 s before reaching that fact (run before the pacer fix); the rerun was in the queue when I stopped |
-| B-021 | game fixed: `land_card.gd` `capital_guarded()` is 800 ms **or** fewer than 2 frames since the card opened (at a frame a second the queued clicks arrive past any 800 ms). `v18` and `v29rc` press at once (eaten on any box), then wait the guard out | b5e1461 | base `v18` red with the bot's two facts; head `v18` green 21 facts, `v29rc` green 23 facts |
-| B-022 (a) | game fixed: `Tutorial.dug_in_taught(s)`; `Counsel.held_said(ts, taught)` says "6 and the 1 who stays home" in the designed war's rounds 1 and 2 (the same two numbers as the token, no "dug in"), at all three of its call sites | fd46a79 | `tests/test_v29g.gd`, 7 green; probe `v23` **not run at head** |
-| B-022 (b) | stale probe, **not committed**: v2.9.1 (F4) made the stop come every turn on purpose, so "stopped once" is stale. My edit to `v23` is in the patch below, never run | patch | not run |
-| B-023 | probe bug, **not committed**: `_holding()` winds the film's clock to now every frame, so the probe's `skip()` is always inside the cutscene's first 350 ms and is swallowed (measured: 0 ms). It passed only where the film ran out inside the 120-frame wait (this box: base green twice), and failed on the bot's faster film frames. The game is right. My edit to `v24m` is in the patch, never run | patch | mechanism measured; fix not run |
-| B-025 | game fixed: `tour_screen.gd` `fit_page()` measures the page against `page_room()` two frames after `choose()` and on resize, closes the gap 8 to 5 to 3, then the brief 18 to 16 to 15; a page that fits is untouched | 4ec3e90 | base `v27t` red with the bot's fact; head green, 36 facts (one new: the Crown's page at ease on 1440, closed up at Large) |
-| B-026 | stale probes, **not committed**: the lines now read "…, marching from Cairn.", "…; Dad lost 6.", and v28v's staged board disagreed with its fights (v2.9.3's S1 words said so). Edits to `v27v` and `v28v` in the patch; the actual lines are quoted under B-026 below | patch | not run after the edit |
+**Also fixed:** v28f's "capital shakes harder" compared two random-jitter maxima (7.0 against 7.1 px); it compares the
+throws the beats asked for (9.6 against 8.0 px). v28f's 8-battle replay loop stops after a pair once 4 minutes have gone
+(a box at a frame or two a second can't run eight): the fact says how many runs it used.
 
-**The patch:** `docs/v29/cloud-run-1217-unverified-probes.patch` (`git apply` it): my edits to `v23`, `v24m`, `v27v`,
-`v28v`, written and never run. Delete the file once they are in or replaced.
+**Box gotchas:** Godot at `/opt/godot/Godot_v4.5.1-stable_linux.x86_64`; xvfb-run for every probe; `probes.sh` prints a
+harmless `cannot open .git/concurrent_probe_screen`. `git merge`/import regenerates `.uid` / `.png.import` files and
+rewrites 25 `.glb.import`: `git checkout` them and keep `*.uid *.png.import *.webp.import build/` in `.git/info/exclude`.
+Export templates: `/opt/tpl` (the 4.5.1 .tpz; linux templates copied into `~/.local/share/godot/export_templates/4.5.1.stable`);
+`./scripts/export.sh linux` takes 50 s. v28f takes 23 minutes and v22 12; menus 30-180 s a probe.
 
-**The successor's duplicates in a0c38a7, dropped by this merge**
-- `counsel.gd`: the plain total (`held()`) at one call site. Mine keeps the token's two numbers and covers `left_open`
-  and `at_risk_either` as well; test_v29g asserts its wording.
-- `tour_screen.gd` `_tight` (under 800 design px, everything a notch smaller). Mine measures, so a page that fits on a
-  short window keeps its sizes. `v27t`'s new fact reads `TourScreen.PAGE_GAP`.
-- `v18` `p.secs(0.9)`: with the frames rule that is still right on a fast box, but mine also states the eaten press.
-- **a0c38a7 committed 183 generated `.uid` / `.png.import` / `.webp.import` files and 25 rewritten `.glb.import` files.**
-  CLAUDE.md says not to hand those back; this merge takes them out again (they stay on disk). Put
-  `*.uid`, `*.png.import`, `*.webp.import` in `.git/info/exclude` and `git checkout` the 25 after every import.
-
-**Box gotchas**
-- **The probe pacer (4a24faf), the answer to "why does v22 hang".** Godot gives a frame at most 8 physics ticks of time
-  (0.133 s). `probe.gd` `_pace()` divided its step by the whole frame, so at this box's 2 frames a second in a battle,
-  `steady(0.25)` gave 0.067 s a frame and `steady(1/60)` a 240th. Instrumented base v22: one melee exchange took 390
-  frames (about 200 s); three exchanges, two more battles and a second war don't fit 3300 s. Fixed: the step is
-  divided by what the engine really gives, and steady() raises `max_physics_steps_per_frame` to the step.
-  `tools/study/probe_pace.gd` with `--slow=500` reads 0.250 and 0.017 a frame now (0.067 and 0.004 before); `--box=40`
-  and a fast box read as before. **v22 and v28f have not been run since the fix**: that is the first thing to do.
-- Outside steady() a slow frame still moves the game only 0.133 s (the engine's cap, untouched): CLAUDE.md's "a frame
-  a second leaps a second" is not what happens. Left alone on purpose: lifting it would make every unsteadied probe
-  leap on the bot's box.
-- I ran probes with `--rendering-driver opengl3` through a wrapper passed as `GODOT=` (the brief's instruction); the
-  successor's notes run without it (Vulkan on llvmpipe). Menus take 30 to 150 s a probe either way; battles are the cost.
-- One probe at a time (the lock). A second checkout's run waits silently; a base-tree `v23` held the queue 30 minutes.
-- `compile_check.gd` does not compile `tools/shots/`: a parse error in a probe shows only when it runs (v16 cost a run).
-- The full suite took about 70 minutes here with probes running beside it (1726/0 at the base).
-
-**Next steps, ranked**
-1. `git apply` the patch; run `v24m v27v v28v v28f v22 v23` (PROBE_SECS=3600); commit what is green.
-2. Full suite at the head, then the CHANGELOG entry (v2.9.4, naming B-019 to B-027) and the PLAYTEST.md section.
-   **Neither is written.** The suite was not run after my commits (only check.sh, green on each).
-3. The whole probe set (item 2 of the brief): not started.
-4. The critic's notes still open after v2.8.1: the sealed posting's empty card (a greyed tease), the charge's run-in
-   not shown when a standing order makes the call, and the globe's three (bonus bars far from their continents,
-   badges crowding Austria/Prussia/Russia, the wrap marked before an order exists). None started; several add
-   behaviour and belong under For Alex.
-5. Fresh players: not started.
-
-**Not verified:** everything marked "not run" above; the full suite at the head; B-021's frames rule on a real
-slow box with a real mouse (the probes emit the press).
+**Not done / not verified:** the whole probe set was not run in one pass (the ones this lane touched, and their
+neighbours v29rc, v28b, are green); the full suite is run at the end (see below if recorded); the critic's older ui/ux
+notes (sealed card's empty space, the globe's three) were not built (see For Alex); fresh-player findings below if any.
 
 ## Baseline (8de3e93, before any change)
 
@@ -90,3 +57,14 @@ slow box with a real mouse (the probes emit the press).
    wrote it.
 2. **The capital chip's guard** now also needs the card to have stood one whole frame. On a 60-frame machine nothing
    changes (800 ms rules). a) Keep. b) Clock only, and the probes wind the clock.
+3. **The sealed posting's empty card** (the play critic, b2a5766: "mostly empty navy: show the brief or the map greyed
+   out as a tease"). A sketch map under the seal would name the prize lands the medals ask for, so a tease is a design
+   call, not a polish fix. a) Leave the seal as it is (my pick for now). b) A dimmed ground-only sketch, no labels.
+4. **The charge's run-in when a standing order makes the call** (critic: "the screen never told me a charge had
+   happened during the battles; show the run-in even then"). New presentation behaviour: not built. a) Leave it; the
+   report line says it. b) Show the run-in on the battlefield for a standing-order charge too (the sister lane's ground).
+5. **The globe's three** (bonus bars far from continents, army badges crowding Austria/Prussia/Russia, the wrap marked
+   before an order exists): these touch the 3D board; I could not see them from a probe on this box. a) Leave for a
+   session with the globe open. b) Offset the badges only.
+6. **B-023 was the probe's, not the game's** (its `_holding()` kept the film's clock at "just started", so `skip()` sat
+   inside the first 350 ms). Nothing in the game changed. If the bot's box still reds v24m, the cause is not the skip.
