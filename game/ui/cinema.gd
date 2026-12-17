@@ -12,6 +12,7 @@ const MapLib := preload("res://engine/map.gd")
 const Moments := preload("res://game/ui/moments.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
 const Victory := preload("res://engine/victory.gd")
+const TurnBeats := preload("res://game/ui/turn_beats.gd") ## v2.9.4: a region broken, the lead changing hands
 
 signal finished
 signal shown ## the map now shows a new moment of the report (the roster follows it)
@@ -655,6 +656,7 @@ func _region_beats(upto: int) -> Array:
 		out.append({"upto": upto, "caption": "%s all of %s" % [Style.says(_name(str(rw["pid"])), "holds"), str(session.map.region_names.get(r, r))],
 			"sub": "+%d recruits every round, until somebody breaks it." % int(session.map.region_bonus.get(r, 0)),
 			"sound": "banner", "delay": 2.2, "focus": members, "region_won": str(rw["pid"]), "region": r})
+	out.append_array(TurnBeats.beats(session, _pre, upto)) ## v2.9.4 (the moments lane): the round's turns, on the map
 	return out
 
 
@@ -787,6 +789,8 @@ func _show(b: Dictionary) -> void:
 	if b.has("region_won"):
 		for f in focus:
 			board.pulse_token(str(f), 1.0) ## v2.7: every land of the region answers
+	for f in b.get("pulse", []):
+		board.pulse_token(str(f), 1.0) ## v2.9.4: a region broken, a new leader's lands
 	shown.emit()
 
 
@@ -840,7 +844,7 @@ func _camera(b: Dictionary, focus: Array) -> void:
 	if not focus.is_empty() and (big or not board.in_view(focus)):
 		## the fight's card sits low over the map: the fight goes in the clear band above it
 		board.lean_in(focus, 0.29 if carded else 0.42, dur)
-	elif b.has("stage"):
+	elif b.has("stage") or bool(b.get("stand_back", false)):
 		board.stand_back(dur + 0.2, true) ## a new stage of the report: the whole map for a moment
 
 
@@ -918,7 +922,8 @@ func _open_theater(first: Dictionary) -> void:
 func _apply(b: Dictionary) -> void:
 	board.world = ViewEvents.apply_through(_pre, _events, int(b["upto"]))
 	if b.has("flash"):
-		board.float_text(str(b["flash"]), str(b.get("flash_text", "")), Style.GOLD if str(b.get("flash_text", "")) != "WALK-IN" else Style.CRIMSON.lightened(0.3), 2.0, 30)
+		var fc: Color = b["flash_color"] if b.has("flash_color") else (Style.GOLD if str(b.get("flash_text", "")) != "WALK-IN" else Style.CRIMSON.lightened(0.3))
+		board.float_text(str(b["flash"]), str(b.get("flash_text", "")), fc, 2.0, 30)
 		board.pulse_token(str(b["flash"]), 1.0)
 	board.refresh()
 

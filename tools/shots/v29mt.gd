@@ -1,0 +1,176 @@
+## probe-secs: 2400
+## v2.9.4, the moments lane: the round's turning points, on the map, at the end of its report (game/ui/turn_beats.gd).
+## The fresh players' own war (wars/20261217T043806-1797482928.json), its rounds 4, 5 and 7 played again through the game
+## screen as they were played (their sheets sealed; Captain Oren plans as he did: the round ends on its kept hash), at
+## 1440×900 and at Large text, with the report's camera leaning (motion "paintings", as every probe) and with motion off:
+##   round 7  "Oren breaks your South Crown" on the report's banner, inside the window, its words
+##            whole; BROKEN over Warmwater; every land of the region answering (the players: "only red lines in the report")
+##   round 4  "Oren draws level with you" (11 points each); round 5 "You take the lead": the camera stands back
+##            until every land is in view, the leader's lands answering
+##   SHOT_DIR=/dir ./scripts/shot.sh v29mt
+extends RefCounted
+
+const Session := preload("res://game/core/session.gd")
+const Types := preload("res://engine/types.gd")
+const Hash := preload("res://engine/hash.gd")
+
+const WAR := "res://wars/20261217T043806-1797482928.json"
+const CASES := [
+	[7, "broken", "Oren breaks your South Crown"],
+	[4, "level", "Oren draws level with you"],
+	[5, "lead", "You take the lead"],
+]
+const SCALES := [[1.0, "1440", "paintings"], [1.15, "large", "paintings"], [1.0, "still", "off"]]
+
+var p
+var main: Control
+var gs: Control
+var s: Node
+var vp: Viewport
+var _d: Dictionary
+
+
+func run(probe) -> void:
+	p = probe
+	vp = p.get_viewport()
+	for k in ["music", "sfx", "ambience", "voices"]:
+		Settings.data[k] = 0.0
+	Settings.data["speed"] = "fast"
+	Settings.data["battles"] = "off" ## the round's fights on the map's report; the battlefield is another probe's
+	Settings.data["dice_help_seen"] = 2
+	_d = JSON.parse_string(FileAccess.get_file_as_string(WAR))
+	main = load("res://game/main.tscn").instantiate()
+	p.get_tree().root.add_child(main)
+	await p.frames(5)
+	p.get_window().min_size = Vector2i(200, 200)
+	for sc in SCALES:
+		await _scale(sc)
+		for c in CASES:
+			if str(sc[1]) != "1440" and int(c[0]) == 5:
+				continue ## (the lead's own beat once is enough; level and broken read at every size)
+			await _round(int(c[0]), str(c[1]), str(c[2]), str(sc[1]))
+	await _scale(SCALES[0])
+	if s != null:
+		s.clear_save()
+	p.log("v29mt probe done")
+
+
+func _round(rn: int, kind: String, want: String, tag: String) -> void:
+	## the war saved after round rn - 1, picked up, and round rn sealed as the player sealed it
+	var d: Dictionary = _d.duplicate(true)
+	for k in ["sheets", "maneuvers", "hashes"]:
+		d[k] = (d[k] as Array).slice(0, rn - 1)
+	d["winner"] = ""
+	var f := FileAccess.open(Session.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	main.continue_game()
+	await p.frames(10)
+	s = main.session
+	gs = main.current
+	await _until(func(): return s.phase == Session.Phase.PLANNING and s.is_human(s.planner) and not bool(gs.cinema.get("_active")), 1200)
+	if s.phase != Session.Phase.PLANNING:
+		p.ok(false, "%s round %d: the war picked up at its orders (phase %d)" % [tag, rn, s.phase])
+		return
+	if gs.recap.visible:
+		gs.primary_action()
+		await p.frames(10)
+	var me: String = s.planner
+	for raw in (_d["sheets"] as Array)[rn - 1]:
+		if str(raw.get("playerId", raw.get("player_id", ""))) == me:
+			s.drafts[me] = Types.Sheet.from_dict(raw)
+	var err: String = s.lock()
+	if err != "":
+		p.ok(false, "%s round %d: the player's own sheet seals (%s)" % [tag, rn, err])
+		return
+	var seen := {}
+	var guard := 0
+	while guard < 6000 and (s.phase == Session.Phase.RESOLVING or s.phase == Session.Phase.CINEMA):
+		guard += 1
+		var c: Control = gs.cinema
+		if bool(c.get("_active")) and c.index >= 0 and c.index < c.beats.size():
+			var b: Dictionary = c.beats[c.index]
+			if str(b.get("caption", "")) == "The dust settles" and not seen.has("dust") and tag == "1440":
+				seen["dust"] = true ## what the round's report ended on before (the "before" picture)
+				c.paused = true ## (the report waits while the probe looks)
+				p.steady(true)
+				await p.secs(1.0)
+				await _snap("v29mt_%s_r%d_before_dust" % [tag, rn])
+				p.steady(false)
+				c.paused = false
+			if str(b.get("turn", "")) == kind and not seen.has(kind):
+				seen[kind] = true
+				var pulsed := 0
+				for id in b.get("pulse", []):
+					pulsed += 1 if gs.board.shake.has(str(id)) else 0
+				p.ok(pulsed > 0, "%s round %d: the lands answer (%d of %d)" % [tag, rn, pulsed, (b.get("pulse", []) as Array).size()])
+				c.paused = true
+				p.steady(true)
+				await p.secs(1.6) ## the camera stands back or leans in; the lands answer
+				await _facts(b, rn, kind, want, tag)
+				p.steady(false)
+				c.paused = false
+		if bool(c.get("_active")) and not bool(c.get("_waiting")):
+			c.advance()
+		await p.frames(1)
+	p.ok(seen.has(kind), "%s round %d: the report reached its %s beat" % [tag, rn, kind])
+	var kept: String = str((_d["hashes"] as Array)[rn - 1])
+	p.ok(Hash.world_hash(s.world) == kept, "%s round %d: played again as it was played, the round ends on its kept hash" % [tag, rn])
+	if gs.recap.visible:
+		gs.primary_action()
+	await p.frames(6)
+
+
+func _facts(b: Dictionary, rn: int, kind: String, want: String, tag: String) -> void:
+	var c: Control = gs.cinema
+	var cap: Label = c.get("_caption")
+	var banner: Control = c.get("_banner")
+	var rect: Rect2 = banner.get_global_rect()
+	var view: Rect2 = Rect2(Vector2.ZERO, gs.get_viewport_rect().size)
+	## its words whole: the caption's text, measured in its own font, fits the banner it stands in (the first form
+	## ran "…THE SOUTH CROW" off the banner's right edge under Oren's speech, and a minimum-size check passed it)
+	var font: Font = cap.get_theme_font("font")
+	var fs: int = cap.get_theme_font_size("font_size")
+	var text_w: float = font.get_string_size(cap.text.to_upper() if cap.uppercase else cap.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var whole: bool = text_w <= cap.get_global_rect().size.x + 1.0 and rect.encloses(cap.get_global_rect().grow(-1.0))
+	await _snap("v29mt_%s_r%d_%s" % [tag, rn, kind])
+	p.ok(banner.visible and cap.text == want and view.encloses(rect) and whole,
+		"%s round %d: the banner says \"%s\", inside the window (%s in %s), its words whole (%d px of text in %d)" % [tag, rn, cap.text, str(rect), str(view.size), int(text_w), int(cap.get_global_rect().size.x)])
+	var board: Control = gs.board
+	if kind == "broken":
+		var floated := false
+		for fx in board.fx:
+			if str(fx.get("text", "")) == "BROKEN":
+				floated = true
+		p.ok(floated and str(b.get("flash", "")) == "warmwater", "%s round 7: BROKEN rises over %s" % [tag, str(b.get("flash", ""))])
+		p.ok(str(c.get("_sub").text).contains("until you hold it whole again"), "%s round 7: it says what the region paid (\"%s\")" % [tag, c.get("_sub").text])
+	else:
+		var all: Array = []
+		for t in s.map.territory_ids():
+			all.append(str(t))
+		var stood: bool = not board.has_method("in_view") or board.in_view(all)
+		p.ok(stood, "%s round %d: the camera stands back until every land is in view" % [tag, rn])
+		p.ok(str(c.get("_sub").text).contains("points"), "%s round %d: with the points (\"%s\")" % [tag, rn, c.get("_sub").text])
+
+
+func _scale(sc: Array) -> void:
+	var win: Window = p.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1440, 900)
+	Settings.data["ui_scale"] = sc[0]
+	Settings.data["motion"] = sc[2]
+	Settings.apply()
+	await p.frames(10)
+
+
+func _snap(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img: Image = vp.get_texture().get_image()
+	img.save_png(OS.get_environment("SHOT_DIR") + "/" + name + ".png")
+
+
+func _until(cond: Callable, most: int) -> void:
+	var guard := 0
+	while not cond.call() and guard < most:
+		guard += 1
+		await p.frames(1)

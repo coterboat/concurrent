@@ -2,6 +2,44 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.9.4 — 17 Dec 2026: moments (the moments lane, branch `claude/concurrent-moments-1217`)
+
+No rule changed, nothing in `engine/`: every kept war replays as it was played (the probes below play rounds of a kept
+war again through the game screen and check each ends on its kept hash). The run's log, what its players said, the
+questions for the owner and what was never verified are in `docs/v29/cloud-run-1217-moments.md`; before and after
+pictures in `docs/v29/moments-1217/`.
+
+Two fresh players (who never read the source) played most of a war on the Marches against Captain Oren
+(`wars/20261217T043806-1797482928.json`, kept). Both named the same two moments as the war's best and the same two as
+its flattest:
+
+- **The round's turning points, on the map** (`game/ui/turn_beats.gd`, from `cinema.gd` `_region_beats`). "In round 7 I
+  lost Warmwater and Blackford and the South Crown, and my lead fell from 16 to 10. That collapse was only red lines in
+  the round report"; "You take the lead is one small line among 20". A region won had its beat since v2.7; now, after
+  "The dust settles", a **region broken** ("Oren breaks your South Crown", what it paid and that it pays again when
+  whole, BROKEN rising over the land it was broken at, every land of the region answering) and the **lead changing
+  hands** ("You take the lead · 10 points to Captain Oren's 6", or "Oren takes the lead from you", or "Oren draws level
+  with you · 11 points each at the top"; the comeback's "Last at the halfway mark, first now."; the camera standing back
+  over the whole map, the leader's lands answering) each have a held beat (2.6 s) of their own. A war already won tells
+  none (the ending does). The banner's words use short names so they hold one line at Large text clear of a rival's
+  speech (the first form ran "…THE SOUTH CROW" off the banner). Proof: `test_v29m` (the war's own rounds: exactly the
+  rounds the lead changed or was caught, in these words; round 7's broken Crown) and probe **`v29mt`** (rounds 4, 5 and
+  7 played again: the banner's words, measured in their own font, inside the banner and the window, at 1440, at Large
+  text and with motion off; BROKEN over Warmwater; the lands answering; the camera standing back until every land is in
+  view; each round on its kept hash).
+- **A battle won back from the brink** (`game/ui/battle_close.gd`, peeled out of `battle_theater.gd`
+  `_finish_engagement`). Both players' best moment was Sunreach: 13 against 3 at 90%, then 8, 5, 2 against 3 with the bar
+  at 26%, and the last throw took all three; it ended on "Decided." like any fight. A winner the bar had under 30% during
+  the fight, who was favoured at its start, now gets **FROM THE BRINK!** over the field and "Decided, from 26% down."
+  under the bar ("Decided by the last man, from 12%." when one man is left), and the advisor's close-run verdict. A win
+  at long odds from the first volley stays AGAINST ALL ODDS!; one man left, never near the brink, THE LAST MAN
+  STANDING!. Proof: `test_v29m` (the five cases) and probe **`v29mb`** (the players' round 2 played again on the
+  battlefield: the bar's lowest 26%, the shout inside the window, the line under the bar, at three sizes and motion off;
+  the round on its kept hash).
+- **`tools/playbox.sh`:** two boxes started at the same moment both took display :90 and the two players drove one war
+  between them without knowing it (the "vanished" war, the double clicks, a war "starting on its own"). The X server now
+  picks a free display itself (`-displayfd`).
+
 ## v2.9.3 — 11 Dec 2026: the release candidate (the exported game, proven in every mode)
 
 No rule changed: new games are still rules 25, every kept war replays as it was. The run's log, its questions for the

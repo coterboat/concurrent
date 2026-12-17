@@ -66,6 +66,24 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
+## v2.9.4: moments (the moments lane)
+
+No rule changed; every kept war replays as it was. What changed is what the round's report and the battlefield make of a
+turn of the war.
+
+- **The round's turning points on the map:** at the end of a round's report, after "The dust settles", a region broken
+  ("Oren breaks your South Crown"), the lead changing hands ("You take the lead · 10 points to Captain Oren's 6") and a
+  rival drawing level each get a banner of their own, the camera standing back and the lands answering.
+  **Poke:** play until somebody breaks a region or the lead changes: did the banner come, hold long enough to read, and
+  say the right names and points? At Large text, does the banner's line fit? With battles skipped (Skip ▶▶ on the report),
+  the banner is skipped too: is the round's summary enough then?
+- **From the brink:** a battle you (or anyone) were favoured to win, where the bar fell under 30% and you won anyway,
+  ends on FROM THE BRINK! with "Decided, from N% down." under the bar.
+  **Poke:** watch a big assault go wrong and come right: did the shout come? Does it ever come for a fight that never
+  looked lost (it should not)?
+- **Probes:** `./scripts/probes.sh v29mt v29mb` (both play rounds of the players' kept war again; each checks it ends on its
+  kept hash).
+
 ## v2.9.3: the release candidate (the exported game, every mode)
 
 No rule changed; every kept war replays as it was. This version is about the **exported** game, not the editor's tree.
