@@ -8,25 +8,27 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
 
 ## HANDOFF (the second session; kept current)
 
-- **On the branch (both sessions):** v2.10. The first session's four moments (Gazette, crown and claim, final count,
-  herald and lead; see its handoff below) and the second's two: **a region broken and a rival drawing level** told on the
-  map at the round's end (`game/ui/turn_beats.gd`, probe `v29mt`), and **FROM THE BRINK!** on the battlefield
-  (`game/ui/battle_close.gd`, probe `v29mb`); `tests/test_v29m.gd`. The second session's first form also told a new sole
-  leader; the first session's `round_beats.gd` already did, so that part was dropped at the merge (the level beat stays:
-  theirs says nothing of a tie at the top).
-- **Since the merge:** **the walk-in gamble answered** ("Nobody walked into Olivespire · You left it open, and the gamble
-  held", `TurnBeats.gamble_beats`, the seal's stop keeping its lands with `SealSaid.remember`), and the Gazette's files
-  renamed `war_gazette*.gd` so the 12-10 Gazette's `gazette_page.gd` can merge beside them.
-  Then from the first session's own list: **the reveal says whose the attacks are**, and **"ONE MAN LEFT" no longer
-  stands over a verdict** (a guard only: not seen red here, no kept fight brings it on).
-  And **the title remembers the last war** (`last_war.gd`, probe `v29mw`).
-- **Player C (a fresh player on the build with all of the above, 08:05Z):** the whole war, won. The gamble beat landed
-  ("relief"). Fixed from their report: a fallen commander's words (probe `v29mf`), the scramble's outcome under the
-  map before its battle, "100%" while a man stood, and a capital named on the map's card as it falls.
-- **Ranked next** (both sessions' players): the map between orders (the first session's #1: "only the ships and the smoke
-  move"); the dead air of the report's camera over empty land between fights (the second's players: "fill the
-  fly-overs with marching columns"); the capital's painting after the map already shows it fallen. The ending is the
-  first session's Gazette: not rebuilt.
+**State at the head (pushed; every push after a green full suite):** v2.10, both sessions' work.
+- The first session's four moments (Gazette, crown and claim, final count, herald and lead; its handoff below).
+- The second session's, each with its probe and `tests/test_v29m.gd`:
+  | Moment | Files | Probe |
+  |---|---|---|
+  | A region broken, a rival drawing level, told on the map at the round's end | `game/ui/turn_beats.gd` | `v29mt` |
+  | The walk-in gamble answered ("Nobody walked into Olivespire… the gamble held") | `TurnBeats.gamble_beats`, `SealSaid.remember` | `v29mt` |
+  | The reveal says whose the attacks are ("You held · Oren 4.") | `TurnBeats.whose` | `v29mt` |
+  | A capital named on the map's card as it falls, fitted inside the card | `cinema.gd` `_reveal_result`, `_fit_result` | `v29mt` |
+  | FROM THE BRINK! on the battlefield; ONE MAN LEFT never over a verdict; never 100% while both stand | `game/ui/battle_close.gd` | `v29mb` |
+  | A fallen commander says nothing more | `leader_face.gd` `LAST_WORDS`, `game/ui/rival_words.gd` | `v29mf` |
+  | A melee's or scramble's outcome not under the map before its battle | `TurnBeats.bar_words` | (`test_v29m`) |
+  | The title remembers the last war | `game/ui/last_war.gd` | `v29mw` |
+  | The chronicle tells a Fortune favour that paid | `Chronicle.fortune_paid` | (`test_v29m`) |
+- The first session's `gazette*.gd` are `war_gazette*.gd` now (the 12-10 Gazette has its own `gazette_page.gd`).
+- **Players:** A and B (one shared war, see Misses) before the changes; C after them (the whole war, won; "the gamble
+  held" was "relief"). Their wars are kept in `wars/`.
+- **Ranked next:** the map between orders (both sessions' players: "only the ships and the smoke move"; needs a real frame
+  rate to judge); the report's camera over empty land between fights; words rising over the map onto land and region
+  names ("BROKEN", "HELD", "NEW CAPITAL": board-wide); the ending's chronicle remembering a failed gamble (player C's
+  41% assault and retreat).
 - **Passed on, not this lane's:** the camera stuck on a battlefield after Skip through the regroup and the next orders
   ("I placed orders blind", player A shots 124–133; player B 086, 089): a bug for the bugs lane; not reproduced here.
 
@@ -68,8 +70,12 @@ The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, about a fr
   not watched).
 - **The new beats in a war the bot plays with battles on and Skip pressed**: the beats are inside the report and Skip ends
   the report, as designed; not played by a fresh player after the change.
-- **A fresh player on the changed build:** the two players played before the changes; no third player has played the
-  moments yet (next, if the night allows).
+- **The moments in a fresh player's hands:** player C played the build with the turns, the gamble, the reveal, the brink
+  and the title line (d901aba). They saw the gamble beat and the reveal; no region was broken nor a lead tied in their
+  war, and no fight came back from the brink, so those two were seen only in the probes on the earlier players' war.
+  Their fixes (c8a75d1) and the chronicle's Fortune line were not played by a fresh player.
+- **The guards that never went red here:** "ONE MAN LEFT" over a verdict and "100%" while a man stands (`v29mb`): no kept
+  fight brings either on.
 
 ## Misses
 

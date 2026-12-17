@@ -27,6 +27,7 @@ func run(report: Callable, tree: SceneTree = null) -> void:
 	_whose(report, tree)
 	_last_war(report)
 	_fallen_quiet(report, tree)
+	_fortune_told(report, tree)
 	report.call(TurnBeats.bar_words({"caption": "Scramble for The Gate", "sub": "You (4), Captain Oren (2) — every man for himself. You are left standing with 1.", "said": "You (4), Captain Oren (2) — every man for himself."}) == "Scramble for The Gate — You (4), Captain Oren (2) — every man for himself."
 		and TurnBeats.bar_words({"caption": "The dust settles", "sub": ""}) == "The dust settles",
 		"the bar names a scramble before it is fought, not who is left standing (player C's round 1)")
@@ -222,6 +223,23 @@ func _fallen_quiet(report: Callable, tree: SceneTree) -> void:
 	var all: Array = RW.taunters(s, pre, func(_pid): return true)
 	report.call(oren != "" and not RW.in_war(s, oren) and not all.has(oren),
 		"Oren, out after round 1, is not among the rivals who taunt (he marched on you: %s; taunters %s)" % [str(marched_on_you), str(all)])
+	s.clear_save()
+	s.queue_free()
+	_d = keep
+
+
+func _fortune_told(report: Callable, tree: SceneTree) -> void:
+	## player C's war, whole: "The war, as it will be told" now tells the Fortune favour that saved Beacon (round 4)
+	var Chronicle = load("res://game/ui/chronicle.gd")
+	var keep: Dictionary = _d
+	_d = JSON.parse_string(FileAccess.get_file_as_string("res://wars/20261217T072920-1797492837.json"))
+	var s: Node = _at_round(tree, (_d["sheets"] as Array).size())
+	var lines: Array = Chronicle.lines(s)
+	var told: Array = lines.filter(func(l): return str(l.get("text", "")).contains("Fortune"))
+	report.call(told.size() == 1 and int(told[0]["round"]) == 4 and str(told[0]["text"]).contains("Beacon"),
+		"player C's war tells the Fortune favour that saved Beacon, in round 4 (%s)" % str(told))
+	var none: Dictionary = Chronicle.fortune_paid([{"kind": "Invasion", "attackerId": "red", "defenderId": "green", "to": "beacon", "attackerWon": false, "calls": [{"call": "F", "by": "red"}]}])
+	report.call(none.is_empty(), "a favour spent on a fight then lost is not told as one that paid")
 	s.clear_save()
 	s.queue_free()
 	_d = keep

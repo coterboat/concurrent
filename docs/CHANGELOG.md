@@ -160,6 +160,10 @@ on its kept hash. Its log is the second half of `docs/v29/cloud-run-1217-moments
     capital, with 2 left", "A capital falls!" over it), so the reckoning's painting is the payoff, not the news (both
     earlier players: "the map already showed Sunreach red"). The card's verdict steps down from 24 px to fit inside its
     corners (at Large text the long line ran into them). Probe `v29mt` (round 2, three sizes).
+  - **The war's story remembers a Fortune favour that paid** ("The war, as it will be told … left out the two moments
+    I'll remember"): a commander who spent Fortune's favour in a fight and won it gets a chronicle line ("You asked
+    Fortune for a favour at Beacon, and got it."), one a war (`Chronicle.fortune_paid`). `test_v29m` on their kept war
+    (round 4). Their other one, the 41% assault beaten off, is not told (a gamble lost is a new kind of line: next).
   - Not changed: the final count's 7 against the standings' 8 (their shot caught the count mid-way: the winner is counted
     last, its "this round" still blank; the first session's `v210f` checks the finished count); the "wiped out" film's
     flag colours (an asset: see the run log's wants); words rising over the map onto land and region names ("BROKEN",
