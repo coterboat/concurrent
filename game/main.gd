@@ -10,6 +10,7 @@ const GameScreen := preload("res://game/ui/game_screen.gd")
 const SettingsPanel := preload("res://game/ui/settings_panel.gd")
 const WindowFit := preload("res://game/core/window_fit.gd")
 const Confirm := preload("res://game/ui/confirm.gd")
+const PlaytestNotes := preload("res://game/core/playtest_notes.gd")
 
 ## v2.7: the two doors the other lanes hang (docs/V27_PLAN.md, contract 4). Each is on the title only
 ## when its screen's file is in the build, so a branch without one still runs
@@ -51,6 +52,7 @@ func _ready() -> void:
 	add_child(session)
 	show_title()
 	_fit_window.call_deferred()
+	PlaytestNotes.attach(self, SessionScript.SAVE_PATH) ## (a player's sitting from the project only: never a probe's, a test's, or a plain build's)
 
 
 func _fit_window() -> void:
