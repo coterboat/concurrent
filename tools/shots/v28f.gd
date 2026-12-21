@@ -100,7 +100,12 @@ func run(probe) -> void:
 	var on: Array = []
 	p.steady(true) ## (no leap over a slow frame)
 	await p.frames(1)
+	var t_replays: int = Time.get_ticks_msec()
 	for k in 8:
+		## (a box that draws a few frames a second, like the bot's software GL and this one's: eight replays of a battle
+		## are an hour. After 4 minutes a pair is the sample (2 runs each), said in the fact; the medians are the same fact)
+		if k >= 4 and k % 2 == 0 and Time.get_ticks_msec() - t_replays > 240000:
+			break
 		var with_feel: bool = k % 2 == 1
 		th.feel.enabled = with_feel
 		seed(2828)
@@ -116,7 +121,7 @@ func run(probe) -> void:
 	var m_on: float = _median(on)
 	var spread: float = maxf(0.6, off.max() - off.min())
 	p.log("battle length off %s (median %.2f) on %s (median %.2f)" % [str(off), m_off, str(on), m_on])
-	p.ok(m_on <= m_off + spread, "the battle is no longer with the feel on: %.2f s against %.2f s without it (medians of four runs each, the same log; the runs without it spread %.2f s)" % [m_on, m_off, off.max() - off.min()])
+	p.ok(m_on <= m_off + spread, "the battle is no longer with the feel on: %.2f s against %.2f s without it (medians of %d runs each, the same log; the runs without it spread %.2f s)" % [m_on, m_off, off.size(), off.max() - off.min()])
 	th.feel.enabled = true
 	## a capital's last stand: the Gate made Varek's capital, the same battle played again
 	var was_cap: bool = s.map.capitals
@@ -138,8 +143,16 @@ func run(probe) -> void:
 		var stung: bool = cap["said"].any(func(e): return str(e["beat"]) == "sting")
 		p.ok(stung == took and (not took or _traced("capital_sting") or _traced("cannon_big")),
 			"the capital taken has its sting, heard (%s)" % ("taken, " + ("capital_sting" if _traced("capital_sting") else "cannon and drum") if took else "it held: no sting"))
-		p.ok(float(cap["max_off"]) <= REACH and float(cap["max_off"]) > float(live["max_off"]),
-			"the capital's battle shakes harder than the plain one, and still within Living paintings' 60%% (%.1f px against %.1f; %.1f at most)" % [float(cap["max_off"]), float(live["max_off"]), REACH])
+		## (the throw each beat asked for, not the frame-sampled offset: the offset is a random jitter, so a box that samples
+		## few frames saw the capital's 7.0 px against the plain battle's 7.1 and called it softer. Found on the 12-17 box)
+		var throw_cap: float = 0.0
+		var throw_plain: float = 0.0
+		for e in cap["said"]:
+			throw_cap = maxf(throw_cap, float(e.get("shake", Rules.shake_px(1.0, th.feel.power) if str(e["beat"]) == "sting" else 0.0)))
+		for e in live["said"]:
+			throw_plain = maxf(throw_plain, float(e.get("shake", 0.0)))
+		p.ok(float(cap["max_off"]) <= REACH and throw_cap > throw_plain,
+			"the capital's battle shakes harder than the plain one (throw %.1f px against %.1f), and still within Living paintings' 60%% (the field moved %.1f px at most of %.1f)" % [throw_cap, throw_plain, float(cap["max_off"]), REACH])
 	## Still paintings: nothing shakes, flashes or dims
 	Settings.data["motion"] = "off"
 	var still: Dictionary = await _replay(beats, false)
@@ -337,8 +350,9 @@ func _charge_war(main: Control) -> void:
 	var offered := false
 	for n in gs.order_card.find_children("*", "OptionButton", true, false):
 		for i in (n as OptionButton).item_count:
-			offered = offered or (n as OptionButton).get_item_text(i) == "Charge"
-	p.ok(offered, "the standing orders offer the Charge where the table plays it")
+			## B-027: the Charge carries its swords in the list (e0d49c6), so the item is "⚔ Charge", not "Charge"
+			offered = offered or (n as OptionButton).get_item_text(i) == "⚔ " + Combat.stance_name(Combat.STANCE_CHARGE)
+	p.ok(offered, "the standing orders offer the Charge, marked with its swords (\"⚔ %s\"), where the table plays it" % Combat.stance_name(Combat.STANCE_CHARGE))
 	gs.edit_order("", "")
 	s.auto_deploy()
 	gs.try_seal()

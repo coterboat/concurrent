@@ -421,6 +421,7 @@ func swoop_to(ids: Array, zmult: float, dur: float) -> Tween:
 		return null
 	c /= float(n)
 	keep_home()
+	_swooped = true
 	_kill(_lean_tw)
 	_kill(_back_tw)
 	var z0: float = zoom
@@ -453,6 +454,7 @@ func swoop_back(dur: float) -> Tween:
 		offset = o0.lerp(o1, e)
 		_apply_view(), dur)
 	tw.tween_callback(func():
+		_swooped = false
 		_at_fit = true
 		_on_resized())
 	_back_tw = tw
@@ -504,6 +506,7 @@ var _lean_tw: Tween
 var _back_tw: Tween
 var _swoop_tw: Tween ## a battle's swoop down (swoop_to): its finish opens the battle, so only a skip stops it
 var _cam_home := {} ## the view the report found: {zoom, offset, at_fit}
+var _swooped := false ## B-028: a battle's swoop took the camera down and swoop_back hasn't brought it home
 
 
 func _kill(tw: Tween) -> void:
@@ -578,7 +581,17 @@ func stand_back(dur: float = 0.9, keep: bool = false) -> void:
 func restore_view() -> void:
 	## the report skipped: the view it found, at once
 	if _cam_home.is_empty():
+		if _swooped:
+			## B-028: no view was kept for the report (keep_home keeps one only where the land's camera is on), but the
+			## swoop down on a battle did move the camera: a Skip pressed as the battlefield closed left the map
+			## down on the fight's ground. The natural end of a battle swoops back to the fit; so does this
+			_swooped = false
+			_kill(_lean_tw)
+			_kill(_back_tw)
+			_kill(_swoop_tw)
+			reset_view()
 		return
+	_swooped = false
 	var home: Dictionary = _cam_home
 	_cam_home = {}
 	_kill(_lean_tw)

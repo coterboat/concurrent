@@ -163,7 +163,8 @@ func _eye() -> void:
 	var dad: Array = t.find_children("*", "Label", true, false).filter(func(l): return (l as Label).text.containsn("dad") or (l as Label).text.containsn("dedicat"))
 	p.ok(t.get_node_or_null("Dedication") == null and not "DEDICATION" in (load("res://game/ui/title_screen.gd") as Script).get_script_constant_map() and dad.is_empty(),
 		"the title carries no dedication: no line speaks to anyone by name (%s)" % (", ".join(dad.map(func(l): return "\"%s\"" % l.text)) if not dad.is_empty() else "none found"))
-	p.ok(credit != null and credit.text.begins_with("v2.8") and credit.text.contains("Ludo.ai") and vis.encloses(credit.get_global_rect()) and credit.get_global_rect().end.x > vis.size.x - 60.0,
+	## B-024: the corner says the build's own version (285fa05: project.godot's, which test_v29d holds to the CHANGELOG)
+	p.ok(credit != null and credit.text.begins_with("v%s " % str(ProjectSettings.get_setting("application/config/version", "?"))) and credit.text.contains("Ludo.ai") and vis.encloses(credit.get_global_rect()) and credit.get_global_rect().end.x > vis.size.x - 60.0,
 		"the version is in the corner with the credit: \"%s\"" % (credit.text if credit else "none"))
 	## a war is saved: Continue is lit, the first-timer's tutorial stands under it unlit
 	await _save_a_war()

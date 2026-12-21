@@ -94,6 +94,13 @@ static func says_dug_in(s: Node) -> bool:
 	return not staged(s) or s.rounds_log.size() >= 3
 
 
+static func dug_in_taught(s: Node) -> bool:
+	## B-022: whether the advisor's own counsel may say "dug in" while orders are written: from round 3, whose
+	## lesson (t-r3a) teaches it. v2.9.1 made his threat line say a land's men as its token draws them ("1 and 1 dug
+	## in"), and in the designed war's rounds 1 and 2 that named a thing he hadn't been taught. Any other war says it
+	return not staged(s) or int(s.world.round) >= 3
+
+
 static func marks(s: Node) -> Dictionary:
 	## which of the board's marks the lessons have introduced so far ({} in any other war: all of them).
 	## The number, the shield, the crown and the recruits' +N come with round 1; the sword plate (what Oren

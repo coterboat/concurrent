@@ -59,7 +59,7 @@ static func advice(s: Node) -> Array:
 			var rank: int = 70 + mini(20, int(th["max"]) - have)
 			if _in_held_region(w, map, pid, t):
 				rank += 10
-			out.append(_item("threat_" + t, threat_said(s, w, t, th) + " We will have %s there." % held_said(proj.get_territory(t)), "alarmed", "", [t, th["from"]], rank))
+			out.append(_item("threat_" + t, threat_said(s, w, t, th) + " We will have %s there." % held_said(proj.get_territory(t), Tutorial.dug_in_taught(s)), "alarmed", "", [t, th["from"]], rank))
 	## 3. vacate warnings from the sheet itself
 	for wtxt in s.warnings():
 		if wtxt.contains("walk right in"):
@@ -306,7 +306,7 @@ static func left_open(s: Node, sheet: Types.Sheet) -> Array:
 			ts.armies = maxi(0 if ts.garrison >= 1 else 1, ts.armies - p.strength)
 	var found: Array = BoardFacts.walk_ins(w, s.map, s.planner, sheet)
 	for o in found:
-		o["said"] = held_said(w.get_territory(str(o["land"])))
+		o["said"] = held_said(w.get_territory(str(o["land"])), Tutorial.dug_in_taught(s))
 	return found
 
 
@@ -355,19 +355,23 @@ static func at_risk_either(s: Node, sheet: Types.Sheet) -> Array:
 		if th.is_empty() or not BoardFacts.could_take(int(th["max"]), left + int(marched[land])):
 			continue
 		found.append({"land": str(land), "left": left, "marched": int(marched[land]), "by": str(th["owner"]), "from": str(th["from"]),
-			"froms": th.get("froms", [str(th["from"])]), "max": int(th["max"]), "said": held_said(ts)})
+			"froms": th.get("froms", [str(th["from"])]), "max": int(th["max"]), "said": held_said(ts, Tutorial.dug_in_taught(s))})
 	return found
 
 
-static func held_said(ts: Types.TerritoryState) -> String:
+static func held_said(ts: Types.TerritoryState, taught := true) -> String:
 	## v2.9.1 (round 9, C: "the advisor said 4 there; the token said 2 and a shield of 2"): a land's men said as its
-	## token draws them (Income.home_split): who can march, then who stays home on the shield
+	## token draws them (Income.home_split): who can march, then who stays home on the shield.
+	## B-022: `taught` false in the designed tutorial's first two rounds, where digging in is still round 3's lesson:
+	## the same two numbers, the men at home said as "who stay home"
 	if ts == null or ts.owner == Types.UNOCCUPIED:
 		return "nobody"
 	var sp: Array = Income.home_split(ts)
 	var march: int = int(sp[0])
 	var home: int = int(sp[1])
 	var stays: String = ("%d dug in" % home) if ts.garrison >= 1 else "the 1 who stays"
+	if not taught and ts.garrison >= 1:
+		stays = "the 1 who stays home" if home == 1 else "%d who stay home" % home
 	if home <= 0:
 		return "%d" % march
 	if march <= 0:

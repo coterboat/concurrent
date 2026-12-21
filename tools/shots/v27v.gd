@@ -716,7 +716,7 @@ func _report() -> void:
 			his_after = true
 	p.ok(str(texts[0]).begins_with("Walk-in! Dad marched into") and bool(lines[0]["big"]) and str(texts[1]).begins_with("Dad holds all of Westreach!") and bool(lines[1]["big"]),
 		"the report opens on his triumphs, larger and in gold: %s / %s" % [texts[0], texts[1]])
-	p.ok(texts.any(func(t): return str(t).ends_with(", 8 against 9.") and str(t).contains("beat Dad's column")) and texts.any(func(t): return str(t).contains("from Dad, 8 against 3.")),
+	p.ok(texts.any(func(t): return str(t).ends_with(", 8 against 9.") and str(t).contains("beat Dad's column")) and texts.any(func(t): return str(t).contains("from Dad, 8 against 3")),
 		"his fights say how many against how many: %s" % str(texts.filter(func(t): return str(t).contains(" against "))))
 	p.ok(not his_after and first_others > 0, "his lines come before the others' (the others' first at line %d of %d)" % [first_others + 1, lines.size()])
 	var shown: String = _texts(gs.recap)
@@ -753,7 +753,7 @@ func _red_report() -> void:
 	_shown_lines(gs.recap, shown)
 	var texts: Array = shown.map(func(x): return str(x[0]))
 	var bad: Color = Style.CRIMSON.lightened(0.35)
-	var won: String = "Dad took %s from Grand Marshal Varek, 3 against 3." % s.hex_name(vr[1])
+	var won: String = "Dad took %s from Grand Marshal Varek, 3 against 3, marching from %s." % [s.hex_name(vr[1]), s.hex_name(vr[0])] ## (v2.9: the report names the land the column marched from: recap.gd came_from)
 	var lost: String = "Commodore Hask took %s from Dad, 4 against 3, with Grand Marshal Varek's 2 storming it too." % s.hex_name(gr[1])
 	var walk: String = "Walk-in: Commodore Hask took %s while Admiral Imre was away." % s.hex_name(hg[1])
 	var lead: String = "Grand Marshal Varek takes the lead from Dad."
