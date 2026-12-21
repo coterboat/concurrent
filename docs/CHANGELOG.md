@@ -2,6 +2,25 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.10.1 — 21 Dec 2026: the battlefield read at a glance (the 1.0 branch)
+
+The bugs lane (v2.9.4) and the moments lane (v2.10) are both in, on `claude/concurrent-1.0`. On top of them, the three
+things four fresh players tripped on in a battle and neither lane fixed (the moments log's For Alex 8). No rule changed;
+nothing in `engine/` or `session.gd`; every kept war replays as it was. Probe `v210r` was red on every one of these before
+the change, at 1440×900 and at Large text, on player D's own war.
+
+- **A commander's words no longer cut his name** ("GOVERNOR QUIL"). The bubble stood 10 px off the ring and the name runs
+  36 past it; it now starts beyond the name. The battle's first line was also hung while the field was still opening at
+  1.1 scale, and landed on the name for that reason alone (`leader_face.gd` `bubble_gap`, `rests_in`).
+- **The verdict stands over the dice table**, not through the "−1"s: in all four battles the probe fights, the line had
+  been written across at least one mark. It rises over the marks, the dice and the fronts' tags, and shrinks before it
+  runs off the window (`BattleClose.verdict_bottom`, `verdict_px`).
+- **The sums on the dice plates can be read.** "5×5+5 men · 3×5+1 man" was 11 px and stood on the plate's dark frame; it
+  is 13 to 15 on the parchment (the plate is 76 tall, was 56), and "beats"/"loses to" is 16, was 13.
+- **The rule under the bar keeps between the two faces** (it ran under both portraits behind walls): it wraps. The dice's
+  name and the Fortune note are 18, were 16.
+- `tests/test_v2101.gd`, 4 facts.
+
 ## v2.10 — 17 Dec 2026: moments (the war better to watch and to feel)
 
 No rule changed and nothing in `engine/` or in `session.gd`'s rules: new games are still rules 25 and every kept war

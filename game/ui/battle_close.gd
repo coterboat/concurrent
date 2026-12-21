@@ -11,6 +11,7 @@ extends RefCounted
 const Style := preload("res://game/core/style.gd")
 const Moments := preload("res://game/ui/moments.gd")
 
+const PAPER := Rect2(0.1, 0.17, 0.8, 0.56) ## v2.10.1: the parchment of assets/hud/plaque.png, as shares of the plate; the rest is frame
 const BRINK := 0.3 ## the winner's chance on the bar, mid-fight, under which he was on the brink
 
 
@@ -66,3 +67,28 @@ static func shout_color(col: Color, winner_ours: bool, loser_ours: bool) -> Colo
 	## the closing shout in gold for a win of a player at the table or between rivals; in our loss's crimson when a rival
 	## took it from us
 	return Style.CRIMSON.lightened(0.3) if loser_ours and not winner_ours else col
+
+
+static func verdict_bottom(tops: Array, lowest: float) -> float:
+	## v2.10.1: where the verdict's line ends: over the highest thing on the dice table, never lower than it used to stand
+	var y: float = lowest
+	for t in tops:
+		y = minf(y, float(t) - 2.0)
+	return y
+
+
+static func verdict_px(text: String, room: float) -> int:
+	## v2.10.1: 32, smaller only when the words would run off the window ("CAPTAIN OREN TAKES BACK HARBOR, THEIR OWN CAPITAL")
+	return _fit(text, "display", 32, 20, room)
+
+
+static func terms_px(text: String, room: float) -> int:
+	## v2.10.1: a dice plate's sums at 15, 13 for the longest with a wall in it (they were 11, on the frame)
+	return _fit(text, "bold", 15, 13, room)
+
+
+static func _fit(text: String, face: String, most: int, least: int, room: float) -> int:
+	var fs: int = most
+	while fs > least and Style.font(face).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 1
+	return fs

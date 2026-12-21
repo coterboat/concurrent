@@ -33,6 +33,8 @@ var who := "player" ## portrait/voice id: commander id, "advisor", or "player"
 var pid := "" ## seat colour for the ring glow
 var display_name := ""
 var bubble_side := "right" ## right | left | top | bottom | none
+var bubble_gap := 10.0 ## v2.10.1: how far a side bubble stands off the ring (the battlefield's leads: past their name)
+var rests_in: Control ## v2.10.1: the parent whose opening zoom the bubble isn't measured in (the battlefield: its first words were hung at 1.1 and landed on the name)
 var clear_of: Array = [] ## v2.8.3 (H8): Controls whose words the bubble must not sit on (a battle's title); it drops below them
 var show_name := false
 var ring_scale := 1.0
@@ -359,16 +361,19 @@ func say_text(text: String, hold: float = 2.8, to: String = "", words_only: bool
 	_bubble.reset_size()
 	var gp: Vector2 = get_global_rect().position
 	var gs: Vector2 = get_global_rect().size
+	if rests_in != null and is_instance_valid(rests_in):
+		gp = rests_in.position + position
+		gs = size
 	var bs: Vector2 = _bubble.size
 	match side:
 		"left":
-			_bubble.global_position = gp + Vector2(-bs.x - 10, gs.y * 0.5 - bs.y * 0.5)
+			_bubble.global_position = gp + Vector2(-bs.x - bubble_gap, gs.y * 0.5 - bs.y * 0.5)
 		"top":
 			_bubble.global_position = gp + Vector2(gs.x * 0.5 - bs.x * 0.5, -bs.y - 8)
 		"bottom":
 			_bubble.global_position = gp + Vector2(gs.x * 0.5 - bs.x * 0.5, gs.y + 8)
 		_:
-			_bubble.global_position = gp + Vector2(gs.x + 10, gs.y * 0.5 - bs.y * 0.5)
+			_bubble.global_position = gp + Vector2(gs.x + bubble_gap, gs.y * 0.5 - bs.y * 0.5)
 	var vp: Vector2 = get_viewport_rect().size
 	_bubble.global_position = _bubble.global_position.clamp(Vector2(6, 6), vp - bs - Vector2(6, 6))
 	_bubble.global_position = clear_spot(Rect2(_bubble.global_position, bs), _clear_rects())
@@ -403,6 +408,7 @@ func _clear_rects() -> Array:
 				if l.text == "":
 					continue
 				var w: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x * l.get_global_transform().get_scale().x
+				w = minf(w, r.size.x) ## v2.10.1: a line that wraps is never wider than its box
 				r = Rect2(r.position.x + (r.size.x - w) * 0.5, r.position.y, w, r.size.y)
 			out.append(r)
 	return out

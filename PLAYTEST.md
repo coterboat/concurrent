@@ -66,6 +66,12 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
+## v2.10.1: the battlefield read at a glance
+
+No rule changed. In any battle, at any text size: is every commander's name whole while he speaks? Is the verdict ("YOU
+TAKE THE GATE") clear of the "−1"s and the dice? Can you read the sums on the brass plates? A melee of three or more and a
+free-for-all are the crowded ones: look there first. Probe `v210r`.
+
 ## v2.10: moments (the war better to watch and to feel)
 
 No rule changed; every kept war replays as it was. What to poke at:

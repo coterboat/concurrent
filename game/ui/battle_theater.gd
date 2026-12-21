@@ -191,9 +191,13 @@ func _ready() -> void:
 	## the two commanders
 	_face_a = LeaderFace.new()
 	_face_a.bubble_side = "right"
+	_face_a.rests_in = self
+	_face_a.bubble_gap = 46.0 ## v2.10.1: past the name under the ring ("GOVERNOR QUIL", cut by his own words)
 	add_child(_face_a)
 	_face_b = LeaderFace.new()
 	_face_b.bubble_side = "left"
+	_face_b.rests_in = self
+	_face_b.bubble_gap = 46.0
 	add_child(_face_b)
 	_name_a = _side_label(24)
 	_name_b = _side_label(24)
@@ -251,6 +255,7 @@ func _ready() -> void:
 	_score.offset_top = 148
 	_score.offset_bottom = 176
 	_score.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_score.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART ## v2.10.1: between the faces, not under them (_fit_rule)
 	_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_score.add_theme_constant_override("outline_size", 7)
 	_score.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -258,9 +263,9 @@ func _ready() -> void:
 	_face_a.clear_of.append(_score)
 	_face_b.clear_of.append(_score)
 	add_child(_score)
-	_tier_a = _side_label(16) ## v2.7: 15 italic read 13 px on the laptop
+	_tier_a = _side_label(18) ## v2.7: 15 italic read 13 px on the laptop; v2.10.1: 16 was still called tiny
 	_tier_a.mouse_filter = Control.MOUSE_FILTER_PASS
-	_tier_b = _side_label(16)
+	_tier_b = _side_label(18)
 	_tier_b.mouse_filter = Control.MOUSE_FILTER_PASS
 	for tl in [_tier_a, _tier_b]:
 		tl.add_theme_font_override("font", Style.font("italic"))
@@ -268,8 +273,8 @@ func _ready() -> void:
 	## v1.9: Fortune, where everyone can see it: lit stars can be called on right now
 	_fort_a = FortunePips.new()
 	_fort_b = FortunePips.new()
-	_fort_cap_a = _side_label(16) ## v2.7: 14 italic read 12 px on the laptop
-	_fort_cap_b = _side_label(16)
+	_fort_cap_a = _side_label(18) ## v2.7: 14 italic read 12 px on the laptop
+	_fort_cap_b = _side_label(18)
 	for fp in [_fort_a, _fort_b]:
 		fp.star_px = 22.0
 		fp.show_bar = false
@@ -383,17 +388,18 @@ func _layout() -> void:
 	_count_b.position = Vector2(w - 252, 222)
 	_count_b.size = Vector2(242, 56)
 	_tier_a.position = Vector2(10, 274)
-	_tier_a.size = Vector2(242, 22)
+	_tier_a.size = Vector2(242, 24)
 	_tier_b.position = Vector2(w - 252, 274)
-	_tier_b.size = Vector2(242, 22)
+	_tier_b.size = Vector2(242, 24)
 	_fort_a.position = Vector2(10, 300)
 	_fort_a.size = Vector2(242, 24)
 	_fort_b.position = Vector2(w - 252, 300)
 	_fort_b.size = Vector2(242, 24)
 	_fort_cap_a.position = Vector2(10, 326)
-	_fort_cap_a.size = Vector2(242, 44)
+	_fort_cap_a.size = Vector2(242, 52)
 	_fort_cap_b.position = Vector2(w - 252, 326)
-	_fort_cap_b.size = Vector2(242, 44)
+	_fort_cap_b.size = Vector2(242, 52)
+	_fit_rule()
 
 
 func _shade_tex() -> GradientTexture2D:
@@ -921,7 +927,7 @@ func _next_engagement() -> void:
 		formula = "One throw: men + pips. The higher total wins."
 	_score.text = plain_rule(_melee, _scramble, _volley_mode, _fort_bonus() > 0 and Combat.line > 0)
 	_score.offset_top = 168.0 if _melee else 148.0 ## (a storm's reason sits between the bar and the rule)
-	_score.offset_bottom = _score.offset_top + 28.0
+	_fit_rule()
 	_score.tooltip_text = formula
 	_clear_dice()
 	_update_odds()
@@ -1390,6 +1396,32 @@ func _fit_sub() -> void:
 	_sub.add_theme_font_size_override("font_size", fs)
 
 
+func _fit_rule() -> void:
+	## v2.10.1 (four fresh players: the rule ran under both portraits): the line under the bar wraps between the faces
+	var room: float = sub_room()
+	_score.offset_left = -room * 0.5
+	_score.offset_right = room * 0.5
+	_score.offset_bottom = _score.offset_top + 28.0
+
+
+func _say_result(text: String) -> void:
+	## v2.10.1 (four fresh players: "YOU TAKE THE GATE" written through the "−1"s): the verdict stands over whatever is on
+	## the table (the dice, the marks of the men lost, the fronts' tags), and shrinks before it runs off the window
+	_result.text = text
+	var tops: Array = []
+	for i in 6:
+		tops.append(_tray.position.y + _tray.die_screen(i).y - 46.0)
+	for r in _reads:
+		if is_instance_valid(r) and not (r as Node).is_queued_for_deletion() and (r as Node).has_meta("loss"):
+			tops.append(float((r as Node).get_meta("loss")))
+	for t in _marks.tags:
+		if str(t["text"]) != "":
+			tops.append((t["node"] as Control).position.y)
+	_result.add_theme_font_size_override("font_size", BattleClose.verdict_px(text, size.x - 80.0))
+	_result.offset_bottom = BattleClose.verdict_bottom(tops, size.y - 246.0) - size.y
+	_result.offset_top = _result.offset_bottom - 44.0
+
+
 func _front_tag(i: int) -> String:
 	## v2.2: a front by the land (or lands) it came from: "from Ridge"
 	if i < 0 or i >= _fronts.size():
@@ -1572,7 +1604,8 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	var tx: float = (_tray.table_x(k * 2) + _tray.table_x(k * 2 + 1)) * 0.5
 	var at: Vector2 = _tray.position + _tray.rail_screen(tx)
 	var pw := 196.0 if terms == "" else 220.0
-	var ph := 42.0 if terms == "" else 56.0
+	var ph := 42.0 if terms == "" else 76.0 ## v2.10.1: at 56 the terms stood on the dark frame, not the parchment
+	var paper := Rect2(Vector2(pw, ph) * BattleClose.PAPER.position, Vector2(pw, ph) * BattleClose.PAPER.size)
 	var plate := TextureRect.new()
 	var pt: Texture2D = Style.tex("res://assets/hud/plaque.png")
 	plate.texture = pt
@@ -1597,21 +1630,21 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
-	row.position = Vector2(0, 0)
-	row.size = Vector2(pw, 42.0)
+	row.position = Vector2(0, 0.0 if terms == "" else paper.position.y)
+	row.size = Vector2(pw, 42.0 if terms == "" else 24.0)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(row)
 	if terms != "":
-		var tm := Style.label(terms, 11, Color(0.3, 0.2, 0.12), "bold")
+		var tm := Style.label(terms, BattleClose.terms_px(terms, paper.size.x), Color(0.3, 0.2, 0.12), "bold")
 		tm.name = "Terms"
 		tm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tm.position = Vector2(0, 35)
-		tm.size = Vector2(pw, 16)
-		tm.clip_text = true
+		tm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		tm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		plate.add_child(tm)
+		tm.position = Vector2(0, paper.end.y - 20.0)
+		tm.size = Vector2(pw, 20) ## (once it's in: a label sized before its font is known keeps a wider box)
 	var l1 := Style.label(_num(sl), 24 if w == "a" else 19, lc, "display")
-	var vs := Style.label(plate_word(w), 13, Color(0.4, 0.3, 0.2), "italic")
+	var vs := Style.label(plate_word(w), 16, Color(0.4, 0.3, 0.2), "italic")
 	var r1 := Style.label(_num(sr), 24 if w == "b" else 19, rc, "display")
 	for lb in [l1, vs, r1]:
 		(lb as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1753,7 +1786,7 @@ func _float_at(i: int, text: String, col: Color, big: float = 0.0, stay: bool = 
 	## throw's readouts, until the dice are taken up)
 	var l := Style.label(text, 26 + int(round(16.0 * big)), col, "display")
 	if stay:
-		l.set_meta("loss", true) ## (not a name: a second sibling of one name is renamed)
+		l.set_meta("loss", 0.0) ## (not a name: a second sibling of one name is renamed)
 		_reads.append(l)
 	l.add_theme_constant_override("outline_size", 7)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -1762,6 +1795,8 @@ func _float_at(i: int, text: String, col: Color, big: float = 0.0, stay: bool = 
 	l.position = at + Vector2(-16, -64)
 	if not _marks.tags.is_empty():
 		l.position.y -= 30.0 ## v2.2: over the pair's front tag on the rail, not on it
+	if stay:
+		l.set_meta("loss", l.position.y - 16.0) ## (v2.10.1: where it comes to rest)
 	add_child(l)
 	if big >= FeelRules.QUIET and feel.enabled and feel.power > 0.0:
 		l.reset_size()
@@ -2744,7 +2779,7 @@ func _finish_engagement() -> void:
 	_last_stand = true ## the verdict has its own word
 	_update_counts()
 	if fell:
-		_result.text = BattleClose.fell_back_said(session, _a_pid, _b_pid, land, str(e.get("refuge", "")), _a_left).to_upper()
+		_say_result(BattleClose.fell_back_said(session, _a_pid, _b_pid, land, str(e.get("refuge", "")), _a_left).to_upper())
 		Audio.sfx("hold")
 		if session.is_human(_b_pid) and not session.is_human(_a_pid):
 			## v2.10 (player D: "My capital held the decisive assault, but the banner read QUILL FALLS BACK"): the land that
@@ -2752,18 +2787,18 @@ func _finish_engagement() -> void:
 			_shout_text("%s HOLDS!" % session.hex_name(land).to_upper(), Style.GOLD)
 			_advisor_verdict(false, true, int(b["a_size"]), int(b["b_size"]), int(b["left"]), 0.4)
 	elif kind == "Invasion":
-		_result.text = ("%s %s" % [Style.says(session.name_of(winner), "takes"), session.hex_name(land)]).to_upper() if a_won else ("%s %s" % [Style.says(session.name_of(winner) if winner != "neutral" else "The garrison", "holds"), session.hex_name(land)]).to_upper()
+		_say_result(("%s %s" % [Style.says(session.name_of(winner), "takes"), session.hex_name(land)]).to_upper() if a_won else ("%s %s" % [Style.says(session.name_of(winner) if winner != "neutral" else "The garrison", "holds"), session.hex_name(land)]).to_upper())
 		Audio.sfx("capture" if a_won else "hold")
 		## v2.10: a capital taken is said as one, here where it was won (crown_moments.gd)
 		crown_home = CrownMoments.capital_of(view, land) if a_won else ""
 		if crown_home != "":
-			_result.text = CrownMoments.verdict(session, winner, land, crown_home).to_upper()
+			_say_result(CrownMoments.verdict(session, winner, land, crown_home).to_upper())
 		## v1.9: a capital taken burns behind its fallen defenders
 		if a_won and session.map.capitals and view != null and view.players.has(_b_pid) and str(view.players[_b_pid].capital) == land:
 			_field.burst("capital_fire", Vector2(_field.size.x * 0.78, _field.size.y * 0.72), _field.size.y * 0.95, true, 0.2, 6.0)
 			feel.sting(land) ## v2.8: and its sting
 	else:
-		_result.text = ("%s the field" % Style.says(session.name_of(winner), "wins")).to_upper()
+		_say_result(("%s the field" % Style.says(session.name_of(winner), "wins")).to_upper())
 		Audio.sfx("clash")
 	_result.add_theme_color_override("font_color", Style.seat_color(winner).lightened(0.5))
 	## the bar ends where the fight did
@@ -2920,11 +2955,11 @@ func _finish_melee(e: Dictionary, land: String) -> void:
 				break
 	if held:
 		if home.size() == 1:
-			_result.text = ("%s back to %s — %d saved" % [Style.says(session.name_of(_front_pid(0)), "falls"), home[0], saved]).to_upper()
+			_say_result(("%s back to %s — %d saved" % [Style.says(session.name_of(_front_pid(0)), "falls"), home[0], saved]).to_upper())
 		elif not home.is_empty():
-			_result.text = ("%s back — %d saved" % [Style.says(session.name_of(_front_pid(0)), "falls"), saved]).to_upper() ## each column to its own land
+			_say_result(("%s back — %d saved" % [Style.says(session.name_of(_front_pid(0)), "falls"), saved]).to_upper()) ## each column to its own land
 		else:
-			_result.text = ("%s %s against all comers" % [Style.says(session.name_of(_b_pid) if _b_pid != "neutral" else "The garrison", "holds"), session.hex_name(land)]).to_upper()
+			_say_result(("%s %s against all comers" % [Style.says(session.name_of(_b_pid) if _b_pid != "neutral" else "The garrison", "holds"), session.hex_name(land)]).to_upper())
 		_result.add_theme_color_override("font_color", Style.seat_color(_b_pid).lightened(0.5))
 		Audio.sfx("hold")
 		_field.cheer(_def())
@@ -2939,7 +2974,7 @@ func _finish_melee(e: Dictionary, land: String) -> void:
 			if int(_left[i]) > 0 and not bool(_fronts[i].get("fellBack", false)):
 				standing.append(i)
 				_field.cheer(i)
-		_result.text = ("THE DEFENDERS OF %s ARE OVERRUN" % session.hex_name(land)).to_upper() + ("" if standing.size() < 2 else " — NOW FOR THE SPOILS")
+		_say_result(("THE DEFENDERS OF %s ARE OVERRUN" % session.hex_name(land)).to_upper() + ("" if standing.size() < 2 else " — NOW FOR THE SPOILS"))
 		_result.add_theme_color_override("font_color", Style.GOLD)
 		Audio.sfx("capture")
 		if Lines.has(_who(_melee_lead_pid()), "win"):
@@ -2993,7 +3028,7 @@ func _finish_scramble(e: Dictionary, land: String) -> void:
 	_b_left = int(_left[_b_front()])
 	_update_counts()
 	_update_odds()
-	_result.text = ("%s %s — last army standing" % [Style.says(session.name_of(win), "takes"), session.hex_name(land)]).to_upper()
+	_say_result(("%s %s — last army standing" % [Style.says(session.name_of(win), "takes"), session.hex_name(land)]).to_upper())
 	_result.add_theme_color_override("font_color", Style.seat_color(win).lightened(0.5))
 	Audio.sfx("capture")
 	_field.cheer(wi)
