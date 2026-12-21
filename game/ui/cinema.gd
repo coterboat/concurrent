@@ -12,6 +12,9 @@ const MapLib := preload("res://engine/map.gd")
 const Moments := preload("res://game/ui/moments.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
 const Victory := preload("res://engine/victory.gd")
+const CrownMoments := preload("res://game/ui/crown_moments.gd")
+const RoundBeats := preload("res://game/ui/round_beats.gd")
+const TurnBeats := preload("res://game/ui/turn_beats.gd") ## v2.9.4: a region broken, the lead changing hands
 
 signal finished
 signal shown ## the map now shows a new moment of the report (the roster follows it)
@@ -344,6 +347,7 @@ func _hex(id: String) -> String:
 
 func _build_beats() -> Array:
 	var out: Array = []
+	var closing: Array = [] ## v2.10: a claim made or broken, told last
 	var evs: Array = _events
 	var i := 0
 	var n := evs.size()
@@ -415,6 +419,8 @@ func _build_beats() -> Array:
 			sub2 = last_round_said(Victory.claimant(_pre) != "")
 		if not emptied.is_empty():
 			sub2 = "%s left completely empty!" % ", ".join(emptied)
+		## v2.10 (the second session): whose they are, first ("You 1 · Oren 3 · Quill held.")
+		sub2 = "%s %s" % [TurnBeats.whose(session, _packets), sub2.replace("Every commander marches at once. ", "")]
 		out.append({"upto": last_vac, "caption": ("The war's last orders — %d attack%s" if final_round else "Orders revealed — %d attack%s") % [count, "" if count == 1 else "s"], "sub": sub2, "sound": "reveal", "sound2": "march", "delay": 1.6, "reveal": true})
 		i = last_vac + 1
 	else:
@@ -453,6 +459,10 @@ func _build_beats() -> Array:
 				var upto := i
 				if bool(e["attackerWon"]) and i + 1 < n and str(evs[i + 1]["kind"]) == Types.EVENT_OCCUPIED:
 					upto = i + 1
+				## v2.10: a great battle, or a capital at stake, is heralded first (game/ui/round_beats.gd)
+				var hb: Dictionary = RoundBeats.herald(session, e, _pre, i - 1)
+				if not hb.is_empty():
+					out.append(hb)
 				var b := _fight_beat(upto, "Assault on %s" % _hex(to), "",
 					str(e["attackerId"]), int(e["attackerSize"]), int(e["attackerDie"]), str(e["defenderId"]), int(e["defenderSize"]), int(e["defenderDie"]),
 					bool(e["attackerWon"]), int(e["winnerRemaining"]), "", [str(e["from"]), to], to)
@@ -494,7 +504,8 @@ func _build_beats() -> Array:
 						sides3.append("%s (%d)" % [_hex(str(f["from"])), int(f["size"])])
 					caption3 = "%s from %s sides" % [_hex(to3), ["", "one", "two", "three", "four", "five", "six"][mini(sides3.size(), 6)]]
 					sub3 = "%s %s %d from %s at once. %s" % [Style.says(_name(str(pids3[0])), "storms"), Style.owns(_name(str(e["defenderId"]))), int(e["defenderSize"]), " and ".join(sides3), outcome]
-				out.append({"upto": upto3, "caption": caption3, "sub": sub3,
+				## v2.10 (player C: "You are left standing with 1" before the battle played): the bar's words come before the fight
+				out.append({"upto": upto3, "caption": caption3, "sub": sub3, "said": sub3.replace(outcome, "").strip_edges(),
 					"fight": true, "melee": true, "event": e, "a": human if human != "" else attackers[0], "b": str(e["defenderId"]), "attackers": attackers,
 					"focus": froms, "resolves": to3, "delay": 2.6, "sound": "melee", "a_won": not held})
 				i = upto3
@@ -520,6 +531,7 @@ func _build_beats() -> Array:
 				var after_melee: bool = str(e.get("after", "")) == "melee"
 				out.append({"upto": upto4, "caption": ("The victors turn on each other at %s" if after_melee else "Scramble for %s") % _hex(to4),
 					"sub": "%s — every man for himself. %s left standing with %d." % [", ".join(names4), Style.says(_name(str(e["winnerId"])), "is"), int(e["winnerLeft"])],
+					"said": "%s — every man for himself." % ", ".join(names4),
 					"fight": true, "scramble": true, "event": e, "a": lead4, "b": other4, "attackers": who4,
 					"focus": froms4, "resolves": to4, "delay": 2.4, "sound": "melee", "a_won": true})
 				i = upto4
@@ -566,8 +578,8 @@ func _build_beats() -> Array:
 				var up4 := i
 				if i + 1 < n and bool((evs[i + 1] as Dictionary).get("capitalLevy", false)):
 					up4 = i + 1 ## the levy shows with the fall
-				out.append({"upto": up4, "caption": "%s capital falls!" % Style.owns(_name(str(e["playerId"])), true), "sub": sub4, "sound": "capital_fall", "delay": 2.6,
-					"focus": [fell], "flash": fell, "flash_text": "CAPITAL TAKEN", "capital_taken": str(e["playerId"]), "capital_by": by})
+				out.append({"upto": up4, "caption": CrownMoments.fall_caption(session, str(e["playerId"]), by, _hex(fell)), "sub": sub4, "sound": "capital_fall", "delay": 2.6,
+					"focus": [fell], "flash": fell, "flash_text": "CAPITAL TAKEN" if str(e["playerId"]) != by else "TAKEN BACK", "capital_taken": str(e["playerId"]), "capital_by": by})
 				i = up4
 			Types.EVENT_FORTUNE:
 				## v1.8: the dice have been cruel to someone: Fortune pays what she owes
@@ -625,6 +637,14 @@ func _build_beats() -> Array:
 				out.append({"upto": i, "caption": "%s %s war chest" % [Style.says(_name(str(e["to"])), "seizes"), Style.owns(_name(str(e["from"])))],
 					"sub": "Every card they held changes hands: %s." % ", ".join(kinds), "sound": "", "delay": 2.8,
 					"cards_to": str(e["to"]), "cards_from": str(e["from"]), "cards": cc})
+			Types.EVENT_CLAIMED:
+				## v2.10: a claim to the war is the round's biggest news, and has a beat of its own
+				## (game/ui/crown_moments.gd); so has a claim broken
+				var cw: Types.World = ViewEvents.apply_through(_pre, evs, i) if _pre != null else null
+				## (the round's last word, after the dust settles and the regions: every event is on the map by then)
+				closing.append(CrownMoments.claim_beat(session, e, cw, n - 1, str(load("res://game/ui/recap.gd").order_said(e.get("order", {}) as Dictionary, session)) if str(e.get("how", "")) == "orders" else ""))
+			Types.EVENT_CLAIM_BROKEN:
+				closing.append(CrownMoments.broken_beat(session, e, Moments.breaker(Moments.offences(evs, _pre, session.map) if _pre != null else [], str(e.get("playerId", ""))), n - 1))
 			Types.EVENT_ENTRENCHED:
 				dug += 1
 			Types.EVENT_CARD_DRAWN:
@@ -637,9 +657,15 @@ func _build_beats() -> Array:
 					sub3 = "%d held land%s dug in deeper." % [dug, "" if dug == 1 else "s"]
 				if not drawn.is_empty():
 					sub3 += " Cards drawn by %s." % ", ".join(drawn)
-				out.append({"upto": i, "caption": "The dust settles", "sub": sub3.strip_edges(), "sound": "round", "delay": 1.3, "dig": true})
+				## (v2.10, player C: "the near-empty dust settles steps": with nothing to say it passes in half the time)
+				out.append({"upto": i, "caption": "The dust settles", "sub": sub3.strip_edges(), "sound": "round", "delay": 1.3 if sub3.strip_edges() != "" else 0.65, "dig": true})
 				out.append_array(_region_beats(i))
+				## v2.10: a new leader on points is the round's news too, told on the map
+				var lb: Dictionary = RoundBeats.lead_beat(session, _pre.round if _pre != null else -1, n - 1)
+				if not lb.is_empty():
+					closing.push_front(lb)
 		i += 1
+	out.append_array(closing)
 	return out
 
 
@@ -655,6 +681,7 @@ func _region_beats(upto: int) -> Array:
 		out.append({"upto": upto, "caption": "%s all of %s" % [Style.says(_name(str(rw["pid"])), "holds"), str(session.map.region_names.get(r, r))],
 			"sub": "+%d recruits every round, until somebody breaks it." % int(session.map.region_bonus.get(r, 0)),
 			"sound": "banner", "delay": 2.2, "focus": members, "region_won": str(rw["pid"]), "region": r})
+	out.append_array(TurnBeats.beats(session, _pre, upto)) ## v2.9.4 (the moments lane): the round's turns, on the map
 	return out
 
 
@@ -787,6 +814,11 @@ func _show(b: Dictionary) -> void:
 	if b.has("region_won"):
 		for f in focus:
 			board.pulse_token(str(f), 1.0) ## v2.7: every land of the region answers
+	if b.has("claim"):
+		for f in focus:
+			board.pulse_token(str(f), 1.6) ## v2.10: every crown he holds answers the claim
+	for f in b.get("pulse", []):
+		board.pulse_token(str(f), 1.0) ## v2.9.4: a region broken, a new leader's lands
 	shown.emit()
 
 
@@ -840,7 +872,7 @@ func _camera(b: Dictionary, focus: Array) -> void:
 	if not focus.is_empty() and (big or not board.in_view(focus)):
 		## the fight's card sits low over the map: the fight goes in the clear band above it
 		board.lean_in(focus, 0.29 if carded else 0.42, dur)
-	elif b.has("stage"):
+	elif b.has("stage") or bool(b.get("stand_back", false)):
 		board.stand_back(dur + 0.2, true) ## a new stage of the report: the whole map for a moment
 
 
@@ -918,7 +950,8 @@ func _open_theater(first: Dictionary) -> void:
 func _apply(b: Dictionary) -> void:
 	board.world = ViewEvents.apply_through(_pre, _events, int(b["upto"]))
 	if b.has("flash"):
-		board.float_text(str(b["flash"]), str(b.get("flash_text", "")), Style.GOLD if str(b.get("flash_text", "")) != "WALK-IN" else Style.CRIMSON.lightened(0.3), 2.0, 30)
+		var fc: Color = b["flash_color"] if b.has("flash_color") else (Style.GOLD if str(b.get("flash_text", "")) != "WALK-IN" else Style.CRIMSON.lightened(0.3))
+		board.float_text(str(b["flash"]), str(b.get("flash_text", "")), fc, 2.0, 30)
 		board.pulse_token(str(b["flash"]), 1.0)
 	board.refresh()
 
@@ -1019,6 +1052,7 @@ func _reveal_result() -> void:
 	var inv: bool = bool(b.get("invasion", false))
 	var ev: Dictionary = b.get("event", {})
 	var txt := ""
+	var crowned := false
 	## v1.13: a fight won against the odds says so on the card, and on the map
 	var fell0: bool = inv and bool(ev.get("fellBack", false))
 	var fort0: int = MapLib.defender_bonus(_pre, session.map, str(b.get("resolves", ""))) if inv and _pre != null else 0
@@ -1034,7 +1068,14 @@ func _reveal_result() -> void:
 		Audio.sfx("retreat")
 	elif inv:
 		if a_won:
-			txt += "%s %s with %d left" % [Style.says(_name(winner), "takes"), _hex(str(b["resolves"])), int(b["left"])]
+			## v2.10 (the second session; both players: the capital's fall told only at the reckoning, the map already red):
+			## a capital taken in a fight the map shows is named on its card as it falls
+			var home0: String = CrownMoments.capital_of(_pre, str(b["resolves"]))
+			if home0 != "":
+				txt += "%s, with %d left" % [CrownMoments.verdict(session, winner, str(b["resolves"]), home0), int(b["left"])]
+				crowned = true
+			else:
+				txt += "%s %s with %d left" % [Style.says(_name(winner), "takes"), _hex(str(b["resolves"])), int(b["left"])]
 			if ta == tb and not volleys:
 				## (one decisive roll under rules before 17. v2.5: never a fight of volleys, where the
 				## sums are the last volley's and an even volley is fired again: it said so on 1 win in 10)
@@ -1048,15 +1089,27 @@ func _reveal_result() -> void:
 		Audio.sfx("clash")
 	_result.text = txt
 	_result.add_theme_color_override("font_color", Style.seat_color(winner).lightened(0.35))
+	_fit_result()
 	if not (inv and bool(ev.get("fellBack", false))):
 		var cheering: int = int(b["left"])
 		get_tree().create_timer(0.3).timeout.connect(func(): Audio.cheer(cheering, -12.0)) ## a distant cheer, as big as the army that won
 	_apply(b)
 	if inv and a_won:
-		board.float_text(str(b["resolves"]), "Against the odds!" if against else "Captured", Style.GOLD, 1.8, 26)
+		board.float_text(str(b["resolves"]), "Against the odds!" if against else ("A capital falls!" if crowned else "Captured"), Style.GOLD, 1.8, 26)
 	elif against:
 		board.float_text(str(b["resolves"]) if str(b["resolves"]) != "" else str((b["focus"] as Array)[0]), "Against the odds!", Style.GOLD, 1.8, 26)
 	board.pulse_token(str(b["resolves"]) if str(b["resolves"]) != "" else str((b["focus"] as Array)[0]), 0.8)
+
+
+func _fit_result() -> void:
+	## v2.10 (the second session): a long verdict ("You take Sunreach, Captain Oren's capital, with 2 left") ran into the
+	## card's corner ornaments at Large text: it steps down from 24 until it fits inside them (to 16 at least)
+	var room: float = maxf(200.0, _card.size.x - 110.0)
+	var font: Font = _result.get_theme_font("font")
+	var sz := 24
+	while sz > 16 and font.get_string_size(_result.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > room:
+		sz -= 1
+	_result.add_theme_font_size_override("font_size", sz)
 
 
 # ------------------------------------------------------------------ widgets

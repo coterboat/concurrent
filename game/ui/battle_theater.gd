@@ -18,6 +18,7 @@ const BattleField := preload("res://game/ui/battle_field.gd")
 const DiceStage := preload("res://game/ui/dice_stage.gd")
 const FortunePips := preload("res://game/ui/fortune_pips.gd")
 const Moments := preload("res://game/ui/moments.gd")
+const BattleClose := preload("res://game/ui/battle_close.gd") ## v2.9.4: the battle's last word (upset, brink, last man)
 const LandField := preload("res://game/world3d/land_field.gd")
 const FrontMarks := preload("res://game/ui/front_marks.gd")
 const BattleControls := preload("res://game/ui/battle_controls.gd")
@@ -26,6 +27,7 @@ const OddsSaid := preload("res://game/ui/odds_said.gd")
 const CallWords := preload("res://game/ui/call_words.gd") ## v2.8.8: what each call leaves you with, one number a button
 const BattleFeel := preload("res://game/ui/battle_feel.gd")
 const FeelRules := preload("res://game/ui/feel_rules.gd")
+const CrownMoments := preload("res://game/ui/crown_moments.gd")
 
 signal finished(skip_rest: bool)
 
@@ -51,6 +53,8 @@ var _human := false
 var _ex_start := [0, 0] ## v1.8: the counts when this exchange began (for the advisor's roll lines)
 var _rolled_line := false ## v1.8: one good/bad-roll remark a battle at most
 var _last_stand := false ## v1.13: "one man left" is called once a battle
+var closing_kind := "" ## v2.9.4: the last battle's closing moment ("upset", "brink", "last" or ""), for the probes
+var _low := [1.0, 1.0] ## v2.9.4: the lowest chance the bar gave each side this battle (attacker, defender): the brink
 
 var _bg: TextureRect
 var _title: Label
@@ -92,6 +96,7 @@ var fortune_after := -1.0 ## v2.7: his odds after the last bad exchange Fortune 
 var fortune_kept := 0 ## v2.7: how many such exchanges left the battle still his, so Fortune wasn't offered
 var _quiet := false ## v2.7: a pause with nothing left to ask him (Fortune held back): it answers itself
 var _result: Label
+var crown_home := "" ## v2.10: whose capital the battle just decided took ("" when it was no capital): the verdict names it
 var _shout: Label
 var _dial: Control
 var _progress: Label
@@ -794,6 +799,7 @@ func _next_engagement() -> void:
 	_exchange = 0
 	_rolled_line = false
 	_last_stand = false
+	_low = [1.0, 1.0]
 	_advised = false
 	_ri = 0
 	_call_plate.visible = false
@@ -1172,7 +1178,10 @@ func _update_counts() -> void:
 	if _fort_a != null:
 		_update_fortune()
 	## v1.13: a side down to its last man against three or more, mid-fight: the drum rolls
-	if not _last_stand and _exchange >= 1 and not _melee and not _scramble and ((na == 1 and nb >= 3) or (nb == 1 and na >= 3)):
+	## (v2.10, the first session's player: "ONE MAN LEFT arrives after the count reads 0 and Decided": a man left in the
+	## battle's last exchange who falls in it is not a last stand; the verdict has the word. BattleClose.doomed)
+	if not _last_stand and _exchange >= 1 and not _melee and not _scramble and ((na == 1 and nb >= 3) or (nb == 1 and na >= 3)) \
+			and not BattleClose.doomed(na, nb, _ri >= _rolls.size(), bool((_beats[_bi] as Dictionary).get("a_won", false)) if _bi >= 0 and _bi < _beats.size() else false):
 		_last_stand = true
 		_shout_text("ONE MAN LEFT", Style.PARCH)
 		Audio.sfx("drumroll", -6.0)
@@ -1857,17 +1866,18 @@ func _update_odds() -> void:
 	## v2.4: a melee priced as the fronts it is (Combat.fronts_capture_rate, as the order card and the
 	## AI price it since v2.3), not as one army of their sum, and without a column that fell back
 	var p: float = Combat.fronts_capture_rate(_fronts_left(""), d, Combat.MODE_VOLLEYS, _fort_bonus()) if _melee else Combat.volley_capture_rate(a, d, ties, _fort_bonus())
+	_low = [minf(float(_low[0]), p), minf(float(_low[1]), 1.0 - p)]
 	var land: String = session.hex_name(str(_beats[_bi].get("resolves", ""))) if _bi >= 0 else ""
 	var head: String
 	var who: String = session.name_of(_melee_lead_pid() if _melee else _a_pid)
 	if _melee and _one_commander():
-		head = "%s: %d%% to take %s" % [who, int(round(p * 100.0)), land]
+		head = "%s: %d%% to take %s" % [who, BattleClose.live_pct(p), land]
 	elif _melee:
-		head = "All the attackers together: %d%% to take %s" % [int(round(p * 100.0)), land]
+		head = "All the attackers together: %d%% to take %s" % [BattleClose.live_pct(p), land]
 	elif _event_kind() == Types.EVENT_INVASION:
-		head = "%s: %d%% to take %s" % [who, int(round(p * 100.0)), land]
+		head = "%s: %d%% to take %s" % [who, BattleClose.live_pct(p), land]
 	else:
-		head = "%s: %d%% to win the field" % [who, int(round(p * 100.0))]
+		head = "%s: %d%% to win the field" % [who, BattleClose.live_pct(p)]
 	var diff: int = a - d
 	var edge: String
 	var men := func(n: int) -> String: return Style.plural(n, "man", "men")
@@ -2734,11 +2744,20 @@ func _finish_engagement() -> void:
 	_last_stand = true ## the verdict has its own word
 	_update_counts()
 	if fell:
-		_result.text = ("%s back to %s — %d saved" % [Style.says(session.name_of(_a_pid), "falls"), session.hex_name(str(e.get("refuge", ""))), _a_left]).to_upper()
+		_result.text = BattleClose.fell_back_said(session, _a_pid, _b_pid, land, str(e.get("refuge", "")), _a_left).to_upper()
 		Audio.sfx("hold")
+		if session.is_human(_b_pid) and not session.is_human(_a_pid):
+			## v2.10 (player D: "My capital held the decisive assault, but the banner read QUILL FALLS BACK"): the land that
+			## held is a cheer from the defender's side
+			_shout_text("%s HOLDS!" % session.hex_name(land).to_upper(), Style.GOLD)
+			_advisor_verdict(false, true, int(b["a_size"]), int(b["b_size"]), int(b["left"]), 0.4)
 	elif kind == "Invasion":
 		_result.text = ("%s %s" % [Style.says(session.name_of(winner), "takes"), session.hex_name(land)]).to_upper() if a_won else ("%s %s" % [Style.says(session.name_of(winner) if winner != "neutral" else "The garrison", "holds"), session.hex_name(land)]).to_upper()
 		Audio.sfx("capture" if a_won else "hold")
+		## v2.10: a capital taken is said as one, here where it was won (crown_moments.gd)
+		crown_home = CrownMoments.capital_of(view, land) if a_won else ""
+		if crown_home != "":
+			_result.text = CrownMoments.verdict(session, winner, land, crown_home).to_upper()
 		## v1.9: a capital taken burns behind its fallen defenders
 		if a_won and session.map.capitals and view != null and view.players.has(_b_pid) and str(view.players[_b_pid].capital) == land:
 			_field.burst("capital_fire", Vector2(_field.size.x * 0.78, _field.size.y * 0.72), _field.size.y * 0.95, true, 0.2, 6.0)
@@ -2752,17 +2771,22 @@ func _finish_engagement() -> void:
 	var verdict: String = "%s back" % Style.says(session.name_of(_a_pid), "falls") if fell else (("%s %s" % [Style.says(wn, "takes" if a_won else "holds"), session.hex_name(land)]) if kind == "Invasion" else "%s the field" % Style.says(wn, "wins"))
 	## v1.13: the moments, played harder, whoever fights: a win against the odds, or the last man
 	## standing (the advisor still has his word when it's ours)
+	## (v2.9.4: which moment it is, and its words, peeled into battle_close.gd, with the brink: favoured, nearly lost, won)
 	var closing := "Decided."
+	var brink := false
 	if not fell:
 		var inv: bool = kind == "Invasion"
-		var fort: int = _fort_bonus() if inv else 0
-		if Moments.upset(inv, int(b["a_size"]), int(b["b_size"]), a_won, fort):
-			closing = "Decided, against %d%% odds." % int(round(100.0 * Moments.winner_chance(inv, int(b["a_size"]), int(b["b_size"]), a_won, fort)))
-			_shout_text("AGAINST ALL ODDS!", Style.GOLD)
-			Audio.sfx("fanfare_order", -4.0)
-		elif int(b["left"]) == 1:
-			_shout_text("THE LAST MAN STANDING!", Style.GOLD.lightened(0.25))
-			Audio.sfx("drumroll", -8.0)
+		var mo: Dictionary = BattleClose.moment(inv, int(b["a_size"]), int(b["b_size"]), a_won, _fort_bonus() if inv else 0, int(b["left"]), float(_low[0 if a_won else 1]))
+		closing = str(mo["closing"])
+		brink = str(mo["kind"]) == "brink"
+		closing_kind = str(mo["kind"])
+		if str(mo["shout"]) != "":
+			## (v2.10, player D: Oren's win from 6% shouted in gold while their six men fell: a rival's moment over ours is
+			## said in our loss's colour)
+			_shout_text(str(mo["shout"]), BattleClose.shout_color(mo["color"], session.is_human(winner), session.is_human(loser)))
+			Audio.sfx(str(mo["sfx"]), float(mo["db"]))
+		if str(mo["kind"]) == "" and crown_home != "" and kind == "Invasion":
+			_shout_text(CrownMoments.shout(session, crown_home, winner), Style.GOLD) ## v2.10: the crown's own word
 	_bar_odds(1.0 if a_won and not fell else 0.0, _a_pid, _b_pid, verdict, closing)
 	_field.cheer(0 if a_won else 1)
 	## the colours go up on the winner's side of the table; the loser's piece goes over
@@ -2800,14 +2824,14 @@ func _finish_engagement() -> void:
 		if Lines.has(lw, "lose"):
 			face_l.say_text(Lines.text(lw, "lose"), 2.6)
 	if not fell:
-		_advisor_verdict(a_won, kind == "Invasion", int(b["a_size"]), int(b["b_size"]), int(b["left"]), secs)
+		_advisor_verdict(a_won, kind == "Invasion", int(b["a_size"]), int(b["b_size"]), int(b["left"]), secs, brink)
 	_state = "done"
 	_update_fortune()
 	_auto_t = 2.6
 	_dial.set_label("NEXT" if _bi < _beats.size() - 1 else "DONE", "")
 
 
-func _advisor_verdict(a_won: bool, invasion: bool, a0: int, d0: int, left: int, after: float) -> void:
+func _advisor_verdict(a_won: bool, invasion: bool, a0: int, d0: int, left: int, after: float, brink: bool = false) -> void:
 	## v1.8: the chief of staff has a word when a battle of ours ends — and a louder one when
 	## the dice made a mockery of the odds. Waits for the commander's line to finish.
 	if not _advisor.visible:
@@ -2826,7 +2850,7 @@ func _advisor_verdict(a_won: bool, invasion: bool, a0: int, d0: int, left: int, 
 	elif not won and p_ours > 0.75:
 		key = "upset_loss"
 		mood = "alarm"
-	elif won and left == 1:
+	elif won and (left == 1 or brink): ## v2.9.4: and a fight won back from the brink
 		key = "close_win" if att_h else "close_hold"
 	elif won and invasion:
 		key = "capture" if att_h else "hold"

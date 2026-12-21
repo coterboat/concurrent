@@ -15,6 +15,22 @@ static func found(s: Node) -> Array:
 	return BoardFacts.walk_ins(s.projected_world(), s.map, s.planner, s.sheet())
 
 
+const OPEN := "walkin_open" ## v2.10: on the session: {round, commander: [lands his sealed sheet left open]}
+
+
+static func remember(s: Node, open: Array) -> void:
+	## v2.10 (the second session): the lands this commander's sheet left open as it went to the seal, kept on the
+	## session (never saved: a war picked up again has none) for the report's end, which says when nobody came
+	## (game/ui/turn_beats.gd `gamble_beats`). The last stop before the seal is the sheet sealed
+	if s == null or s.world == null:
+		return
+	var kept: Dictionary = s.get_meta(OPEN, {})
+	if int(kept.get("round", -1)) != int(s.world.round):
+		kept = {"round": int(s.world.round)}
+	kept[str(s.planner)] = open.map(func(o): return str(o["land"]))
+	s.set_meta(OPEN, kept)
+
+
 static func to_say(s: Node, open: Array, said: Dictionary) -> Array:
 	## the open lands the seal stops for: those not yet named this turn (`said`, the game screen's SAID, is reset
 	## here for a new turn). v2.9.1 (round 9, A: the advisor's round-4 plan emptied Cairn, the seal let it through,

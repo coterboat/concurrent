@@ -66,6 +66,68 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
+## v2.10: moments (the war better to watch and to feel)
+
+No rule changed; every kept war replays as it was. What to poke at:
+
+- **The Gazette.** Finish any war. Under the chronicle on the ending, "Read the Gazette" sits beside "Watch it played
+  back". It opens a newspaper front page over the ending: a headline, the round the war turned on, the war's bitterest
+  quarrel, who the dice loved and robbed, the butcher's bill, notices, a chart of the count with the turn marked.
+  - Is every sentence true of the war you just played? (The turn's round, who took what from whom, the capital and its
+    round, who was put out and where.) A wrong fact here is a bug.
+  - Does everything fit the paper at 1440×900 with Large text, in a long war with five commanders? Nothing should be
+    cut off at the bottom of a column.
+  - Esc, "Fold the paper" and a click beside the paper each close it, and the ending is as it was.
+  - Settings, films set to Still paintings: the paper is there at once, with no drop.
+  - `./scripts/probes.sh v210g` checks it on three kept wars (93 facts).
+
+- **The crown and the claim.** In a Capital war (or any war with capitals), storm a rival's capital and watch the
+  battle: the verdict should name it ("YOU TAKE BRIARGATE, CAPTAIN OREN'S CAPITAL") under a shout ("A CROWN TAKEN!").
+  Does the longer verdict fit over the dice rail with long names (Grand Marshal Varek, The Thousand Isles' lands)?
+  - Hold enough crowns as a round ends: the round's report on the map should close on "You claim the war!" (after "The
+    dust settles"), the crowns pulsing. Let a rival claim, then take a crown back: "…'s claim is broken!" closes that
+    round. A claim made in the war's last round ends the war instead (no beat).
+  - Win by a claim while behind on points: the ending's table should be headed by you.
+  - `./scripts/probes.sh v210c` (22 facts).
+
+- **The final count.** Play a war to its last round. The last report ("The final reckoning") should open on the
+  scores everyone took into the round, then count each commander up, the winner last, then write who won. Before the
+  count ends nothing on it should tell you the result. NEXT, Space or the button during the count ends it; the next
+  press goes to the ending. With five commanders, does it feel long (about 8 s)? `./scripts/probes.sh v210f` (53 facts).
+
+- **The herald and the lead.** Send a big column at a big stack (24 men in the fight, 8 or more on the smaller side):
+  the report on the map should stop on "A great battle at …" with both numbers and the odds, then fight it. Small
+  fights get no herald. Does a late-war round with four or five great battles feel slow? (Each herald is two beats.)
+  - When the lead on points changes hands, the round's report should close on "… takes the lead" after "The dust
+    settles". `./scripts/probes.sh v210b` (20 facts).
+
+### v2.10, the second session: a region broken, a rival level, the brink
+
+- **A region broken and a rival drawing level, on the map:** at the end of a round's report, after "The dust settles", a
+  region broken ("Oren breaks your South Crown") and a rival drawing level at the top ("Oren draws level with you") each
+  get a banner of their own, the lands answering (a new leader's banner is the first session's, above).
+  **Poke:** play until somebody breaks a region or ties the lead: did the banner come, hold long enough to read, and
+  say the right names and points? At Large text, does the banner's line fit? With battles skipped (Skip ▶▶ on the report),
+  the banner is skipped too: is the round's summary enough then?
+- **The walk-in gamble:** seal with a land left open ("Seal anyway"). If nobody comes, the report ends on "Nobody walked
+  into …, you left it open, and the gamble held."
+  **Poke:** does it ever say so for a land that someone did come for (a column met on the road, a battle there)? It should not.
+- **The reveal** says whose the attacks are ("You held · Oren 4."). **Poke:** in a war of four, does the line fit?
+- **The title remembers your last war** in a line over the credit. **Poke:** finish a war, back to the title: is the line
+  there and true? Lose one: does it say who took it and your place?
+- **Small things a third player found:** a commander out of the war says nothing more; a melee's or scramble's outcome
+  no longer shows under the map before its battle; the bar never says 100% while both sides stand; a capital taken on
+  the map is named on its card. **Poke:** knock a rival out early: does he ever speak again?
+- **A Capital war, from your side:** take your own capital back ("You take Docks back!", not "YOUR CAPITAL FALLS!"); hold
+  your land against an assault that falls back ("DOCKS HOLDS!"). **Poke:** does a rival's brink win over you read as a
+  loss, not a cheer?
+- **From the brink:** a battle you (or anyone) were favoured to win, where the bar fell under 30% and you won anyway,
+  ends on FROM THE BRINK! with "Decided, from N% down." under the bar.
+  **Poke:** watch a big assault go wrong and come right: did the shout come? Does it ever come for a fight that never
+  looked lost (it should not)?
+- **Probes:** `./scripts/probes.sh v29mt v29mb` (both play rounds of the players' kept war again; each checks it ends on its
+  kept hash).
+
 ## v2.9.4: the bugs lane (B-019 to B-027)
 
 No rule changed; every kept war replays as it was. Most of the nine were probes that had fallen behind the screen;
@@ -83,6 +145,7 @@ the game changes are three.
   battle, win or lose it, and press Skip (the report's) as the battlefield fades; then in regroup and the next orders: is the
   map at the view it had before the battles, not zoomed down on the fight?
 - **The report's lines** ("…, marching from Cairn.", "…; Dad lost 6.") are by design; their probes were stale.
+
 
 ## v2.9.3: the release candidate (the exported game, every mode)
 

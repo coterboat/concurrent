@@ -65,6 +65,8 @@ const V29dTest = preload("res://tests/test_v29d.gd") ## v2.9.2: round 10's numbe
 const V29eTest = preload("res://tests/test_v29e.gd") ## v2.9.3: round 11's numbers, worked from its kept war
 const V29fTest = preload("res://tests/test_v29f.gd") ## v2.9.3: the release-candidate run's players, from their kept wars
 const V29gTest = preload("res://tests/test_v29g.gd") ## v2.9.4: the bugs night (B-019 to B-027)
+const V210Test = preload("res://tests/test_v210.gd") ## v2.10: the Gazette, from the kept wars
+const V29mTest = preload("res://tests/test_v29m.gd") ## v2.9.4: the moments lane: the round's turns told on the map
 
 const KNIFE7 := "res://maps/knife7.json"
 
@@ -193,6 +195,9 @@ func _initialize() -> void:
 	V29fTest.new().run(Callable(self, "_ok"), self)
 	_section("v2.9.4 the bugs night: the guard on a slow box, the tutorial's lesson order")
 	V29gTest.new().run(Callable(self, "_ok"), self)
+	_section("v2.10: the Gazette")
+	V210Test.new().run(Callable(self, "_ok"), self)
+	V29mTest.new().run(Callable(self, "_ok"), self)
 	_section("ai commanders")
 	AiTest.new().run(Callable(self, "_ok"))
 	_section("v2.4 the map: a bare land's warning, and who is marching in")
