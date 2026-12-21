@@ -202,6 +202,7 @@ func _initialize() -> void:
 	V29mTest.new().run(Callable(self, "_ok"), self)
 	_section("v2.10.1: the battlefield read at a glance")
 	V2101Test.new().run(Callable(self, "_ok"), self)
+	_section("v2.10.2: Playtest Notes")
 	V2102Test.new().run(Callable(self, "_ok"), self)
 	_section("ai commanders")
 	AiTest.new().run(Callable(self, "_ok"))

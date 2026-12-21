@@ -66,6 +66,13 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
+## v2.10.2: Playtest Notes
+
+Run from the project (not a plain export), F2 on any screen opens "What just happened?". Type a line and press Enter: the
+picture, the words and the war's save land in `user://playtest/<time>/`. `python3 tools/playtest/read.py <that folder>`
+makes a page of it. Does F2 ever fail to open, open over something it shouldn't, or leave the game stopped? Does a war
+play any differently after one? Probe `v210n`.
+
 ## v2.10.1: the battlefield read at a glance
 
 No rule changed. In any battle, at any text size: is every commander's name whole while he speaks? Is the verdict ("YOU

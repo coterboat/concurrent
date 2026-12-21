@@ -2,6 +2,20 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.10.2 — 21 Dec 2026: Playtest Notes (for whoever is testing)
+
+Alex plays ten minutes at a time and has no time to write reports. Run from the project, **F2 on any screen** keeps a
+picture of it and a line about what just happened (typed or dictated), with the war's save as it stood, and the sitting is
+logged beside them: screens, long stops, clicks that did nothing, errors. No rule, save, replay or setting is touched.
+
+- `game/core/playtest_notes.gd`, attached by `main.gd`. Off in a probe, a test, a tool's run and a plain exported build
+  (`-- --notes` turns it on in a build handed to a tester). The title says the key only when it is on.
+- It writes to `user://playtest/<UTC time>/` and nowhere else, and sends nothing. Keys typed into a name field aren't logged.
+- `python3 tools/playtest/read.py <folder>` turns a sitting into one page: the notes with their pictures, then where the
+  player stopped, clicked at nothing and spent the time. It reads a sitting that ended in a crash, and says so.
+- `tests/test_v2102.gd` (4 facts), `tools/playtest/test_read.py` (in `check.sh`), probe `v210n` (18 facts, real keys).
+- Not covered: a timer the engine runs on through a pause (a voice line's wait, say) runs on behind the box.
+
 ## v2.10.1 — 21 Dec 2026: the battlefield read at a glance (the 1.0 branch)
 
 The bugs lane (v2.9.4) and the moments lane (v2.10) are both in, on `claude/concurrent-1.0`. On top of them, the three
