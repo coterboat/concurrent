@@ -21,6 +21,7 @@ var record_button: Button
 ## where Settings had: his click on "Settings" closed the game without a word). Settings and Quit stand in a row of
 ## their own at the foot of the column, in the same place on every title, and nothing else is ever drawn there
 var settings_button: Button
+var credits_button: Button ## v2.11
 var quit_button: Button
 var tutorial_done := -1 ## -1: read from the career and the Road; 0 or 1: a probe's stand-in
 const FOOT := 118 ## the foot row's top, from the bottom of the screen
@@ -142,11 +143,21 @@ func _ready() -> void:
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	credit.set_anchors_preset(PRESET_BOTTOM_RIGHT)
 	credit.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	credit.offset_right = -28
-	credit.offset_left = -28
+	credit.offset_right = -28 - 108
+	credit.offset_left = -28 - 108
 	credit.offset_top = -44
 	credit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(credit)
+	## v2.11: the credits page, beside the line that stood for one
+	credits_button = Style.chip("Credits", func(): main.show_credits(), Style.PARCH, 16)
+	credits_button.name = "Credits"
+	credits_button.tooltip_text = button_tip("Credits")
+	credits_button.set_anchors_preset(PRESET_BOTTOM_RIGHT)
+	credits_button.offset_left = -28 - 94
+	credits_button.offset_right = -28
+	credits_button.offset_top = -18 - Style.CHIP_H
+	credits_button.offset_bottom = -18
+	add_child(credits_button)
 	if fade_in:
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.6)
@@ -168,6 +179,8 @@ static func button_tip(text: String) -> String:
 		return "Your rank, your medals and every war you have fought."
 	if text.begins_with("Settings"):
 		return "Sound, text size, battle speed, the 3D land and the rest."
+	if text.begins_with("Credits"):
+		return "Who made the game, what it is made with, and the licences."
 	if text.begins_with("Quit"):
 		return "Close the game. A war in progress is kept at the round it had reached."
 	return ""

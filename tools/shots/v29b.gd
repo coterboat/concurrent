@@ -1009,7 +1009,7 @@ func _battle_war(at: String) -> void:
 			if str(th._state) in ["ready", "call"]:
 				var lost := 0
 				for r in th._reads:
-					if r is TextureRect and is_instance_valid(r) and not (r as Node).is_queued_for_deletion() and (r as Node).has_node("Terms"):
+					if r is TextureRect and is_instance_valid(r) and not (r as Node).is_queued_for_deletion() and (r as Node).has_meta("terms"):
 						terms_n += 1
 						if not str((r as Control).tooltip_text).begins_with("An even"):
 							lost += 1
@@ -1017,7 +1017,7 @@ func _battle_war(at: String) -> void:
 						for ch in (r as Node).get_children():
 							if ch is HBoxContainer:
 								row = ch
-						var tt: String = ((r as Node).get_node("Terms") as Label).text
+						var tt: String = str((r as Node).get_meta("terms"))
 						var halves: PackedStringArray = tt.split("  ·  ")
 						if row == null or halves.size() != 2 or row.get_child_count() < 3:
 							terms_ok = false
@@ -1026,7 +1026,7 @@ func _battle_war(at: String) -> void:
 						var shown: Array = [int((row.get_child(0) as Label).text), int((row.get_child(row.get_child_count() - 1) as Label).text)]
 						for hi in 2:
 							var sum := 0
-							var m := RegEx.create_from_string("^(\\d+)×5\\+(\\d+) m[ae]n(?:\\+(\\d+) walls?)?$").search(halves[hi])
+							var m := RegEx.create_from_string("^(\\d+)×5\\+(\\d+)(?: m[ae]n|\\+(\\d+) walls?)$").search(halves[hi])
 							if m == null:
 								terms_ok = false
 								terms_worst = tt

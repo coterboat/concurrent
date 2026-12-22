@@ -47,5 +47,11 @@ func _run() -> void:
 		print("SMOKE %s game on %s: phase %d, %d lands" % ["ok  " if ok2 else "FAIL", m, s.phase, s.map.territory_ids().size() if s.map else 0])
 		if not ok2:
 			bad += 1
+	## v2.11: the licences the game is shipped under are in the pack (the credits page reads them)
+	for f in load("res://game/ui/credits_screen.gd").FONTS:
+		var words: String = FileAccess.get_file_as_string(str(f[1]))
+		print("SMOKE %s licence of %s: %d characters" % ["ok  " if words.length() > 3000 else "FAIL", f[0], words.length()])
+		if words.length() <= 3000:
+			bad += 1
 	print("SMOKE done, %d failed" % bad)
 	quit(1 if bad > 0 else 0)

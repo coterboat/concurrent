@@ -88,6 +88,7 @@ var _help: PanelContainer
 var _score: Label ## v2.7 (first): the battle's one plain rule, big enough to read on a laptop; its formula in the tooltip
 var _help_now: Label ## v2.7: this battle's edge ("4 men against 4: ..."), in the ? Dice panel, no longer under the bar
 var _edge_now := ""
+const VERDICT_FOOT := 344.0 ## v2.11: from the foot of the screen to the verdict's band, clear of the "−1"s over the dice
 const CALL_HINT := "Your call, Commander: PRESS ON (Space), throw in the RESERVES still at home, or FALL BACK to save the men."
 const LONG_SHOT := 0.15 ## v2.7: under this, Fortune's plate says the throw again is a long shot, and doesn't shine
 const STILL_SAFE := 0.90 ## v2.7: at or over this after a bad exchange, Fortune isn't offered (the battle is still his)
@@ -195,6 +196,8 @@ func _ready() -> void:
 	_face_b = LeaderFace.new()
 	_face_b.bubble_side = "left"
 	add_child(_face_b)
+	for fc in [_face_a, _face_b]:
+		fc.bubble_gap = 40.0 ## v2.11 (four players: "GOVERNOR QUIL"): the words start past the name's end, not the ring's
 	_name_a = _side_label(24)
 	_name_b = _side_label(24)
 	_count_a = _side_label(44)
@@ -202,6 +205,8 @@ func _ready() -> void:
 	## the big shout across the field: RESERVES! / FALL BACK!
 	_shout = Style.label("", 64, Style.GOLD, "display")
 	_shout.set_anchors_and_offsets_preset(PRESET_CENTER)
+	_shout.offset_top = -44.0 ## v2.11: a little over the middle, so the verdict stands under it on a short window
+	_shout.offset_bottom = -44.0
 	_shout.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_shout.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_shout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -224,13 +229,17 @@ func _ready() -> void:
 	add_child(_marks)
 	_result = Style.label("", 32, Style.CREAM, "display")
 	_result.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM)
-	_result.offset_bottom = -246
-	_result.offset_top = -290
+	## v2.11 (four players: the verdict over the dice tray, the "−1"s through its words): it stands on a band of its own
+	## over the losses' highest mark (a melee's stand 30 higher), where nothing else is written
+	_result.offset_bottom = -VERDICT_FOOT
+	_result.offset_top = -VERDICT_FOOT - 44.0
+	_result.add_theme_stylebox_override("normal", _verdict_band())
 	_result.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_result.add_theme_constant_override("outline_size", 10)
 	_result.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_result.visible = false
 	add_child(_result)
 	## the odds from here, under the title: a tug of war between the colours
 	_odds_bar = _OddsBar.new()
@@ -251,6 +260,7 @@ func _ready() -> void:
 	_score.offset_top = 148
 	_score.offset_bottom = 176
 	_score.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_score.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART ## v2.11: between the portraits, wrapped there (it ran under both)
 	_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_score.add_theme_constant_override("outline_size", 7)
 	_score.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -356,6 +366,30 @@ func _ready() -> void:
 	_progress.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	add_child(_progress)
 	resized.connect(_layout)
+
+
+func _verdict_band() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.035, 0.03, 0.72)
+	sb.border_color = Color(Style.GOLD, 0.55)
+	sb.border_width_top = 1
+	sb.border_width_bottom = 1
+	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 26
+	sb.content_margin_right = 26
+	return sb
+
+
+func _say_verdict(text: String, col: Color) -> void:
+	## v2.11: the battle's last word, on its band; a long one ("DOCKS HOLDS: QUILL FALLS BACK TO THE GATE, 8 SAVED")
+	## shrinks to the window
+	var fs := 32
+	while fs > 18 and Style.font("display").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > size.x - 100.0:
+		fs -= 1
+	_result.add_theme_font_size_override("font_size", fs)
+	_result.add_theme_color_override("font_color", col)
+	_result.text = text
+	_result.visible = text != ""
 
 
 func _side_label(sz: int) -> Label:
@@ -900,7 +934,7 @@ func _next_engagement() -> void:
 				_land_field.set_tag(i, _front_tag(i))
 	else:
 		_field.setup(list)
-	_result.text = ""
+	_say_verdict("", Style.CREAM)
 	## v2.5: behind a fortress's or a capital's walls the defenders fire a longer line, and the
 	## line under the title says so (it said "at most 5 a side" at a capital too)
 	var walls: String = ("; %d behind these walls" % Combat.fire(99, _fort_bonus())) if _fort_bonus() > 0 and Combat.line > 0 else ""
@@ -1006,6 +1040,8 @@ func _setup_extras() -> void:
 		(x["face"] as Control).queue_free()
 		(x["name"] as Control).queue_free()
 		(x["count"] as Control).queue_free()
+		for part in ["face", "name", "count"]:
+			_face_a.clear_of.erase(x[part])
 	_extra = []
 	_joined = {}
 	if not _melee and not _scramble:
@@ -1048,6 +1084,8 @@ func _setup_extras() -> void:
 		ct.position = at + Vector2(-30, 148)
 		ct.size = Vector2(184, 44)
 		_extra.append({"face": face, "name": nm, "count": ct, "front": i})
+		_face_a.clear_of.append_array([face, nm, ct]) ## v2.11: and the lead's words beside him never over the next man's
+		face.clear_of = [nm, ct] ## v2.11: his words under his own name and count
 		k += 1
 
 
@@ -1387,6 +1425,8 @@ func _fit_sub() -> void:
 	while fs > 14 and Style.font("italic").get_string_size(_sub.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 1
 	_sub.custom_minimum_size.x = room
+	_score.offset_left = -room * 0.5
+	_score.offset_right = room * 0.5
 	_sub.add_theme_font_size_override("font_size", fs)
 
 
@@ -1556,13 +1596,13 @@ func _read(i: int, text: String, won: bool, tie: bool) -> void:
 
 
 static func terms_said(die: int, men: int, fired: float, line: int) -> String:
-	## a volley's total, term by term: "6×5+4 men", and where walls give the defenders one more in the line, "+1 wall"
+	## a volley's total, term by term: "6×5+4 men", and where walls give the defenders one more in the line, "6×5+4+1 wall"
 	## (the men term is the firing line: every man, up to the line; Combat.fire)
 	var base: int = mini(men, line) if line > 0 else men
 	var extra: int = int(round(fired)) - base
 	var out: String = "%d×5+%d %s" % [die, base, "man" if base == 1 else "men"]
 	if extra > 0:
-		out += "+%d %s" % [extra, "wall" if extra == 1 else "walls"]
+		out = "%d×5+%d+%d %s" % [die, base, extra, "wall" if extra == 1 else "walls"] ## v2.11: short enough for its half of the plate
 	return out
 
 
@@ -1571,8 +1611,8 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	## winner's lit in their colour, the loser's dimmed (how each was made: hover it)
 	var tx: float = (_tray.table_x(k * 2) + _tray.table_x(k * 2 + 1)) * 0.5
 	var at: Vector2 = _tray.position + _tray.rail_screen(tx)
-	var pw := 196.0 if terms == "" else 220.0
-	var ph := 42.0 if terms == "" else 56.0
+	var pw := 196.0 if terms == "" else 224.0
+	var ph := 42.0 if terms == "" else 66.0
 	var plate := TextureRect.new()
 	var pt: Texture2D = Style.tex("res://assets/hud/plaque.png")
 	plate.texture = pt
@@ -1602,16 +1642,20 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(row)
 	if terms != "":
-		var tm := Style.label(terms, 11, Color(0.3, 0.2, 0.12), "bold")
-		tm.name = "Terms"
-		tm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tm.position = Vector2(0, 35)
-		tm.size = Vector2(pw, 16)
-		tm.clip_text = true
-		tm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		plate.add_child(tm)
+		## v2.11 (four players: too small to read at 11, and cut by the plate's rim): each total's own terms under it, at 13
+		row.position.y = 2.0
+		plate.set_meta("terms", terms)
+		var halves: PackedStringArray = terms.split("  ·  ")
+		for hi in halves.size():
+			var tm := Style.label(halves[hi], 14, Color(0.24, 0.15, 0.08), "bold")
+			tm.name = "Terms%d" % hi
+			tm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tm.position = Vector2(14.0 + hi * (pw * 0.5 - 14.0), 34)
+			tm.size = Vector2(pw * 0.5 - 14.0, 18)
+			tm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			plate.add_child(tm)
 	var l1 := Style.label(_num(sl), 24 if w == "a" else 19, lc, "display")
-	var vs := Style.label(plate_word(w), 13, Color(0.4, 0.3, 0.2), "italic")
+	var vs := Style.label(plate_word(w), 14, Color(0.4, 0.3, 0.2), "italic")
 	var r1 := Style.label(_num(sr), 24 if w == "b" else 19, rc, "display")
 	for lb in [l1, vs, r1]:
 		(lb as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1795,7 +1839,8 @@ static func plain_rule(melee: bool, scramble: bool, volleys: bool, walls: bool) 
 	if not volleys:
 		return "One throw each: the higher total wins."
 	## v2.8.2 (a second first-time player never learned what "33 vs 35" on the rail were): the rule names them
-	return "The higher total wins the volley (a die × 5 + the men firing: the numbers on the rail); the loser loses a man." + (" Behind these walls one more defender fires." if walls else "")
+	## v2.11: short enough to stand between the portraits at 19 (it ran 1130 px, under both)
+	return "The higher total kills a man: the die × 5 + the men firing (the numbers on the rail)." + (" These walls add a defender." if walls else "")
 
 
 func _bar_odds(np: float, a: String, b: String, head: String, edge: String) -> void:
@@ -2765,7 +2810,7 @@ func _finish_engagement() -> void:
 	else:
 		_result.text = ("%s the field" % Style.says(session.name_of(winner), "wins")).to_upper()
 		Audio.sfx("clash")
-	_result.add_theme_color_override("font_color", Style.seat_color(winner).lightened(0.5))
+	_say_verdict(_result.text, Style.seat_color(winner).lightened(0.5))
 	## the bar ends where the fight did
 	var wn: String = session.name_of(winner) if winner != "neutral" else "The garrison"
 	var verdict: String = "%s back" % Style.says(session.name_of(_a_pid), "falls") if fell else (("%s %s" % [Style.says(wn, "takes" if a_won else "holds"), session.hex_name(land)]) if kind == "Invasion" else "%s the field" % Style.says(wn, "wins"))
@@ -2925,7 +2970,7 @@ func _finish_melee(e: Dictionary, land: String) -> void:
 			_result.text = ("%s back — %d saved" % [Style.says(session.name_of(_front_pid(0)), "falls"), saved]).to_upper() ## each column to its own land
 		else:
 			_result.text = ("%s %s against all comers" % [Style.says(session.name_of(_b_pid) if _b_pid != "neutral" else "The garrison", "holds"), session.hex_name(land)]).to_upper()
-		_result.add_theme_color_override("font_color", Style.seat_color(_b_pid).lightened(0.5))
+		_say_verdict(_result.text, Style.seat_color(_b_pid).lightened(0.5))
 		Audio.sfx("hold")
 		_field.cheer(_def())
 		if Lines.has(_who(_b_pid), "win"):
@@ -2940,7 +2985,7 @@ func _finish_melee(e: Dictionary, land: String) -> void:
 				standing.append(i)
 				_field.cheer(i)
 		_result.text = ("THE DEFENDERS OF %s ARE OVERRUN" % session.hex_name(land)).to_upper() + ("" if standing.size() < 2 else " — NOW FOR THE SPOILS")
-		_result.add_theme_color_override("font_color", Style.GOLD)
+		_say_verdict(_result.text, Style.GOLD)
 		Audio.sfx("capture")
 		if Lines.has(_who(_melee_lead_pid()), "win"):
 			_face_a.react("win", "win", 2.6)
@@ -2994,7 +3039,7 @@ func _finish_scramble(e: Dictionary, land: String) -> void:
 	_update_counts()
 	_update_odds()
 	_result.text = ("%s %s — last army standing" % [Style.says(session.name_of(win), "takes"), session.hex_name(land)]).to_upper()
-	_result.add_theme_color_override("font_color", Style.seat_color(win).lightened(0.5))
+	_say_verdict(_result.text, Style.seat_color(win).lightened(0.5))
 	Audio.sfx("capture")
 	_field.cheer(wi)
 	var face: Control = _face_of_front(wi)

@@ -2,6 +2,28 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.11 — 22 Dec 2026: the finished game
+
+The bugs lane (v2.9.4) and the moments lane (v2.10) come together here, and the game is closed out against a written
+definition of finished, `docs/v210/FINISHED.md`. No rule changed: `engine/` is untouched, every kept war replays as it was.
+
+**The battlefield can be read** (four fresh players on 12-17, the three things nobody had fixed; probe `v211b`):
+- A commander's words start past the end of his name, not the edge of his ring ("GOVERNOR QUIL"), and they move off a
+  title or a rule line that changes under them (`leader_face.gd` `bubble_gap`, `_place_key`). In a melee they keep off the
+  next man's face and count too.
+- The verdict stands on a dark band of its own above the dice and their "−1"s, and a long one shrinks to the window
+  (`battle_theater.gd` `_say_verdict`). It was drawn across the tray's rail with the losses through its words.
+- The rule line keeps between the portraits: "The higher total kills a man: the die × 5 + the men firing (the numbers on
+  the rail)." It was 1,130 px long and ran under both.
+- Each score plate has its totals' terms under its own total at 14 px; they were one line at 11 px, cut by the plate's rim.
+
+**Credits** (probe `v211c`): the title's Credits, beside the version, opens a page of who made it and what it is made
+with, and a second with the licences the game ships under: Godot's, its libraries' (read from the engine) and the two
+typefaces' (their files are now in every export; the smoke checks them). The game had one line and no licences.
+
+**Tools:** `JOBS=4 ./scripts/test.sh` runs the suite's files in four processes at once (Linux; 45 minutes on this box
+became 4, the same 1,840 facts), and `scripts/check.sh` runs its steps side by side (48 s became 18).
+
 ## v2.10 — 17 Dec 2026: moments (the war better to watch and to feel)
 
 No rule changed and nothing in `engine/` or in `session.gd`'s rules: new games are still rules 25 and every kept war

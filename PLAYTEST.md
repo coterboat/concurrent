@@ -66,6 +66,15 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
+## v2.11: the finished game
+
+What finished means is `docs/v210/FINISHED.md`, a checklist: poke at anything it ticks. No rule changed.
+
+- **The battlefield's words.** **Poke:** a battle against Governor Quill, his words up beside his name: the name whole?
+  A battle's end: the verdict on its band above the dice, nothing written through it? A melee of three commanders?
+- **Credits**, bottom right of the title. **Poke:** the Licences page to its end; Esc.
+- **`JOBS=4 ./scripts/test.sh`** on your box: the same count of facts as `./scripts/test.sh`, sooner.
+
 ## v2.10: moments (the war better to watch and to feel)
 
 No rule changed; every kept war replays as it was. What to poke at:
