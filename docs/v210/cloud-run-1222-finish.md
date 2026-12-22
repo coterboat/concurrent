@@ -35,9 +35,9 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   motion lane (2bc1e9c, nine living pictures) + the 1.0 branch (notes-1221 90ecb97: v2.10.1 and v2.10.2, F2 Playtest Notes);
   version **2.11** on top of its numbering. `engine/` is as on main.
 - **The definition of finished:** `docs/v210/FINISHED.md`. What is ticked there is proven; the rest is the work left.
-- **In flight:** round five of the players (The Open Door, a two-person Capital war, Secret orders with three rivals) on the build of
-  eacafc9; the suite on the same commit; the walk of the exported game.
-- **Next:** what they report; the last sweep, suite, walk and exports; the ticks in FINISHED.md.
+- **The game is frozen at df40540.** Seven rounds of fresh players are in; anything after it on the branch is documents only.
+- **In flight:** the suite, the three exports, the whole probe sweep and the walk of the four modes, on that commit.
+- **Next:** the ticks in FINISHED.md from what those print.
 
 **Box gotchas**
 - The setup script worked: Godot 4.5.1 at `/opt/godot/Godot_v4.5.1-stable_linux.x86_64` and xvfb were there. xdotool wasn't
@@ -125,3 +125,8 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
    a studio name: `game/ui/credits_screen.gd`, the first two lines of `CREDITS`.
 3. **A broken claim's grudge** (above): the rivals blame whoever took any land first. a) Leave it (my pick: nobody sees it). b) Mend
    it with the next rules version, gated.
+4. **"Lone holdout dice" for two men.** Two players read it as a mistake. a) Leave it (my pick: the dice are named in your own
+   list, and the tip says "1 to 2 men"). b) Call them "Holdout dice": one word in `game/ui/dice_stage.gd`.
+5. **"A SameTime conquest game"** under the credits' title was read as a typo by one player. It is Risk II's name for its
+   simultaneous turns. a) Leave it (my pick for tonight: the line is yours). b) "A conquest game where everyone moves at
+   once": `game/ui/credits_screen.gd` line 96. I'd take b before strangers see it.

@@ -82,6 +82,14 @@ What finished means is `docs/v210/FINISHED.md`, a checklist: poke at anything it
 - **A Secret-orders claim broken by one rival while another takes a land of yours:** the banner, the report, the ending, the
   paper and the playback should all name the same man, the right one.
 
+- **The land in 3D, late in a war:** at a glance, whose is each land? **Poke:** the last round's red dusk, on every map.
+- **The story of a war** (the ending, the playback, the Gazette): every capital taken, by whom and from whom, named in all three?
+  A long war told to its last rounds?
+- **A battle at a dug-in land, on the land in 3D:** nobody standing inside an earthwork, and the earthworks back on the board after?
+- **A free-for-all:** the bar in the order of the portraits, its chances adding up to a hundred?
+- **Review, then Surge onward…:** the sheet goes, and the lands to pick from are clear?
+- **A posting of the Road that sets a task:** does the advisor's plan serve the task, and say so?
+
 ### The living pictures
 
 - **The launch:** the war room should come back from the harbour window and settle; the title comes up after about two
