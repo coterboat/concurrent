@@ -131,6 +131,7 @@ class _Board:
 		## board's size; until then the board drawn in code
 		var painted: String = AssetHooks.rank_board(id)
 		if painted != "" and Style.tex(painted) != null:
+			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS ## (384 px art worn at 44: its imports carry mipmaps)
 			var tx: Texture2D = Style.tex(painted)
 			var k: float = minf(w / tx.get_width(), h / tx.get_height())
 			var sz := Vector2(tx.get_width(), tx.get_height()) * k
