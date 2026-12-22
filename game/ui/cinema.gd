@@ -32,6 +32,7 @@ var _resolved := {} ## destination -> true once its fight is over
 var _settled := {} ## v1.12: beat index -> true once a clash's arrows are settled
 var _banner: PanelContainer
 var _emblem: TextureRect
+const CAPTION_W := 660.0
 var _caption: Label
 var _sub: Label
 var _card: PanelContainer
@@ -759,16 +760,16 @@ func _show(b: Dictionary) -> void:
 	var delay_base: float = Settings.battle_delay()
 	_banner.visible = not b.has("stage") ## a stage has the big banner of its own
 	_caption.text = str(b.get("caption", ""))
+	## v2.11: a long caption takes two lines between the round's plate and the edge, rather than one across both
+	var wide: bool = Style.font("display").get_string_size(_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x > CAPTION_W
+	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wide else TextServer.AUTOWRAP_OFF
+	_caption.custom_minimum_size.x = CAPTION_W if wide else 0.0
 	_emblem.texture = Style.icon("beat_" + str(b["emblem"])) if b.has("emblem") else null
 	_emblem.visible = _emblem.texture != null
 	_sub.text = str(b.get("sub", ""))
 	_sub.visible = _sub.text != ""
-	_banner.reset_size() ## (a container keeps the height an emblem gave it)
-	## v2.11 (a posting's player: the captions sat over the round's plate): reset_size keeps the left edge, so a short
-	## caption after a wide one stood left of the middle, on the plate. Back to the middle every time
-	_banner.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_KEEP_SIZE)
-	_banner.offset_bottom += 92.0 - _banner.offset_top
-	_banner.offset_top = 92.0
+	_centre_banner()
+	_centre_banner.call_deferred() ## (and once a caption on two lines has been measured at its width)
 	_progress.text = ("%d / %d…" if not session.pending.is_empty() else "%d / %d") % [index + 1, beats.size()]
 	var s: String = str(b.get("sound", ""))
 	if s != "":
@@ -1219,3 +1220,12 @@ func _ended_said(b: Dictionary) -> String:
 	var pid: String = str(e["attackerId"] if won else e["defenderId"])
 	var nm: String = "The garrison" if pid == "neutral" else _name(pid)
 	return "%s %s, with %d left." % [Style.says(nm, "takes" if won else "holds"), _hex(str(e["to"])), int(e.get("winnerRemaining", 0))]
+
+
+func _centre_banner() -> void:
+	_banner.reset_size() ## (a container keeps the height an emblem gave it)
+	## v2.11 (a posting's player: the captions sat over the round's plate): reset_size keeps the left edge, so a
+	## caption stood off the middle by half the difference to the one before it. Back to the middle every time
+	_banner.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_KEEP_SIZE)
+	_banner.offset_bottom += 92.0 - _banner.offset_top
+	_banner.offset_top = 92.0

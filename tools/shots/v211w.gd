@@ -93,14 +93,26 @@ func _captions() -> void:
 	c._pre = s.world
 	c.session = s
 	c.board = gs.board
+	var mid: float = gs.get_global_rect().get_center().x
+	var said: Array = []
 	var worst := 0.0
-	for i in 6:
-		for cap in ["Governor Quill's war chest is divided among the commanders who took his last lands", "Assault on Quarry"]:
-			c._show({"upto": -1, "caption": cap, "sub": "12 push on from Quarry into Docks.", "delay": 9.0, "sound": ""})
+	var hid := false
+	var tall := 0.0
+	var long := "Governor Quill's war chest is divided among the commanders who took his last lands"
+	for step in [["long", long, false], ["short", "Assault on Quarry", false], ["short", "Assault on Quarry", true], ["long", long, true], ["short", "Assault on Quarry", true], ["short", "Assault on Docks", false]]:
+		if bool(step[2]):
+			c._show({"upto": -1, "caption": "THE ASSAULTS", "sub": "", "stage": "x", "delay": 9.0, "sound": ""}) ## (a stage's banner between)
 			await p.frames(3)
-			worst = maxf(worst, absf(c._banner.get_global_rect().get_center().x - gs.get_global_rect().get_center().x))
-	await _snap("2_caption_after_six")
-	p.ok(worst < 3.0, "a short caption after a long one stands in the middle, six times over (%.0f px off it at most)" % worst)
+		c._show({"upto": -1, "caption": step[1], "sub": "12 push on from Quarry into Docks.", "delay": 9.0, "sound": ""})
+		await p.frames(3)
+		var off0: float = c._banner.get_global_rect().get_center().x - mid
+		said.append("%s%s %+d" % [step[0], " after a stage" if step[2] else "", int(round(off0))])
+		worst = maxf(worst, absf(off0))
+		hid = hid or c._banner.get_global_rect().intersects(gs._plate.get_global_rect())
+		tall = maxf(tall, c._banner.size.y)
+		if said.size() == 1:
+			await _snap("2_caption_long")
+	p.ok(worst < 3.0 and not hid and tall < 175.0, "a caption stands in the middle, off the plate, whatever came before it (px off it: %s; %.0f px tall at most)" % [", ".join(said), tall])
 	c.beat_hook = hook
 	c._banner.visible = false
 	s.auto_deploy()

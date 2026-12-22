@@ -6,7 +6,7 @@
 |---|---|---|
 | `14_hotseat_ending_name.jpg` | the name off its own falling line; a lead held from round 1 no longer "swung" the war | the right-hand panel is half empty after a short war |
 | `13_medal_done_but_waiting.jpg` | the medal's deed said to be done; the battles add up | the sum now runs on to a second line |
-| `12_captions_in_the_middle.jpg` | the report's captions stay in the middle (they crept left, 411 px after six) | a caption still covers the top of the map |
+| `12_captions_in_the_middle.jpg` | the report's captions stay in the middle (a long one ran 411 px off to the right; a short one after a stage's banner sat 116 px left, on the plate) | a caption still covers the top of the map (the words are the probe's, longer than any the game has) |
 | `11_road_goes_on_with_a_saved_posting.jpg` | a posting half fought is gone on with, or begun again | the second button is plainer than the first |
 | `10_gazette.jpg` | the paper's columns shared out, its words true, "Fold the paper" whole | the lead's picture is small for its frame |
 | `09_ending.jpg` | the last stand told; the words off the corners | the right-hand panel is half empty after a short war |
@@ -65,7 +65,7 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   computer, 6 to 5; no crash). What stopped each: the advisor's plan ignored the claim that was about to win; words that
   contradict what just happened; one player's chosen land lit on the other's map. The fixes are in the CHANGELOG.
 - **A probe that proved nothing:** the first fact for the drifting captions passed on the old code too (a quiet round's captions
-  are one width). Rewritten to show long and short in turn, it reads 411 px on the old code and 0 on the new.
+  are one width). Shown long, short and with a stage between, the old code reads +411, 0, −116 and stays at −116; the new reads 0.
 - **Every kept war** (19, the players' six among them) replays to the hashes it was played to.
 
 ## Never verified here
