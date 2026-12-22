@@ -6,7 +6,17 @@ rendered off-line. Nobody has seen it live at full frame rate.**
 
 ## HANDOFF
 
-@@HANDOFF@@
+- **State:** built and pushed; a trial merge with `claude/concurrent-finish-1222` is being tested and isn't pushed yet. The opening, the hotseat cover and
+  five Gazette plates move; everything else is as it was.
+- **Turn it all off:** Settings, Moving paintings, Still (or The old films for v1.9's title). For good: revert the seven
+  "provisional install: living …" commits; the code then shows what it showed before. The first of them also holds
+  `title_loop.ogg`, the film's sound.
+- **What changed in code:** new `game/ui/living_picture.gd`; `living_painting.gd` prefers a stack to a film; one line each in
+  `game_screen.gd` (the cover) and `war_gazette_page.gd` (the plate); the launch's curtain in `title_screen.gd`; the setting.
+- **Proof:** on this branch, `check.sh`, test `v29lp` and probe `v211l` (22 facts) pass; `v27s` and `v210a` passed before the last
+  title fixes. `v19` fails one fact (the capital-taken film), and fails it the same way on the branch's base. **Not in yet:** the
+  full suite, and the end of the first-launch walk (its opening facts pass).
+- **Pick up from:** the ranked list under the inventory, once Alex says which.
 
 ## For Alex, shortest first
 
@@ -85,7 +95,7 @@ officer was the old silhouette file, not the painted one. Nothing new was painte
 ## Not verified
 
 - Motion at a real 30 or 60 frames a second, by anyone; the feel of the pointer's lean.
-- A real graphics card. What a title frame costs here in software: @@COST@@. A laptop's integrated chip should
+- A real graphics card. What a title frame costs here in software: not yet measured on a quiet box (first reading, before the sea was cropped: living 47 ms, film 27 ms, still 21 ms). A laptop's integrated chip should
   carry seven part-screen layers easily, but nobody has measured it.
 - Sound: the harbour's room tone plays under the title as a file taken from the film. A probe saw it playing; nobody heard it.
 - Forward+ (the game's own renderer): all of this ran on OpenGL. The engravings print through a `CanvasGroup`, the likeliest
