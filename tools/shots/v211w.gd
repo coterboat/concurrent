@@ -84,6 +84,25 @@ func _captions() -> void:
 		guard += 1
 		await p.frames(1)
 	gs._clear_banner()
+	## long captions and short ones in turn, as a round of battles has them (a quiet round's are all one width: it showed
+	## nothing on the tree that drifted)
+	var c: Control = gs.cinema
+	c.visible = true
+	var hook: Callable = c.beat_hook
+	c.beat_hook = Callable()
+	c._pre = s.world
+	c.session = s
+	c.board = gs.board
+	var worst := 0.0
+	for i in 6:
+		for cap in ["Governor Quill's war chest is divided among the commanders who took his last lands", "Assault on Quarry"]:
+			c._show({"upto": -1, "caption": cap, "sub": "12 push on from Quarry into Docks.", "delay": 9.0, "sound": ""})
+			await p.frames(3)
+			worst = maxf(worst, absf(c._banner.get_global_rect().get_center().x - gs.get_global_rect().get_center().x))
+	await _snap("2_caption_after_six")
+	p.ok(worst < 3.0, "a short caption after a long one stands in the middle, six times over (%.0f px off it at most)" % worst)
+	c.beat_hook = hook
+	c._banner.visible = false
 	s.auto_deploy()
 	s.lock()
 	var seen := 0
