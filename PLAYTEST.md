@@ -66,6 +66,17 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
+## v2.10, art and sound (cloud run 12-22)
+
+New pictures, sounds and music only; no rule, word or timing of a round changed. What to poke at:
+- Every screen for a missing or stretched picture: the player's face with none chosen (Setup, bar, roster, ending), the rank
+  badge small and large, the Road's two sheets, How to Play page by page, the service record's backdrop.
+- A Capital war or Secret orders to its end, and a war won outright: the ending's painting, and the Gazette's plate.
+- The report's banners with an emblem over them (a region broken, the lead, a great battle, a claim) at 1440×900 and Large
+  text: nothing cut off, nothing over a face.
+- Turn the weather on and listen in the planning: rain, snow or mud on the tent, and back to the dry tent when it clears,
+  after a battle, and in the next war.
+
 ## v2.10: moments (the war better to watch and to feel)
 
 No rule changed; every kept war replays as it was. What to poke at:

@@ -96,6 +96,12 @@ func _edition(report: Callable, s: Node, tag: String) -> void:
 	report.call(str(ed["masthead"]).ends_with("Gazette") and str(ed["headline"]) != "" and not (ed["lead"] as Array).is_empty() and bad.is_empty() and words == again,
 		"%s: a front page in clean words, the same told twice (\"%s\"%s)" % [tag, str(ed["headline"]), "" if bad.is_empty() else "; stray: " + ", ".join(PackedStringArray(bad))])
 	report.call(hashes == s.hashes and world == str(Hash.world_hash(s.world)), "%s: reading the war changed nothing in it" % tag)
+	## the art lane (cloud run 1222): the engraving it runs is one of six, the one the war was, with a caption of its own
+	var pl: Dictionary = ed.get("plate", {})
+	var how: String = str((s.outcome() as Dictionary).get("how", ""))
+	var own: String = str({"capitals": "crowns", "orders": "orders"}.get(how, ""))
+	report.call(str(pl.get("id", "")) in ["storm", "held", "capital", "crowns", "orders", "walkin"] and (own == "" or str(pl["id"]) == own) and str(pl["caption"]).ends_with(".")
+		and not str(pl["caption"]).contains("%") and pl == Gazette.edition(s)["plate"], "%s: a war won by %s runs the plate \"%s\": %s" % [tag, how, str(pl.get("id", "")), str(pl.get("caption", ""))])
 	var facts: Dictionary = ed["facts"]
 	var w: String = str(s.winner)
 	var tr: int = int(facts["turn_round"])

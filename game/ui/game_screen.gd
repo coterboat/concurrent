@@ -259,7 +259,7 @@ func _ready() -> void:
 	forecast.attach(self)
 	session.changed.connect(_refresh)
 	session.phase_changed.connect(_on_phase)
-	Audio.ambience(true)
+	Audio.tent("")
 
 
 func _build_plate() -> void:
@@ -2628,7 +2628,7 @@ func _start_intro() -> void:
 	var after := func():
 		if is_queued_for_deletion():
 			return
-		Audio.ambience(true)
+		Audio.tent("")
 		Audio.music("plan")
 		if session.phase == Session.Phase.DRAFT:
 			_seats_due = true

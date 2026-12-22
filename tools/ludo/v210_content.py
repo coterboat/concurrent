@@ -165,6 +165,7 @@ SFX = {
     "herald": ("A great battle heralded", "borrowed the drumroll", 3.5, "a cavalry bugle sounds a short urgent call to arms over marching field drums, outdoors, echoing across a valley, then silence"),
     "brink": ("From the brink, against all odds", "borrowed the order's fanfare", 3, "a short triumphant brass fanfare bursting in over a crash cymbal and a few soldiers shouting hurrah, outdoors on a battlefield, exultant"),
     "last_man": ("The last man standing", "borrowed the drumroll", 3, "a battlefield falls quiet, wind, one lone fife plays three slow notes, one distant drum tap, solemn"),
+    "medal_pin": ("A decoration pinned", "was provisionally v28x_stingers' take A, which is mostly a 48 Hz thump", 1.5, "two small metal medals clink together brightly and a brass clasp snaps shut, close, dry, quiet room"),
     "claim_drums": ("The war claimed, on the map", "borrowed the drumroll", 3.5, "massed military drums beat three slow heavy strokes, then a church bell tolls once over them, grave and grand, large square"),
 }
 
