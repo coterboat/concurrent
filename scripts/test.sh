@@ -25,16 +25,21 @@ if [ "${JOBS:-1}" -gt 1 ] && [ "$(uname -s)" = Linux ]; then
 	done_n="$(cat "$D"/*.log | grep -cE "^CONCURRENT (ok|FAIL)  passed=")"
 	p="$(sed -nE 's/^CONCURRENT .*passed=([0-9]+).*/\1/p' "$LOG" | awk '{s+=$1} END {print s+0}')"
 	f="$(sed -nE 's/^CONCURRENT .*failed=([0-9]+).*/\1/p' "$LOG" | awk '{s+=$1} END {print s+0}')"
-	## one fact is a stopwatch (test_properties.gd: a thousand games in under 30 s), and beside other work it times the
-	## other work: when it is the only one to fail, its file is run again alone, and that run's word stands
-	if [ "$f" = 1 ] && grep -qE "^  FAIL monkey 1000 games in [0-9]+ms" "$LOG"; then
-		echo "test: the stopwatch fact failed beside the others; timed again alone:"
+	## a few facts are stopwatches ("monkey 1000 games in 9000ms (<30s)", "general plans a turn in 700 ms"), and beside other
+	## work they time the other work: when only such facts fail, their files are run again, alone, and that run's word stands
+	if [ "$f" -gt 0 ] && [ "$(grep -cE "^  FAIL" "$LOG")" = "$(grep -cE "^  FAIL (monkey 1000 games|general plans a) .*in [0-9]+ ?ms" "$LOG")" ]; then
+		echo "test: only stopwatch facts failed beside the others; timed again alone:"
 		mkdir -p "$D/alone"
-		XDG_DATA_HOME="$D/alone" "$GODOT" --headless --path "$ROOT" --script res://tools/test_one.gd -- tests/test_properties.gd >"$D/alone.txt" 2>&1 || true
-		grep -E "monkey 1000 games in" "$D/alone.txt"
-		if grep -qE "^ok .*failed=0" "$D/alone.txt" && ! grep -q "SCRIPT ERROR" "$D/alone.txt"; then
+		again=0
+		for t in test_properties:monkey test_ai:general; do
+			grep -qE "^  FAIL ${t#*:} " "$LOG" || continue
+			XDG_DATA_HOME="$D/alone" "$GODOT" --headless --path "$ROOT" --script res://tools/test_one.gd -- "tests/${t%%:*}.gd" >"$D/alone.txt" 2>&1 || true
+			grep -E "(monkey 1000 games|general plans a) .*in [0-9]+ ?ms" "$D/alone.txt"
+			grep -qE "^ok .*failed=0" "$D/alone.txt" && ! grep -q "SCRIPT ERROR" "$D/alone.txt" || again=1
+		done
+		if [ $again = 0 ]; then
+			p=$((p + f))
 			f=0
-			p=$((p + 1))
 		fi
 	fi
 	if [ "$done_n" != "$N" ] || [ "$f" != 0 ] || grep -q "SCRIPT ERROR" "$LOG"; then
