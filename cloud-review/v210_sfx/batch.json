@@ -1,0 +1,238 @@
+{
+ "batch": "v210_sfx",
+ "title": "v2.10 the moments' own sounds",
+ "items": [
+  {
+   "id": "sfx_press_thump",
+   "kind": "audio",
+   "group": "the moments' own sounds",
+   "label": "The Gazette comes down",
+   "text": "Until now it the paper borrowed a die's clunk.",
+   "prompt": "one sheet of heavy paper slapped flat onto a wooden table, a hand press's single deep wooden thump under it, dry room, close",
+   "target": "assets/audio/sfx/press_thump.mp3",
+   "file": "takes/press_thump_a.mp3",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "Until now it the paper borrowed a die's clunk.",
+    "take_info": {
+     "takes/press_thump_a.mp3": "0.3 s, -70.0 LUFS, peak -1.2 dB; a fifth of a second, and nearly all of it under 250 Hz"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "sfx_count_roll",
+   "kind": "audio",
+   "group": "the moments' own sounds",
+   "label": "The final count's roll",
+   "text": "Until now it borrowed the battle's drumroll.",
+   "prompt": "a tight military snare drum roll swelling for two seconds and ending in one hard accented hit, dry, close, then quiet",
+   "target": "assets/audio/sfx/count_roll.mp3",
+   "file": "takes/count_roll_a.mp3",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "Until now it borrowed the battle's drumroll.",
+    "take_info": {
+     "takes/count_roll_a.mp3": "Claude's pick, provisionally in the game; 2.0 s, -18.2 LUFS, peak -1.1 dB"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "sfx_region_broken",
+   "kind": "audio",
+   "group": "the moments' own sounds",
+   "label": "A region broken",
+   "text": "Until now it borrowed 'the land held'.",
+   "prompt": "a short falling phrase on a single natural brass trumpet, three notes stepping down to a low held note that fades, one muffled bass drum hit under the first note, large stone hall",
+   "target": "assets/audio/sfx/region_broken.mp3",
+   "file": "takes/region_broken_a.mp3",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "Until now it borrowed 'the land held'.",
+    "take_info": {
+     "takes/region_broken_a.mp3": "Claude's pick, provisionally in the game; 2.3 s, -19.6 LUFS, peak -2.5 dB; by its pitch it steps down C#4, B3, A#3, G#3, F#3 to a held C3, as asked"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "sfx_lead_won",
+   "kind": "audio",
+   "group": "the moments' own sounds",
+   "label": "You take the lead",
+   "text": "Until now it borrowed a flag's flap.",
+   "prompt": "a bright rising three note call on two natural brass trumpets ending on a held high note, one timpani hit, large hall, triumphant, short",
+   "target": "assets/audio/sfx/lead_won.mp3",
+   "file": "takes/lead_won_a.mp3",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "Until now it borrowed a flag's flap.",
+    "take_info": {
+     "takes/lead_won_a.mp3": "Claude's pick, provisionally in the game; 2.1 s, -18.7 LUFS, peak -9.9 dB; by its pitch it rises D#5 to a held G5"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "sfx_lead_lost",
+   "kind": "audio",
+   "group": "the moments' own sounds",
+   "label": "A rival takes the lead",
+   "text": "Until now it borrowed a flag's flap.",
+   "prompt": "two low natural horns play two dark notes stepping down, a slow bass drum beat under each, ominous, short, large hall",
+   "target": "assets/audio/sfx/lead_lost.mp3",
+   "file": "takes/lead_lost_a.mp3",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "Until now it borrowed a flag's flap.",
+    "take_info": {
+     "takes/lead_lost_a.mp3": "Claude's pick, provisionally in the game; 2.3 s, -18.4 LUFS, peak -7.2 dB; one low D held, not two notes"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "sfx_level",
+   "kind": "audio",
+   "group": "the moments' own sounds",
+   "label": "A rival draws level",
+   "text": "Until now it borrowed the banner.",
+   "prompt": "two quick identical snare drum taps answered by one low held horn note left hanging, tense, unresolved, short",
+   "target": "assets/audio/sfx/level.mp3",
+   "file": "takes/level_a.mp3",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "Until now it borrowed the banner.",
+    "take_info": {
+     "takes/level_a.mp3": "Claude's pick, provisionally in the game; 2.3 s, -18.7 LUFS, peak -9.1 dB; one low D# held"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "sfx_gamble_held",
+   "kind": "audio",
+   "group": "the moments' own sounds",
+   "label": "The gamble held",
+   "text": "Until now it borrowed 'the land held'.",
+   "prompt": "a heavy iron bolt slides home and a wooden gate settles shut, then one soft warm brass note, relief, short",
+   "target": "assets/audio/sfx/gamble_held.mp3",
+   "file": "takes/gamble_held_a.mp3",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "Until now it borrowed 'the land held'.",
+    "take_info": {
+     "takes/gamble_held_a.mp3": "Claude's pick, provisionally in the game; 1.5 s, -21.8 LUFS, peak -1.3 dB"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "sfx_herald",
+   "kind": "audio",
+   "group": "the moments' own sounds",
+   "label": "A great battle heralded",
+   "text": "Until now it borrowed the drumroll.",
+   "prompt": "a cavalry bugle sounds a short urgent call to arms over marching field drums, outdoors, echoing across a valley, then silence",
+   "target": "assets/audio/sfx/herald.mp3",
+   "file": "takes/herald_a.mp3",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "Until now it borrowed the drumroll.",
+    "take_info": {
+     "takes/herald_a.mp3": "Claude's pick, provisionally in the game; 2.9 s, -19.4 LUFS, peak -6.1 dB"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "sfx_brink",
+   "kind": "audio",
+   "group": "the moments' own sounds",
+   "label": "From the brink, against all odds",
+   "text": "Until now it borrowed the order's fanfare.",
+   "prompt": "a short triumphant brass fanfare bursting in over a crash cymbal and a few soldiers shouting hurrah, outdoors on a battlefield, exultant",
+   "target": "assets/audio/sfx/brink.mp3",
+   "file": "takes/brink_a.mp3",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "Until now it borrowed the order's fanfare.",
+    "take_info": {
+     "takes/brink_a.mp3": "Claude's pick, provisionally in the game; 1.8 s, -20.9 LUFS, peak -7.1 dB"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "sfx_last_man",
+   "kind": "audio",
+   "group": "the moments' own sounds",
+   "label": "The last man standing",
+   "text": "Until now it borrowed the drumroll.",
+   "prompt": "a battlefield falls quiet, wind, one lone fife plays three slow notes, one distant drum tap, solemn",
+   "target": "assets/audio/sfx/last_man.mp3",
+   "file": "takes/last_man_a.mp3",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "Until now it borrowed the drumroll.",
+    "take_info": {
+     "takes/last_man_a.mp3": "2.7 s, -21.5 LUFS, peak -3.0 dB; 97% of it under 250 Hz: a boom, no fife in it"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "sfx_claim_drums",
+   "kind": "audio",
+   "group": "the moments' own sounds",
+   "label": "The war claimed, on the map",
+   "text": "Until now it borrowed the drumroll.",
+   "prompt": "massed military drums beat three slow heavy strokes, then a church bell tolls once over them, grave and grand, large square",
+   "target": "assets/audio/sfx/claim_drums.mp3",
+   "file": "takes/claim_drums_a.mp3",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "Until now it borrowed the drumroll.",
+    "take_info": {
+     "takes/claim_drums_a.mp3": "Claude's pick, provisionally in the game; 3.3 s, -21.1 LUFS, peak -5.8 dB"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take over the provisional one at its target; nothing else.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v210_content.py",
+    "--install",
+    "--batch-name",
+    "v210_sfx"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

@@ -185,8 +185,9 @@ def bed_items():
         ("snow", "snow", "cold winter wind moaning softly around a canvas tent in deep snow, the canvas creaking, a small brazier crackling close by, no voices"),
         ("mud", "mud", "light drizzle on a canvas tent, water dripping into puddles, a distant cart wheel sucking through mud, horses shifting, no voices"),
     ]:
-        out += two("ambience_" + k, "The tent in " + label, "The planning's bed is the same dry tent in every weather (Audio.ambience).", p, kind="ambiance", duration=10,
-                   target="assets/audio/music/ambience_%s.mp3" % k, prep="bed")
+        takes = two("ambience_" + k, "The tent in " + label, "The planning's bed is the same dry tent in every weather (Audio.ambience).", p, kind="ambiance", duration=10,
+                   target="assets/audio/music/ambience_%s.ogg" % k, prep="bed")
+        out += takes + [dict(takes[0], take="c", kind="elevenlabs", take_label="take C: ElevenLabs, 20 s")]
     return out
 
 
@@ -212,9 +213,9 @@ def music_items():
 FILM = {
     ## key: (target, still's batch and key, seconds, loops?, prompt)
     "conquest_victory": ("assets/video/conquest_victory_loop.ogv", "v210_endings", 5, True,
-        "A living oil painting, the camera stays completely still. Sunlight slowly shifts and dust motes drift in it, the captured standards stir in a light breeze, the figure stands motionless. Wind, a distant crowd cheering, far-off church bells, no music."),
+        "A living oil painting, the camera stays completely still. The captured standards on the steps stir in a light breeze, the horses shift their weight and toss their heads a little, thin clouds move slowly behind the great arch, the ranks stand still. Wind, a distant crowd cheering, far-off church bells, no music."),
     "conquest_defeat": ("assets/video/conquest_defeat_loop.ogv", "v210_endings", 5, True,
-        "A living oil painting, the camera stays completely still. Water laps, smoke rolls slowly from the burning town, dark blue standards stir on the towers, the light flickers. Water, wind, distant fire, a far drum, no music."),
+        "A living oil painting, the camera stays completely still. The dark blue standards ripple slowly in the evening wind, the torn crimson cloth in the mud stirs, the horse breathes and flicks an ear, the clouds drift past the setting sun; both officers hold still. Wind, a horse's snort, flags flapping, a far slow drum, no music."),
     "cut_eliminated": ("assets/video/cut_eliminated.ogv", "v210_films", 8, False,
         "The cloaked officer hauls on the rope hand over hand and the tattered pale flag comes slowly down the tall flagpole, flapping, until he gathers it into his arms at the foot of the pole and bows his head; the soldiers in grey on both sides lower their heads. Smoke drifts, cold morning light. The camera pushes in very slowly. Sound: wind, a rope creaking through a pulley, a flag flapping, one slow muffled drum, no music, no speech."),
 }
@@ -293,13 +294,19 @@ def prep(src, dst, how):
     if how in ("sfx", "music"):
         return V.prep_audio(src, dst, music=how == "music")
     if how == "bed":
-        ## a loop: its last second crossfaded into its first, and levelled (levels.py's own ambience target)
-        g = max(-12.0, min(24.0, -26.0 - V.measure(src).get("lufs", -26.0)))
-        secs = V.measure(src)["secs"]
-        fc = ("[0:a]aresample=44100,volume=%.1fdB,asplit=2[x][y];[x]atrim=0:%.3f,asetpts=PTS-STARTPTS[h];[y]atrim=1,asetpts=PTS-STARTPTS[t];"
-              "[t][h]acrossfade=d=1:c1=qsin:c2=qsin[a]" % (g, 1.0 + 0.0))
-        subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", src, "-filter_complex", fc, "-map", "[a]", "-t", "%.3f" % (secs - 1.0),
-                        "-c:a", "libmp3lame", "-b:a", "128k", dst], check=True)
+        ## a loop: its last second crossfaded into its first, a gust held down to the bed, and levelled to -30 LUFS (the dry tent is heard at about -33)
+        raw = subprocess.run([FFMPEG, "-v", "error", "-i", src, "-ac", "2", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, "f4").reshape(-1, 2).copy()
+        k = 44100
+        up = np.sin(np.linspace(0, np.pi / 2, k))[:, None]
+        x = np.vstack([x[-k:] * up[::-1] + x[:k] * up, x[k:-k]])
+        env = np.sqrt(np.convolve(np.pad((x ** 2).mean(1), k // 2, mode="wrap"), np.ones(k // 2) / (k // 2), "same")[k // 2:-(k // 2)] + 1e-9)
+        x *= (np.minimum(1.0, 1.5 * np.median(env) / env) * 1.0)[:, None]
+        tmp = dst + ".wav"
+        subprocess.run([FFMPEG, "-y", "-v", "error", "-f", "f32le", "-ar", "44100", "-ac", "2", "-i", "-", tmp], input=x.astype("f4").tobytes(), check=True)
+        g = max(-12.0, min(30.0, -30.0 - V.measure(tmp).get("lufs", -30.0)))
+        subprocess.run([FFMPEG, "-y", "-v", "error", "-i", tmp, "-af", "volume=%.1fdB,alimiter=limit=0.7:level=false" % g, "-c:a", "libvorbis", "-q:a", "4", dst], check=True)
+        os.remove(tmp)
         return
     im = Image.open(src)
     if how == "painting":
@@ -335,7 +342,7 @@ def prep(src, dst, how):
     im.save(dst, "WEBP", quality=92, method=6)
 
 
-EXT = {"sfx": ".mp3", "music": ".mp3", "bed": ".mp3"}
+EXT = {"sfx": ".mp3", "music": ".mp3", "bed": ".ogg"}
 
 
 def write_batch(batch):

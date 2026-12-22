@@ -23,7 +23,25 @@
   "ink_citadel": "a",
   "ink_fleet": "a",
   "ink_camp": "a",
-  "ink_woods": "a"
+  "ink_woods": "a",
+  "conquest_victory": "a",
+  "conquest_defeat": "a",
+  "ambience_rain": "c",
+  "ambience_mud": "c",
+  "ambience_snow": "a",
+  "claim": "a",
+  "besieged_2": "a",
+  "endgame_2": "a",
+  "gazette": "a",
+  "count_roll": "a",
+  "region_broken": "a",
+  "lead_won": "a",
+  "lead_lost": "a",
+  "level": "a",
+  "gamble_held": "a",
+  "herald": "a",
+  "brink": "a",
+  "claim_drums": "a"
  },
  "flags": {
   "player_b": "the shadow came out as a flat dark hole where a face should be",
@@ -42,6 +60,15 @@
   "paper_a": "a grid of folds, blotched",
   "paper_b": "a grid of folds, blotched",
   "beat_claim_a": "the fist has two thumbs",
-  "frontier_b": "cropped at the sides"
+  "frontier_b": "cropped at the sides",
+  "conquest_defeat_a": "he gives up one sword and wears another",
+  "ambience_rain_a": "one thunder swell in ten seconds: heard as a loop",
+  "ambience_snow_c": "nearly all of it under 250 Hz: a laptop's speakers will hardly play it",
+  "last_man_a": "97% of it under 250 Hz: a boom, no fife in it",
+  "press_thump_a": "a fifth of a second, and nearly all of it under 250 Hz",
+  "region_broken_a": "by its pitch it steps down C#4, B3, A#3, G#3, F#3 to a held C3, as asked",
+  "lead_won_a": "by its pitch it rises D#5 to a held G5",
+  "lead_lost_a": "one low D held, not two notes",
+  "level_a": "one low D# held"
  }
 }

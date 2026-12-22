@@ -1,0 +1,67 @@
+{
+ "batch": "v210_endings",
+ "title": "v2.10 the ending of a conquest",
+ "items": [
+  {
+   "id": "endings_conquest_victory",
+   "kind": "image",
+   "group": "the ending of a conquest",
+   "label": "The ending: the map conquered",
+   "text": "A war won by conquest (80% of the map, or the last commander standing) shared the points ending's painting.",
+   "prompt": "A victorious army of an entire empire on parade before a colossal triumphal arch at golden noon, endless ranks of infantry in crimson coats, cavalry and cannons, captured enemy standards in blue, green and gold thrown in a heap at the foot of the steps where a marshal in a crimson coat stands alone, triumphant",
+   "target": "assets/art/conquest_victory.webp",
+   "file": "takes/conquest_victory_a.webp",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "A war won by conquest (80% of the map, or the last commander standing) shared the points ending's painting.",
+    "take_info": {
+     "takes/conquest_victory_a.webp": ""
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "endings_conquest_defeat",
+   "kind": "image",
+   "group": "the ending of a conquest",
+   "label": "The ending: conquered",
+   "text": "A war lost to a conqueror shared the points ending's painting.",
+   "prompt": "A lone commander in a torn crimson coat surrenders his sword on a trampled field at dusk to a mounted enemy marshal in a dark blue coat, behind the enemy an endless army under blue standards fills the horizon, our broken crimson standards in the mud, sombre",
+   "target": "assets/art/conquest_defeat.webp",
+   "file": "takes/conquest_defeat_a.webp",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "A war lost to a conqueror shared the points ending's painting.",
+    "take_info": {
+     "takes/conquest_defeat_a.webp": ""
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take over the provisional one at its target; nothing else.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v210_content.py",
+    "--install",
+    "--batch-name",
+    "v210_endings"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}
