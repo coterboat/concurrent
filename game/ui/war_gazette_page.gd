@@ -85,6 +85,7 @@ func _ready() -> void:
 		sheet.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		sheet.set_anchors_and_offsets_preset(PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
 		sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sheet.modulate = Color(1.0, 0.965, 0.87) ## (its grey-cream brought to PAPER, which the ink's softer greys are mixed for)
 		paper.add_child(sheet)
 	var inner := MarginContainer.new()
 	inner.set_anchors_and_offsets_preset(PRESET_FULL_RECT)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v2.10: the commander with no face chosen moves (batch v210_player_moves): breathing at rest, a win, a loss, a fall,
-two takes each, made and packed exactly as v24_content.py makes the other faces', from assets/portraits/player.png
+two takes each (four of the breathing), made and packed exactly as v24_content.py makes the other faces', from assets/portraits/player.png
 (batch v210_player, take C). Install puts a kept take's sheet and json at assets/portraits/loops/player_<clip>.*.
 
     python3 tools/ludo/v210_faces.py --cost | --make | --batch | --picks
@@ -39,6 +39,9 @@ def items():
         e["id"] = "v210_player_" + clip
         e.pop("group", None)
         out += [(clip, 1, dict(e)), (clip, 2, dict(e, id=e["id"] + "~t2", out="%s/.takes/player_%s.t2" % (RAW, clip)))]
+        if clip == "idle":  ## the first two opened his mouth as he breathed, as if to speak
+            shut = "breathes slowly through his nose, his lips gently closed and still from beginning to end, his shoulders rising and falling a little, his head nearly still. " + KEEP
+            out += [(clip, k, dict(e, id="%s~t%d" % (e["id"], k), prompt=shut, out="%s/.takes/player_%s.t%d" % (RAW, clip, k))) for k in (3, 4)]
     return out
 
 
@@ -53,7 +56,7 @@ def write():
     n = C.notes()
     rows = {}
     for clip, k, e in items():
-        key = "player_%s_%s" % (clip, "ab"[k - 1])
+        key = "player_%s_%s" % (clip, "abcd"[k - 1])
         src, js = raw(e)
         if not os.path.exists(src):
             continue
@@ -63,9 +66,9 @@ def write():
         words = "%s; from the portrait: %.1f in, %.1f out" % (s["grid"], s["likeness"]["start"], s["likeness"]["end"])
         if n["flags"].get(key):
             words += "; " + n["flags"][key]
-        if n["picks"].get("player_" + clip) == "ab"[k - 1]:
+        if n["picks"].get("player_" + clip) == "abcd"[k - 1]:
             words = "Claude's pick, provisionally in the game; " + words
-        rows.setdefault(clip, []).append((F.review_of("player", clip, k) + F.PREVIEW, "take " + "AB"[k - 1], words, e["prompt"], "ab"[k - 1]))
+        rows.setdefault(clip, []).append((F.review_of("player", clip, k) + F.PREVIEW, "take " + "ABCD"[k - 1], words, e["prompt"], "abcd"[k - 1]))
     F.save_json(os.path.join(bd, "state.json"), st, indent=1)
     out = []
     for clip, takes in rows.items():
@@ -110,7 +113,7 @@ def main(argv):
         for clip in CLIPS:
             t = C.notes()["picks"].get("player_" + clip)
             if t:
-                put(F.batch_dir(), F.review_of("player", clip, "ab".index(t) + 1) + F.PREVIEW, clip)
+                put(F.batch_dir(), F.review_of("player", clip, "abcd".index(t) + 1) + F.PREVIEW, clip)
     elif "--install" in argv:
         bd = os.path.join(C.ROOT, "review", BATCH)
         marks = (F.load_json(os.path.join(bd, "review.json"), {}) or {}).get("items", {})

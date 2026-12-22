@@ -14,6 +14,10 @@
    "take_label": "take A",
    "takes": [
     {
+     "file": "takes/claim_b.mp3",
+     "label": "take B"
+    },
+    {
      "file": "takes/claim_c.mp3",
      "label": "take C: ElevenLabs"
     }
@@ -22,6 +26,7 @@
     "context": "A claim to the war stands and everyone has one round to break it: the planning played its usual theme.",
     "take_info": {
      "takes/claim_a.mp3": "Claude's pick, provisionally in the game; 100.0 s, -15.7 LUFS, peak -3.0 dB, silent gap 1.8 s",
+     "takes/claim_b.mp3": "100.0 s, -17.4 LUFS, peak -2.9 dB, silent gap 1.5 s",
      "takes/claim_c.mp3": "100.0 s, -15.8 LUFS, peak -3.3 dB, silent gap 4.6 s"
     },
     "lane": "cloud run 1222, art and sound"
@@ -39,6 +44,10 @@
    "take_label": "take A",
    "takes": [
     {
+     "file": "takes/besieged_2_b.mp3",
+     "label": "take B"
+    },
+    {
      "file": "takes/besieged_2_c.mp3",
      "label": "take C: ElevenLabs"
     }
@@ -47,6 +56,7 @@
     "context": "The besieged mood had one take, so a long siege heard it over and over.",
     "take_info": {
      "takes/besieged_2_a.mp3": "Claude's pick, provisionally in the game; 110.0 s, -18.3 LUFS, peak -4.6 dB, silent gap 1.1 s",
+     "takes/besieged_2_b.mp3": "110.0 s, -17.4 LUFS, peak -3.4 dB, silent gap 3.8 s",
      "takes/besieged_2_c.mp3": "110.1 s, -16.7 LUFS, peak -3.0 dB, silent gap 1.8 s"
     },
     "lane": "cloud run 1222, art and sound"
@@ -64,6 +74,10 @@
    "take_label": "take A",
    "takes": [
     {
+     "file": "takes/endgame_2_b.mp3",
+     "label": "take B"
+    },
+    {
      "file": "takes/endgame_2_c.mp3",
      "label": "take C: ElevenLabs"
     }
@@ -72,6 +86,7 @@
     "context": "The endgame mood had one take of its own.",
     "take_info": {
      "takes/endgame_2_a.mp3": "Claude's pick, provisionally in the game; 110.0 s, -17.4 LUFS, peak -4.2 dB, silent gap 1.3 s",
+     "takes/endgame_2_b.mp3": "110.0 s, -17.7 LUFS, peak -3.3 dB, silent gap 1.2 s",
      "takes/endgame_2_c.mp3": "110.1 s, -17.5 LUFS, peak -3.2 dB, silent gap 2.7 s"
     },
     "lane": "cloud run 1222, art and sound"
@@ -89,6 +104,10 @@
    "take_label": "take A",
    "takes": [
     {
+     "file": "takes/gazette_b.mp3",
+     "label": "take B"
+    },
+    {
      "file": "takes/gazette_c.mp3",
      "label": "take C: ElevenLabs"
     }
@@ -97,6 +116,7 @@
     "context": "The ending goes on under the victory march for as long as a player reads.",
     "take_info": {
      "takes/gazette_a.mp3": "Claude's pick, provisionally in the game; 90.0 s, -17.7 LUFS, peak -4.9 dB",
+     "takes/gazette_b.mp3": "90.0 s, -18.3 LUFS, peak -3.2 dB, silent gap 1.3 s",
      "takes/gazette_c.mp3": "90.1 s, -18.4 LUFS, peak -7.4 dB, silent gap 2.3 s"
     },
     "lane": "cloud run 1222, art and sound"

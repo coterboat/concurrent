@@ -12,11 +12,17 @@
    "target": "assets/art/conquest_victory.webp",
    "file": "takes/conquest_victory_a.webp",
    "take_label": "take A",
-   "takes": [],
+   "takes": [
+    {
+     "file": "takes/conquest_victory_b.webp",
+     "label": "take B"
+    }
+   ],
    "meta": {
     "context": "A war won by conquest (80% of the map, or the last commander standing) shared the points ending's painting.",
     "take_info": {
-     "takes/conquest_victory_a.webp": "Claude's pick, provisionally in the game"
+     "takes/conquest_victory_a.webp": "Claude's pick, provisionally in the game",
+     "takes/conquest_victory_b.webp": ""
     },
     "lane": "cloud run 1222, art and sound"
    }
@@ -31,11 +37,17 @@
    "target": "assets/art/conquest_defeat.webp",
    "file": "takes/conquest_defeat_a.webp",
    "take_label": "take A",
-   "takes": [],
+   "takes": [
+    {
+     "file": "takes/conquest_defeat_b.webp",
+     "label": "take B"
+    }
+   ],
    "meta": {
     "context": "A war lost to a conqueror shared the points ending's painting.",
     "take_info": {
-     "takes/conquest_defeat_a.webp": "Claude's pick, provisionally in the game; he gives up one sword and wears another"
+     "takes/conquest_defeat_a.webp": "Claude's pick, provisionally in the game; he gives up one sword and wears another",
+     "takes/conquest_defeat_b.webp": ""
     },
     "lane": "cloud run 1222, art and sound"
    }

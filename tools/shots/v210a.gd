@@ -45,6 +45,7 @@ func run(probe) -> void:
 	await _road()
 	await _record()
 	await _war_table()
+	await _hotseat()
 	main.queue_free()
 	await p.frames(3)
 	await _endings()
@@ -190,6 +191,24 @@ func _war_table() -> void:
 		var r: Rect2 = cin._banner.get_global_rect()
 		p.ok(Rect2(Vector2.ZERO, gs.size).encloses(r) and r.size.y < 190.0, "the banner's emblem \"%s\": the whole banner on the screen (%d × %d)" % [e, int(r.size.x), int(r.size.y)])
 		await _snap("beat_" + e)
+
+
+func _hotseat() -> void:
+	main.start_game({"map": "res://maps/knife7.json", "seed": 5, "length": "standard", "timer": 0, "deal": "random", "tutorial": false,
+		"seats": [{"id": "red", "name": "Anna", "kind": "human", "ai": "", "portrait": "player"}, {"id": "blue", "name": "Ben", "kind": "human", "ai": "", "portrait": "you_corsair"}]})
+	await p.frames(20)
+	var s: Node = main.session
+	var gs: Control = main.current
+	for k in 200:
+		if s.phase == Session.Phase.PASS:
+			break
+		if gs._seating_now():
+			gs._seat_skip()
+		await p.frames(4)
+	var bd: TextureRect = gs._cover.find_child("PassCover", true, false)
+	p.ok(s.phase == Session.Phase.PASS and gs._cover.visible and bd != null and bd.texture != null and bd.get_global_rect().size.x >= 1430.0,
+		"two at one computer: the cover hides the whole table (%s)" % (bd.texture.resource_path.get_file() if bd != null and bd.texture != null else "none"))
+	await _snap("hotseat")
 
 
 func _endings() -> void:

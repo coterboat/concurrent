@@ -11,11 +11,17 @@
    "prompt": "breathes slowly, his shoulders rising and falling a little, his head nearly still. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
    "file": "faces/player_idle.webp",
    "take_label": "take A",
-   "takes": [],
+   "takes": [
+    {
+     "file": "faces/.takes/player_idle.t2.webp",
+     "label": "take B"
+    }
+   ],
    "target": "assets/portraits/loops/player_idle.webp",
    "meta": {
     "take_info": {
-     "faces/player_idle.webp": "4x4, 15 frames of 256x262 at 8 fps, loops; from the portrait: 7.3 in, 7.5 out"
+     "faces/player_idle.webp": "4x4, 15 frames of 256x262 at 8 fps, loops; from the portrait: 7.3 in, 7.5 out; his lips part as he breathes: a little like speaking",
+     "faces/.takes/player_idle.t2.webp": "4x4, 15 frames of 256x262 at 8 fps, loops; from the portrait: 6.8 in, 8.7 out; his lips part, as if to speak"
     },
     "lane": "cloud run 1222, art and sound",
     "context": "The player's face in the bar and the roster, until a face is chosen in Setup"
@@ -30,11 +36,17 @@
    "prompt": "The commander whose eyes are hidden in shadow under his hat lifts his chin a little as his mouth widens into a proud, confident smile and gives one firm nod, then settles back exactly into the starting pose, looking at the viewer. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
    "file": "faces/player_win.webp",
    "take_label": "take A",
-   "takes": [],
+   "takes": [
+    {
+     "file": "faces/.takes/player_win.t2.webp",
+     "label": "take B"
+    }
+   ],
    "target": "assets/portraits/loops/player_win.webp",
    "meta": {
     "take_info": {
-     "faces/player_win.webp": "6x6, 35 frames of 256x262 at 12.522 fps, plays once; from the portrait: 5.3 in, 5.4 out"
+     "faces/player_win.webp": "Claude's pick, provisionally in the game; 6x6, 35 frames of 256x262 at 12.522 fps, plays once; from the portrait: 5.3 in, 5.4 out",
+     "faces/.takes/player_win.t2.webp": "6x6, 35 frames of 256x262 at 12.169 fps, plays once; from the portrait: 5.2 in, 5.3 out"
     },
     "lane": "cloud run 1222, art and sound",
     "context": "The player's face in the bar and the roster, until a face is chosen in Setup"
@@ -47,13 +59,19 @@
    "label": "No face chosen: a loss",
    "text": "The commander whose eyes are hidden in shadow under his hat sets his jaw and presses his lips into a hard grim line, breathing out sharply through his nose as his head dips a little, then settles back exactly into the starting pose, looking at the viewer. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
    "prompt": "The commander whose eyes are hidden in shadow under his hat sets his jaw and presses his lips into a hard grim line, breathing out sharply through his nose as his head dips a little, then settles back exactly into the starting pose, looking at the viewer. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
-   "file": "faces/player_lose.webp",
-   "take_label": "take A",
-   "takes": [],
+   "file": "faces/.takes/player_lose.t2.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "faces/player_lose.webp",
+     "label": "take A"
+    }
+   ],
    "target": "assets/portraits/loops/player_lose.webp",
    "meta": {
     "take_info": {
-     "faces/player_lose.webp": "6x6, 35 frames of 256x262 at 12.522 fps, plays once; from the portrait: 5.2 in, 5.5 out"
+     "faces/player_lose.webp": "6x6, 35 frames of 256x262 at 12.522 fps, plays once; from the portrait: 5.2 in, 5.5 out; his breath smokes for a few frames",
+     "faces/.takes/player_lose.t2.webp": "Claude's pick, provisionally in the game; 6x6, 35 frames of 256x262 at 12.169 fps, plays once; from the portrait: 5.3 in, 5.2 out"
     },
     "lane": "cloud run 1222, art and sound",
     "context": "The player's face in the bar and the roster, until a face is chosen in Setup"
@@ -68,11 +86,17 @@
    "prompt": "The commander whose eyes are hidden in shadow under his hat lets his mouth go slack with exhaustion, slowly bows his head so the hat's brim hides his whole face, his shoulders sinking, and stays still with his head bowed to the end. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
    "file": "faces/player_dead.webp",
    "take_label": "take A",
-   "takes": [],
+   "takes": [
+    {
+     "file": "faces/.takes/player_dead.t2.webp",
+     "label": "take B"
+    }
+   ],
    "target": "assets/portraits/loops/player_dead.webp",
    "meta": {
     "take_info": {
-     "faces/player_dead.webp": "6x6, 36 frames of 256x262 at 12.896 fps, plays once, holds its last frame; from the portrait: 5.6 in, 21.5 out"
+     "faces/player_dead.webp": "Claude's pick, provisionally in the game; 6x6, 36 frames of 256x262 at 12.896 fps, plays once, holds its last frame; from the portrait: 5.6 in, 21.5 out",
+     "faces/.takes/player_dead.t2.webp": "6x6, 36 frames of 256x262 at 12.706 fps, plays once, holds its last frame; from the portrait: 5.3 in, 22.7 out"
     },
     "lane": "cloud run 1222, art and sound",
     "context": "The player's face in the bar and the roster, until a face is chosen in Setup"

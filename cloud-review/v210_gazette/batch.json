@@ -162,11 +162,17 @@
    "target": "assets/gazette/crest.webp",
    "file": "takes/crest_a.webp",
    "take_label": "take A",
-   "takes": [],
+   "takes": [
+    {
+     "file": "takes/crest_b.webp",
+     "label": "take B"
+    }
+   ],
    "meta": {
     "context": "Between the masthead's words.",
     "take_info": {
-     "takes/crest_a.webp": "Claude's pick, provisionally in the game"
+     "takes/crest_a.webp": "Claude's pick, provisionally in the game",
+     "takes/crest_b.webp": ""
     },
     "lane": "cloud run 1222, art and sound"
    }
@@ -177,21 +183,31 @@
    "group": "the Gazette's engraved plates, crest and paper",
    "label": "The Gazette's paper",
    "text": "The sheet itself was a flat colour.",
-   "prompt": "Flat blank sheet of aged 1810s newspaper rag paper seen straight from above, warm cream, faint fibres, faint fold lines, slightly browned edges, evenly lit, completely empty",
+   "prompt": "One single large blank sheet of old unprinted newspaper lying perfectly flat, photographed straight from above and filling the whole frame, even warm grey-cream tone, very fine paper grain, one faint horizontal crease across the middle, edges only slightly darker, soft even light",
    "target": "assets/gazette/paper.webp",
-   "file": "takes/paper_a.webp",
-   "take_label": "take A",
+   "file": "takes/paper_c.webp",
+   "take_label": "take C",
    "takes": [
+    {
+     "file": "takes/paper_a.webp",
+     "label": "take A"
+    },
     {
      "file": "takes/paper_b.webp",
      "label": "take B"
+    },
+    {
+     "file": "takes/paper_d.webp",
+     "label": "take D"
     }
    ],
    "meta": {
     "context": "The sheet itself was a flat colour.",
     "take_info": {
      "takes/paper_a.webp": "a grid of folds, blotched",
-     "takes/paper_b.webp": "a grid of folds, blotched"
+     "takes/paper_b.webp": "a grid of folds, blotched",
+     "takes/paper_c.webp": "Claude's pick, provisionally in the game",
+     "takes/paper_d.webp": ""
     },
     "lane": "cloud run 1222, art and sound"
    }

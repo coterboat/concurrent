@@ -16,12 +16,17 @@
     {
      "file": "takes/ambience_rain_a.ogg",
      "label": "take A"
+    },
+    {
+     "file": "takes/ambience_rain_b.ogg",
+     "label": "take B"
     }
    ],
    "meta": {
     "context": "The planning's bed is the same dry tent in every weather (Audio.ambience).",
     "take_info": {
      "takes/ambience_rain_a.ogg": "9.0 s, -30.1 LUFS, peak -16.7 dB; one thunder swell in ten seconds: heard as a loop",
+     "takes/ambience_rain_b.ogg": "9.0 s, -30.1 LUFS, peak -16.1 dB",
      "takes/ambience_rain_c.ogg": "Claude's pick, provisionally in the game; 19.0 s, -30.2 LUFS, peak -14.6 dB"
     },
     "lane": "cloud run 1222, art and sound"
@@ -35,9 +40,13 @@
    "text": "The planning's bed is the same dry tent in every weather (Audio.ambience).",
    "prompt": "cold winter wind moaning softly around a canvas tent in deep snow, the canvas creaking, a small brazier crackling close by, no voices",
    "target": "assets/audio/music/ambience_snow.ogg",
-   "file": "takes/ambience_snow_a.ogg",
-   "take_label": "take A",
+   "file": "takes/ambience_snow_b.ogg",
+   "take_label": "take B",
    "takes": [
+    {
+     "file": "takes/ambience_snow_a.ogg",
+     "label": "take A"
+    },
     {
      "file": "takes/ambience_snow_c.ogg",
      "label": "take C: ElevenLabs, 20 s"
@@ -46,7 +55,8 @@
    "meta": {
     "context": "The planning's bed is the same dry tent in every weather (Audio.ambience).",
     "take_info": {
-     "takes/ambience_snow_a.ogg": "Claude's pick, provisionally in the game; 9.0 s, -30.1 LUFS, peak -13.5 dB",
+     "takes/ambience_snow_a.ogg": "9.0 s, -30.1 LUFS, peak -13.5 dB",
+     "takes/ambience_snow_b.ogg": "Claude's pick, provisionally in the game; 9.0 s, -30.1 LUFS, peak -9.0 dB",
      "takes/ambience_snow_c.ogg": "19.0 s, -30.0 LUFS, peak -3.8 dB; nearly all of it under 250 Hz: a laptop's speakers will hardly play it"
     },
     "lane": "cloud run 1222, art and sound"
@@ -66,12 +76,17 @@
     {
      "file": "takes/ambience_mud_a.ogg",
      "label": "take A"
+    },
+    {
+     "file": "takes/ambience_mud_b.ogg",
+     "label": "take B"
     }
    ],
    "meta": {
     "context": "The planning's bed is the same dry tent in every weather (Audio.ambience).",
     "take_info": {
      "takes/ambience_mud_a.ogg": "9.0 s, -30.2 LUFS, peak -5.7 dB",
+     "takes/ambience_mud_b.ogg": "9.0 s, -30.2 LUFS, peak -4.5 dB",
      "takes/ambience_mud_c.ogg": "Claude's pick, provisionally in the game; 19.0 s, -30.6 LUFS, peak -2.9 dB"
     },
     "lane": "cloud run 1222, art and sound"

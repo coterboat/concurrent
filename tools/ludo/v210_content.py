@@ -67,6 +67,13 @@ def howto_items():
     return out
 
 
+def cover_items():
+    return two("pass_cover", "The computer passed on (hotseat)", "The cover between two commanders' turns was bare wood (game/ui/game_screen.gd).",
+               ["A closed campaign tent at night seen from outside, its canvas flaps laced shut, warm lamplight glowing through the canvas, a grenadier in a tall bearskin and crimson coat standing guard on each side with his back turned to the tent, facing us, stars and quiet camp fires beyond, wide empty dark space in the middle",
+                "Inside a dark campaign tent a heavy crimson velvet curtain is drawn across the whole view, hiding the war table behind it, a thin line of lamplight under its hem, a gilt rope at each side, a sentry's shadow on the cloth"],
+               kind="image", type="art", aspect="ar_16_9", target="assets/art/pass_cover.webp", prep="painting")
+
+
 # --- The Gazette's plates ----------------------------------------------------------------------------------------
 PLATES = {
     "storm": ("an assault that carried the land", "Napoleonic infantry storm over a broken stone wall with bayonets fixed, an officer with a raised sabre and a flag at the front, the defenders falling back into smoke"),
@@ -171,10 +178,18 @@ SFX = {
 }
 
 
+## a second asking where the first two takes measured wrong: takes c and d
+AGAIN = {
+    "last_man": "a lone wooden fife plays a slow sad three note phrase, high and clear, over soft wind, alone on an empty battlefield, solemn",
+    "press_thump": "a folded newspaper slapped down hard on a wooden desk, a crisp papery smack and a short rustle of the pages settling, close, dry",
+}
+
+
 def sfx_items():
     out = []
     for k, (label, was, secs, p) in SFX.items():
-        out += two(k, label, "Until now it %s." % was, p, kind="sfx", duration=secs, target="assets/audio/sfx/%s.mp3" % k, prep="sfx")
+        ps = [p, p] + ([AGAIN[k]] * 2 if k in AGAIN else [])
+        out += two(k, label, "Until now it %s." % was, ps, kind="sfx", duration=secs, target="assets/audio/sfx/%s.mp3" % k, prep="sfx")
     return out
 
 
@@ -230,6 +245,7 @@ def film_items():
 
 
 BATCHES = {
+    "v210_cover": ("v2.10 the cover between two commanders at one computer", cover_items),
     "v210_films": ("v2.10 the fallen commander's film, in nobody's colours", film_items),
     "v210_howto": ("v2.10 How to Play: nine pages get their own picture", howto_items),
     "v210_gazette": ("v2.10 the Gazette's engraved plates, crest and paper", gazette_items),

@@ -92,6 +92,9 @@ const PAGES := [
 ]
 
 
+var _behind: TextureRect
+
+
 func _ready() -> void:
 	add_to_group("veil") ## v2.8.1 (F13): faces' words stay under it (leader_face.gd veiled)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -100,6 +103,15 @@ func _ready() -> void:
 	bg.color = Color(0.02, 0.03, 0.05, 0.97 if overlay else 1.0)
 	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(bg)
+	_behind = TextureRect.new() ## v2.10: the page's own picture again, large and nearly dark, where the screen was flat black
+	_behind.name = "Behind"
+	_behind.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_behind.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_behind.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_behind.modulate = Color(0.17, 0.17, 0.2)
+	_behind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_behind.visible = not overlay ## (opened over a war, the war's own table is behind it)
+	add_child(_behind)
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
@@ -283,6 +295,7 @@ func _show() -> void:
 	var p: Array = pages[page]
 	_title.text = p[0]
 	_art.texture = Style.tex("res://assets/art/%s.webp" % picture(str(p[0]), str(p[1])))
+	_behind.texture = _art.texture
 	_body.text = worded(str(p[2]))
 	_count.text = "%d / %d" % [page + 1, pages.size()]
 	_prev.disabled = page == 0

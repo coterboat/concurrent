@@ -13,6 +13,20 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-c5db1760a7b9e1fafc6ea586c5e59a51.wav",
   "v": 1
  },
+ "v210_beds_ambience_mud_b": {
+  "credits": 2,
+  "endpoint": "/audio/ambiance",
+  "file": "review/v210_beds/raw/ambience_mud_b.wav",
+  "id": "v210_beds_ambience_mud_b",
+  "job": "26de475d-c6a9-491d-b48c-0bb9136f714e",
+  "params": {
+   "augment_prompt": true,
+   "description": "light drizzle on a canvas tent, water dripping into puddles, a distant cart wheel sucking through mud, horses shifting, no voices",
+   "duration": 10
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-70556ff938aa8bc6430a052b0077cc79.wav",
+  "v": 1
+ },
  "v210_beds_ambience_rain_a": {
   "credits": 2,
   "endpoint": "/audio/ambiance",
@@ -27,6 +41,20 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-f121d89bdc3de15224e01ff69bd0c606.wav",
   "v": 1
  },
+ "v210_beds_ambience_rain_b": {
+  "credits": 2,
+  "endpoint": "/audio/ambiance",
+  "file": "review/v210_beds/raw/ambience_rain_b.wav",
+  "id": "v210_beds_ambience_rain_b",
+  "job": "55321ac7-c7ca-4307-8ad4-7bef6095db16",
+  "params": {
+   "augment_prompt": true,
+   "description": "steady heavy rain drumming on the canvas roof of a large tent, gusts of wind, low thunder rolling far away, no voices",
+   "duration": 10
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-844b6f22ebd7fcc1d9aef217f9ebba4f.wav",
+  "v": 1
+ },
  "v210_beds_ambience_snow_a": {
   "credits": 2,
   "endpoint": "/audio/ambiance",
@@ -39,6 +67,56 @@
    "duration": 10
   },
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-09ab68651373d57ffbef500962dcb6d6.wav",
+  "v": 1
+ },
+ "v210_beds_ambience_snow_b": {
+  "credits": 2,
+  "endpoint": "/audio/ambiance",
+  "file": "review/v210_beds/raw/ambience_snow_b.wav",
+  "id": "v210_beds_ambience_snow_b",
+  "job": "8511dff9-a5b8-4192-ad7c-eeedf8174e81",
+  "params": {
+   "augment_prompt": true,
+   "description": "cold winter wind moaning softly around a canvas tent in deep snow, the canvas creaking, a small brazier crackling close by, no voices",
+   "duration": 10
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-9c0c7e7341888653bd21344e7b1cd8a5.wav",
+  "v": 1
+ },
+ "v210_cover_pass_cover_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v210_cover/raw/pass_cover_a.webp",
+  "id": "v210_cover_pass_cover_a",
+  "job": "0fd3cc80-55f5-42fb-ba55-52ab23e7da87",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A closed campaign tent at night seen from outside, its canvas flaps laced shut, warm lamplight glowing through the canvas, a grenadier in a tall bearskin and crimson coat standing guard on each side with his back turned to the tent, facing us, stars and quiet camp fires beyond, wide empty dark space in the middle. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/a54bed2b80c12c8df4946c166310f84c.webp",
+  "v": 1
+ },
+ "v210_cover_pass_cover_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v210_cover/raw/pass_cover_b.webp",
+  "id": "v210_cover_pass_cover_b",
+  "job": "16c129ae-ffc1-4a9a-b963-4914aa0063e2",
+  "params": {
+   "art_style": "Digital Painting",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Inside a dark campaign tent a heavy crimson velvet curtain is drawn across the whole view, hiding the war table behind it, a thin line of lamplight under its hem, a gilt rope at each side, a sentry's shadow on the cloth. Grand imperial oil painting in the tradition of 18th-century history painting and Age of Sail maritime art, rich glazes, dramatic golden light and deep shadow, palette of imperial crimson, royal navy blue, burnished gold, ivory and gunpowder grey, heroic and triumphant, no text, no letters, no watermark"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/9163502107ca0fd8bdb7a5202a7366d0.webp",
   "v": 1
  },
  "v210_endings_conquest_defeat_a": {
@@ -269,6 +347,42 @@
    "prompt": "Flat blank sheet of aged 1810s newspaper rag paper seen straight from above, warm cream, faint fibres, faint fold lines, slightly browned edges, evenly lit, completely empty"
   },
   "url": "https://storage.googleapis.com/ludo-assets/api/1a8a8cdd2e9491f71587f90d37f8fcd0.webp",
+  "v": 1
+ },
+ "v210_gazette_paper_c": {
+  "credits": 1,
+  "endpoint": "/assets/image",
+  "file": "review/v210_gazette/raw/paper_c.webp",
+  "id": "v210_gazette_paper_c",
+  "job": "7e1ac595-06d1-4288-b90b-554a26ff518a",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 2,
+   "perspective": "Any perspective",
+   "prompt": "One single large blank sheet of old unprinted newspaper lying perfectly flat, photographed straight from above and filling the whole frame, even warm grey-cream tone, very fine paper grain, one faint horizontal crease across the middle, edges only slightly darker, soft even light"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/48de715f80db214f39b43d84a8c98bc7.webp",
+  "v": 1
+ },
+ "v210_gazette_paper_d": {
+  "credits": 0,
+  "endpoint": "/assets/image",
+  "file": "review/v210_gazette/raw/paper_d.webp",
+  "id": "v210_gazette_paper_d",
+  "job": "7e1ac595-06d1-4288-b90b-554a26ff518a",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 2,
+   "perspective": "Any perspective",
+   "prompt": "One single large blank sheet of old unprinted newspaper lying perfectly flat, photographed straight from above and filling the whole frame, even warm grey-cream tone, very fine paper grain, one faint horizontal crease across the middle, edges only slightly darker, soft even light"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/acf4b4c7801dbf0e7e6bd8adcb7c0e33.webp",
   "v": 1
  },
  "v210_gazette_plate_capital_a": {
@@ -1023,6 +1137,20 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-6cb174c0033473ff2ead72f64f4f1dea.mp3",
   "v": 1
  },
+ "v210_music_besieged_2_b": {
+  "credits": 1.8,
+  "endpoint": "/audio/music",
+  "file": "review/v210_music/raw/besieged_2_b.mp3",
+  "id": "v210_music_besieged_2_b",
+  "job": "cdc0699f-0759-435d-8057-ba69357f8efc",
+  "params": {
+   "augment_prompt": true,
+   "description": "A besieged city at night: slow heavy drums like far cannon, dark low strings, a solitary oboe playing an old soldiers' lament from around 1800, distant bugle calls, dread and defiance, orchestral, instrumental, loopable",
+   "duration": 110
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-031cbafeac29f0f542bffbf8d2f1b0f2.mp3",
+  "v": 1
+ },
  "v210_music_claim_a": {
   "credits": 1.7,
   "endpoint": "/audio/music",
@@ -1065,6 +1193,20 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-8daf98a265d2ac022c2654d60360a4b3.mp3",
   "v": 1
  },
+ "v210_music_endgame_2_b": {
+  "credits": 1.8,
+  "endpoint": "/audio/music",
+  "file": "review/v210_music/raw/endgame_2_b.mp3",
+  "id": "v210_music_endgame_2_b",
+  "job": "f93d1db7-ad71-4ae5-bf02-799ba633de45",
+  "params": {
+   "augment_prompt": true,
+   "description": "The last assault of a Napoleonic war: driving snare drums and timpani, urgent galloping strings, bold brass calls answering fifes that play a quickstep march from around 1800, relentless and heroic, orchestral, instrumental, loopable",
+   "duration": 110
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-6bc69c5b2f28102a27f6ad3e0e2a9390.mp3",
+  "v": 1
+ },
  "v210_music_gazette_a": {
   "credits": 1.5,
   "endpoint": "/audio/music",
@@ -1077,6 +1219,20 @@
    "duration": 90
   },
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-775d8fe87089248bb87fb803b02e626b.mp3",
+  "v": 1
+ },
+ "v210_music_gazette_b": {
+  "credits": 1.5,
+  "endpoint": "/audio/music",
+  "file": "review/v210_music/raw/gazette_b.mp3",
+  "id": "v210_music_gazette_b",
+  "job": "2053d182-df91-4647-9b0d-393cd6f36dd3",
+  "params": {
+   "augment_prompt": true,
+   "description": "A calm after the war: a small period salon ensemble, fortepiano, flute, violin and cello, plays a slow graceful minuet variation on a soldiers' march from around 1800, warm, a little wistful, candlelit, instrumental, loopable",
+   "duration": 90
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-12cc011c0e3648b5c23abf2f795c53bd.mp3",
   "v": 1
  },
  "v210_player_dead": {
@@ -1107,6 +1263,34 @@
   "v": 1,
   "video_url": "https://storage.googleapis.com/ludo-assets/api/8bbdba292d0bdb5dfe259b1bd823bd07.mp4"
  },
+ "v210_player_dead~t2": {
+  "audio_url": "https://storage.googleapis.com/ludo-assets/api/e9a1d41aa97fd9a7ce9cd3166263599f.mp3",
+  "credits": 9,
+  "endpoint": "/assets/sprite/animate",
+  "file": "review/v210_player_moves/raw/.takes/player_dead.t2.webp",
+  "id": "v210_player_dead~t2",
+  "job": "726e87b7-caab-433c-9ab1-1da90c0d601c",
+  "params": {
+   "crop": false,
+   "duration": 3,
+   "frame_size": -9,
+   "frames": 36,
+   "image_type": "portrait",
+   "initial_image": "data:image/png;base64,iVBORw0KGgoAAAANSU...(base64)",
+   "loop": false,
+   "margin_ratio_horizontal": 0.02,
+   "margin_ratio_mode": "manual",
+   "margin_ratio_vertical": 0.02,
+   "model": "hydra",
+   "motion_prompt": "The commander whose eyes are hidden in shadow under his hat lets his mouth go slack with exhaustion, slowly bows his head so the hat's brim hides his whole face, his shoulders sinking, and stays still with his head bowed to the end. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end."
+  },
+  "side_files": [
+   "review/v210_player_moves/raw/.takes/player_dead.t2_audio.mp3"
+  ],
+  "url": "https://storage.googleapis.com/ludo-assets/api/fbc4ad85fd8a36b848c8e08c015e15e6.webp",
+  "v": 1,
+  "video_url": "https://storage.googleapis.com/ludo-assets/api/feeec32a24abec0810cfbb511d79b916.mp4"
+ },
  "v210_player_idle": {
   "credits": 3,
   "endpoint": "/assets/sprite/animate",
@@ -1128,6 +1312,28 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/f5a55086f719ff2f771a68be7758223e.webp",
   "v": 1,
   "video_url": "https://storage.googleapis.com/ludo-assets/api/15a514215d97ad8393424012acf86c0b.mp4"
+ },
+ "v210_player_idle~t2": {
+  "credits": 3,
+  "endpoint": "/assets/sprite/animate",
+  "file": "review/v210_player_moves/raw/.takes/player_idle.t2.webp",
+  "id": "v210_player_idle~t2",
+  "job": "dd4f8c9c-570e-43d6-acf8-bc471d72ecc9",
+  "params": {
+   "crop": false,
+   "duration": 2,
+   "final_image": "data:image/png;base64,iVBORw0KGgoAAAANSU...(base64)",
+   "frame_size": -9,
+   "frames": 16,
+   "image_type": "portrait",
+   "initial_image": "data:image/png;base64,iVBORw0KGgoAAAANSU...(base64)",
+   "loop": false,
+   "model": "forge",
+   "motion_prompt": "breathes slowly, his shoulders rising and falling a little, his head nearly still. His eyes stay hidden in the shadow under the hat's brim from beginning to end."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/d9fb2018fc5b3f5c8934fb94c65340b7.webp",
+  "v": 1,
+  "video_url": "https://storage.googleapis.com/ludo-assets/api/a17ae97a50b982f913b60e1e253137cf.mp4"
  },
  "v210_player_lose": {
   "audio_url": "https://storage.googleapis.com/ludo-assets/api/4aaffa745b5cb064d0352854b3d9db20.mp3",
@@ -1157,6 +1363,35 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/19af0eb9a4a8b59287c9b37fdf0ebc5a.webp",
   "v": 1,
   "video_url": "https://storage.googleapis.com/ludo-assets/api/d59e59abd45b250a1c9763a275125d05.mp4"
+ },
+ "v210_player_lose~t2": {
+  "audio_url": "https://storage.googleapis.com/ludo-assets/api/6b2e4cdf954042491eda10d3342ef350.mp3",
+  "credits": 9,
+  "endpoint": "/assets/sprite/animate",
+  "file": "review/v210_player_moves/raw/.takes/player_lose.t2.webp",
+  "id": "v210_player_lose~t2",
+  "job": "5d96d29a-5b80-4c4e-ae27-cb875916025a",
+  "params": {
+   "crop": false,
+   "duration": 3,
+   "final_image": "data:image/png;base64,iVBORw0KGgoAAAANSU...(base64)",
+   "frame_size": -9,
+   "frames": 36,
+   "image_type": "portrait",
+   "initial_image": "data:image/png;base64,iVBORw0KGgoAAAANSU...(base64)",
+   "loop": false,
+   "margin_ratio_horizontal": 0.02,
+   "margin_ratio_mode": "manual",
+   "margin_ratio_vertical": 0.02,
+   "model": "hydra",
+   "motion_prompt": "The commander whose eyes are hidden in shadow under his hat sets his jaw and presses his lips into a hard grim line, breathing out sharply through his nose as his head dips a little, then settles back exactly into the starting pose, looking at the viewer. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end."
+  },
+  "side_files": [
+   "review/v210_player_moves/raw/.takes/player_lose.t2_audio.mp3"
+  ],
+  "url": "https://storage.googleapis.com/ludo-assets/api/c7b7b1a595059ee96a8cad7a4c4d3bcb.webp",
+  "v": 1,
+  "video_url": "https://storage.googleapis.com/ludo-assets/api/1994580a6f1c92a6d009514c3c2e178c.mp4"
  },
  "v210_player_player_a": {
   "calls": [
@@ -1276,6 +1511,35 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/b8d3cac4258273cf12e5730a6708bf99.webp",
   "v": 1,
   "video_url": "https://storage.googleapis.com/ludo-assets/api/cd348bb5dbfed4cc299441a8e6ff983d.mp4"
+ },
+ "v210_player_win~t2": {
+  "audio_url": "https://storage.googleapis.com/ludo-assets/api/a766677ded3f31a1eb2bbba92535a9db.mp3",
+  "credits": 9,
+  "endpoint": "/assets/sprite/animate",
+  "file": "review/v210_player_moves/raw/.takes/player_win.t2.webp",
+  "id": "v210_player_win~t2",
+  "job": "5ecbfc1b-cfff-4571-a652-586ce001dd87",
+  "params": {
+   "crop": false,
+   "duration": 3,
+   "final_image": "data:image/png;base64,iVBORw0KGgoAAAANSU...(base64)",
+   "frame_size": -9,
+   "frames": 36,
+   "image_type": "portrait",
+   "initial_image": "data:image/png;base64,iVBORw0KGgoAAAANSU...(base64)",
+   "loop": false,
+   "margin_ratio_horizontal": 0.02,
+   "margin_ratio_mode": "manual",
+   "margin_ratio_vertical": 0.02,
+   "model": "hydra",
+   "motion_prompt": "The commander whose eyes are hidden in shadow under his hat lifts his chin a little as his mouth widens into a proud, confident smile and gives one firm nod, then settles back exactly into the starting pose, looking at the viewer. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end."
+  },
+  "side_files": [
+   "review/v210_player_moves/raw/.takes/player_win.t2_audio.mp3"
+  ],
+  "url": "https://storage.googleapis.com/ludo-assets/api/4e13e3fd3940a68ff7256fd80e8b8716.webp",
+  "v": 1,
+  "video_url": "https://storage.googleapis.com/ludo-assets/api/9ee6905cb9ceb0246628b4f763f9b2da.mp4"
  },
  "v210_road_frontier_a": {
   "credits": 1,
@@ -1418,6 +1682,21 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-38dab0598c33edfa127c516dbcb5bcef.mp3",
   "v": 1
  },
+ "v210_sfx_brink_b": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/brink_b.mp3",
+  "id": "v210_sfx_brink_b",
+  "job": "06bb7680-27f9-4f45-bc58-0091817c5d82",
+  "params": {
+   "augment_prompt": true,
+   "description": "a short triumphant brass fanfare bursting in over a crash cymbal and a few soldiers shouting hurrah, outdoors on a battlefield, exultant",
+   "duration": 3,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-a1e33d90190238a27414ee164e73ab40.mp3",
+  "v": 1
+ },
  "v210_sfx_claim_drums_a": {
   "credits": 1,
   "endpoint": "/audio/sound-effect",
@@ -1431,6 +1710,21 @@
    "loop": false
   },
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-470a887d4d4617d3b47b80913d03ba70.mp3",
+  "v": 1
+ },
+ "v210_sfx_claim_drums_b": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/claim_drums_b.mp3",
+  "id": "v210_sfx_claim_drums_b",
+  "job": "4131e0c2-0fcf-4a6f-8ee9-ae5b869980b9",
+  "params": {
+   "augment_prompt": true,
+   "description": "massed military drums beat three slow heavy strokes, then a church bell tolls once over them, grave and grand, large square",
+   "duration": 3.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-494e963cf96c4a332d6b8519fa3b158f.mp3",
   "v": 1
  },
  "v210_sfx_count_roll_a": {
@@ -1448,6 +1742,21 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-0802b5aa6b007f7599066c07e0de4121.mp3",
   "v": 1
  },
+ "v210_sfx_count_roll_b": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/count_roll_b.mp3",
+  "id": "v210_sfx_count_roll_b",
+  "job": "bb70d721-cb4a-4936-8cb1-da740ccb3f0f",
+  "params": {
+   "augment_prompt": true,
+   "description": "a tight military snare drum roll swelling for two seconds and ending in one hard accented hit, dry, close, then quiet",
+   "duration": 3,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-419ac1ad5372b2fba19781c3ba72e551.mp3",
+  "v": 1
+ },
  "v210_sfx_gamble_held_a": {
   "credits": 1,
   "endpoint": "/audio/sound-effect",
@@ -1461,6 +1770,21 @@
    "loop": false
   },
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-2745ceda79dbc0288393b1ec1d1ae218.mp3",
+  "v": 1
+ },
+ "v210_sfx_gamble_held_b": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/gamble_held_b.mp3",
+  "id": "v210_sfx_gamble_held_b",
+  "job": "da148f3d-0234-47b8-8d39-e7a99fc42081",
+  "params": {
+   "augment_prompt": true,
+   "description": "a heavy iron bolt slides home and a wooden gate settles shut, then one soft warm brass note, relief, short",
+   "duration": 2,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-f7b2dad0a6994602d79eceed293faf33.mp3",
   "v": 1
  },
  "v210_sfx_herald_a": {
@@ -1478,6 +1802,21 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-39b175abc44e1d42ed6321326d3d0978.mp3",
   "v": 1
  },
+ "v210_sfx_herald_b": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/herald_b.mp3",
+  "id": "v210_sfx_herald_b",
+  "job": "b7fd9dc0-55dd-4110-814e-e2f04fab795c",
+  "params": {
+   "augment_prompt": true,
+   "description": "a cavalry bugle sounds a short urgent call to arms over marching field drums, outdoors, echoing across a valley, then silence",
+   "duration": 3.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-44891c692a9691ef02ed5c92d4657a92.mp3",
+  "v": 1
+ },
  "v210_sfx_last_man_a": {
   "credits": 1,
   "endpoint": "/audio/sound-effect",
@@ -1491,6 +1830,21 @@
    "loop": false
   },
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-5b1b98a82f347e83ed6d7dd9cf9be575.mp3",
+  "v": 1
+ },
+ "v210_sfx_last_man_b": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/last_man_b.mp3",
+  "id": "v210_sfx_last_man_b",
+  "job": "cd7e983d-af67-4288-864a-f8ebec0519b1",
+  "params": {
+   "augment_prompt": true,
+   "description": "a battlefield falls quiet, wind, one lone fife plays three slow notes, one distant drum tap, solemn",
+   "duration": 3,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-0894d85a0d0fe6c6e849045c7bb619f5.mp3",
   "v": 1
  },
  "v210_sfx_lead_lost_a": {
@@ -1508,6 +1862,21 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-6f861dd8eed839bf8af486fc8b5c88d3.mp3",
   "v": 1
  },
+ "v210_sfx_lead_lost_b": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/lead_lost_b.mp3",
+  "id": "v210_sfx_lead_lost_b",
+  "job": "f0045b9c-51e4-4b0f-bb49-947ceaff87a8",
+  "params": {
+   "augment_prompt": true,
+   "description": "two low natural horns play two dark notes stepping down, a slow bass drum beat under each, ominous, short, large hall",
+   "duration": 3,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-d1cb61c5abd148c9bf38db54e6f67705.mp3",
+  "v": 1
+ },
  "v210_sfx_lead_won_a": {
   "credits": 1,
   "endpoint": "/audio/sound-effect",
@@ -1523,6 +1892,21 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-682d77f785aaf7d7c7b447f60e6cbfc8.mp3",
   "v": 1
  },
+ "v210_sfx_lead_won_b": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/lead_won_b.mp3",
+  "id": "v210_sfx_lead_won_b",
+  "job": "e13d5cff-c093-4f60-baf6-b37e7aea2b79",
+  "params": {
+   "augment_prompt": true,
+   "description": "a bright rising three note call on two natural brass trumpets ending on a held high note, one timpani hit, large hall, triumphant, short",
+   "duration": 3,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-7dc6c049e8b7ceb9d8957cc63c114e29.mp3",
+  "v": 1
+ },
  "v210_sfx_level_a": {
   "credits": 1,
   "endpoint": "/audio/sound-effect",
@@ -1536,6 +1920,21 @@
    "loop": false
   },
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-c63557e11d743c0bca311c81297e6a3d.mp3",
+  "v": 1
+ },
+ "v210_sfx_level_b": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/level_b.mp3",
+  "id": "v210_sfx_level_b",
+  "job": "7c4d3380-ae6c-4291-944f-5c0ea6b5a70e",
+  "params": {
+   "augment_prompt": true,
+   "description": "two quick identical snare drum taps answered by one low held horn note left hanging, tense, unresolved, short",
+   "duration": 2.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-9513561569754f9021569d88840a9a2d.mp3",
   "v": 1
  },
  "v210_sfx_press_thump_a": {
@@ -1581,6 +1980,21 @@
    "loop": false
   },
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-bd33fa15a2a4421f35b3038602ef3405.mp3",
+  "v": 1
+ },
+ "v210_sfx_region_broken_b": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/region_broken_b.mp3",
+  "id": "v210_sfx_region_broken_b",
+  "job": "a4af1933-dca6-4fc7-8245-13347eb9de43",
+  "params": {
+   "augment_prompt": true,
+   "description": "a short falling phrase on a single natural brass trumpet, three notes stepping down to a low held note that fades, one muffled bass drum hit under the first note, large stone hall",
+   "duration": 3,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-74f3f906740b3440963897c83bd76a4d.mp3",
   "v": 1
  }
 }
