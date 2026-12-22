@@ -1866,6 +1866,8 @@ func orders_of(pid: String) -> Dictionary:
 	for k in ["rival", "was"]:
 		if o.has(k):
 			out[k] = str(o[k])
+	if o.has("regions"):
+		out["regions"] = (o["regions"] as Array).duplicate() ## v2.11: the ones it names (objective_facts.gd to_break)
 	return out
 
 

@@ -445,6 +445,8 @@ func show_round() -> void:
 	foot.add_child(b)
 	_box.add_child(foot)
 	visible = true
+	if not is_in_group("veil"):
+		add_to_group("veil") ## v2.11 (three players: a commander's bubble over the report's title): his words wait under it
 	_panel.modulate.a = 0.0
 	create_tween().tween_property(_panel, "modulate:a", 1.0, 0.25)
 

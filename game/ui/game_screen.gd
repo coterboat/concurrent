@@ -541,6 +541,8 @@ func _on_phase(ph: int) -> void:
 			board.smolder([]) ## the report makes its own smoke
 			cinema.play(session, board)
 		Session.Phase.RECAP:
+			if _fallen_card != null and is_instance_valid(_fallen_card):
+				_fallen_card.queue_free()
 			if session.winner == "":
 				Audio.music(_hot_or("plan")) ## v1.13: the endgame doesn't drop back to the plan theme
 			## (the war's last reckoning keeps the battle playing until the ending)
@@ -2685,8 +2687,12 @@ func _film(kind: String, caption: String, voice_key: String, then: Callable = Ca
 	return true
 
 
+var _fallen_card: Control ## v2.11: the last "HAS FALLEN" card (gone with the report it belongs to: it stood over the ending)
+
+
 func _show_fallen(pid: String) -> void:
 	var card := PanelContainer.new()
+	_fallen_card = card
 	card.add_theme_stylebox_override("panel", Style.panel_box(22))
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(card)

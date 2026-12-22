@@ -12,6 +12,7 @@ const Chronicle := preload("res://game/ui/chronicle.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
 const DOM := "res://wars/20261222T045429-1797916190.json" ## round 1's players, 22 Dec: a war for points, lost 5 to 6
 const CAP := "res://wars/20261222T045308-1797915774.json" ## ...a Capital war, won in round 3
+const SEC := "res://wars/20261222T055656-1797919331.json" ## ...Secret orders, lost to Hask's claim in round 4
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
 
@@ -114,6 +115,18 @@ func _players(ok: Callable, tree: Object) -> void:
 	ok.call(sheet.packets.size() >= 1 and str(Counsel.explain(s, sheet)).contains("holding loses the war"), "behind at the last, the plan throws what it has, and says why (%s)" % str(Counsel.explain(s, sheet)))
 	Counsel.adopt(s, sheet)
 	ok.call(s.lock() == "", "and the plan's sheet seals")
+	s.free()
+	## a rival's claim stands: the plan strikes at it
+	s = _war(tree, SEC, 3)
+	var c: Dictionary = Counsel.claim_lands(s)
+	sheet = Counsel.draft(s)
+	ok.call(not c.is_empty() and s.name_of(str(c["by"])).contains("Hask"), "the war of Secret orders stands with Hask's claim made (%s)" % str(c))
+	ok.call(Counsel.strikes(sheet, c.get("lands", [])).size() >= int(c.get("k", 1)), "the advisor's plan strikes at the claim (%s)" % str(Counsel.explain(s, sheet)))
+	Counsel.adopt(s, sheet)
+	ok.call(s.lock() == "", "and seals")
+	s.free()
+	s = _war(tree, SEC)
+	ok.call(Chronicle.how_said(s).contains("one region more") and not Chronicle.how_said(s).contains("Crownlands"), "the ending names only the region he held throughout (%s)" % Chronicle.how_said(s))
 	s.free()
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))

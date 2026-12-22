@@ -477,7 +477,7 @@ func _orders_panel() -> Control:
 		mark.name = "Mark"
 		g.add_child(mark)
 		var how_far: String = "carried out" if won else ("done" if done else "%d of %d" % [int(o2.get("done", 0)), int(o2.get("of", 0))])
-		var line := Style.label("%s, %s: “%s”  (%s)" % [Style.who(Chronicle.short_name(s, pid), true), str(o2.get("title", "")), order_words(str(o2["text"])), how_far], 15,
+		var line := Style.label("%s, %s: “%s”  (%s)" % [Style.who(Chronicle.short_name(s, pid), true), str(o2.get("title", "")), order_words(str(o2["text"])) + _was_said(s, o2), how_far], 15,
 			Style.GOOD if done else Style.seat_color(pid).lightened(0.5), "bold" if won else "body")
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.custom_minimum_size = Vector2(200, 0)
@@ -486,6 +486,13 @@ func _orders_panel() -> Control:
 		line.mouse_filter = Control.MOUSE_FILTER_PASS
 		g.add_child(line)
 	return panel
+
+
+static func _was_said(s: Node, o: Dictionary) -> String:
+	## v2.11 (a player who held The Reckoning all war found another man's order against their name): the order this one replaced
+	if str(o.get("was", "")) != "break":
+		return ""
+	return " Dealt when %s fell to another; first, The Reckoning: take %s capital." % [s.name_of(str(o.get("rival", ""))), Style.owns(s.name_of(str(o.get("rival", ""))))]
 
 
 static func order_words(text: String) -> String:

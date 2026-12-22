@@ -456,6 +456,11 @@ static func how_said(session: Node) -> String:
 			var raw: Dictionary = Victory.order_of(session.world, w) if session.world != null else {}
 			var ph: Array = order_phrase(session, w, raw)
 			var since: int = int(d.get("since", rn))
+			if str(raw.get("kind", "")) == "regions" and int(raw.get("any", 0)) > 0 and since < rn:
+				## v2.11 ("all of Crownlands held from round 3", whose last land fell in round 4): the region of his choosing may
+				## not be the one he claimed with, so it isn't named
+				var fixed: Array = (raw.get("regions", []) as Array).map(func(r): return _region(ctx, str(r)))
+				ph[0] = "all of " + " and all of ".join(PackedStringArray(fixed)) + (" and one region more" if int(raw["any"]) == 1 else " and %s regions more" % _num(int(raw["any"])))
 			var when: String = (" from round %d to the end of round %d" % [since, rn]) if since < rn else (" as round %d ended" % rn)
 			var line: String = "%s sealed orders, carried out: %s %s%s." % [_owns(ctx, w, true), ph[0], ph[1], when]
 			var also: Array = []

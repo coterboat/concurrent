@@ -46,6 +46,17 @@ to its ending; no crash; their wars are in `wars/`, and `tests/test_v211.gd` rep
 - *Paper.* "Fold the paper" and the plan's buttons are dark on the cream; the paper's columns share its stories out.
 - *Setup* says how many rounds each length runs. *Next round* on the report says "On to the regroup", where it goes.
 
+**Round two of the fresh players, Secret orders** (22 Dec, four rounds, lost to Hask's claim):
+- *The advisor's plan ignored the claim that was about to win the war* (a player lost to the same on 11 Dec). While a
+  rival's claim stands his plan strikes at it, with the attacks likeliest to win and as many as it takes, and says so; if no
+  land that breaks it is in reach he says that (`counsel.gd` `claim_lands`, `_break_claim`; advice only).
+- *What breaks a claim* names the region that always does, not "one of its lands".
+- *The claim's card* stands until the report has told the round out; it vanished half-way and gave the end away.
+- *The ending* no longer says a region was held from a round it wasn't; an order dealt in place of The Reckoning says so,
+  and what it replaced. The Reckoning's card names the land the capital stands on, as it moves.
+- *A commander is "fallen" when the report says so*, not while his last land is being fought over. His card goes with the
+  report. A commander's bubble waits under the round's report.
+
 **Tools:** `JOBS=4 ./scripts/test.sh` runs the suite's files in four processes at once (Linux; 45 minutes on this box
 became 4, the same 1,840 facts), and `scripts/check.sh` runs its steps side by side (48 s became 18).
 
