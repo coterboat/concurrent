@@ -1919,6 +1919,7 @@ func _build_draft() -> void:
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 6)
+	pc.add_to_group("headline") ## v2.11 (leader_face.gd: the roster's bubbles keep below it)
 	pc.add_child(v)
 	_draft_title = Style.label("", 24, Style.GOLD, "display")
 	_draft_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

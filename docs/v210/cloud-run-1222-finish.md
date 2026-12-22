@@ -1,10 +1,25 @@
 # Cloud run 12-22: the finish lane (branch `claude/concurrent-finish-1222`)
 
+## Pictures, before and after (newest first; `docs/v210/pictures/`, before on the left)
+
+| Pair | What changed | Still wrong in the after |
+|---|---|---|
+| `10_gazette.jpg` | the paper's columns shared out, its words true, "Fold the paper" whole | the lead's picture is small for its frame |
+| `09_ending.jpg` | the last stand told; the words off the corners | the right-hand panel is half empty after a short war |
+| `08_press_on.jpg` | the odds inside the button, on two lines | small: 14 px under a battle |
+| `07_plan_when_a_point_behind.jpg` | behind at the last, the plan attacks and says why (it said hold) | "a risk I would take" is an odd thing to say of the last round |
+| `06_taken_crowns_and_cards.jpg` | taken crowns stand on the map; the commander cards' lines centred | "NORTHSHORE" still runs behind the tokens |
+| `04_ending_panels_clear_of_corners.jpg` | the ending's words clear of the red corner pieces | the two rivals' names still share a line's end on the chart |
+| `03_score_plates_and_rule_line.jpg` | the rule between the portraits; each total's terms under it | the plates still cover the lower half of the dice |
+| `02_name_plate_whole.jpg` | a commander's words start past his name | the bubble is wider than its few words |
+| `01_verdict_off_the_dice.jpg` | the verdict on a band of its own, off the "−1"s | it says what the shout above it has just said |
+
 ## HANDOFF (kept current)
 
-- **State:** main (8de3e93) + bugs-1217 (aa6368e) + moments-1217 (aef1250) merged at 9271640; version **2.11**.
+- **State:** main (8de3e93) + bugs-1217 (aa6368e) + moments-1217 (aef1250) merged at 9271640; + the per-round Gazette
+  (gazette-1210 acde0f4) at 1bc8d3d; + the art lane's first head (art-1222 98666fb) at 869b500; version **2.11**.
 - **The definition of finished:** `docs/v210/FINISHED.md`. What is ticked there is proven; the rest is the work left.
-- **In flight:** the probe sweep on the merged tree; the first round of fresh players.
+- **In flight:** the probe sweep; fresh players' round two (Secret orders, the Road, hotseat; boxes `sec`, `road`, `hot`).
 - **Next:** close FINISHED.md's open boxes worst first; merge `claude/concurrent-art-1222` when the director sends its head;
   re-export; the walk; the last sweep.
 
@@ -26,6 +41,17 @@
 - **The three readability faults** reproduced as facts first (probe `v211b` on the old code: every fact red at 1440 and
   Large), then fixed; before and after in the probe's shots.
 - **No credits page, and no licences shipped** (the typefaces' OFL and Godot's MIT ask for both): built.
+
+- **The two Gazettes** sit together: extras during the war (Settings turns them off), the war's own page at the ending, one
+  How to Play page for both. No extra prints for the last round.
+- **Round one of the players** (tutorial 51 min, won; domination 52 min, lost 5 to 6; Capital war 52 min, won; no crash).
+  All three: "I'd show it to a friend, but not as finished". What stopped each: "the tutorial never tells a newcomer what
+  winning is"; "a beginner who trusts the advisor loses without knowing why"; "the words can't be fully trusted yet". The
+  fixes are in the CHANGELOG. Seen and left: the 3D battlefield's crowding at The Gate (a mountain in the field, officers
+  in each other's lines); three ranks for a tutorial win; the many names for a soldier; the wiped-out film flying the
+  fallen commander's flag (a want on the art lane's list already).
+- **The suite's one red under load:** `monkey 1000 games (<30s)` is a wall-clock fact; with three games running it took 41 s,
+  alone 9.4 s.
 
 ## Never verified here
 

@@ -20,7 +20,8 @@ if [ "${JOBS:-1}" -gt 1 ] && [ "$(uname -s)" = Linux ]; then
 	export GODOT ROOT D N
 	seq 0 $((N - 1)) | xargs -P "$JOBS" -I{} sh -c 'mkdir -p "$D/user{}"; XDG_DATA_HOME="$D/user{}" "$GODOT" --headless --path "$ROOT" --script res://tests/runner.gd -- "shard={}/$N" >"$D/{}.log" 2>&1; true'
 	cat "$D"/*.log >"$LOG"
-	grep -E "^  FAIL|SCRIPT ERROR|^  \(test_" "$LOG" | sort -t: -k2 -n | tail -40
+	grep -E "^  \\(test_" "$LOG" | sort -t: -k2 -n | tail -12
+	grep -E "^  FAIL|SCRIPT ERROR" "$LOG" | head -40
 	done_n="$(cat "$D"/*.log | grep -cE "^CONCURRENT (ok|FAIL)  passed=")"
 	p="$(sed -nE 's/^CONCURRENT .*passed=([0-9]+).*/\1/p' "$LOG" | awk '{s+=$1} END {print s+0}')"
 	f="$(sed -nE 's/^CONCURRENT .*failed=([0-9]+).*/\1/p' "$LOG" | awk '{s+=$1} END {print s+0}')"
