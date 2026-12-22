@@ -17,6 +17,14 @@ import ludo  # noqa: E402
 from test_voice import RisingEnding, Levels, Words, Batch  # noqa: E402,F401 (v2.8.2: the voice pre-screen's tests run here, so check.sh runs them)
 
 
+class Models(unittest.TestCase):
+    def test_forge_is_ignis_now(self):
+        self.assertEqual(ludo.sprite_model({}), "ignis")
+        self.assertEqual(ludo.sprite_model({"model": "forge"}), "ignis")
+        self.assertEqual(ludo.sprite_model({"model": "forge-pixel"}), "ignis-pixel")
+        self.assertEqual(ludo.sprite_model({"model": "griffin-hd"}), "griffin-hd")
+
+
 class Fake:
     """The POST answer, then the polls' answers in turn (an Exception is raised, not returned)."""
 

@@ -353,6 +353,17 @@ def charged(calls, endpoint, job):
     calls.append({"endpoint": endpoint, "job": job.get("id"), "credits": job.get("credits_charged") or 0})
 
 
+## v2.10: Ludo retired Forge (deprecated 16 Nov 2026) for Ignis, at the same price. Asked for by name in an older recipe, it is
+## Ignis now. A weapon that turns or is raised wants "griffin-hd" (10 credits): Ignis flipped a musket end for end
+## (docs/ludo/2026-12-22-whats-new.md)
+RETIRED_MODELS = {"forge": "ignis", "forge-pixel": "ignis-pixel"}
+
+
+def sprite_model(asset):
+    m = asset.get("model", "ignis")
+    return RETIRED_MODELS.get(m, m)
+
+
 def sprite_params(asset, params):
     """The shared knobs of the animation endpoints."""
     for k in ("crop", "margin_ratio_mode", "margin_ratio_horizontal", "margin_ratio_vertical", "augment_prompt", "gif"):
@@ -435,7 +446,7 @@ def build(asset, style, force):
         endpoint = "/assets/image/edit"
     elif kind == "animate":
         src = source(asset, fit=asset.get("fit", False))
-        params = {"initial_image": src, "motion_prompt": asset["prompt"], "model": asset.get("model", "forge"),
+        params = {"initial_image": src, "motion_prompt": asset["prompt"], "model": sprite_model(asset),
                   "duration": asset.get("duration", 2), "frames": asset.get("frames", 16),
                   "frame_size": asset.get("frame_size", 128), "loop": asset.get("loop", False),
                   "image_type": asset.get("image_type", "sprite")}
@@ -534,7 +545,7 @@ def build(asset, style, force):
             endpoint = "/assets/sprite/transfer-motion"
             params = {"image": source(asset, fit=True), "preset_id": asset["preset_id"],
                       "perspective": asset.get("perspective", "horizon"), "direction": asset.get("direction", "E")}
-        params.update({"model": asset.get("model", "forge"), "duration": asset.get("duration", 3),
+        params.update({"model": sprite_model(asset), "duration": asset.get("duration", 3),
                        "frames": asset.get("frames", 25), "frame_size": asset.get("frame_size", -9),
                        "loop": asset.get("loop", False), "image_type": asset.get("image_type", "sprite")})
         if kind == "transfer":

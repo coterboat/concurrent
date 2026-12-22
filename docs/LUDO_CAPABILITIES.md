@@ -2,6 +2,25 @@
 
 Written 27 Sep 2026. It covers every Ludo capability I could find, what each costs, and which ones matter for this game. I made 25 real generations (86.5 credits) to check the most promising ones. The samples are in the review batch `review/ludo_explore`. They are experiments, not game assets, and nothing in the game changed.
 
+> **Updated 22 Dec 2026.** Much of this page is a September snapshot. Read this box first, and
+> `docs/ludo/2026-12-22-whats-new.md` for the evidence.
+>
+> - **`forge` and `forge-pixel` are deprecated** (16 Nov) and scheduled for removal. Use `ignis` (1.5/s) for simple moves,
+>   `hydra` (3/s) for complex ones, `griffin-hd` (10 flat) when a weapon turns or detail matters. `ludo.py` still defaults to
+>   `forge`. `griffin` without `-hd` is retired. Where the tables below say forge, read ignis.
+> - **New and worth using:** split an image into layers (`POST /assets/image/layers`, 1: scenes for parallax, characters
+>   into jointed parts), normal maps (free), and lip-sync from our own audio (`/assets/video/from-audio`, 1/s). Not new,
+>   but underused: `image_type: parallax_layer` (0.5) comes with real alpha.
+> - **Prices moved.** Sound is 0.2/s (at least 1), music 1 per minute, a designed voice 2, cloned speech 10 per 1,000
+>   characters (at least 0.5), sheet sound 1, video 2/s, video upscale 0.5/s, a 3D prop 4. The cost columns below are
+>   September's; `GET /api/pricing` is the live list (free).
+> - **Check `out_of_frame` in every sheet's result.** Ludo flags clipped sheets itself, with the edges. For jumps, use a taller
+>   canvas with `frame_size: -9` **and** `margin_ratio_mode: "none"`; the taller canvas alone was still clipped.
+> - **Several facings:** `createDirectionalStills` renders a 3D model at any angle, 60-degree hex steps included (0.5 each).
+> - **Limits are account-wide, across all games:** 50 jobs queued or running, 2 running at once, 150 job-status requests per
+>   5 minutes. Poll one `GET /assets/jobs?limit=100` every 10 s or slower, never per job. Per Ludo's docs, resending a
+>   `request_id` returns the same job at no new charge.
+
 **Sources**
 
 - The MCP server's own tool list: `tools/list` on `https://mcp.ludo.ai/mcp` (server `ludoai` 0.9.10, 36 tools). It lists every tool's parameters and price.
@@ -33,7 +52,7 @@ The next best: **music remixes** that keep the menu theme but change the mood (3
 - **`request_id` is sticky.** The API returns the existing job for an id it has already seen, instead of generating again. That is good for resuming, but a retry after a failure or a changed prompt needs a new id. With `ludo.py`, that means bumping the asset's `v` (its ids are `concurrent-<id>-v<N>`). Every retry here used a new name.
 - **Input frames must be under 1 megapixel** for animation. EO7 hit this, and the advisor portrait is 1024×983 (just over), so the portraits are sent downscaled.
 - **Moderation.** Hydra and the video models are strict about violence and weapons. Ludo's own docs say to retry a Hydra refusal on Forge. Today, only the two Hydra *motion transfers* failed (each with a bare "AI server error"). Muskets, cannon fire and "their capital has fallen" all passed on video.
-- **Legacy models** (`blitz`, `eagle`, `eagle-audio` and `tango`, legacy since 17 Sep) are scheduled for removal. `forge`, which `ludo.py` defaults to, is current and still the right choice for simple loops and tiling. For anything complex, use `hydra`.
+- **Legacy models** (`blitz`, `eagle`, `eagle-audio`, `tango`, `hydra-plus`, and since 16 Nov `forge` and `forge-pixel`) are scheduled for removal. `ludo.py` still defaults to `forge`: change it to `ignis`, which also keeps tiling art seamless. For anything complex, use `hydra`.
 - **Free tools you should use:**
   - `getAccount` shows the balance: **6,845 credits** available before this exploration, with a 1,000-credit monthly plan plus about 7,090 extra.
   - `searchDocs` and `getDocs` answer "how do I…" questions.
@@ -57,7 +76,7 @@ The next best: **music remixes** that keep the menu theme but change the mood (3
 | `editImage` | `POST /assets/image/edit` | An existing image, changed | `image`, `prompt`, optional `reference_image`, `n` 1–4 | 0.5 per image | Yes (no reference image yet) |
 | `removeBackground` | `POST /assets/image/remove-background` | A cutout | `crop`, `creative_edit` (false keeps the pixels exact) | 0.5 | Yes (not recorded in the ledger) |
 
-Web-only, not in the API: mask edit and mask erase, and "Generate from References" with two images.
+Web-only in September: mask edit and mask erase (now in the API: `mask` on `/assets/image/edit`), and "Generate from References" with two images.
 
 ### Sprites and animation
 
@@ -116,7 +135,7 @@ All 25 generations are in `review/ludo_explore/` (35 review items), and every ca
 
 | Sample | Tool and settings | Credits | Verdict |
 |---|---|---|---|
-| Advisor says "Commander, the enemy is massing at the river." | Hydra `animateSprite`, portrait, 4 s, 36 frames | 12 | **Works.** The mouth shapes change through the line, and the mp3 is included. The voice is Hydra's own, not our cloned advisor; there is no way to feed it our audio. The default auto margin made the face small in its cell, so use `frame_size: -9` with a manual margin in production. |
+| Advisor says "Commander, the enemy is massing at the river." | Hydra `animateSprite`, portrait, 4 s, 36 frames | 12 | **Works.** The mouth shapes change through the line, and the mp3 is included. The voice is Hydra's own, not our cloned advisor; there is no way to feed it our audio (there is since 18 Dec: `/assets/video/from-audio`). The default auto margin made the face small in its cell, so use `frame_size: -9` with a manual margin in production. |
 | Volley from three keyframes: stand, `soldier_aim_pad`, stand | forge `animateSpriteKeyframes`, 3 s, 25 frames | 4.1 | **Best result of the day.** It raises, lands on our exact aim pose, recoils and shoulders arms, on the same 1152×768 canvas as the existing sheets. There is a small baked muzzle flash on 2 frames even though the prompt didn't ask for one. |
 | Powder smoke burst | `sprite-vfx` image (0.5), then forge animate (4) | 4.5 | **Works**, and it is untinted. The last frames grow into the cell edges, so give it a manual margin. |
 | War room as a looping living painting | `createVideo` griffin 5 s, first frame = last frame | 7.5 | **Works.** Flags, sunbeams and ships move, and the last frame matches the first. The sound track is room tone. The result is 832×480. |

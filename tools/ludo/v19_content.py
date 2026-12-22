@@ -123,7 +123,8 @@ e("G2p", id="v19_pose_cav_charge", kind="pose", from_file=POSE_SRC["cavalry"], p
          "forelegs reaching forward, the rider leaning forward in the saddle with his sabre pointed straight ahead")
 
 ## G2 keyframe moves (forge holds our poses exactly; it only draws the in-betweens)
-KF = dict(kind="keyframes", model="forge", duration=3, frames=25, frame_size=-9, loop=False, crop=False)
+KF = dict(kind="keyframes", model="griffin-hd",  ## (weapons raised and turned: v2.10, see ludo.py RETIRED_MODELS
+           duration=3, frames=25, frame_size=-9, loop=False, crop=False)
 PAD = "assets/raw/battle/%s_pad.png"
 PICK = RAW + "/battle/%s_pad.png"  ## the chosen pose variant, see --pick
 e("G2", id="v19_kf_soldier_volley", from_file=PAD % "soldier_stand", middle_file=PAD % "soldier_aim",
