@@ -157,7 +157,7 @@ func _players(ok: Callable, tree: Object) -> void:
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
 	Session.SAVE_PATH = was
-	ok.call(FileAccess.get_file_as_string("res://game/core/tutorial.gd").contains("the most land after five rounds wins"), "the tutorial says how the war is won, in its first words")
+	ok.call(FileAccess.get_file_as_string("res://game/core/tutorial.gd").contains("The most points after five rounds wins"), "the tutorial says how the war is won, in its first words")
 
 
 func _road(ok: Callable) -> void:

@@ -968,6 +968,12 @@ func _rank_plate() -> Control:
 	for m in career.get("merit", []):
 		lines.append("+%d  %s" % [int(m["n"]), str(m["what"])])
 		gained += int(m["n"])
+	## v2.11 ("Merit this war: 14", and 17 on the ranks' page after one war): a posting's medal pays merit too
+	var pays: Dictionary = Career.MERIT_ROAD
+	var medal_n: int = int(pays.get(str(road.get("medal", "")), 0)) - int(pays.get(str(road.get("was", "")), 0))
+	if medal_n > 0:
+		lines.append("+%d  %s: %s" % [medal_n, str(road.get("name", "The posting")), str(road["medal"]).capitalize()])
+		gained += medal_n
 	v.tooltip_text = "Merit this war: %d\n%s" % [gained, "\n".join(PackedStringArray(lines))] if not lines.is_empty() else ""
 	v.mouse_filter = Control.MOUSE_FILTER_PASS
 	if unsaved:

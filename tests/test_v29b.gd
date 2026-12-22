@@ -280,7 +280,7 @@ func _battles(report: Callable, s: Node) -> void:
 		{"attackerId": "red", "left": 5}, {"attackerId": "blue", "left": 3}]}]}], "red", "blue")
 	report.call(int(side["shared"]) == 0 and (side["own"]["red"] as Array) == [1, 1] and (side["own"]["blue"] as Array) == [1, 1], "v2.11: two who storm the neutral land side by side fought the garrison, not each other (%s)" % str(side))
 	var line: String = Career.battles_said(s, [{"events": evs}])
-	report.call(line.begins_with("You and Captain Oren fought 4 battles against each other: you won 3, Captain Oren 1.") and line.contains("Against the neutral lands, you won 1 of 1, Captain Oren won 1 of 1."),
+	report.call(line.begins_with("You and Captain Oren fought 4 battles against each other: you won 3, Captain Oren 1.") and line.contains("Against neutral lands, you 1 of 1, Captain Oren 1 of 1."),
 		"F6: the standings' line says how \"5 of 8\" and \"4 of 8\" add up (\"%s\")" % line)
 	var sc: String = Recap.score_said(s.map)
 	report.call(not sc.contains("+3") and sc.contains("+2"), "F11: the Score rule's figure is this map's (the Isthmus pays +2 a region): \"%s\"" % sc)

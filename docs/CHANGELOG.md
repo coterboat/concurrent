@@ -110,6 +110,13 @@ to its ending; no crash; their wars are in `wars/`, and `tests/test_v211.gd` rep
   a fleeing court brings (it said "+1 recruit"). *A turn* opens with a clean log. *The ending's chart:* a name goes under its
   line only where there is room.
 
+**Round three, the tutorial** (22 Dec, 56 min, won in round 3, Gold; "yes, I'd show it as a finished game"):
+- *Its first words say how a war is won:* points, one a land and more for a whole region, or Oren put out of the war.
+- *Fortune's lesson* no longer points at a lit star when yours is spent. *A dice plate* in a storm counted the men left, not the
+  men who fired, and gave the difference to walls that weren't there ("4+1 wall" at Ridge).
+- *The ending:* "Merit this war" counts the posting's medal; a commander's last land has no court fleeing from it; "10 fell in
+  all". *Settings* in plain words ("New / The first recordings", "Enemy limits").
+
 **The 1.0 branch comes in** (`claude/concurrent-notes-1221`, v2.10.1 and v2.10.2 below, 21 Dec): its battlefield and this
 one's had mended the same three faults apart. Kept, element by element, from pictures of the same battles:
 - *the verdict:* this one's dark band, at a height the other measured (over the losses and the tags), and never up in the shout;

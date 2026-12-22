@@ -154,7 +154,7 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 					else:
 						cands.append(_c(rn, "capital", 9, _pick(ctx, rn, land, [
 							"%s, %s capital, fell to %s." % [_land(ctx, land), _owns(ctx, from), _who(ctx, by)],
-							"%s took %s, and %s court fled with what it could carry." % [_who(ctx, by, true), _land(ctx, land), _owns(ctx, from)]])))
+							("%s took %s, and %s court fled with what it could carry." if not facts.any(func(x): return str(x.get("kind", "")) == "out" and str(x.get("from", "")) == from) else "%s took %s, %s capital, and there was nowhere left for the court to go.") % [_who(ctx, by, true), _land(ctx, land), _owns(ctx, from)]])))
 				"out":
 					var gone: String = from
 					var on: String = " The war went on without you." if session.seats.size() > 2 else "" ## (v2.11: of two, nobody goes on)
@@ -248,7 +248,7 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 		var said_it: bool = cands.any(func(c): return int(c["round"]) == int(big["round"]) and str(c["kind"]) in ["fell_back", "fortune", "upset", "held"] and str(c["text"]).contains(bl))
 		if not said_it:
 			var ends: String = ("%s took it with %d left" % [_who(ctx, str(big["att"])), int(big["left"])]) if bool(big["won"]) else ("%s held it with %d" % [_who(ctx, str(big["def"])) if Story.commander(str(big["def"])) else "the locals", int(big["left"])])
-			cands.append(_c(int(big["round"]), "battle", 8, "The war's great battle, at %s: %d of %s men against %d. %d fell, and %s." % [bl, int(big["a"]), _owns(ctx, str(big["att"])), int(big["d"]), int(big["fell"]), ends]))
+			cands.append(_c(int(big["round"]), "battle", 8, "The war's great battle, at %s: %d of %s men against %d. %d fell in all, and %s." % [bl, int(big["a"]), _owns(ctx, str(big["att"])), int(big["d"]), int(big["fell"]), ends]))
 	## the war's own shape, for a quiet war that left few moments: its hardest round, a rival's high-water mark
 	var busiest := 0
 	var busiest_at := 0

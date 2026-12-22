@@ -136,7 +136,10 @@ static func lesson(s: Node) -> Dictionary:
 				return _item("t-r3a", "See the shield beside each number: the men dug in there. Each round we hold a land, one more digs in. They never march, so a land with a shield can send every other man and still stand.", "neutral", "dug_in", [])
 			if placing:
 				return _placed()
-			return _item("t-r3b", "The lit star beside your name, top right, is Fortune's favour. Once a battle, when an exchange goes badly for you, you may have it thrown again. Spend it while the battle can still be won.", "neutral", "", [])
+			## (v2.11: "The lit star beside your name", to a player who had spent it in round 1 and had three dark ones)
+			var lit: bool = s.world.players.has(ME) and int(s.world.players[ME].fortune) > 0
+			return _item("t-r3b", ("The lit star beside your name, top right, is Fortune's favour. Once a battle, when an exchange goes badly for you, you may have it thrown again. Spend it while the battle can still be won." if lit
+				else "The stars beside your name, top right, are Fortune's favours, and yours is spent: it threw an exchange again for you. When the dice have cost you enough, another lights. Spend it while the battle can still be won."), "neutral", "", [])
 		4:
 			if placing and left > 0:
 				return _item("t-r4a", "The ≤ beside an enemy land is the most it could hold once Oren places his recruits: what your attack might meet.", "neutral", "", [])
@@ -155,7 +158,7 @@ static func _round1(s: Node, placing: bool, left: int) -> Dictionary:
 			return _placed()
 		var cap: int = s.place_cap("gate")
 		if s.placed_on("gate") < cap:
-			return _item("t-r1a", "Welcome, Commander. Red is ours, blue is Oren's, and the most land after five rounds wins. Each round starts with recruits. A land takes one, plus one for each land of ours beside it: The Gate can take %d. Click The Gate to put them there." % cap, "neutral", "reinforce", ["gate"])
+			return _item("t-r1a", "Welcome, Commander. Red is ours, blue is Oren's. The most points after five rounds wins: one for each land, and more for a whole region. Put Oren out of the war and it is won at once. Each round starts with recruits. A land takes one, plus one for each land of ours beside it: The Gate can take %d. Click The Gate to put them there." % cap, "neutral", "reinforce", ["gate"])
 		return _item("t-r1a3", "The Gate is full. Put the last %s on Harbor or Docks. (A land is a point, a whole region pays more, and holding 6 of the 7 wins at once.)" % Style.plural(left, "recruit"), "neutral", "", ["harbor", "docks"])
 	if _sent_into(s, "ridge") <= 0 and adopted(s) and not s.sheet().packets.is_empty():
 		## v2.9.1 (round 8, F5: the advisor's plan sent everyone into Quarry, then this said "Strike Ridge" with the

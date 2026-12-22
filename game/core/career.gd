@@ -461,9 +461,9 @@ static func battles_said(s: Node, rounds: Array) -> String:
 	for pid in [a, b]:
 		var o: Array = l["own"][pid]
 		if int(o[1]) > 0:
-			own.append("%s won %d of %d" % [_who(str(s.name_of(pid))), int(o[0]), int(o[1])])
+			own.append("%s %d of %d" % [_who(str(s.name_of(pid))), int(o[0]), int(o[1])])
 	if not own.is_empty():
-		out += " Against the neutral lands, %s." % ", ".join(PackedStringArray(own))
+		out += " Against neutral lands, %s." % ", ".join(PackedStringArray(own))
 	return out
 
 

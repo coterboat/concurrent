@@ -1519,8 +1519,9 @@ func _pairs_of(r: Variant) -> Array:
 	elif _melee:
 		for v in r:
 			var fi: int = int(v["i"])
+			## (v2.11: the men who fired, not the men left as the plate is read: it said "4+1 wall" at Ridge, which has none)
 			out.append({"lp": _front_pid(fi), "lv": int(v["a"]), "ln": int(v["sa"]), "lw": float(v.get("fa", v["sa"])), "la": fi,
-				"rp": _b_pid, "rv": int(v["b"]), "rn": int(_left[_def()]), "rw": float(v.get("fd", v["sd"])), "ra": _def(), "w": str(v.get("w", "")),
+				"rp": _b_pid, "rv": int(v["b"]), "rn": int(v["sd"]), "rw": float(v.get("fd", v["sd"])), "ra": _def(), "w": str(v.get("w", "")),
 				"s": int(v.get("s", -1))})
 	elif _volley_mode:
 		## v1.6: the men term is the firing line (fa/fd), at most five
