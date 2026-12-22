@@ -1,0 +1,204 @@
+{
+ "batch": "v210_icons",
+ "title": "v2.10 the turning points' emblems, and the hourglass",
+ "items": [
+  {
+   "id": "icons_hourglass",
+   "kind": "image",
+   "group": "the turning points' emblems, and the hourglass",
+   "label": "The hourglass icon",
+   "text": "Its cut-out had failed: it sat on a white square.",
+   "prompt": "A brass and dark wood hourglass with golden sand running, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/hourglass.png",
+   "file": "takes/hourglass_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/hourglass_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Its cut-out had failed: it sat on a white square.",
+    "take_info": {
+     "takes/hourglass_a.webp": "Claude's pick, provisionally in the game",
+     "takes/hourglass_b.webp": ""
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "icons_beat_broken",
+   "kind": "image",
+   "group": "the turning points' emblems, and the hourglass",
+   "label": "The report's banner: a region broken",
+   "text": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+   "prompt": "A gold laurel wreath snapped in two, a broken iron chain hanging between the halves, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/beat_broken.png",
+   "file": "takes/beat_broken_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/beat_broken_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+    "take_info": {
+     "takes/beat_broken_a.webp": "the wreath is whole",
+     "takes/beat_broken_b.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "icons_beat_lead",
+   "kind": "image",
+   "group": "the turning points' emblems, and the hourglass",
+   "label": "The report's banner: the lead changes hands",
+   "text": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+   "prompt": "A gold laurel wreath held up by a crimson pennant on a short gilt pole, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/beat_lead.png",
+   "file": "takes/beat_lead_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/beat_lead_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+    "take_info": {
+     "takes/beat_lead_a.webp": "Claude's pick, provisionally in the game",
+     "takes/beat_lead_b.webp": ""
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "icons_beat_level",
+   "kind": "image",
+   "group": "the turning points' emblems, and the hourglass",
+   "label": "The report's banner: a rival draws level",
+   "text": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+   "prompt": "A pair of brass balance scales perfectly level with a gold coin in each pan, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/beat_level.png",
+   "file": "takes/beat_level_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/beat_level_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+    "take_info": {
+     "takes/beat_level_a.webp": "Claude's pick, provisionally in the game",
+     "takes/beat_level_b.webp": "not level"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "icons_beat_gamble",
+   "kind": "image",
+   "group": "the turning points' emblems, and the hourglass",
+   "label": "The report's banner: the gamble held",
+   "text": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+   "prompt": "A heavy oak fortress gate standing open with a pair of ivory dice in front of it, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/beat_gamble.png",
+   "file": "takes/beat_gamble_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/beat_gamble_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+    "take_info": {
+     "takes/beat_gamble_a.webp": "",
+     "takes/beat_gamble_b.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "icons_beat_herald",
+   "kind": "image",
+   "group": "the turning points' emblems, and the hourglass",
+   "label": "The report's banner: a great battle",
+   "text": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+   "prompt": "Two crossed regimental colours, one crimson and one blue, over a brass field drum, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/beat_herald.png",
+   "file": "takes/beat_herald_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/beat_herald_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+    "take_info": {
+     "takes/beat_herald_a.webp": "Claude's pick, provisionally in the game",
+     "takes/beat_herald_b.webp": "cropped at the top and bottom"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "icons_beat_claim",
+   "kind": "image",
+   "group": "the turning points' emblems, and the hourglass",
+   "label": "The report's banner: the war claimed",
+   "text": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+   "prompt": "A white-gloved fist gripping a gold royal crown, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/beat_claim.png",
+   "file": "takes/beat_claim_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/beat_claim_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
+    "take_info": {
+     "takes/beat_claim_a.webp": "the fist has two thumbs",
+     "takes/beat_claim_b.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take over the provisional one at its target; nothing else.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v210_content.py",
+    "--install",
+    "--batch-name",
+    "v210_icons"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "batch": "v210_music",
+ "title": "v2.10 music: the claim, second takes, after the war",
+ "items": [
+  {
+   "id": "music_claim",
+   "kind": "audio",
+   "group": "music",
+   "label": "The claim",
+   "text": "A claim to the war stands and everyone has one round to break it: the planning played its usual theme.",
+   "prompt": "A tense Napoleonic orchestral piece for the last hour before a decision: a ticking pizzicato string pulse, soft relentless snare drum, low brass swelling and holding back, a lone fife with a fragment of an old soldiers' march, building but never resolving, instrumental, loopable",
+   "target": "assets/audio/music/claim.mp3",
+   "file": "takes/claim_c.mp3",
+   "take_label": "take C: ElevenLabs",
+   "takes": [],
+   "meta": {
+    "context": "A claim to the war stands and everyone has one round to break it: the planning played its usual theme.",
+    "take_info": {
+     "takes/claim_c.mp3": "100.0 s, -15.8 LUFS, peak -3.3 dB, silent gap 4.6 s"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "music_besieged_2",
+   "kind": "audio",
+   "group": "music",
+   "label": "Besieged, a second take",
+   "text": "The besieged mood had one take, so a long siege heard it over and over.",
+   "prompt": "A besieged city at night: slow heavy drums like far cannon, dark low strings, a solitary oboe playing an old soldiers' lament from around 1800, distant bugle calls, dread and defiance, orchestral, instrumental, loopable",
+   "target": "assets/audio/music/besieged_2.mp3",
+   "file": "takes/besieged_2_c.mp3",
+   "take_label": "take C: ElevenLabs",
+   "takes": [],
+   "meta": {
+    "context": "The besieged mood had one take, so a long siege heard it over and over.",
+    "take_info": {
+     "takes/besieged_2_c.mp3": "110.1 s, -16.7 LUFS, peak -3.0 dB, silent gap 1.8 s"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "music_endgame_2",
+   "kind": "audio",
+   "group": "music",
+   "label": "Endgame, a second take",
+   "text": "The endgame mood had one take of its own.",
+   "prompt": "The last assault of a Napoleonic war: driving snare drums and timpani, urgent galloping strings, bold brass calls answering fifes that play a quickstep march from around 1800, relentless and heroic, orchestral, instrumental, loopable",
+   "target": "assets/audio/music/endgame_2.mp3",
+   "file": "takes/endgame_2_c.mp3",
+   "take_label": "take C: ElevenLabs",
+   "takes": [],
+   "meta": {
+    "context": "The endgame mood had one take of its own.",
+    "take_info": {
+     "takes/endgame_2_c.mp3": "110.1 s, -17.5 LUFS, peak -3.2 dB, silent gap 2.7 s"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "music_gazette",
+   "kind": "audio",
+   "group": "music",
+   "label": "After the war: the paper",
+   "text": "The ending goes on under the victory march for as long as a player reads.",
+   "prompt": "A calm after the war: a small period salon ensemble, fortepiano, flute, violin and cello, plays a slow graceful minuet variation on a soldiers' march from around 1800, warm, a little wistful, candlelit, instrumental, loopable",
+   "target": "assets/audio/music/gazette.mp3",
+   "file": "takes/gazette_c.mp3",
+   "take_label": "take C: ElevenLabs",
+   "takes": [],
+   "meta": {
+    "context": "The ending goes on under the victory march for as long as a player reads.",
+    "take_info": {
+     "takes/gazette_c.mp3": "90.1 s, -18.4 LUFS, peak -7.4 dB, silent gap 2.3 s"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take over the provisional one at its target; nothing else.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v210_content.py",
+    "--install",
+    "--batch-name",
+    "v210_music"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

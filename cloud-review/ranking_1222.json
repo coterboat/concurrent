@@ -1,1 +1,47 @@
-{"picks": {"player": "c"}, "flags": {"player_b": "the shadow came out as a flat dark hole where a face should be", "player_a": "a sliver of his cheek and nose shows; a back turned reads oddly for reactions"}}
+{
+ "picks": {
+  "player": "c",
+  "plate_storm": "b",
+  "plate_held": "b",
+  "plate_capital": "a",
+  "plate_crowns": "b",
+  "plate_orders": "a",
+  "plate_walkin": "b",
+  "crest": "a",
+  "press": "a",
+  "reading": "a",
+  "record": "a",
+  "hourglass": "a",
+  "beat_lead": "a",
+  "beat_broken": "b",
+  "beat_level": "a",
+  "beat_gamble": "b",
+  "beat_herald": "a",
+  "beat_claim": "b",
+  "frontier": "a",
+  "ink_mountains": "a",
+  "ink_citadel": "a",
+  "ink_fleet": "a",
+  "ink_camp": "a",
+  "ink_woods": "a"
+ },
+ "flags": {
+  "player_b": "the shadow came out as a flat dark hole where a face should be",
+  "player_a": "a sliver of his cheek and nose shows; a back turned reads oddly for reactions",
+  "plate_crowns_a": "the rider wears a First World War cap and greatcoat",
+  "plate_held_a": "the column is coming on, not falling back",
+  "plate_walkin_a": "the cat is as big as a man",
+  "road_a": "invented lettering on the milestones and a scribbled signature at the lower right",
+  "muster_a": "modern haircuts, and the drummer's cap is a century late",
+  "capital_war_a": "the sleeve is a modern naval officer's",
+  "regroup_a": "the gun in the corner is no gun that was ever made",
+  "film_cut_eliminated_a": "Ludo's own sound was almost silent (-48 LUFS): the wind, flag and drum laid under it are the game's own sounds",
+  "beat_broken_a": "the wreath is whole",
+  "beat_level_b": "not level",
+  "beat_herald_b": "cropped at the top and bottom",
+  "paper_a": "a grid of folds, blotched",
+  "paper_b": "a grid of folds, blotched",
+  "beat_claim_a": "the fist has two thumbs",
+  "frontier_b": "cropped at the sides"
+ }
+}

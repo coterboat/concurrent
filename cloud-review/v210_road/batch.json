@@ -1,0 +1,149 @@
+{
+ "batch": "v210_road",
+ "title": "v2.10 the Road's chart: the far frontier and the sheet's ink",
+ "items": [
+  {
+   "id": "road_frontier",
+   "kind": "image",
+   "group": "the Road's chart",
+   "label": "The far frontier",
+   "text": "The end of the Far Postings was a star drawn in code (game/ui/tour_road.gd `_frontier`).",
+   "prompt": "A lone stone frontier fort with a tall crimson flag on a rocky headland under a gold star, bold dark outline, isolated on plain white background",
+   "target": "assets/icons/road_frontier.png",
+   "file": "takes/frontier_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/frontier_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "The end of the Far Postings was a star drawn in code (game/ui/tour_road.gd `_frontier`).",
+    "take_info": {
+     "takes/frontier_a.webp": "Claude's pick, provisionally in the game",
+     "takes/frontier_b.webp": "cropped at the sides"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "road_ink_mountains",
+   "kind": "image",
+   "group": "the Road's chart",
+   "label": "The Road's sheet: mountains",
+   "text": "The Road's two sheets were bare parchment between the postings.",
+   "prompt": "A range of five rugged mountain peaks with a winding pass between them. Small vignette in the manner of an antique 18th-century campaign map, fine sepia pen and ink line drawing with light hatching, isolated on plain white background, no lettering",
+   "target": "assets/art/ink_mountains.webp",
+   "file": "takes/ink_mountains_a.webp",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "The Road's two sheets were bare parchment between the postings.",
+    "take_info": {
+     "takes/ink_mountains_a.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "road_ink_citadel",
+   "kind": "image",
+   "group": "the Road's chart",
+   "label": "The Road's sheet: a walled city",
+   "text": "The Road's two sheets were bare parchment between the postings.",
+   "prompt": "A walled hill city with a domed palace and church towers. Small vignette in the manner of an antique 18th-century campaign map, fine sepia pen and ink line drawing with light hatching, isolated on plain white background, no lettering",
+   "target": "assets/art/ink_citadel.webp",
+   "file": "takes/ink_citadel_a.webp",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "The Road's two sheets were bare parchment between the postings.",
+    "take_info": {
+     "takes/ink_citadel_a.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "road_ink_fleet",
+   "kind": "image",
+   "group": "the Road's chart",
+   "label": "The Road's sheet: ships",
+   "text": "The Road's two sheets were bare parchment between the postings.",
+   "prompt": "Two ships of the line under full sail on a few curling waves. Small vignette in the manner of an antique 18th-century campaign map, fine sepia pen and ink line drawing with light hatching, isolated on plain white background, no lettering",
+   "target": "assets/art/ink_fleet.webp",
+   "file": "takes/ink_fleet_a.webp",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "The Road's two sheets were bare parchment between the postings.",
+    "take_info": {
+     "takes/ink_fleet_a.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "road_ink_camp",
+   "kind": "image",
+   "group": "the Road's chart",
+   "label": "The Road's sheet: an army's camp",
+   "text": "The Road's two sheets were bare parchment between the postings.",
+   "prompt": "A row of army tents with stacked muskets, a cannon and a small flag. Small vignette in the manner of an antique 18th-century campaign map, fine sepia pen and ink line drawing with light hatching, isolated on plain white background, no lettering",
+   "target": "assets/art/ink_camp.webp",
+   "file": "takes/ink_camp_a.webp",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "The Road's two sheets were bare parchment between the postings.",
+    "take_info": {
+     "takes/ink_camp_a.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "road_ink_woods",
+   "kind": "image",
+   "group": "the Road's chart",
+   "label": "The Road's sheet: woods",
+   "text": "The Road's two sheets were bare parchment between the postings.",
+   "prompt": "A clump of old oak and pine trees with a windmill on a hill beside them. Small vignette in the manner of an antique 18th-century campaign map, fine sepia pen and ink line drawing with light hatching, isolated on plain white background, no lettering",
+   "target": "assets/art/ink_woods.webp",
+   "file": "takes/ink_woods_a.webp",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "The Road's two sheets were bare parchment between the postings.",
+    "take_info": {
+     "takes/ink_woods_a.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take over the provisional one at its target; nothing else.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v210_content.py",
+    "--install",
+    "--batch-name",
+    "v210_road"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

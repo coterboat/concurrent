@@ -120,6 +120,21 @@ def pair(es, style):
 def main(argv):
     n = int(argv[argv.index("--jobs") + 1]) if "--jobs" in argv else 14
     style = json.load(open(ludo.MANIFEST, encoding="utf-8"))["style"]
+    if "--films" in argv:  ## key:take of the still it starts from, e.g. cut_eliminated:a
+        es = []
+        for spec in argv[argv.index("--films") + 1:]:
+            key, t = spec.split(":")
+            _, batch, secs, loop, prompt = C.FILM[key]
+            still = "%s_%s" % (key + ("_still" if key.startswith("cut_") else ""), t)
+            src = os.path.relpath(ludo.existing(os.path.join(C.ROOT, "review", batch, "raw", still)), C.ROOT)
+            es.append({"id": "v210_film_%s_%s" % (key, t), "kind": "video", "from_file": src, "prompt": prompt, "duration": secs, "final_same": loop, "augment": False,
+                       "out": "review/%s/raw/film_%s_%s" % (batch, key, t), "v": 1})
+        threading.Thread(target=poller, daemon=True).start()
+        failures = []
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            list(ex.map(lambda e: ludo.worker([e], style, False, failures), es))
+        print("FAILED: %s" % failures if failures else "films made", flush=True)
+        return
     names = [b for b in list(C.BATCHES) + [F.BATCH] if not any(a in C.BATCHES or a == F.BATCH for a in argv) or b in argv]
     work = []  ## (order, kind of work, payload)
     for b in names:

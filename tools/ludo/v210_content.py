@@ -89,8 +89,9 @@ def gazette_items():
                 "A small heraldic newspaper emblem: an eagle with spread wings standing on a crowned globe, black ink woodcut, solid black lines, isolated on plain white background"],
                kind="image", type="icon", art_style="Hand-Painted", style=False, target="assets/gazette/crest.webp", prep="crest")
     out += two("paper", "The Gazette's paper", "The sheet itself was a flat colour.",
-               "Flat blank sheet of aged 1810s newspaper rag paper seen straight from above, warm cream, faint fibres, faint fold lines, slightly browned edges, evenly lit, completely empty",
-               kind="image", type="texture", art_style="Hand-Painted", style=False, aspect="ar_16_9", target="assets/gazette/paper.webp", prep="painting")
+               ["Flat blank sheet of aged 1810s newspaper rag paper seen straight from above, warm cream, faint fibres, faint fold lines, slightly browned edges, evenly lit, completely empty"] * 2
+               + ["One single large blank sheet of old unprinted newspaper lying perfectly flat, photographed straight from above and filling the whole frame, even warm grey-cream tone, very fine paper grain, one faint horizontal crease across the middle, edges only slightly darker, soft even light"] * 2,
+               kind="image", type="art", art_style="Hand-Painted", style=False, aspect="ar_16_9", target="assets/gazette/paper.webp", prep="painting")
     return out
 
 
@@ -108,7 +109,7 @@ def player_items():
 # --- Small icons ------------------------------------------------------------------------------------------------------
 def icon_items():
     out = two("hourglass", "The hourglass icon", "Its cut-out had failed: it sat on a white square.",
-              ICON % "A brass and dark wood hourglass with golden sand running", kind="image", type="icon", target="assets/icons/hourglass.png", prep="key")
+              ICON % "A brass and dark wood hourglass with golden sand running", kind="image", type="icon", target="assets/icons/hourglass.png", prep="key_holes")
     for k, label, p in [
         ("broken", "a region broken", "A gold laurel wreath snapped in two, a broken iron chain hanging between the halves"),
         ("lead", "the lead changes hands", "A gold laurel wreath held up by a crimson pennant on a short gilt pole"),
@@ -118,7 +119,7 @@ def icon_items():
         ("claim", "the war claimed", "A white-gloved fist gripping a gold royal crown"),
     ]:
         out += two("beat_" + k, "The report's banner: " + label, "The turning points' banners on the map were words alone (game/ui/cinema.gd).",
-                   ICON % p, kind="image", type="icon", target="assets/icons/beat_%s.png" % k, prep="key")
+                   ICON % p, kind="image", type="icon", target="assets/icons/beat_%s.png" % k, prep="key_holes")
     return out
 
 
@@ -214,8 +215,8 @@ FILM = {
         "A living oil painting, the camera stays completely still. Sunlight slowly shifts and dust motes drift in it, the captured standards stir in a light breeze, the figure stands motionless. Wind, a distant crowd cheering, far-off church bells, no music."),
     "conquest_defeat": ("assets/video/conquest_defeat_loop.ogv", "v210_endings", 5, True,
         "A living oil painting, the camera stays completely still. Water laps, smoke rolls slowly from the burning town, dark blue standards stir on the towers, the light flickers. Water, wind, distant fire, a far drum, no music."),
-    "cut_eliminated": ("assets/video/cut_eliminated.ogv", "v210_films", 5, False,
-        "The plain flag slides down the flagpole while a white flag is hauled up in its place and streams out in the wind; the soldiers in grey greatcoats lay their muskets down on the pile one after another and step back with bowed heads. Slow gentle push in. Sound: wind, a flag's rope rattling, muskets clattering onto stone, one slow muffled drum, no music, no speech."),
+    "cut_eliminated": ("assets/video/cut_eliminated.ogv", "v210_films", 8, False,
+        "The cloaked officer hauls on the rope hand over hand and the tattered pale flag comes slowly down the tall flagpole, flapping, until he gathers it into his arms at the foot of the pole and bows his head; the soldiers in grey on both sides lower their heads. Smoke drifts, cold morning light. The camera pushes in very slowly. Sound: wind, a rope creaking through a pulley, a flag flapping, one slow muffled drum, no music, no speech."),
 }
 
 
@@ -261,7 +262,7 @@ def notes():
     return json.load(open(NOTES, encoding="utf-8")) if os.path.exists(NOTES) else {"picks": {}, "flags": {}}
 
 
-def key_white(im):
+def key_white(im, holes=False):
     """The cut-out made here, not by Ludo (0.5 credits and a place in its queue each): the white the picture stands on,
     reached from its edges, goes; white inside the dark outline stays."""
     import numpy as np
@@ -273,7 +274,13 @@ def key_white(im):
     pad = Image.new("L", (w + 2, h + 2), 255)
     pad.paste(m, (1, 1))
     ImageDraw.floodfill(pad, (0, 0), 128)
-    bg = Image.fromarray(np.where(np.asarray(pad) == 128, 0, 255).astype("uint8")).crop((1, 1, w + 1, h + 1))
+    out_of = np.asarray(pad)[1:h + 1, 1:w + 1] == 128
+    if holes:  ## white closed in by the thing itself (between an hourglass's pillars) goes too, but not a highlight
+        from scipy.ndimage import label
+        lab, n = label(lo > 238)
+        big = [i for i in range(1, n + 1) if (lab == i).sum() > 0.004 * w * h]
+        out_of = out_of | np.isin(lab, big)
+    bg = Image.fromarray(np.where(out_of, 0, 255).astype("uint8"))
     a = bg.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.0))
     out = im.convert("RGBA")
     out.putalpha(a)
@@ -299,13 +306,13 @@ def prep(src, dst, how):
         return V.prep_image(src, dst, "painting")
     if how == "plate":
         ## ink on nothing: the paper shows through (luminance becomes the ink's alpha)
-        g = np.asarray(im.convert("L").resize((960, 548), Image.LANCZOS)).astype(float)
+        g = np.asarray(im.convert("L").resize((760, 434), Image.LANCZOS)).astype(float)
         lo, hi = np.percentile(g, 3), np.percentile(g, 90)
         a = 1.0 - np.clip((g - lo) / max(1.0, hi - lo), 0, 1)
         out = np.zeros(g.shape + (4,), "uint8")
         out[..., :3] = (33, 27, 22)
-        out[..., 3] = (a * 255).astype("uint8")
-        Image.fromarray(out).save(dst, "WEBP", quality=88, method=6)
+        out[..., 3] = (np.round(a * 24) / 24 * 255).astype("uint8")  ## (a hatched alpha in 256 steps took a minute to encode)
+        Image.fromarray(out).save(dst, "WEBP", quality=88, method=4, alpha_quality=80)
         return
     if how == "crest":
         g = np.asarray(im.convert("L")).astype(float)
@@ -313,12 +320,13 @@ def prep(src, dst, how):
         out = np.zeros(g.shape + (4,), "uint8")
         out[..., :3] = (33, 27, 22)
         out[..., 3] = (a * 255).astype("uint8")
-        o = V._trim_alpha(Image.fromarray(out))
+        o = Image.fromarray(out)
+        o = o.crop(o.getchannel("A").point(lambda v: 255 if v > 60 else 0).getbbox())
         o.thumbnail((256, 256), Image.LANCZOS)
         o.save(dst, "WEBP", quality=92, method=6)
         return
-    if how == "key":
-        im = key_white(im)
+    if how in ("key", "key_holes"):
+        im = key_white(im, holes=how == "key_holes")
     im = im.convert("RGBA")
     px = np.asarray(im).astype(float).copy()
     px[..., 3] = np.clip((px[..., 3] - 60) / 170.0, 0, 1) * 255 ## the cut-out's grey halo
@@ -366,6 +374,14 @@ def write_batch(batch):
                       "label": it0["label"], "text": it0["what"], "prompt": first["prompt"], "target": it0["target"], "file": first["file"], "take_label": first["label"],
                       "takes": [{"file": f["file"], "label": f["label"]} for f in files if f is not first],
                       "meta": {"context": it0["what"], "take_info": info, "lane": LANE}})
+    for key, (target, home, secs, loop, prompt) in FILM.items():
+        for t in "ab":
+            rel = "takes/film_%s_%s.mp4" % (key, t)
+            if home == batch and os.path.exists(os.path.join(bd, rel)):
+                words = n["flags"].get("film_%s_%s" % (key, t), "")
+                items.append({"id": "%s_film_%s" % (batch.replace("v210_", ""), key), "kind": "video", "group": title.split(": ")[0].replace("v2.10 ", ""), "label": "Film: " + key.replace("_", " "),
+                              "text": "Plays at %s." % target, "prompt": prompt, "file": rel, "target": target,
+                              "meta": {"take_info": {rel: "Claude's pick, provisionally in the game" + ("; " + words if words else "")}, "lane": LANE}})
     if not items:
         return print("batch %s: no takes yet" % batch)
     data = {"batch": batch, "title": title, "items": items, "actions": [
@@ -377,7 +393,7 @@ def write_batch(batch):
     with open(os.path.join(bd, "README.md"), "w", encoding="utf-8") as f:
         f.write("# %s\n\nInto the review table: `python3 tools/ludo/v210_content.py --import %s`, then `./scripts/review.sh`. The takes marked as "
                 "Claude's pick are in the game provisionally; revert the commit \"provisional install: %s\" to drop them.\n" % (batch, batch, batch))
-    print("batch %s: %d items, %d takes" % (batch, len(items), sum(1 + len(i["takes"]) for i in items)))
+    print("batch %s: %d items, %d takes" % (batch, len(items), sum(1 + len(i.get("takes", [])) for i in items)))
 
 
 def picks(batch):
