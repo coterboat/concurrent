@@ -1,0 +1,124 @@
+{
+ "ink": true,
+ "w": 760,
+ "h": 434,
+ "cover": 1.0,
+ "rest_depth": 0.4,
+ "far_zoom": 0.6,
+ "painting": "res://assets/gazette/plate_walkin.webp",
+ "camera": {
+  "drift": {
+   "x": 12,
+   "y": 2,
+   "zoom": 0.05,
+   "secs": 18
+  },
+  "pointer": 6
+ },
+ "layers": [
+  {
+   "id": "road",
+   "file": "road.webp",
+   "from": [
+    "a",
+    3
+   ],
+   "full": true,
+   "depth": 0.15,
+   "stir": [
+    {
+     "kind": "flow",
+     "rect": [
+      480,
+      -20,
+      300,
+      150
+     ],
+     "feather": 30,
+     "dir": [
+      1,
+      0
+     ],
+     "amp": 14,
+     "secs": 12,
+     "long": 100,
+     "waves": 0.5
+    }
+   ],
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "men",
+   "file": "men.webp",
+   "from": [
+    "a",
+    2
+   ],
+   "depth": 0.25,
+   "specks": 60,
+   "sway": {
+    "pivot": [
+     330,
+     300
+    ],
+    "y": 1.0,
+    "turn": 0.5,
+    "secs": 1.4
+   },
+   "at": [
+    254,
+    165
+   ]
+  },
+  {
+   "id": "gate",
+   "file": "gate.webp",
+   "from": [
+    "a",
+    1
+   ],
+   "depth": 0.5,
+   "specks": 60,
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "id": "cat",
+   "file": "cat.webp",
+   "from": [
+    "a",
+    0
+   ],
+   "depth": 0.85,
+   "specks": 60,
+   "stir": [
+    {
+     "kind": "breathe",
+     "rect": [
+      195,
+      265,
+      185,
+      150
+     ],
+     "feather": 26,
+     "from": [
+      290,
+      410
+     ],
+     "long": 110,
+     "amp": 4.5,
+     "secs": 3.6
+    }
+   ],
+   "at": [
+    62,
+    277
+   ]
+  }
+ ]
+}
