@@ -69,6 +69,8 @@ const V29gTest = preload("res://tests/test_v29g.gd") ## v2.9.4: the bugs night (
 const V210Test = preload("res://tests/test_v210.gd") ## v2.10: the Gazette, from the kept wars
 const V211Test = preload("res://tests/test_v211.gd") ## v2.11: what a finished game has to have
 const V29gzTest = preload("res://tests/test_v29gz.gd") ## v2.9g: the Gazette, a front page after a big round
+const V2101Test = preload("res://tests/test_v2101.gd") ## v2.10.1: the battlefield read at a glance
+const V2102Test = preload("res://tests/test_v2102.gd") ## v2.10.2: Playtest Notes
 const V29mTest = preload("res://tests/test_v29m.gd") ## v2.9.4: the moments lane: the round's turns told on the map
 
 const KNIFE7 := "res://maps/knife7.json"
@@ -213,6 +215,10 @@ func _initialize() -> void:
 	_section("v2.10: the Gazette")
 	_file(V210Test)
 	_file(V29mTest)
+	_section("v2.10.1: the battlefield read at a glance")
+	_file(V2101Test)
+	_section("v2.10.2: Playtest Notes")
+	_file(V2102Test)
 	_section("v2.9g: the Gazette after a big round")
 	_file(V29gzTest)
 	_section("v2.11: the finished game")

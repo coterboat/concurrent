@@ -110,8 +110,49 @@ to its ending; no crash; their wars are in `wars/`, and `tests/test_v211.gd` rep
   a fleeing court brings (it said "+1 recruit"). *A turn* opens with a clean log. *The ending's chart:* a name goes under its
   line only where there is room.
 
+**The 1.0 branch comes in** (`claude/concurrent-notes-1221`, v2.10.1 and v2.10.2 below, 21 Dec): its battlefield and this
+one's had mended the same three faults apart. Kept, element by element, from pictures of the same battles:
+- *the verdict:* this one's dark band, at a height the other measured (over the losses and the tags), and never up in the shout;
+- *the dice plates:* the other's larger plate and letters on the parchment, each total's own sum under it from this one;
+- *a commander's words:* the other's wider gap and its measure without the opening zoom, placed again as this one does when his name moves;
+- *the dice's name and the Fortune note* at the other's 18; *the rule line* was the same in both.
+- F2 Playtest Notes as they came. Both branches' probes (`v210r`, `v211b`, `v210n`) hold on the one battlefield.
+
 **Tools:** `JOBS=4 ./scripts/test.sh` runs the suite's files in four processes at once (Linux; 45 minutes on this box
 became 4, the same 1,840 facts), and `scripts/check.sh` runs its steps side by side (48 s became 18).
+
+## v2.10.2 — 21 Dec 2026: Playtest Notes (for whoever is testing)
+
+Alex plays ten minutes at a time and has no time to write reports. Run from the project, **F2 on any screen** keeps a
+picture of it and a line about what just happened (typed or dictated), with the war's save as it stood, and the sitting is
+logged beside them: screens, long stops, clicks that did nothing, errors. No rule, save, replay or setting is touched.
+
+- `game/core/playtest_notes.gd`, attached by `main.gd`. Off in a probe, a test, a tool's run and a plain exported build
+  (`-- --notes` turns it on in a build handed to a tester). The title says the key only when it is on.
+- It writes to `user://playtest/<UTC time>/` and nowhere else, and sends nothing. Keys typed into a name field aren't logged.
+- `python3 tools/playtest/read.py <folder>` turns a sitting into one page: the notes with their pictures, then where the
+  player stopped, clicked at nothing and spent the time. It reads a sitting that ended in a crash, and says so.
+- `tests/test_v2102.gd` (4 facts), `tools/playtest/test_read.py` (in `check.sh`), probe `v210n` (18 facts, real keys).
+- Not covered: a timer the engine runs on through a pause (a voice line's wait, say) runs on behind the box.
+
+## v2.10.1 — 21 Dec 2026: the battlefield read at a glance (the 1.0 branch)
+
+The bugs lane (v2.9.4) and the moments lane (v2.10) are both in, on `claude/concurrent-1.0`. On top of them, the three
+things four fresh players tripped on in a battle and neither lane fixed (the moments log's For Alex 8). No rule changed;
+nothing in `engine/` or `session.gd`; every kept war replays as it was. Probe `v210r` was red on every one of these before
+the change, at 1440×900 and at Large text, on player D's own war.
+
+- **A commander's words no longer cut his name** ("GOVERNOR QUIL"). The bubble stood 10 px off the ring and the name runs
+  36 past it; it now starts beyond the name. The battle's first line was also hung while the field was still opening at
+  1.1 scale, and landed on the name for that reason alone (`leader_face.gd` `bubble_gap`, `rests_in`).
+- **The verdict stands over the dice table**, not through the "−1"s: in all four battles the probe fights, the line had
+  been written across at least one mark. It rises over the marks, the dice and the fronts' tags, and shrinks before it
+  runs off the window (`BattleClose.verdict_bottom`, `verdict_px`).
+- **The sums on the dice plates can be read.** "5×5+5 men · 3×5+1 man" was 11 px and stood on the plate's dark frame; it
+  is 13 to 15 on the parchment (the plate is 76 tall, was 56), and "beats"/"loses to" is 16, was 13.
+- **The rule under the bar keeps between the two faces** (it ran under both portraits behind walls): it wraps. The dice's
+  name and the Fortune note are 18, were 16.
+- `tests/test_v2101.gd`, 4 facts.
 
 ## v2.10 — 17 Dec 2026: moments (the war better to watch and to feel)
 
@@ -443,6 +484,7 @@ No rule changed; no engine file touched: new games are still rules 25, every kep
   it now brings the camera home (`_swooped`). Proof: v29s, seeds 41 and 7, Skip at -, 0, 0.15, 0.4 and 0.9 s.
 - **The probe pacer** (`tools/probe.gd`): `steady()` gives the step it promises on a slow box (it gave a 240th of what it
   said at two frames a second), and v28f's replay loop stops after a pair when a box is that slow.
+
 
 ## v2.9.3 — 11 Dec 2026: the release candidate (the exported game, proven in every mode)
 
@@ -813,67 +855,6 @@ games are still rules 25, every kept war replays as it was. Probe `v29` (22 fact
   sliding clear of the dialog each turned their own `v29` fact red ("Settings, Open doors off: none drawn", "4 doors
   drawn (at most 3)", "clear of the dialog (1 of 2)").
 - **Not changed:** the round report's flow (the Gazette's seam in `_on_phase` is untouched).
-## v2.9g — 10 Dec 2026: The Gazette (a cloud run's lane, branch claude/concurrent-gazette-1210)
-
-<!-- v2.9g gazette: begin (its own section, so it merges beside v2.8.8 and v2.9) -->
-Presentation only: no rule changed, nothing in `engine/`, new games are still rules 25, and every kept war replays as
-it was (`tests/test_v29g.gd` replays the 9 Dec war with the Gazette on and off: the same 6 hashes, the same 3 pages).
-Pitch 5 of the run's pitch book; the owner: "love the gazette interested to see how that turns out in concurrent."
-
-- **The front page.** After a round with a big moment, the round's report opens under a broadsheet: the masthead (*The
-  Gazette Extraordinary*), the round for a dateline ("Round 4 of 12 · The Known World"), one headline in the paper's
-  voice ("An Open Door at Lagoon", "Dad's Capital Lost", "No Crown for Commodore Hask"), the engraving for the kind of
-  moment, and two lines of copy: the moment's sentence, then the round's next moment ("Elsewhere: …") or how many lands
-  changed hands. It holds 2.2 s of the wall clock (read every frame, as the phase banner is: a timer came out 1.9 s on the
-  slow box) and goes; one click or one key puts it away sooner and does nothing
-  else (not the report's Continue, not the voice's skip). It speaks no line: a voice the round starts plays under it,
-  its paper's rustle stays quiet while one does, and the faces' bubbles wait under it (group `veil`). At most one a
-  round; a quiet round prints nothing. It stands aside in the tutorial's war. **On for new players** (Settings: "The
-  Gazette after a big round"): it is a moment of the kind the owner asked for, and it costs a player at most a click.
-- **What it prints, and the bar (`tools/study/gazette_rate.gd`, AI wars through the session, the Known World, standard
-  length, four commanders, weather on, 20 wars, 160 rounds).** It reads the round's story (`engine/story.gd`, read off
-  the report's events) and its weather: nothing else, so it prints nothing a player couldn't read in the report, never
-  a sheet and never a secret order (a claim by Secret orders prints "every order of the campaign carried out", not what
-  they were). Every kind of moment printed, the first cut printed a page in **90%** of rounds: walk-ins happen in 62% of
-  rounds, capitals fall in 32%, a storm stands between two commanders in 37%. So:
-  - the war's own news prints whoever it touched: a claim to the war made, a claim broken, a commander put out;
-  - the rest (a capital taken, a walk-in, a battle won or a land held against the odds, a region taken whole from a
-    rival, a storm closing a crossing between two commanders' lands) prints only when a commander at the table is in
-    it, and not in the round after a page (`Gazette.printed_before` reads the war's kept story, so it's the same on a
-    replay);
-  - biggest first: a claim, a commander out, a capital, a claim broken, an upset, a walk-in, a region, a stand, a storm;
-    a tie to the bigger column, then to the first told.
-
-  With those, **42%** of rounds print a page (67 of 160; 1 to 5 pages in an 8-round war): 16 commanders out, 26
-  walk-ins, 12 storms, 10 capitals, 2 upsets, 1 stand. The headline is one of three a kind, chosen by
-  `Rng.derive_stream(match_seed, round, "gazette")`: the same war prints the same pages.
-- **The engravings: a review batch, nothing installed.** `tools/ludo/v29g_content.py` wrote `v29g_gazette`: two takes
-  each of ten engravings (walk-in, capital, claim by the crowns, claim by orders, claim broken, commander out, upset,
-  stand, region, storm) and the masthead's ornament, each in its own prompt style (a steel engraving of 1810, black ink
-  on cream; the house style is an oil painting). Accepted takes go to `assets/art/gazette/<kind>.webp` with the batch's
-  Install action. Until then, and for any rejected, the page draws its own plate: double rules, hatching, a burst of
-  engraved rays, and a cartouche naming the place (`gazette_page.gd` `_Plate`).
-- **The code's footprint**, for the merge: new files `game/core/gazette.gd` (the picker and the words: no Node, no
-  autoload), `game/ui/gazette_page.gd` (the screen), `tests/test_v29g.gd`, `tools/shots/v29g.gd`,
-  `tools/study/gazette_rate.gd`, `tools/ludo/v29g_content.py`. One call in the round's report flow: `game_screen.gd`
-  `_on_phase`, the `RECAP` branch, after `_maybe_defeat_notice()`: `GazettePage.offer(self, session)` (and its
-  preload). One key in `settings.gd` (`gazette`), one row in `settings_panel.gd`, one How to Play page ("The Gazette",
-  after "Reading the map"), and `tools/probe.gd` turns it off for every older probe (`v29g` turns it on), so no front
-  page lands over their reports.
-- **Proof.** `tests/test_v29g.gd` (34 facts): each kind's page, headline and copy; a quiet round; the biggest moment
-  wins; the bar; the same war twice, the same pages; a round whose events carry a secret order, and a whole
-  Secret-orders war, print no order's words (every word on a page is the Gazette's own or a name on the board); the
-  kept war replaying with it on and off. Probe `v29g` (26 facts, at 1440×900, through the report's own hook): the page
-  over the report naming the land, its copy, the drawn plate, gone after its hold by the wall clock with the report
-  still up, Space then going on with the report; a quiet round; Dad's capital at Large text, the page whole on the
-  1252×783 screen, one key putting it away and nothing else; a claim broken the round after a page, put away by a
-  click on Continue that doesn't go on; a walk-in waiting the round after a page; nothing with it off or in the
-  tutorial; the settings panel at Large text with its new row, Done still on the screen. Screenshots in `docs/v29/gazette/`.
-- **Not checked here:** nobody on the run can hear (the rustle under a voice), the box has no GPU (the page is drawn
-  in software), and whether a broadsheet every two or three rounds is a delight or a delay is the owner's to judge:
-  `docs/v29/cloud-run-1210-gazette.md` ends with his questions.
-<!-- v2.9g gazette: end -->
-
 ## v2.8.1 — 9 Dec 2026: the bots' reports on b2a5766
 
 Order entry and the screen only: no rule changed, new games are still rules 25, and every kept war replays as it was.

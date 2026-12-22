@@ -4,6 +4,8 @@
 
 | Pair | What changed | Still wrong in the after |
 |---|---|---|
+| `16_two_readability_fixes_in_one.jpg` | before: the 1.0 branch's battlefield (v2.10.1); after: its plates and letters, this branch's band, sums under their totals, the winner's piece in his colours | the band covers whatever figure stands behind it |
+| `15_no_roof_over_the_battle.jpg` | a cottage between the camera and the fight is lifted off the table | the quay behind the title is still busy under the words |
 | `14_hotseat_ending_name.jpg` | the name off its own falling line; a lead held from round 1 no longer "swung" the war | the right-hand panel is half empty after a short war |
 | `13_medal_done_but_waiting.jpg` | the medal's deed said to be done; the battles add up | the sum now runs on to a second line |
 | `12_captions_in_the_middle.jpg` | the report's captions stay in the middle (a long one ran 411 px off to the right; a short one after a stage's banner sat 116 px left, on the plate) | a caption still covers the top of the map (the words are the probe's, longer than any the game has) |
@@ -23,13 +25,12 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 
 ## HANDOFF (kept current)
 
-- **State:** main (8de3e93) + bugs-1217 + moments-1217 + the per-round Gazette (gazette-1210) + the art lane (its last head
-  7ff006d) + the motion lane's living pictures (31637b6), all merged at 64ed883; version **2.11**. `engine/` is as on main.
+- **State:** main (8de3e93) + bugs-1217 + moments-1217 + the per-round Gazette (gazette-1210) + the art lane (7ff006d) + the
+  motion lane (2bc1e9c, nine living pictures) + the 1.0 branch (notes-1221 90ecb97: v2.10.1 and v2.10.2, F2 Playtest Notes);
+  version **2.11** on top of its numbering. `engine/` is as on main.
 - **The definition of finished:** `docs/v210/FINISHED.md`. What is ticked there is proven; the rest is the work left.
-- **In flight:** the suite and the whole probe sweep on the merged tree; the fresh players' round three (Secret orders, the Road,
-  a shared computer), on the build of 7da9f7c.
-- **Next:** what they report; the tutorial, a Capital war and domination played on the build with the living pictures; the
-  walk; the last exports.
+- **In flight:** the suite on this merge; the fresh players of domination, a Capital war and the tutorial (build of b0d95d4).
+- **Next:** what they report; one more round on the last build; the whole probe sweep; the walk; the last exports; the ticks.
 
 **Box gotchas**
 - The setup script worked: Godot 4.5.1 at `/opt/godot/Godot_v4.5.1-stable_linux.x86_64` and xvfb were there. xdotool wasn't
@@ -67,6 +68,13 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **A probe that proved nothing:** the first fact for the drifting captions passed on the old code too (a quiet round's captions
   are one width). Shown long, short and with a stage between, the old code reads +411, 0, −116 and stays at −116; the new reads 0.
 - **Every kept war** (19, the players' six among them) replays to the hashes it was played to.
+
+- **Round three of the players** (Secret orders lost 10 to 17; the Road lost in round 4; two at one computer, no leak found; no
+  crash). The worst: every piece gone from the map after Skip battles at the wrong moment. Red on the old code with the
+  player's own sequence in the trace, green at four moments on the new (probe `v211x`).
+- **A fix that would have broken the Road:** the medals' "walk-in" was to be counted only where a land stood empty. A land
+  marched out of always keeps a man, so three medals could hardly have been won. A test on the player's own war said so;
+  the count is as it was, and the words now say what it counts.
 
 ## Never verified here
 

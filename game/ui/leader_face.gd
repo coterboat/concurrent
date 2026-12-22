@@ -33,8 +33,9 @@ var who := "player" ## portrait/voice id: commander id, "advisor", or "player"
 var pid := "" ## seat colour for the ring glow
 var display_name := ""
 var bubble_side := "right" ## right | left | top | bottom | none
+var bubble_gap := 10.0 ## v2.10.1: how far a side bubble stands off the ring (the battlefield's leads: past their name)
+var rests_in: Control ## v2.10.1: the parent whose opening zoom the bubble isn't measured in (the battlefield: its first words were hung at 1.1 and landed on the name)
 var clear_of: Array = [] ## v2.8.3 (H8): Controls whose words the bubble must not sit on (a battle's title); it drops below them
-var bubble_gap := 10.0 ## v2.11: from the ring to a bubble beside it (the battlefield's names are wider than their rings)
 var mind_headlines := false ## v2.11: the bubble keeps off the banners up now too (group "headline")
 var show_name := false
 var ring_scale := 1.0
@@ -404,6 +405,9 @@ func _place_bubble(side: String) -> void:
 	_placed_for = _place_key()
 	var gp: Vector2 = get_global_rect().position
 	var gs: Vector2 = get_global_rect().size
+	if rests_in != null and is_instance_valid(rests_in):
+		gp = rests_in.position + position
+		gs = size
 	var bs: Vector2 = _bubble.size
 	match side:
 		"left":
@@ -439,6 +443,7 @@ func _clear_rects() -> Array:
 				if l.text == "":
 					continue
 				var w: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x * l.get_global_transform().get_scale().x
+				w = minf(w, r.size.x) ## v2.10.1: a line that wraps is never wider than its box
 				r = Rect2(r.position.x + (r.size.x - w) * 0.5, r.position.y, w, r.size.y)
 			out.append(r)
 	return out

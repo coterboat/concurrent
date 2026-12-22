@@ -88,6 +88,7 @@ if [ -n "$PY" ]; then
 	step "tool tests: the review table" 120 "" "$PY" tools/review/test_review.py
 	step "tool tests: the note rewriter" 120 "" "$PY" tools/ludo/test_notes.py
 	step "tool tests: ludo" 120 "" "$PY" tools/ludo/test_ludo.py
+	step "tool tests: playtest notes" 120 "" "$PY" tools/playtest/test_read.py
 else
 	echo "check: skip  tool tests (no python3)"
 fi
