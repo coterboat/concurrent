@@ -326,8 +326,8 @@ static func open_lands(s: Node) -> Array:
 
 
 static func to_stop(gs: Control) -> Dictionary:
-	## the land the seal should stop for, if any: the walk-in, the first time a sheet leaves one (once a
-	## tutorial), and the capital, every time it's left for the taking; each named once a turn
+	## the land the seal should stop for, if any: the walk-in, whenever a sheet leaves one (v2.9.1: every
+	## round), and the capital, every time it's left for the taking; each named once a turn
 	var s: Node = gs.session
 	if not on(s) or s.phase != Session.Phase.PLANNING:
 		return {}

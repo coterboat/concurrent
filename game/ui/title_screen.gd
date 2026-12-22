@@ -145,7 +145,7 @@ func _ready() -> void:
 	credit.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	credit.offset_right = -28 - 108
 	credit.offset_left = -28 - 108
-	credit.offset_top = -44
+	credit.offset_top = -53
 	credit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(credit)
 	## v2.11: the credits page, beside the line that stood for one
@@ -155,7 +155,7 @@ func _ready() -> void:
 	credits_button.set_anchors_preset(PRESET_BOTTOM_RIGHT)
 	credits_button.offset_left = -28 - 94
 	credits_button.offset_right = -28
-	credits_button.offset_top = -18 - Style.CHIP_H
+	credits_button.offset_top = -18 - 50 ## (50, as the title's other small buttons)
 	credits_button.offset_bottom = -18
 	add_child(credits_button)
 	if fade_in:
@@ -245,8 +245,8 @@ func _last_war() -> void:
 	last_war.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	last_war.offset_right = -28
 	last_war.offset_left = -28
-	last_war.offset_top = -74
-	last_war.offset_bottom = -46 ## (its own line, above the credit's)
+	last_war.offset_top = -104
+	last_war.offset_bottom = -76 ## (its own line, above the credit's)
 	last_war.add_theme_constant_override("outline_size", 6)
 	last_war.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
 	last_war.mouse_filter = Control.MOUSE_FILTER_IGNORE

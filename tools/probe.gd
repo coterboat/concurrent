@@ -165,3 +165,5 @@ func _parse_args() -> void:
 			_slow_ms = maxi(int(arg.trim_prefix("--slow=")), 0)
 		elif arg == "--sound":
 			_sound = true
+		elif arg == "--audit":
+			add_child(load("res://tools/ui_audit.gd").new()) ## v2.11: every word on every screen, checked as it goes
