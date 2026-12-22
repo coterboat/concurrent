@@ -112,6 +112,11 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   rival can bear a grudge against the wrong man. Only the telling is mended here; the grudge itself would change how the
   rivals plan.
 
+- **Alex's answer on the version** (passed on by the director, 19:14Z): it stays **2.11**. "let's keep it as is. Whatever the ultimate
+  release will just be like we'll just call 1.0. So it doesn't really matter what we call it right now until we're ready to say
+  it's done." The question is off the list below; the broken claim's grudge is still his to decide, and `engine/` stays as it is.
+- **The kept wars on df40540:** all 40 replay to the hashes they were played to.
+
 ## Never verified here
 
 - **Sound** (no sound card; every run muted) and **motion at a full frame rate** (about a frame a second in a battle).
@@ -119,14 +124,12 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 
 ## For Alex
 
-1. **The version is 2.11.** a) Keep (my pick: the repo's own numbering). b) Call the finished game 3.0: one line in
-   `project.godot`, and the heading in the CHANGELOG and PLAYTEST.
-2. **The credits name you as "Alex"**, first name only, and say the code is yours with Claude. a) Keep. b) Your full name, or
+1. **The credits name you as "Alex"**, first name only, and say the code is yours with Claude. a) Keep. b) Your full name, or
    a studio name: `game/ui/credits_screen.gd`, the first two lines of `CREDITS`.
-3. **A broken claim's grudge** (above): the rivals blame whoever took any land first. a) Leave it (my pick: nobody sees it). b) Mend
+2. **A broken claim's grudge** (above): the rivals blame whoever took any land first. a) Leave it (my pick: nobody sees it). b) Mend
    it with the next rules version, gated.
-4. **"Lone holdout dice" for two men.** Two players read it as a mistake. a) Leave it (my pick: the dice are named in your own
+3. **"Lone holdout dice" for two men.** Two players read it as a mistake. a) Leave it (my pick: the dice are named in your own
    list, and the tip says "1 to 2 men"). b) Call them "Holdout dice": one word in `game/ui/dice_stage.gd`.
-5. **"A SameTime conquest game"** under the credits' title was read as a typo by one player. It is Risk II's name for its
+4. **"A SameTime conquest game"** under the credits' title was read as a typo by one player. It is Risk II's name for its
    simultaneous turns. a) Leave it (my pick for tonight: the line is yours). b) "A conquest game where everyone moves at
    once": `game/ui/credits_screen.gd` line 96. I'd take b before strangers see it.
