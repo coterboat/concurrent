@@ -495,7 +495,7 @@ static func posting_task(s: Node) -> Dictionary:
 					continue
 			out["lands"] = (out["lands"] as Array).filter(func(t): return str(t) != "" and w.get_territory(str(t)) != null and w.get_territory(str(t)).owner != s.planner)
 			out["go"] = maxi(0, int(out["of"]) - int(out["done"]))
-			if not (out["lands"] as Array).is_empty() and int(out["go"]) > 0:
+			if int(out["go"]) > 0 and (str(c[0]) == "walkins" or not (out["lands"] as Array).is_empty()):
 				return out
 	return {}
 
@@ -932,13 +932,24 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 	var task: Dictionary = posting_task(s) if claim.is_empty() and order.is_empty() else {}
 	if not task.is_empty():
 		var hit3: Array = serving(s, sheet, task)
+		var doors: bool = str(task["task"]) == "walkins"
+		if doors:
+			## (v2.11, round five: "Nothing for the posting's task is worth the risk", over an attack that did count for it: any
+			## rival's land does, if his men march out of it the same round)
+			hit3 = []
+			for raw3 in sheet.packets:
+				var to3: String = (raw3 as Types.Packet).to_id
+				if not hit3.has(to3) and s.world.players.has(s.world.get_territory(to3).owner) and Income.max_send(s.world.get_territory(to3)) > 0:
+					hit3.append(to3)
+		var names3: String = _and_names(hit3.map(func(t): return s.hex_name(str(t)))) if not hit3.is_empty() else ""
+		var one3: bool = hit3.size() == 1
 		var far2: String = "the posting's task (%d of %d)" % [int(task["done"]), int(task["of"])]
 		if hit3.is_empty():
-			lines.append(["seal", "Nothing for %s is worth the risk this round." % far2])
-		elif str(task["task"]) == "walkins":
-			lines.append(["seal", "%s for %s: %s men may well march out this round, and then the door is open." % [("The attack on %s is" % s.hex_name(str(hit3[0]))) if hit3.size() == 1 else "The attacks on %s are" % _and_names(hit3.map(func(t): return s.hex_name(str(t)))), far2, "its" if hit3.size() == 1 else "their"]])
+			lines.append(["seal", "Nothing for %s is worth the risk this round." % far2 if not (task["lands"] as Array).is_empty() else "No land beside ours looks like emptying this round, so nothing here is for %s." % far2])
+		elif doors:
+			lines.append(["seal", "%s for %s if %s men march out elsewhere this round. If they march at us, the columns meet on the road." % [("The attack on %s counts" if one3 else "The attacks on %s count") % names3, far2, "its" if one3 else "their"]])
 		else:
-			lines.append(["seal", "%s for %s." % [("The attack on %s is" % s.hex_name(str(hit3[0]))) if hit3.size() == 1 else "The attacks on %s are" % _and_names(hit3.map(func(t): return s.hex_name(str(t)))), far2]])
+			lines.append(["seal", "%s for %s." % [("The attack on %s is" if one3 else "The attacks on %s are") % names3, far2]])
 	var ours: Array = own_claim_lands(s)
 	if not ours.is_empty():
 		lines.append(["shield", ("Our claim wins the war if it stands as this round ends: nobody" if Victory.claimants(s.world).has(s.planner) or Victory.claimant(s.world) == s.planner else "Our crowns are the war now: nobody") + " marches out of %s%s." % [_and_names(ours.map(func(t): return s.hex_name(str(t)))),

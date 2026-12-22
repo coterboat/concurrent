@@ -20,7 +20,8 @@ const Story := preload("res://engine/story.gd")
 
 signal closed
 
-const MOST := 10 ## lines in a chronicle, the opening and the ending among them
+const MOST := 12 ## (v2.11: ten, until a war of ten rounds; a war under eight still has ten)
+const MOST_SHORT := 10 ## lines in a chronicle, the opening and the ending among them
 const LEAST := 6
 const WORDS := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
 
@@ -232,6 +233,11 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 			if int(ld["round"]) == 1:
 				cands.append(_c(1, "swung", 10, "%s took the lead, and %s never caught." % [_who(ctx, by2, true), _was(ctx, by2)]))
 			else:
+				## v2.11 (level at 16 as round 4 ended, ahead from 5: this said 4 and the paper 5): the paper's own reckoning, the
+				## round after which he was alone at the head
+				var turn: Dictionary = load("res://game/ui/war_gazette.gd").turning_point(session, per_round)
+				if str(turn.get("how", "")) == "lead" and int(turn.get("round", 0)) > 0:
+					ld = {"round": int(turn["round"]), "from": str(turn["from"]) if str(turn.get("from", "")) != "" else str(ld["from"]), "by": by2}
 				cands.append(_c(int(ld["round"]), "swung", 10, "This was the round it swung: %s went past %s and %s never caught." % [_who(ctx, by2), _who(ctx, str(ld["from"])), _was(ctx, by2)]))
 		else:
 			cands.append(_c(int(ld["round"]), "lead", 5, _pick(ctx, int(ld["round"]), by2, [
@@ -293,31 +299,50 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 			best_set = cl
 	if not best_set.is_empty():
 		cands.append(_c(int(best_set.get("round", 1)), "set", 3, "%s turned in a set of cards for %s men." % [_who(ctx, str(best_set.get("pid", "")), true), _num(int(best_set["value"]))]))
-	return _choose(cands, _opening(ctx), _c(last_round, "end", 99, _ending(ctx, last_round)))
+	## v2.11 (a war of ten rounds whose story quit at the fourth: "after an hour's war, that is the page I wanted to be right"):
+	## a moment of the player's own is worth a little more, and the choosing goes by the war's thirds (_choose)
+	for c0 in cands:
+		if Career.humans_of(session).size() == 1 and RegEx.create_from_string("(?i)\\byou").search(str(c0["text"])) != null:
+			c0["w"] = int(c0["w"]) + 1
+	return _choose(cands, _opening(ctx), _c(last_round, "end", 99, _ending(ctx, last_round)), last_round)
 
 
-static func _choose(cands: Array, opening: Dictionary, ending: Dictionary) -> Array:
-	## the heaviest moments, no more than the chronicle holds, and no kind told to death
+static func _choose(cands: Array, opening: Dictionary, ending: Dictionary, rounds: int = 6) -> Array:
+	## the heaviest moments, no more than the chronicle holds, and no kind told to death. v2.11: each one chosen makes the
+	## others of its third of the war weigh a little less, so a long war is told to its end
 	for i in cands.size():
 		cands[i]["i"] = i
 	var by_weight: Array = cands.duplicate()
 	by_weight.sort_custom(func(a, b): return int(a["w"]) > int(b["w"]) if int(a["w"]) != int(b["w"]) else int(a["i"]) < int(b["i"]))
 	var most_of := {"walkin": 2, "region": 2, "upset": 2, "lead": 2, "sweep": 2, "held": 1, "busiest": 1, "peak": 1, "set": 1, "claim": 2, "claim_broken": 2, "fortune": 1, "fell_back": 1}
+	if rounds >= 8:
+		most_of["region"] = 3
+		most_of["upset"] = 3
 	var kinds := {}
 	var per_round := {}
+	var thirds := {}
 	var kept: Array = []
-	for c in by_weight:
-		if kept.size() >= MOST - 2:
+	var third := func(c: Dictionary) -> int: return clampi(int(3.0 * float(int(c["round"]) - 1) / float(maxi(1, rounds))), 0, 2)
+	while kept.size() < (MOST if rounds >= 8 else MOST_SHORT) - 2:
+		var best: Dictionary = {}
+		var best_w := -INF
+		for c in by_weight:
+			var k: String = str(c["kind"])
+			if kept.has(c) or int(kinds.get(k, 0)) >= int(most_of.get(k, 9)) or int(per_round.get(int(c["round"]), 0)) >= (3 if cands.any(func(x): return str(x["kind"]) == "claim" and int(x["round"]) == int(c["round"])) else 2): ## (v2.11: a claim and a commander out left no room for the crown that made the claim)
+				continue
+			## the small things are told only to fill a short chronicle
+			if int(c["w"]) < 5 and kept.size() >= LEAST - 2 and (rounds < 8 or int(thirds.get(third.call(c), 0)) > 0):
+				continue
+			var ew: float = float(int(c["w"])) - (1.5 * float(int(thirds.get(third.call(c), 0))) if rounds >= 6 else 0.0)
+			if ew > best_w:
+				best_w = ew
+				best = c
+		if best.is_empty():
 			break
-		var k: String = str(c["kind"])
-		if int(kinds.get(k, 0)) >= int(most_of.get(k, 9)) or int(per_round.get(int(c["round"]), 0)) >= (3 if cands.any(func(x): return str(x["kind"]) == "claim" and int(x["round"]) == int(c["round"])) else 2): ## (v2.11: a claim and a commander out left no room for the crown that made the claim)
-			continue
-		## the small things are told only to fill a short chronicle
-		if int(c["w"]) < 5 and kept.size() >= LEAST - 2:
-			continue
-		kinds[k] = int(kinds.get(k, 0)) + 1
-		per_round[int(c["round"])] = int(per_round.get(int(c["round"]), 0)) + 1
-		kept.append(c)
+		kinds[str(best["kind"])] = int(kinds.get(str(best["kind"]), 0)) + 1
+		per_round[int(best["round"])] = int(per_round.get(int(best["round"]), 0)) + 1
+		thirds[third.call(best)] = int(thirds.get(third.call(best), 0)) + 1
+		kept.append(best)
 	## v2.9.2: a short war still gets its six lines. Since round 8's F3 (a "walk-in" where men stood is told as taken,
 	## in the line of the land taken) a short war on the Knife had three moments and two in a round were turned away:
 	## a chronicle short of LEAST takes them, the kinds' limits kept

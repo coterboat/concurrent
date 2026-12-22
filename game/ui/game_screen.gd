@@ -1433,6 +1433,12 @@ func _process(_d: float) -> void:
 	if land_wait != null:
 		land_wait.visible = land_board != null and land_board.on and board.art != null and land != null and not land.prepared and _veil == null
 	_tip_watch()
+	## v2.11 (Hask's "Hide your ships" from the score strip, over the battle's own words beside your portrait): while the
+	## battlefield is up, a rival speaks from his place on it and not from the strip above it
+	if theater != null and theater.visible:
+		for f in roster.faces.values():
+			if is_instance_valid(f) and (f as Control).get("_bubble") is Control and ((f as Control).get("_bubble") as Control).visible:
+				(f as Control).hush()
 	_banner_clock()
 	_seat_tick()
 	## cards follow the map when it pans or zooms

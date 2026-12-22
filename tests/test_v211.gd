@@ -24,6 +24,7 @@ const DOOR := "res://wars/20261222T123425-1797943134.json" ## ...round 4's posti
 const FIRST := "res://wars/20261222T113454-1797940261.json" ## ...round 4's First Command, won 7 to 2, Harbor taken, lost and taken again
 const WIDE5 := "res://wars/20261222T131327-1797946190.json" ## ...round 5's Secret orders, nobody's carried out, lost 6 to 17
 const PAIR := "res://wars/20261222T131151-1797945667.json" ## ...round 5's Capital war for two at one computer, lost to Quill, 28 dead in one border clash
+const DOOR2 := "res://wars/20261222T132915-1797946169.json" ## ...round 5's Open Door, won 21 to 15, whose story quit at round 4
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
 
@@ -254,7 +255,7 @@ func _door(ok: Callable, tree: Object) -> void:
 		var say: String = str(Counsel.explain(s, sheet))
 		var task: Dictionary = Counsel.posting_task(s)
 		print("      door, round %d: %s\n        %s" % [s.world.round, str(sheet.packets.map(func(x): return "%s>%s %d" % [x.from_id, x.to_id, x.strength])), say.right(420)])
-		ok.call(task.is_empty() or say.contains("for the posting"), "round %d: the plan says what it does for the posting (%s)" % [s.world.round, str(task.get("lands", []))])
+		ok.call(task.is_empty() or say.contains("the posting's task") or say.contains("for the posting"), "round %d: the plan says what it does for the posting (%s)" % [s.world.round, str(task.get("lands", []))])
 		held += 1 if sheet.packets.is_empty() else 0
 		if s.is_last_round():
 			var gain := 0
@@ -302,6 +303,20 @@ func _pair(ok: Callable, tree: Object) -> void:
 	s.free()
 
 
+func _told_to_the_end(ok: Callable, tree: Object) -> void:
+	## round five's Open Door: "the ending's story quits at round 4 and disagrees with the newspaper one click away"
+	var s: Node = _war(tree, DOOR2)
+	var told: Array = Chronicle.lines(s)
+	for l in told:
+		print("      R%d %s" % [int(l["round"]), str(l["text"])])
+	var late: Array = told.filter(func(l): return int(l["round"]) >= 7 and str(l["kind"]) != "end")
+	ok.call(late.size() >= 3 and told.size() <= Chronicle.MOST, "a war of ten rounds is told to its end (%d of %d lines from round 7 on)" % [late.size(), told.size()])
+	var swung: Array = told.filter(func(l): return str(l["kind"]) == "swung")
+	var facts: Dictionary = Gazette.edition(s)["facts"]
+	ok.call(swung.size() == 1 and int(swung[0]["round"]) == int(facts["turn_round"]), "and names the round the paper names (%s, %d)" % [str(swung), int(facts["turn_round"])])
+	s.free()
+
+
 func _ring(ok: Callable, tree: Object) -> void:
 	## round four's points war, 22 Dec: the paper's quarrel (the reel and the map are probe v211z's)
 	var was: String = Session.SAVE_PATH
@@ -316,6 +331,7 @@ func _ring(ok: Callable, tree: Object) -> void:
 	_door(ok, tree)
 	_undone(ok, tree)
 	_pair(ok, tree)
+	_told_to_the_end(ok, tree)
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
 	Session.SAVE_PATH = was

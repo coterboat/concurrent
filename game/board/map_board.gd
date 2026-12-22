@@ -1452,6 +1452,14 @@ func _bonus_spot(r: String, p: Vector2, home: Vector2, box: Vector2, name_w: flo
 	for b in token_boxes(true, false):
 		if reach.intersects(b as Rect2):
 			names.append(b)
+	## v2.11 (two players of the Ring on the land in 3D: "+7 sits on Ivorymarch's troop number all war"): nor a land's number,
+	## which weighs as much as its name does
+	var nr: float = token_radius() * 0.5
+	for id in art.order:
+		var nb := Rect2(anchor(str(id)) - Vector2(nr, nr), Vector2(nr, nr) * 2.0)
+		if reach.intersects(nb):
+			near.append(nb)
+			names.append(nb)
 	## v2.7: and the other regions' names, as heavy as a land's (it read as the other region's: probe v27m, the
 	## Breckenridge and Vail's Divide on Tenmile's name once the CUT OFF plates were counted)
 	var strangers: Array = [] ## v2.8: every other region's name, near or not (a bonus must sit nearer its own)

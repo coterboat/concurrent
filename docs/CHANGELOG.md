@@ -211,6 +211,15 @@ game: once both watch together, the game still talks as if one person is sitting
 - *He no longer sends two men through The Gate to surge on ten*: a surge into a crown must have a chance.
 - *A long battle title* keeps between the portraits; "up to 24?" stands clear of the names and counts.
 
+**Round five, The Open Door** (22 Dec, 86 min, won 21 to 15 to 5, Bronze; "yes, nearly. The ending's story quits at round 4 and
+disagrees with the newspaper one click away"; `_told_to_the_end`, on that war):
+- *A long war is told to its end*: the chronicle's lines are chosen across the war's thirds, a war of eight rounds or more has
+  twelve, and it names the round the paper names.
+- *The posting's task in his plan* counts every attack that can count for it, says when a door is open and when the columns only
+  meet on the road, and when no land beside ours looks like emptying.
+- *A rival's words from the score strip* no longer cross the battlefield; the Crown's "+7" keeps off Ivorymarch's number; the
+  cavalry card's corners are clear (they were white squares on the dark panel).
+
 **The 1.0 branch comes in** (`claude/concurrent-notes-1221`, v2.10.1 and v2.10.2 below, 21 Dec): its battlefield and this
 one's had mended the same three faults apart. Kept, element by element, from pictures of the same battles:
 - *the verdict:* this one's dark band, at a height the other measured (over the losses and the tags), and never up in the shout;
