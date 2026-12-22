@@ -23,6 +23,7 @@ const Cinema := preload("res://game/ui/cinema.gd")
 const Theater := preload("res://game/ui/battle_theater.gd")
 const Recap := preload("res://game/ui/recap.gd")
 const GameOver := preload("res://game/ui/game_over.gd")
+const LivingPicture := preload("res://game/ui/living_picture.gd")
 const Cutscene := preload("res://game/ui/cutscene.gd")
 const Intro := preload("res://game/ui/intro.gd")
 const PlanDialog := preload("res://game/ui/plan_dialog.gd")
@@ -2846,6 +2847,7 @@ func hand_off_clear() -> void:
 		bg.modulate = Color(0.72, 0.7, 0.7)
 	bg.name = "PassCover"
 	_cover.add_child(bg)
+	LivingPicture.over(bg, "res://assets/art/pass_cover.webp") ## v2.11: the camp at night, moving a little
 	var c := CenterContainer.new()
 	c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_cover.add_child(c)
