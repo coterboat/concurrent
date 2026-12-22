@@ -4,9 +4,36 @@ Paintings already in the game, split into depth layers by Ludo and moved. Starte
 The box: 4 cores, no graphics card, Godot 4.5.1 under Xvfb. **Everything was judged from stills and 24-a-second clips
 rendered off-line. Nobody has seen it live at full frame rate.**
 
+## Before and after
+
+The flat painting, then the living picture at the start, middle and end of its move; its layers; a clip. In `docs/v210/img/motion/`.
+The title's real "before" was the looping film: it is beside the new one under "What the opening was, and is".
+
+| Picture | Before and after | Layers | Clip | Still wrong |
+|---|---|---|---|---|
+| The opening and the title | [stills](img/motion/splash_title_before_after.jpg) | [layers](img/motion/splash_title_layers.jpg) | [clip](img/motion/splash_title.mp4) | the ornament under the tricolour's lower corner looks a little smeared; the picture is soft for the first seconds, at 1.6 times its size |
+| The hotseat cover | [stills](img/motion/pass_cover_before_after.jpg) | [layers](img/motion/pass_cover_layers.jpg) | [clip](img/motion/pass_cover.mp4) | the guards move as flat pieces if you watch them; the frame crops them slightly |
+| Plate: the breach stormed | [stills](img/motion/plate_storm_before_after.jpg) | [layers](img/motion/plate_storm_layers.jpg) | [clip](img/motion/plate_storm.mp4) | nothing found; the men themselves don't move |
+| Plate: a capital taken | [stills](img/motion/plate_capital_before_after.jpg) | [layers](img/motion/plate_capital_layers.jpg) | [clip](img/motion/plate_capital.mp4) | the marchers are frozen mid-stride |
+| Plate: the line held | [stills](img/motion/plate_held_before_after.jpg) | [layers](img/motion/plate_held_layers.jpg) | [clip](img/motion/plate_held.mp4) | the least gained of the five; one hat has a pale halo (the original has some of it too) |
+| Plate: the open door | [stills](img/motion/plate_walkin_before_after.jpg) | [layers](img/motion/plate_walkin_layers.jpg) | [clip](img/motion/plate_walkin.mp4) | the marching men are softer than in the original; the cat's breath is small at the size it prints |
+| Plate: the rider | [stills](img/motion/plate_orders_before_after.jpg) | [layers](img/motion/plate_orders_layers.jpg) | [clip](img/motion/plate_orders.mp4) | a galloping horse that doesn't gallop; the storm clouds swim a little |
+
+![](img/motion/splash_title_before_after.jpg)
+
 ## HANDOFF
 
-@@HANDOFF@@
+- **State:** built and pushed; a trial merge with `claude/concurrent-finish-1222` is being tested and isn't pushed yet. The opening, the hotseat cover and
+  five Gazette plates move; everything else is as it was.
+- **Turn it all off:** Settings, Moving paintings, Still (or The old films for v1.9's title). For good: revert the seven
+  "provisional install: living …" commits; the code then shows what it showed before. The first of them also holds
+  `title_loop.ogg`, the film's sound.
+- **What changed in code:** new `game/ui/living_picture.gd`; `living_painting.gd` prefers a stack to a film; one line each in
+  `game_screen.gd` (the cover) and `war_gazette_page.gd` (the plate); the launch's curtain in `title_screen.gd`; the setting.
+- **Proof:** on this branch, `check.sh`, test `v29lp` and probe `v211l` (22 facts) pass; `v27s` and `v210a` passed before the last
+  title fixes. `v19` fails one fact (the capital-taken film), and fails it the same way on the branch's base. **Not in yet:** the
+  full suite, and the end of the first-launch walk (its opening facts pass).
+- **Pick up from:** the ranked list under the inventory, once Alex says which.
 
 ## For Alex, shortest first
 
@@ -85,7 +112,7 @@ officer was the old silhouette file, not the painted one. Nothing new was painte
 ## Not verified
 
 - Motion at a real 30 or 60 frames a second, by anyone; the feel of the pointer's lean.
-- A real graphics card. What a title frame costs here in software: @@COST@@. A laptop's integrated chip should
+- A real graphics card. What a title frame costs here in software: not yet measured on a quiet box (first reading, before the sea was cropped: living 47 ms, film 27 ms, still 21 ms). A laptop's integrated chip should
   carry seven part-screen layers easily, but nobody has measured it.
 - Sound: the harbour's room tone plays under the title as a file taken from the film. A probe saw it playing; nobody heard it.
 - Forward+ (the game's own renderer): all of this ran on OpenGL. The engravings print through a `CanvasGroup`, the likeliest
