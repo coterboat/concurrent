@@ -82,7 +82,7 @@ static func advice(s: Node) -> Array:
 			var names: Array = []
 			for m in missing:
 				names.append(s.hex_name(m))
-			out.append(_item("region_" + str(r), "Take %s and all of %s is ours: +%d troops every round." % [" and ".join(names), map.region_names.get(r, r), int(map.region_bonus[r])], "pleased", "", missing, 60 + int(map.region_bonus[r]) * 3))
+			out.append(_item("region_" + str(r), ("Take %s and all of %s is ours: +%d on the final count." if s.is_last_round() and not s.conquest() else "Take %s and all of %s is ours: +%d troops every round.") % [" and ".join(names), map.region_names.get(r, r), int(map.region_bonus[r])], "pleased", "", missing, 60 + int(map.region_bonus[r]) * 3))
 	## 5. soft targets next door
 	var best_soft := ""
 	var best_soft_n := 999
@@ -113,6 +113,11 @@ static func final_item(s: Node, pid: String) -> Dictionary:
 	## card said holding it wins while this said the score decides. Both are true, in this order: the claim held
 	## through the round wins the war; otherwise the points do. (No voice then: the recorded line says only land counts)
 	var by: String = Victory.claimant(s.world)
+	var order: Dictionary = own_order(s)
+	if by == "" and not order.is_empty():
+		## v2.11 (22 Dec: the last round of a war of orders spoken of as a war for points): an order done as it ends wins
+		return _item("final", "Final round. %s If nobody carries an order out, the points decide: a point a land and a region's bonus." % (
+			"Carry out your order, %s, as it ends and the war is ours." % str(order["title"]) if bool(order["reach"]) else "Your order, %s, is out of reach now (%d of %d)." % [str(order["title"]), int(order["done"]), int(order["of"])]), "alarmed", "", [], 90)
 	if by == "":
 		return _item("final", "Final round. What you hold when this resolves is your final score, a point a land and a region's bonus: strike where you can take it, and keep enough at home to hold what you have.", "alarmed", "final", [], 90)
 	var lands: Array = (s.orders_of(by).get("lands", []) as Array) if Victory.orders_war(s.map) else []
@@ -173,6 +178,7 @@ static func draft(s: Node) -> Types.Sheet:
 	var sheet: Types.Sheet = Ai.plan(s.world, s.map, s.planner, rng, prof)
 	_keep_cards(s, sheet)
 	_break_claim(s, sheet)
+	_serve_order(s, sheet)
 	_last_throw(s, sheet)
 	return sheet
 
@@ -251,6 +257,62 @@ static func _break_claim(s: Node, sheet: Types.Sheet) -> void:
 		_send(s, sheet, best)
 
 
+static func own_order(s: Node) -> Dictionary:
+	## the planner's sealed order while it is still to carry out: {"title", "done", "of", "go": lands (or steps) still to take,
+	## "rounds": left with this one, "lands": [the lands not his that serve it] ([]: any land does), "reach": it can still be
+	## done, three steps a round at the very most}. {} in any other war, or with the order done
+	var w: Types.World = s.world
+	if not Victory.orders_war(s.map) or Victory.order_of(w, s.planner).is_empty() or Victory.complete(w, s.map, s.planner):
+		return {}
+	var p: Dictionary = Victory.progress(w, s.map, s.planner)
+	var go: int = int(p["of"]) - int(p["done"])
+	var left: int = maxi(1, s.rounds_total() - w.round + 1)
+	var any: bool = str(Victory.order_of(w, s.planner).get("kind", "")) == "lands"
+	return {"title": Victory.title(Victory.order_of(w, s.planner)), "done": int(p["done"]), "of": int(p["of"]), "go": go, "rounds": left,
+		"lands": [] if any else Victory.wanted(w, s.map, s.planner).keys(), "any": any, "reach": s.conquest() or go <= left * 3}
+
+
+static func serving(s: Node, sheet: Types.Sheet, order: Dictionary) -> Array:
+	## the lands this sheet strikes at that bring the order nearer
+	var out: Array = []
+	for raw in sheet.packets:
+		var pk: Types.Packet = raw
+		for t in [pk.to_id, pk.surge_to]:
+			if t != "" and not out.has(t) and s.world.get_territory(t).owner != s.planner and (bool(order["any"]) or (order["lands"] as Array).has(t)):
+				out.append(t)
+	return out
+
+
+const ORDER_ODDS := 0.55 ## the least chance he sends a column for the order on
+const ORDER_ODDS_LATE := 0.35 ## ...in the last two rounds
+
+static func _serve_order(s: Node, sheet: Types.Sheet) -> void:
+	## v2.11 (a Secret-orders player, 22 Dec, 6 lands short of 14 with half the war gone, told "Hold this round. Nothing out
+	## there is worth the risk": "the advisor plays a different game from the one on the card"): the planner leans on the
+	## order, but his caution can still leave a round without a step toward it. Then the advisor adds the attack for it
+	## that is likeliest to win, if it is likelier than not; two when a step a round is too slow. Advice only
+	var o: Dictionary = own_order(s)
+	if o.is_empty() or not bool(o["reach"]) or not claim_lands(s).is_empty():
+		return
+	var want: int = 1 if int(o["go"]) <= int(o["rounds"]) else 2
+	var least: float = ORDER_ODDS_LATE if int(o["rounds"]) <= 2 and not s.conquest() else ORDER_ODDS
+	var guard := 0
+	while serving(s, sheet, o).size() < want and guard < 3:
+		guard += 1
+		var hit: Array = serving(s, sheet, o)
+		var used: Array = sheet.packets.map(func(raw): return (raw as Types.Packet).from_id)
+		var targets: Array = o["lands"]
+		if bool(o["any"]):
+			targets = Array(s.map.territory_ids()).filter(func(t): return s.world.get_territory(str(t)).owner != s.planner)
+		targets = targets.filter(func(t): return not hit.has(t))
+		if targets.is_empty():
+			return
+		var best: Dictionary = best_throw(s, targets, used)
+		if best.is_empty() or float(best["p"]) < least:
+			return
+		_send(s, sheet, best)
+
+
 static func best_throw(s: Node, targets: Array, used: Array = []) -> Dictionary:
 	## the single attack likeliest to win, everyone who could march in it, onto one of `targets` ([]: anywhere not ours), from
 	## a land not in `used`: {"from", "to", "p"}, {} when none can be ordered
@@ -303,7 +365,9 @@ static func _send(s: Node, sheet: Types.Sheet, best: Dictionary) -> void:
 
 static func behind_at_last(s: Node) -> bool:
 	## the last round of a war for points, the planner alive and not ahead: a sheet that only holds loses it
-	if not s.is_last_round() or s.conquest() or str(s.map.victory) != "domination":
+	## (v2.11: and of a war of Secret orders nobody has carried out, his own beyond reach: the points decide that one too)
+	var by_points: bool = str(s.map.victory) == "domination" or (Victory.orders_war(s.map) and Victory.claimant(s.world) == "" and not own_order(s).is_empty())
+	if not s.is_last_round() or s.conquest() or not by_points:
 		return false
 	var mine := -1
 	var best := -1
@@ -436,6 +500,17 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 			lines.append(["shield", "%s claim wins the war as this round ends, and no land that breaks it is in our reach. Hope another breaks it." % Style.owns(s.name_of(str(claim["by"])), true)])
 		else:
 			lines.append(["shield", "%s claim wins the war as this round ends unless it is broken: that is what %s for." % [Style.owns(s.name_of(str(claim["by"])), true), "the attack on %s is" % s.hex_name(str(hit[0])) if hit.size() == 1 else "the attacks on %s are" % " and ".join(PackedStringArray(hit.map(func(t): return s.hex_name(str(t)))))]])
+	var order: Dictionary = own_order(s) if claim.is_empty() else {}
+	if not order.is_empty():
+		## v2.11: what the plan does for the card in his hand, or that it does nothing for it
+		var hit2: Array = serving(s, sheet, order)
+		var far: String = "%s (%d of %d)" % [str(order["title"]), int(order["done"]), int(order["of"])]
+		if not bool(order["reach"]):
+			lines.append(["seal", "Your order, %s, is out of reach in the %s left: this plan plays for the points, which decide the war if nobody carries an order out." % [far, "one round" if int(order["rounds"]) == 1 else "%d rounds" % int(order["rounds"])]])
+		elif hit2.is_empty():
+			lines.append(["seal", "No attack for your order, %s, has better than an even chance this round, so this plan builds up for the next." % far if int(order["rounds"]) > 1 else "No attack for your order, %s, has a fair chance, and this is the last round." % far])
+		else:
+			lines.append(["seal", "%s for your order, %s." % ["The attack on %s is" % s.hex_name(str(hit2[0])) if hit2.size() == 1 else "The attacks on %s are" % " and ".join(PackedStringArray(hit2.map(func(t): return s.hex_name(str(t))))), far]])
 	if sheet.packets.is_empty() and claim.is_empty():
 		lines.append(["shield", "Hold this round. Nothing out there is worth the risk."])
 	elif claim.is_empty() and behind_at_last(s):

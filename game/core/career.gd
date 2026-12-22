@@ -65,7 +65,7 @@ const MEDALS := [
 		"ribbon": ["9c2b22", "e6dcc4", "9c2b22"], "metal": "bronze", "shape": "disc", "device": "flag", "once": true},
 	{"id": "laurel", "name": "The Victor's Laurel", "for": "For a first war won.", "hint": "Win a war.",
 		"ribbon": ["2f6b3c", "d9b45a", "2f6b3c"], "metal": "gold", "shape": "wreath", "device": "star", "once": true},
-	{"id": "latchkey", "name": "The Latchkey", "for": "For three lands walked into in one war, each left without a man to hold it.", "hint": "Walk into three undefended lands in one war.",
+	{"id": "latchkey", "name": "The Latchkey", "for": "For three lands taken in one war, each as its own men marched out.", "hint": "Take three lands in one war in the round their men march out.",
 		"ribbon": ["1f3558", "e6dcc4", "1f3558"], "metal": "silver", "shape": "disc", "device": "key"},
 	{"id": "bolted_door", "name": "The Bolted Door", "for": "For a war won without one land lost to a walk-in.", "hint": "Win a war of five rounds or more and never leave a door open.",
 		"ribbon": ["5a3b22", "d9b45a", "5a3b22"], "metal": "iron", "shape": "shield", "device": "bar"},

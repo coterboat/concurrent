@@ -141,6 +141,7 @@ func open(land_id: String, first_spots: Array) -> void:
 	_fort = _fort_of(land_id)
 	land.scenery.clear_for(first_spots, Diorama.FIG * 2.5, [] if _fort.is_empty() else [_fort])
 	var r1: Dictionary = _battle_rig(land_id, first_spots, _fort_frame())
+	land.scenery.lift(_before_the_fight(r1, first_spots))
 	var s1 := {"relief": 1.0, "realism": 1.0, "paint": 0.0, "fog": 1.0, "sun": WorldView.sun_for(float(r1["yaw"]))}
 	wv.rig = r0
 	wv.apply_rig()
@@ -156,7 +157,7 @@ func open(land_id: String, first_spots: Array) -> void:
 	var fade := create_tween()
 	fade.tween_property(self, "modulate:a", 1.0, 0.35)
 	fade.finished.connect(func():
-		if my == _seq and visible:
+		if my == _seq and is_visible_in_tree(): ## (v2.11: never for a battlefield already put away)
 			_cover(true))
 	await _tilt(r0, r1, s0, s1, 2.2 if from_board else 2.6, true, my)
 	if my == _seq:
@@ -386,6 +387,53 @@ func _near_line(a: Vector3, b: Vector3) -> Array:
 		var at: Vector2 = pc["at"]
 		if Geometry2D.get_closest_point_to_segment(at, a2, b2).distance_to(at) < float(pc["r"]) * 0.8:
 			out.append(pc)
+	return out
+
+
+func _before_the_fight(r: Dictionary, spots: Array) -> Array:
+	## v2.11 (a posting's player, 22 Dec: a cottage's roof over half a border clash and its bridge, a chalet filling the
+	## middle of a scramble): the camera is placed so that no wall hides a man where he stands, and between the armies
+	## nobody asked. The buildings nearer the camera than the fight whose picture lies over it: they are lifted off the
+	## table with the ones it is fought on (a fort the fight is at stays)
+	if spots.is_empty():
+		return []
+	var saved: Dictionary = wv.rig
+	var rel: float = wv.relief
+	wv.relief = 1.0
+	wv.rig = r
+	wv.apply_rig()
+	var eye: Vector3 = wv.rig_eye(r)
+	var fight := Rect2()
+	var mid := Vector2.ZERO
+	for i in spots.size():
+		var s: Vector2 = spots[i]
+		mid += s / float(spots.size())
+		var at: Vector2 = wv.cam.unproject_position(Vector3(s.x, _terrain.height_at(s) + Diorama.FIG * 0.5, s.y)) / _px
+		fight = Rect2(at, Vector2.ZERO) if i == 0 else fight.expand(at)
+	fight = fight.grow_individual(40.0, 30.0, 40.0, 30.0)
+	var far: float = Vector2(eye.x, eye.z).distance_to(mid)
+	var out: Array = []
+	for pc in _near:
+		if pc == _fort or (not _fort.is_empty() and pc.get("node") == _fort.get("node")):
+			continue
+		var b: Vector2 = pc["at"]
+		if Vector2(eye.x, eye.z).distance_to(b) > far:
+			continue
+		var shown := Rect2()
+		var first := true
+		for h in [0.0, float(pc["h"])]:
+			for d in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+				var c3 := Vector3(b.x + d.x * float(pc["r"]) * 0.7, float(pc["base"]) + h, b.y + d.y * float(pc["r"]) * 0.7)
+				if wv.cam.is_position_behind(c3):
+					continue
+				var q: Vector2 = wv.cam.unproject_position(c3) / _px
+				shown = Rect2(q, Vector2.ZERO) if first else shown.expand(q)
+				first = false
+		if not first and shown.intersects(fight):
+			out.append(pc)
+	wv.relief = rel
+	wv.rig = saved
+	wv.apply_rig()
 	return out
 
 

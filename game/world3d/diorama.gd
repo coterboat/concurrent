@@ -682,6 +682,15 @@ func set_count(ai: int, n: int, from_foe: int = -1, revive: bool = false) -> voi
 				gs[gi]["share"] = int(gs[gi]["share"]) + 1
 				touched[gi] = true
 				diff -= 1
+		## v2.11 (a posting's player, 22 Dec: "that exchange never happened", and his officers, colours and horsemen lay dead
+		## among the men who had stood up again): whoever fell with the last man of a group stands with him
+		for f in figs:
+			if int(f["army"]) == ai and not f["alive"] and str(f["state"]) == "fall" and not bool(f["counts"]) and int(gs[int(f["group"])]["share"]) > 0:
+				f["alive"] = true
+				f["state"] = "stand"
+				f["t"] = 0.0
+				f["dusted"] = false
+				_pose(f, _rest(str(f["kind"])))
 		a["n0"] = maxi(int(a["n0"]), n)
 		if diff > 0:
 			gs[0]["share"] = int(gs[0]["share"]) + diff

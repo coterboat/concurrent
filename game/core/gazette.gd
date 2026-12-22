@@ -41,7 +41,7 @@ const HEADLINES := {
 	"capital": ["The Fall of {land}!", "{land} Is Taken", "{from_owns} Capital Lost"],
 	"claim_broken": ["{from_owns} Claim Is Broken", "The War Goes On!", "No Crown for {from}"],
 	"upset": ["Against All Odds at {land}", "A Miracle at {land}!", "{by} Defies the Odds"],
-	"walkin": ["{by} Walks into {land}", "An Open Door at {land}", "{land} Left Unguarded"],
+	"walkin": ["{by} Walks into {land}", "An Open Door at {land}", "{land} Thinly Held"],
 	"region": ["All {region} for {by}", "{region} Falls to {by}", "{by} Master of {region}"],
 	"held": ["{land} Stands!", "The Line Holds at {land}", "{by} Will Not Yield {land}"],
 	"storm": ["Storm over {region}", "Tempest in {region}!", "The Sea Rises over {region}"],

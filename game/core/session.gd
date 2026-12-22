@@ -886,6 +886,8 @@ func luck_of(pid: String) -> Dictionary:
 
 func _tally(evs: Array) -> void:
 	var vacated := {}
+	## (a walk-in here is a land taken in the round its commander marched men out of it, though a man always stays to hold
+	## it: the medals count these, and their words say so)
 	for e in evs:
 		var k: String = str(e.get("kind", ""))
 		match k:

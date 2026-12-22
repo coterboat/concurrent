@@ -348,7 +348,7 @@ func _standings() -> Control:
 	var tips := {
 		"Points": "A point for every land held, and each region's bonus once it is all yours.",
 		"Lands taken": "Lands taken from another commander, or from nobody, over the whole war.",
-		"Walked into": "Lands taken because their own commander had marched every man out.",
+		"Walked into": "Lands taken in the round their own commander marched men out of them.",
 		"Battles won": "Battles won, of the battles that commander fought: a battle between two commanders is in both their counts, one against the neutral lands in one.",
 		"The dice": "Did the dice give a commander more battles than the odds said, or fewer?",
 	}

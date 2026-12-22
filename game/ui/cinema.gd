@@ -577,7 +577,7 @@ func _build_beats() -> Array:
 				_packets.append(sp)
 				out.append({"upto": i, "caption": "%s on!" % Style.says(_name(str(e["playerId"])), "surges"), "sub": "%d push on from %s into %s." % [int(e["strength"]), _hex(str(e["from"])), _hex(str(e["to"]))], "sound": "surge", "sound2": "hoofs", "delay": 1.6, "focus": [str(e["from"]), str(e["to"])], "surge_arrow": sp})
 			Types.EVENT_PLAYER_ELIMINATED:
-				out.append({"upto": i, "caption": "%s wiped out" % Style.says(_name(str(e["playerId"])), "is"), "sub": "Their banners fall.", "sound": "eliminated", "delay": 2.4, "eliminated": str(e["playerId"])})
+				out.append({"upto": i, "caption": "%s wiped out" % Style.says(_name(str(e["playerId"])), "is"), "sub": "Your banners fall." if session.is_human(str(e["playerId"])) and session.living_humans().size() <= 1 and session.seats.filter(func(x): return str(x["kind"]) == "human").size() == 1 else "Their banners fall.", "sound": "eliminated", "delay": 2.4, "eliminated": str(e["playerId"])})
 			Types.EVENT_CAPITAL_TAKEN:
 				## v1.8: a capital falls: the plunder, the levy, and where the court flees to
 				var fell: String = str(e["terrId"])
@@ -1205,7 +1205,10 @@ func _favours_kept() -> String:
 	if session == null or session.map == null or not session.map.fortune:
 		return ""
 	for h in session.living_humans():
-		var n: int = int(session.world.players[str(h)].fortune) if session.world.players.has(str(h)) else 0
+		## (as the roster beside it counts them: the board's world, as far as the report has told. The war's own was already
+		## past the round, and said 3 over one lit star)
+		var pl: Types.PlayerState = board.world.players.get(str(h)) if board != null and board.world != null else null
+		var n: int = pl.fortune if pl != null else 0
 		if n > 0 and session.living_humans().size() == 1:
 			return "Your officers make the calls from here. Your ✦ %d stay in hand: only you can spend them." % n if n > 1 else "Your officers make the calls from here. Your ✦ stays in hand: only you can spend it."
 	return ""

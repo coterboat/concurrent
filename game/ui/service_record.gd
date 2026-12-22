@@ -403,7 +403,7 @@ func _honours_page() -> Control:
 	g.add_child(_card("battles", "Battles won", str(int(life.get("battles_won", 0))) if counted else dash,
 		("of %s fought" % Style.plural(int(life.get("battles", 0)), "battle")) if counted else "Counted from your next war on"))
 	g.add_child(_card("lands", "Lands taken", str(int(life.get("lands", 0))) if counted else dash,
-		("%d of them walked into, left without a man to hold them" % int(life.get("walkins", 0))) if counted and int(life.get("walkins", 0)) > 0 else ("" if counted else "Counted from your next war on")))
+		("%d of them as their own men were marching out" % int(life.get("walkins", 0))) if counted and int(life.get("walkins", 0)) > 0 else ("" if counted else "Counted from your next war on")))
 	g.add_child(_card("capitals", "Capitals", ("%d taken" % int(life.get("capitals_taken", 0))) if counted else dash,
 		("%s of your own lost" % ("none" if int(life.get("capitals_lost", 0)) == 0 else str(int(life.get("capitals_lost", 0))))) if counted else "Counted from your next war on"))
 	var lo: Dictionary = life.get("longest", {})

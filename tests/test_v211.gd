@@ -13,6 +13,8 @@ const Tutorial := preload("res://game/core/tutorial.gd")
 const DOM := "res://wars/20261222T045429-1797916190.json" ## round 1's players, 22 Dec: a war for points, lost 5 to 6
 const CAP := "res://wars/20261222T045308-1797915774.json" ## ...a Capital war, won in round 3
 const SEC := "res://wars/20261222T055656-1797919331.json" ## ...Secret orders, lost to Hask's claim in round 4
+const WIDE := "res://wars/20261222T072515-1797924489.json" ## round 3's players: Secret orders, 14 lands wanted, 8 at the end
+const EMPTY := "res://wars/20261222T072449-1797924510.json" ## ...First Command, lost in round 4, Docks taken as Oren marched out
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
 
@@ -128,6 +130,29 @@ func _players(ok: Callable, tree: Object) -> void:
 	s.free()
 	s = _war(tree, SEC)
 	ok.call(Chronicle.how_said(s).contains("one region more") and not Chronicle.how_said(s).contains("Crownlands"), "the ending names only the region he held throughout (%s)" % Chronicle.how_said(s))
+	s.free()
+	for rounds in [1, 2, 3, 5]:
+		s = _war(tree, WIDE, rounds)
+		var o: Dictionary = Counsel.own_order(s)
+		sheet = Counsel.draft(s)
+		var words: String = str(Counsel.explain(s, sheet))
+		var hits: Array = Counsel.serving(s, sheet, o)
+		print("      round %d: %s, %s" % [s.world.round, str(o), words])
+		if bool(o["reach"]):
+			ok.call(words.contains("your order, The Wide Realm") and (not hits.is_empty() or words.contains("builds up for the next")), "round %d: the advisor's plan serves the sealed order, or says it can't this round (%d attacks for it)" % [s.world.round, hits.size()])
+		else:
+			ok.call(words.contains("is out of reach") and words.contains("plays for the points"), "round %d: the order past reach, the plan says it plays for points" % s.world.round)
+		if rounds == 2:
+			ok.call(not hits.is_empty(), "at round 3, 8 of 14 lands, it no longer only holds")
+		if s.is_last_round():
+			var last: String = str(Counsel.final_item(s, "red")["text"])
+			ok.call(last.contains("The Wide Realm") and last.contains("If nobody carries an order out"), "the last round's word is about this war (%s)" % last)
+			ok.call(not str(Counsel.advice(s)).contains("every round"), "and promises no troops for rounds that aren't coming")
+		Counsel.adopt(s, sheet)
+		ok.call(s.lock() == "", "round %d: the plan seals" % (rounds + 1))
+		s.free()
+	s = _war(tree, EMPTY)
+	ok.call(int(s.stats["red"]["walkins"]) == 1 and str(load("res://game/tour/tour.gd").posting("first_command")["terms"][2]["text"]).contains("in the round he marches out"), "Docks, taken as Oren marched out of it, counts for the gold, and the gold says so")
 	s.free()
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))

@@ -93,7 +93,7 @@ The medals build: silver asks bronze's terms and its own, gold all three.
 | | Posting | Where | Against | Task |
 |---|---|---|---|---|
 | I | **First Command** | The Isthmus | Captain Oren | Win your first war. |
-| II | **The Open Door** | The Ring | Commodore Hask, Captain Oren | Walk in where they march out. |
+| II | **The Open Door** | The Ring | Commodore Hask, Captain Oren | Take the lands they march out of. |
 | III | **The Company's Ledger** | The Wide World | Governor Quill, Captain Oren | Keep a region to the end. |
 | IV | **The Pass at Highford** | The Marches, the lands already held | Commodore Hask, massed opposite the pass | Hold a pass against the odds. |
 | V | **A Crown for the Taking** | The Known World, a Capital war | Quill, Hask, Oren | Win a Capital war. |

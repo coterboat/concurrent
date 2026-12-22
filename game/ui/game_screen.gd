@@ -1759,6 +1759,15 @@ func log_line(text: String, color: Color = Style.CREAM) -> void:
 # ================================================================ cinema hooks
 
 func _theater_wants(b: Dictionary) -> bool:
+	var want: bool = _shows_battle(b)
+	if want:
+		## v2.11: what a rival was saying on the map goes with the map (Oren's words faded over the battle's own first line)
+		for f in roster.faces.values():
+			(f as Control).hush()
+	return want
+
+
+func _shows_battle(b: Dictionary) -> bool:
 	if watch.fast():
 		return false ## v2.7: a war watched at speed is told on the map
 	match str(Settings.get_value("battles", "mine")):
@@ -3005,6 +3014,8 @@ func _toast(text: String) -> void:
 	add_child(p)
 	p.reset_size()
 	p.position = Vector2((size.x - p.size.x) * 0.5, size.y - BAR - p.size.y - 26)
+	if land_card.is_visible_in_tree() and land_card.get_global_rect().intersects(Rect2(p.position, p.size)):
+		p.position.x = clampf(land_card.get_global_rect().end.x + 12.0, 0.0, maxf(0.0, size.x - p.size.x - 80.0)) ## (v2.11: beside the land's card, not over it)
 	var tw := p.create_tween()
 	tw.tween_interval(2.6)
 	tw.tween_property(p, "modulate:a", 0.0, 0.5)

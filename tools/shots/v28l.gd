@@ -72,13 +72,13 @@ func _plate() -> void:
 	await p.frames(4)
 	var r: Rect2 = plate.get_global_rect()
 	p.log("L1: plate %s [%s] [%s]" % [str(r), post.text, task.text])
-	p.ok(post.is_visible_in_tree() and post.text == "POSTING II · THE OPEN DOOR" and task.is_visible_in_tree() and task.text.begins_with("Walk in where they march out"),
+	p.ok(post.is_visible_in_tree() and post.text == "POSTING II · THE OPEN DOOR" and task.is_visible_in_tree() and task.text.begins_with("Take the lands they march out of"),
 		"L1: the round's plate names the posting and its task (\"%s\", \"%s\")" % [post.text, task.text])
 	var roster_x: float = gs.roster.get_global_rect().position.x if gs.get("roster") != null else 1440.0
 	p.ok(r.end.x < roster_x - 8.0 and r.end.y < 260.0, "L1: the plate stays in its corner, clear of the roster (%.0f < %.0f)" % [r.end.x, roster_x])
 	var tip: String = plate.tooltip_text
-	p.ok(plate.mouse_filter == Control.MOUSE_FILTER_STOP and tip.contains("SILVER: Walk into three lands marched out of and left empty.") and tip.contains("now: walked into lands marched out of: 1 of 3")
-		and tip.contains("now: walked in on: 1 of 1 allowed") and tip.contains("BRONZE: Win the war.") and tip.contains("now: settled when the war ends"),
+	p.ok(plate.mouse_filter == Control.MOUSE_FILTER_STOP and tip.contains("SILVER: Take three lands in the round their men march out.") and tip.contains("now: lands taken as their men marched out: 1 of 3")
+		and tip.contains("now: lost as our men marched out: 1 of 1 allowed") and tip.contains("BRONZE: Win the war.") and tip.contains("now: settled when the war ends"),
 		"L1: a look at the plate shows the three medals with where each stands now")
 	## the hover reaches the plate itself (nothing over it takes the pointer)
 	var at: Vector2 = r.get_center()
@@ -94,7 +94,7 @@ func _plate() -> void:
 	var h: Control = _howto()
 	var note: Control = h.find_child("PostingNote", true, false) if h != null else null
 	var nt: String = _texts(note)
-	p.ok(h != null and note != null and nt.begins_with("Posting II, The Open Door: Walk in where they march out.") and nt.contains("Gold: Make it five") and nt.contains("walked in on: 1 of 1 allowed"),
+	p.ok(h != null and note != null and nt.begins_with("Posting II, The Open Door: Take the lands they march out of.") and nt.contains("Gold: Make it five") and nt.contains("lost as our men marched out: 1 of 1 allowed"),
 		"L1: a click on the plate opens the Rules on the posting's task and medals")
 	if h != null:
 		## the Rules' longest page, Reading the map, with the note above it, still fits

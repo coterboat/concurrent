@@ -451,6 +451,9 @@ func _shade_tex() -> GradientTexture2D:
 
 func play(p_session: Node, beats: Array, human_involved: bool) -> void:
 	session = p_session
+	_sitting += 1
+	_closing = false
+	var my: int = _sitting
 	_beats = beats
 	_bi = -1
 	_spoken_attack = false
@@ -482,8 +485,8 @@ func play(p_session: Node, beats: Array, human_involved: bool) -> void:
 		var first: Dictionary = beats[0]
 		var land: String = _land_of(first)
 		await _land_field.open(land, _land_field.spots_for(land, first["event"], first))
-		if session == null or not visible:
-			return
+		if session == null or not visible or _closing or my != _sitting:
+			return ## (skipped as it opened: nothing of it plays under the closing)
 		var ui := create_tween()
 		ui.tween_method(_ui_alpha, 0.0, 1.0, 0.35)
 	else:
@@ -582,6 +585,8 @@ func _skip() -> void:
 
 func abort() -> void:
 	## Closed from outside (the whole report was skipped): no signal, no fade.
+	_sitting += 1
+	_closing = false
 	_state = "idle"
 	feel.settle()
 	_wipe_words()
@@ -598,7 +603,22 @@ func abort() -> void:
 	Audio.music(Audio.battle_music())
 
 
+## v2.11 (a posting's player, 22 Dec: every token, number and name gone from the map for a round and a half): Skip battles
+## pressed as Auto-roll was already closing the field closed it twice. The first close told the report to go on, which
+## opened the next battle; the second told it that one was over too, and its field, still opening, then hid the map's
+## pieces (land_field.gd _cover) with nothing left to bring them back. A field closes once, and says once what was asked
+var _closing := false
+var _closing_skip := false
+var _sitting := 0 ## counts play() and abort(): what was waiting on an earlier one lets go
+
+
 func _close(skip_rest: bool) -> void:
+	if _closing:
+		_closing_skip = _closing_skip or skip_rest
+		return
+	_closing = true
+	_closing_skip = skip_rest
+	var my: int = _sitting
 	_state = "idle"
 	feel.settle()
 	_wipe_words()
@@ -611,23 +631,29 @@ func _close(skip_rest: bool) -> void:
 		ui.tween_method(_ui_alpha, 1.0, 0.0, 0.25)
 		await ui.finished
 		await _land_field.close()
+		if my != _sitting:
+			return
 		_on_land = false
 		visible = false
 		_ui_alpha(1.0)
 		_face_a.hush()
 		_face_b.hush()
 		_advisor.hush()
-		finished.emit(skip_rest)
+		_closing = false
+		finished.emit(_closing_skip)
 		return
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, 0.25)
 	tw.tween_callback(func():
+		if my != _sitting:
+			return
 		visible = false
 		scale = Vector2.ONE
 		_face_a.hush()
 		_face_b.hush()
 		_advisor.hush()
-		finished.emit(skip_rest))
+		_closing = false
+		finished.emit(_closing_skip))
 
 
 func press() -> void:
@@ -974,7 +1000,9 @@ func _next_engagement() -> void:
 				get_tree().create_timer(1.2).timeout.connect(func(): _advisor.react("alarm", "melee", 3.0))
 	if _scramble:
 		Audio.sfx("melee", -5.0)
-		if _advisor.visible:
+		## (v2.11: "The defenders are finished. Now the victors turn on each other" over a land nobody had held: his lines
+		## are for a scramble that follows a fight for the land)
+		if _advisor.visible and _bi > 0 and str((_beats[_bi - 1]["event"] as Dictionary).get("kind", "")) == Types.EVENT_MELEE:
 			get_tree().create_timer(0.8).timeout.connect(func(): _advisor.react("alarm", "scramble", 3.2))
 	_state = "ready"
 	_update_fortune()
@@ -2204,7 +2232,8 @@ func _ask() -> void:
 		## v2.7 (first): a favour isn't offered on an exchange that left the battle still his (the pre-walk of 26 Nov:
 		## the tutorial's round 2, "That exchange cost you dear: 99% → 96%", taught him to spend it on nothing a round
 		## before the lesson says to keep it). He lets it stand, as he would; the favour waits for a battle that needs it
-		if mine1 >= STILL_SAFE and session.is_human(str(p.get("chooser", ""))):
+		## (v2.11: nor on one with nothing to win back: "0% → 0%. Thrown again, you're back to 0%")
+		if (mine1 >= STILL_SAFE or mine0 < 0.005) and session.is_human(str(p.get("chooser", ""))):
 			fortune = false
 			fortune_kept += 1
 	_quiet = only_fortune and not fortune ## nothing left to ask: the exchange stands by itself

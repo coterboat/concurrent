@@ -80,6 +80,28 @@ to its ending; no crash; their wars are in `wars/`, and `tests/test_v211.gd` rep
 - *Posting II's task* says what to do ("Walk in where they march out"). A region's bonus is drawn over the tokens.
 - *Dice thrown high* fade out at the top of the table's picture instead of ending in a white straight edge.
 
+**Round three, Secret orders** (22 Dec, 60 min, lost 10 to 17; 8 of the 14 lands ordered):
+- *The advisor plays the war on the card.* His plan looked to the points: "Hold this round", six lands short with half the war
+  gone. While the sealed order can still be done, his plan strikes for it wherever a column has better than an even chance
+  (two when one a round is too slow) and says which attack is for it; past reach, he says so and that he plays for the points
+  (`counsel.gd` `own_order`, `_serve_order`; advice only: the AI seats plan as they did).
+- *The last round's word* speaks of the order, and promises no troops "every round" after the last. *The sealed order's page*
+  says the claim must stand a round.
+- *Words:* a land held "against Quill's four" (it said "with four men": his count, not yours); the favours kept after Skip
+  battles are counted as the roster beside them counts.
+
+**Round three, the Marshal's Road** (22 Dec, 60 min, put out of the war in round 4):
+- *Every piece, number and name vanished from the map.* Skip battles pressed as Auto-roll was already closing a battle closed it
+  twice; the second closing told the report that the next battle, just opening, was over, and its field then hid the map's
+  pieces for good. A battlefield closes once (`battle_theater.gd` `_close`, probe `v211x`).
+- *Buildings over the fight:* one that stands between the camera and the battle is lifted off the table with the ones it is
+  fought on (`land_field.gd` `_before_the_fight`).
+- *Fortune's undone exchange* stands the officers, colours and horsemen up again too, and is not offered to win back 0%.
+- *The Road's medals say what they count:* a land taken in the round its men march out (a man always stays, so "left empty"
+  was never true). A posting saved half-way opens the Road at its page.
+- *Words:* "1 man fell"; "Your banners fall"; no "the war went on without you" in a war of two; "Now the victors turn on each
+  other" only after a fight for the land. A refusal's note stands beside the land's card.
+
 **Tools:** `JOBS=4 ./scripts/test.sh` runs the suite's files in four processes at once (Linux; 45 minutes on this box
 became 4, the same 1,840 facts), and `scripts/check.sh` runs its steps side by side (48 s became 18).
 

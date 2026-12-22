@@ -157,8 +157,9 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 							"%s took %s, and %s court fled with what it could carry." % [_who(ctx, by, true), _land(ctx, land), _owns(ctx, from)]])))
 				"out":
 					var gone: String = from
+					var on: String = " The war went on without you." if session.seats.size() > 2 else "" ## (v2.11: of two, nobody goes on)
 					if _is_you(ctx, gone):
-						cands.append(_c(rn, "out", 10, ("%s took the last of your lands. The war went on without you." % _who(ctx, by, true)) if by != "" else "The last of your lands fell. The war went on without you."))
+						cands.append(_c(rn, "out", 10, ("%s took the last of your lands.%s" % [_who(ctx, by, true), on]) if by != "" else "The last of your lands fell.%s" % on))
 					elif by != "":
 						cands.append(_c(rn, "out", 10, "%s took the last of %s lands. One commander fewer at the table." % [_who(ctx, by, true), _owns(ctx, gone)]))
 					else:
@@ -181,7 +182,7 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 					if from != "":
 						var men: int = int(f.get("n", 0))
 						if men > 0:
-							cands.append(_c(rn, "held", 6, "%s held %s with %s men against %s, when nobody gave them a chance." % [_who(ctx, by, true), _land(ctx, land), _num(men), _who(ctx, from)]))
+							cands.append(_c(rn, "held", 6, "%s held %s against %s %s, when nobody gave them a chance." % [_who(ctx, by, true), _land(ctx, land), _owns(ctx, from), _num(men)]))
 						else:
 							cands.append(_c(rn, "held", 5, "%s held %s against %s, when nobody gave them a chance." % [_who(ctx, by, true), _land(ctx, land), _who(ctx, from)]))
 		for by in took.keys():

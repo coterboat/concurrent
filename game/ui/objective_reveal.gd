@@ -76,7 +76,7 @@ func _ready() -> void:
 	bar.set_to(float(order.get("done", 0)) / float(maxi(of, 1)), of, true)
 	prog.add_child(bar)
 	prog.add_child(Style.label(words, 17, INK, "italic"))
-	var foot := Style.label("Carry it out as a round ends and the war is yours. Every rival holds an order of their own, sealed.", 16, BROWN, "italic")
+	var foot := Style.label("Carry it out, hold it through the round after, and the war is yours (in the last round, carrying it out is enough). Every rival holds an order of their own, sealed.", 16, BROWN, "italic")
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	foot.custom_minimum_size = Vector2(500, 0)

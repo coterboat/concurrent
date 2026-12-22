@@ -156,6 +156,9 @@ func _rest() -> void:
 	var next: String = _next()
 	road.show_progress(prog, "", next, road_prog)
 	var list: Array = Tour.postings_of(leg)
+	var on: String = Tour.posting_of(SessionScript.save_summary()) ## v2.11: a posting's war saved half-way opens the Road at its page
+	if on != "" and Tour.leg_of(on) == leg and _is_open(on):
+		next = on
 	choose(next if next != "" else (str(list[0]["id"]) if leg == 2 and not Tour.leg2_open(road_prog) else str(list[-1]["id"])))
 	news.text = _standing_line()
 

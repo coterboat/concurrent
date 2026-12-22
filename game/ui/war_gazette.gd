@@ -440,7 +440,7 @@ static func _battle_said(ctx: Dictionary, b: Dictionary) -> Array:
 	var att: String = str(b["att"])
 	var def: String = str(b["def"])
 	var out: Array = ["Round %d, at %s: %d of %s men against %d of %s." % [int(b["round"]), land, int(b["a"]), Chronicle._owns(ctx, att), int(b["d"]), Chronicle._theirs(ctx, def)]]
-	var fell: String = "%d men fell" % int(b["fell"])
+	var fell: String = "%s fell" % Style.plural(int(b["fell"]), "man", "men")
 	if bool(b["won"]):
 		out.append("%s, and %s took it with %s." % [fell, Chronicle._who(ctx, att), "one man standing" if int(b["left"]) == 1 else "%d left" % int(b["left"])])
 	elif bool(b["back"]):

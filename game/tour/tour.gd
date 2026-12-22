@@ -55,7 +55,7 @@ const POSTINGS := [
 		"terms": [
 			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},
 			{"medal": "silver", "text": "Take Captain Oren's capital.", "all": [["capitals", 1]]},
-			{"medal": "gold", "text": "Walk into a land he marched out of and left empty.", "all": [["walkins", 1]]},
+			{"medal": "gold", "text": "Take a land in the round he marches out of it.", "all": [["walkins", 1]]},
 		],
 	},
 	{
@@ -63,11 +63,11 @@ const POSTINGS := [
 		"map": "res://maps/ring26.json", "rivals": ["hask", "oren"], "length": "standard", "rules": "standard",
 		"icon": "move",
 		"brief": "Commodore Hask attacks everything and garrisons nothing, and Captain Oren is little better. Watch where their columns come from, Commander: the land behind each one is left thin, and it is ours for the walking.",
-		"task": "Walk in where they march out.",
+		"task": "Take the lands they march out of.",
 		"terms": [
 			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},
-			{"medal": "silver", "text": "Walk into three lands marched out of and left empty.", "all": [["walkins", 3]]},
-			{"medal": "gold", "text": "Make it five, and never be walked in on more than once.", "all": [["walkins", 5], ["unwalked", 1]]},
+			{"medal": "silver", "text": "Take three lands in the round their men march out.", "all": [["walkins", 3]]},
+			{"medal": "gold", "text": "Make it five, and lose no more than one of yours that way.", "all": [["walkins", 5], ["unwalked", 1]]},
 		],
 	},
 	{
@@ -818,9 +818,9 @@ static func term_now(c: Array, s: Node) -> String:
 		"by_round":
 			return "won by round %d; %s played so far" % [int(c[1]), "1 round" if played == 1 else "%d rounds" % played]
 		"walkins":
-			return "walked into lands marched out of: %d of %d" % [int(st.get("walkins", 0)), int(c[1])]
+			return "lands taken as their men marched out: %d of %d" % [int(st.get("walkins", 0)), int(c[1])]
 		"unwalked":
-			return "walked in on: %d of %d allowed" % [int(st.get("walked", 0)), int(c[1]) if c.size() > 1 else 0]
+			return "lost as our men marched out: %d of %d allowed" % [int(st.get("walked", 0)), int(c[1]) if c.size() > 1 else 0]
 		"land":
 			return "%s yours: %s" % [_land_name(s, str(c[1])), _yes(_holds(c, s))]
 		"lands":

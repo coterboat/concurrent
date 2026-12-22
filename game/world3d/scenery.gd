@@ -397,6 +397,19 @@ func clear_for(spots: Array, pad: float, keep: Array = []) -> int:
 	return _cleared.size()
 
 
+func lift(list: Array) -> int:
+	## v2.11: ...and the buildings standing between the camera and the fight (land_field.gd `_before_the_fight`)
+	for p in list:
+		if _cleared.has(p):
+			continue
+		_cleared.append(p)
+		var n: Node3D = p["node"]
+		var tw := n.create_tween()
+		tw.tween_property(n, "scale", Vector3(1.0, 0.001, 1.0) * 0.001, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		tw.tween_callback(func(): n.visible = not _cleared.has(p))
+	return list.size()
+
+
 func restore() -> void:
 	## ...and put back when the battle's done
 	for p in _cleared:
