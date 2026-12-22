@@ -200,11 +200,34 @@ def music_items():
         ("gazette", "After the war: the paper", "The ending goes on under the victory march for as long as a player reads.", 90,
          "A calm after the war: a small period salon ensemble, fortepiano, flute, violin and cello, plays a slow graceful minuet variation on a soldiers' march from around 1800, warm, a little wistful, candlelit, instrumental, loopable"),
     ]:
-        out += two(k, label, what, p, kind="music", duration=secs, target="assets/audio/music/%s.mp3" % k, prep="music")
+        takes = two(k, label, what, p, kind="music", duration=secs, target="assets/audio/music/%s.mp3" % k, prep="music")
+        ## take c is ElevenLabs' (tools/elevenlabs/el_music.py), on the same brief: this script never asks Ludo for it
+        out += takes + [dict(takes[0], take="c", kind="elevenlabs", take_label="take C: ElevenLabs")]
     return out
 
 
+# --- Films -----------------------------------------------------------------------------------------------------------
+FILM = {
+    ## key: (target, still's batch and key, seconds, loops?, prompt)
+    "conquest_victory": ("assets/video/conquest_victory_loop.ogv", "v210_endings", 5, True,
+        "A living oil painting, the camera stays completely still. Sunlight slowly shifts and dust motes drift in it, the captured standards stir in a light breeze, the figure stands motionless. Wind, a distant crowd cheering, far-off church bells, no music."),
+    "conquest_defeat": ("assets/video/conquest_defeat_loop.ogv", "v210_endings", 5, True,
+        "A living oil painting, the camera stays completely still. Water laps, smoke rolls slowly from the burning town, dark blue standards stir on the towers, the light flickers. Water, wind, distant fire, a far drum, no music."),
+    "cut_eliminated": ("assets/video/cut_eliminated.ogv", "v210_films", 5, False,
+        "The plain flag slides down the flagpole while a white flag is hauled up in its place and streams out in the wind; the soldiers in grey greatcoats lay their muskets down on the pile one after another and step back with bowed heads. Slow gentle push in. Sound: wind, a flag's rope rattling, muskets clattering onto stone, one slow muffled drum, no music, no speech."),
+}
+
+
+def film_items():
+    return two("cut_eliminated_still", "The film of a commander wiped out: its first frame", "The film flew one side's green whoever had fallen (player C, 17 Dec). Here "
+               "nobody wears a colour, so it is true of every commander.",
+               ["The courtyard of a battered stone fortress under a grey dawn sky: beaten Napoleonic soldiers in plain grey greatcoats stand in two lines beside a heap of surrendered muskets and drums, in the centre a tall flagpole with a tattered plain pale grey flag at half height, an officer in a grey cloak holding the rope, room above the pole, smoke drifting, sombre",
+                "Beaten Napoleonic soldiers in plain grey greatcoats lay their muskets on a heap before the broken gate of a stone fortress at grey dawn, above the gate a tall flagpole with a tattered plain pale grey flag, wide view with the whole pole in frame, drifting smoke, sombre"],
+               kind="image", type="art", aspect="ar_16_9", target="assets/raw/cut_eliminated_still.webp", prep="painting")
+
+
 BATCHES = {
+    "v210_films": ("v2.10 the fallen commander's film, in nobody's colours", film_items),
     "v210_howto": ("v2.10 How to Play: nine pages get their own picture", howto_items),
     "v210_gazette": ("v2.10 the Gazette's engraved plates, crest and paper", gazette_items),
     "v210_player": ("v2.10 the commander with no face chosen", player_items),
@@ -225,6 +248,8 @@ def raw_rel(batch, it):
 def entries(batch):
     out = []
     for it in BATCHES[batch][1]():
+        if it["kind"] == "elevenlabs":
+            continue
         e = {k: v for k, v in it.items() if k not in ("key", "label", "what", "take", "target", "prep")}
         e.update(id="v210_%s_%s_%s" % (batch.replace("v210_", ""), it["key"], it["take"]), out=raw_rel(batch, it), v=it.get("v", 1))
         out.append(e)
@@ -331,7 +356,7 @@ def write_batch(batch):
             if n["flags"].get("%s_%s" % (key, it["take"])):
                 words.append(n["flags"]["%s_%s" % (key, it["take"])])
             info[rel] = "; ".join(words)
-            files.append({"file": rel, "label": "take " + it["take"].upper(), "take": it["take"], "prompt": it["prompt"]})
+            files.append({"file": rel, "label": it.get("take_label", "take " + it["take"].upper()), "take": it["take"], "prompt": it["prompt"]})
         if not files:
             continue
         first = next((f for f in files if f["take"] == n["picks"].get(key)), files[0])
