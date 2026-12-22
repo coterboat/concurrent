@@ -1866,7 +1866,7 @@ func _off_names(at: Vector2, toward: Vector2, home: Vector2) -> Vector2:
 			var gap: float = (c as Vector2).distance_to(anchor(str(id)))
 			cost += 3.0 * maxf(0.0, token_radius() * 0.5 + m - gap) * m
 			if gap < own - 1.0:
-				cost += m * 2.0 ## (nearer a land that had no part in it)
+				cost += m * 12.0 ## (nearer a land that had no part in it)
 		if cost <= 0.0:
 			return c
 		if cost < least:

@@ -4,6 +4,7 @@
 
 | Pair | What changed | Still wrong in the after |
 |---|---|---|
+| `18_marks_off_the_counts.jpg` | last round's crosses and arrows off the troop counts; a region's name inside its own lands | a cross can still cover the garrison's shield beside the count; the names still pass behind tokens |
 | `17_the_rounds_paper.jpg` | the paper after a round prints an engraving, and its verbs agree (two different walk-ins) | the kinds with no engraving (a region taken, a commander out) still print the drawn box |
 | `16_two_readability_fixes_in_one.jpg` | before: the 1.0 branch's battlefield (v2.10.1); after: its plates and letters, this branch's band, sums under their totals, the winner's piece in his colours | the band covers whatever figure stands behind it |
 | `15_no_roof_over_the_battle.jpg` | a cottage between the camera and the fight is lifted off the table | the quay behind the title is still busy under the words |
@@ -30,8 +31,9 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   motion lane (2bc1e9c, nine living pictures) + the 1.0 branch (notes-1221 90ecb97: v2.10.1 and v2.10.2, F2 Playtest Notes);
   version **2.11** on top of its numbering. `engine/` is as on main.
 - **The definition of finished:** `docs/v210/FINISHED.md`. What is ticked there is proven; the rest is the work left.
-- **In flight:** the suite on this merge; the fresh players of domination, a Capital war and the tutorial (build of b0d95d4).
-- **Next:** what they report; one more round on the last build; the whole probe sweep; the walk; the last exports; the ticks.
+- **In flight:** round four's second half (the Road, two at one computer, the tutorial) on the build of ba63354; the suite and
+  the whole probe sweep on the same commit.
+- **Next:** what they report; the last sweep, suite and exports; the walk; the ticks in FINISHED.md.
 
 **Box gotchas**
 - The setup script worked: Godot 4.5.1 at `/opt/godot/Godot_v4.5.1-stable_linux.x86_64` and xvfb were there. xdotool wasn't
@@ -79,6 +81,12 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **A fix that would have broken the Road:** the medals' "walk-in" was to be counted only where a land stood empty. A land
   marched out of always keeps a man, so three medals could hardly have been won. A test on the player's own war said so;
   the count is as it was, and the words now say what it counts.
+- **Round four, first half** (a war for points lost, 3rd of 4; a Capital war won; Secret orders won on a held claim; no crash).
+  All three would show it to a friend. What stopped each: marks hiding the troop counts; the advisor wrong about how a Capital
+  war is won; the wrong man named for breaking a claim. Fixed; five facts of `v211z` and the wars' own tests hold them.
+- **Left for a rules version:** the engine's story (`engine/story.gd`) blames the first taker of any land for a broken claim, so a
+  rival can bear a grudge against the wrong man. Only the telling is mended here; the grudge itself would change how the
+  rivals plan.
 
 ## Never verified here
 
@@ -91,3 +99,5 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
    `project.godot`, and the heading in the CHANGELOG and PLAYTEST.
 2. **The credits name you as "Alex"**, first name only, and say the code is yours with Claude. a) Keep. b) Your full name, or
    a studio name: `game/ui/credits_screen.gd`, the first two lines of `CREDITS`.
+3. **A broken claim's grudge** (above): the rivals blame whoever took any land first. a) Leave it (my pick: nobody sees it). b) Mend
+   it with the next rules version, gated.

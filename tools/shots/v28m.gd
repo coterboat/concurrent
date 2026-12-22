@@ -1,3 +1,4 @@
+## probe-secs: 3600 (every map on the chart and the land: 15 minutes was not enough on a loaded 4-core box, and it was still going)
 ## v2.8 (map lane): the Globe, the eighth map, on the setup screen, on the chart and on the land. As facts:
 ## - it is in the New War list, and choosing it seats two to its most;
 ## - on the chart every land has its token at the fit and no two land names meet, the seven regions' names meet neither one another nor the
