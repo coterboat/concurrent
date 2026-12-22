@@ -14,7 +14,9 @@ Written 27 Sep 2026. It covers every Ludo capability I could find, what each cos
 > - **Prices moved.** Sound is 0.2/s (at least 1), music 1 per minute, a designed voice 2, cloned speech 10 per 1,000
 >   characters (at least 0.5), sheet sound 1, video 2/s, video upscale 0.5/s, a 3D prop 4. The cost columns below are
 >   September's; `GET /api/pricing` is the live list (free).
-> - **Check `out_of_frame` in every sheet's result.** Ludo flags clipped sheets itself, with the edges.
+> - **Check `out_of_frame` in every sheet's result.** Ludo flags clipped sheets itself, with the edges. For jumps, use a taller
+>   canvas with `frame_size: -9` **and** `margin_ratio_mode: "none"`; the taller canvas alone was still clipped.
+> - **Several facings:** `createDirectionalStills` renders a 3D model at any angle, 60-degree hex steps included (0.5 each).
 > - **Limits are account-wide, across all games:** 50 jobs queued or running, 2 running at once, 150 job-status requests per
 >   5 minutes. Poll one `GET /assets/jobs?limit=100` every 10 s or slower, never per job. Per Ludo's docs, resending a
 >   `request_id` returns the same job at no new charge.
