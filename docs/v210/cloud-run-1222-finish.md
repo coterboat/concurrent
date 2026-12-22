@@ -15,10 +15,12 @@
 | `02_name_plate_whole.jpg` | a commander's words start past his name | the bubble is wider than its few words |
 | `01_verdict_off_the_dice.jpg` | the verdict on a band of its own, off the "−1"s | it says what the shout above it has just said |
 
+The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) are in `docs/v210/pairs/`, with their own README.
+
 ## HANDOFF (kept current)
 
 - **State:** main (8de3e93) + bugs-1217 (aa6368e) + moments-1217 (aef1250) merged at 9271640; + the per-round Gazette
-  (gazette-1210 acde0f4) at 1bc8d3d; + the art lane's first head (art-1222 98666fb) at 869b500; version **2.11**.
+  (gazette-1210 acde0f4) at 1bc8d3d; + the art lane's heads (art-1222 98666fb, 089a739, 7ff006d), the last at b87307c; version **2.11**.
 - **The definition of finished:** `docs/v210/FINISHED.md`. What is ticked there is proven; the rest is the work left.
 - **In flight:** the probe sweep; fresh players' round two (Secret orders, the Road, hotseat; boxes `sec`, `road`, `hot`).
 - **Next:** close FINISHED.md's open boxes worst first; merge `claude/concurrent-art-1222` when the director sends its head;
