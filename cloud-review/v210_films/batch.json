@@ -12,11 +12,17 @@
    "target": "assets/raw/cut_eliminated_still.webp",
    "file": "takes/cut_eliminated_still_a.webp",
    "take_label": "take A",
-   "takes": [],
+   "takes": [
+    {
+     "file": "takes/cut_eliminated_still_b.webp",
+     "label": "take B"
+    }
+   ],
    "meta": {
     "context": "The film flew one side's green whoever had fallen (player C, 17 Dec). Here nobody wears a colour, so it is true of every commander.",
     "take_info": {
-     "takes/cut_eliminated_still_a.webp": ""
+     "takes/cut_eliminated_still_a.webp": "",
+     "takes/cut_eliminated_still_b.webp": ""
     },
     "lane": "cloud run 1222, art and sound"
    }

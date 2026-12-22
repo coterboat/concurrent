@@ -41,7 +41,17 @@
   "gamble_held": "a",
   "herald": "a",
   "brink": "a",
-  "claim_drums": "a"
+  "claim_drums": "a",
+  "round": "a",
+  "muster": "b",
+  "regroup": "b",
+  "capital_war": "b",
+  "secret_orders": "a",
+  "road": "b",
+  "player_win": "a",
+  "player_lose": "a",
+  "player_dead": "a",
+  "player_idle": "a"
  },
  "flags": {
   "player_b": "the shadow came out as a flat dark hole where a face should be",
@@ -69,6 +79,11 @@
   "region_broken_a": "by its pitch it steps down C#4, B3, A#3, G#3, F#3 to a held C3, as asked",
   "lead_won_a": "by its pitch it rises D#5 to a held G5",
   "lead_lost_a": "one low D held, not two notes",
-  "level_a": "one low D# held"
+  "level_a": "one low D# held",
+  "film_conquest_victory_a": "loop seam 0.6% (clean)",
+  "film_conquest_defeat_a": "loop seam 0.6% (clean); Ludo's own sound was almost silent (-46 LUFS): the game's wind and flag are laid under it",
+  "round_b": "handsome, but the armies march away from the town, not at it",
+  "player_idle_a": "his lips part as he breathes: a little like speaking",
+  "player_lose_a": "his breath smokes for a few frames"
  }
 }

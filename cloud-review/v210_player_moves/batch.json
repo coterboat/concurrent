@@ -1,0 +1,105 @@
+{
+ "batch": "v210_player_moves",
+ "title": "v2.10 the commander with no face chosen, moving",
+ "items": [
+  {
+   "id": "player_idle",
+   "kind": "image",
+   "group": "The player's face",
+   "label": "No face chosen: at rest",
+   "text": "breathes slowly, his shoulders rising and falling a little, his head nearly still. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
+   "prompt": "breathes slowly, his shoulders rising and falling a little, his head nearly still. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
+   "file": "faces/player_idle.webp",
+   "take_label": "take A",
+   "takes": [],
+   "target": "assets/portraits/loops/player_idle.webp",
+   "meta": {
+    "take_info": {
+     "faces/player_idle.webp": "4x4, 15 frames of 256x262 at 8 fps, loops; from the portrait: 7.3 in, 7.5 out"
+    },
+    "lane": "cloud run 1222, art and sound",
+    "context": "The player's face in the bar and the roster, until a face is chosen in Setup"
+   }
+  },
+  {
+   "id": "player_win",
+   "kind": "image",
+   "group": "The player's face",
+   "label": "No face chosen: a win",
+   "text": "The commander whose eyes are hidden in shadow under his hat lifts his chin a little as his mouth widens into a proud, confident smile and gives one firm nod, then settles back exactly into the starting pose, looking at the viewer. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
+   "prompt": "The commander whose eyes are hidden in shadow under his hat lifts his chin a little as his mouth widens into a proud, confident smile and gives one firm nod, then settles back exactly into the starting pose, looking at the viewer. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
+   "file": "faces/player_win.webp",
+   "take_label": "take A",
+   "takes": [],
+   "target": "assets/portraits/loops/player_win.webp",
+   "meta": {
+    "take_info": {
+     "faces/player_win.webp": "6x6, 35 frames of 256x262 at 12.522 fps, plays once; from the portrait: 5.3 in, 5.4 out"
+    },
+    "lane": "cloud run 1222, art and sound",
+    "context": "The player's face in the bar and the roster, until a face is chosen in Setup"
+   }
+  },
+  {
+   "id": "player_lose",
+   "kind": "image",
+   "group": "The player's face",
+   "label": "No face chosen: a loss",
+   "text": "The commander whose eyes are hidden in shadow under his hat sets his jaw and presses his lips into a hard grim line, breathing out sharply through his nose as his head dips a little, then settles back exactly into the starting pose, looking at the viewer. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
+   "prompt": "The commander whose eyes are hidden in shadow under his hat sets his jaw and presses his lips into a hard grim line, breathing out sharply through his nose as his head dips a little, then settles back exactly into the starting pose, looking at the viewer. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
+   "file": "faces/player_lose.webp",
+   "take_label": "take A",
+   "takes": [],
+   "target": "assets/portraits/loops/player_lose.webp",
+   "meta": {
+    "take_info": {
+     "faces/player_lose.webp": "6x6, 35 frames of 256x262 at 12.522 fps, plays once; from the portrait: 5.2 in, 5.5 out"
+    },
+    "lane": "cloud run 1222, art and sound",
+    "context": "The player's face in the bar and the roster, until a face is chosen in Setup"
+   }
+  },
+  {
+   "id": "player_dead",
+   "kind": "image",
+   "group": "The player's face",
+   "label": "No face chosen: fallen",
+   "text": "The commander whose eyes are hidden in shadow under his hat lets his mouth go slack with exhaustion, slowly bows his head so the hat's brim hides his whole face, his shoulders sinking, and stays still with his head bowed to the end. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
+   "prompt": "The commander whose eyes are hidden in shadow under his hat lets his mouth go slack with exhaustion, slowly bows his head so the hat's brim hides his whole face, his shoulders sinking, and stays still with his head bowed to the end. The whole head and the black bicorne hat stay inside the frame. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
+   "file": "faces/player_dead.webp",
+   "take_label": "take A",
+   "takes": [],
+   "target": "assets/portraits/loops/player_dead.webp",
+   "meta": {
+    "take_info": {
+     "faces/player_dead.webp": "6x6, 36 frames of 256x262 at 12.896 fps, plays once, holds its last frame; from the portrait: 5.6 in, 21.5 out"
+    },
+    "lane": "cloud run 1222, art and sound",
+    "context": "The player's face in the bar and the roster, until a face is chosen in Setup"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each kept take's sheet and json into the game.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v210_faces.py",
+    "--install",
+    "--batch-name",
+    "v210_player_moves"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}
