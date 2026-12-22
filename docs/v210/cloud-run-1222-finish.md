@@ -9,6 +9,7 @@
 | `08_press_on.jpg` | the odds inside the button, on two lines | small: 14 px under a battle |
 | `07_plan_when_a_point_behind.jpg` | behind at the last, the plan attacks and says why (it said hold) | "a risk I would take" is an odd thing to say of the last round |
 | `06_taken_crowns_and_cards.jpg` | taken crowns stand on the map; the commander cards' lines centred | "NORTHSHORE" still runs behind the tokens |
+| `05_title_credits.jpg` | the way to the credits and the licences | the button is plainer than its neighbours |
 | `04_ending_panels_clear_of_corners.jpg` | the ending's words clear of the red corner pieces | the two rivals' names still share a line's end on the chart |
 | `03_score_plates_and_rule_line.jpg` | the rule between the portraits; each total's terms under it | the plates still cover the lower half of the dice |
 | `02_name_plate_whole.jpg` | a commander's words start past his name | the bubble is wider than its few words |
