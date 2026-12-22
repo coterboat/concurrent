@@ -4,6 +4,7 @@
 
 | Pair | What changed | Still wrong in the after |
 |---|---|---|
+| `17_the_rounds_paper.jpg` | the paper after a round prints an engraving, and its verbs agree (two different walk-ins) | the kinds with no engraving (a region taken, a commander out) still print the drawn box |
 | `16_two_readability_fixes_in_one.jpg` | before: the 1.0 branch's battlefield (v2.10.1); after: its plates and letters, this branch's band, sums under their totals, the winner's piece in his colours | the band covers whatever figure stands behind it |
 | `15_no_roof_over_the_battle.jpg` | a cottage between the camera and the fight is lifted off the table | the quay behind the title is still busy under the words |
 | `14_hotseat_ending_name.jpg` | the name off its own falling line; a lead held from round 1 no longer "swung" the war | the right-hand panel is half empty after a short war |
@@ -72,6 +73,9 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **Round three of the players** (Secret orders lost 10 to 17; the Road lost in round 4; two at one computer, no leak found; no
   crash). The worst: every piece gone from the map after Skip battles at the wrong moment. Red on the old code with the
   player's own sequence in the trace, green at four moments on the new (probe `v211x`).
+- **A round's result on the map before it was told** (two players, the same day). The first fact written for the fix passed on
+  the old code: it waited for "Captured" over a capital, where the game says "A capital falls!". Put right, the old code
+  shows a land taken for 14 frames of a round nobody attacked in, the new for none (probe `v211w`).
 - **A fix that would have broken the Road:** the medals' "walk-in" was to be counted only where a land stood empty. A land
   marched out of always keeps a man, so three medals could hardly have been won. A test on the player's own war said so;
   the count is as it was, and the words now say what it counts.

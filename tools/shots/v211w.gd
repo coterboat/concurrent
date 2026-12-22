@@ -131,7 +131,7 @@ func _captions() -> void:
 		guard += 1
 		await p.frames(1)
 		var b: Control = gs.cinema._banner
-		if gs.board.fx.any(func(x): return str(x.get("text", "")) == "Captured"):
+		if gs.board.fx.any(func(x): return str(x.get("text", "")) in ["Captured", "A capital falls!", "Against the odds!"]):
 			told["captured"] += 1
 		if s.phase == Session.Phase.CINEMA and b.is_visible_in_tree() and b.size.x > 10.0:
 			seen += 1
@@ -141,7 +141,7 @@ func _captions() -> void:
 			if seen == 12 and not shot:
 				shot = true
 				await _snap("2_caption")
-	p.ok(int(told["captured"]) == 0 and c._rolling <= 0.0, "nothing of the last report comes to rest in this one (\"Captured\" on the map for %d frames of a round nobody attacked in)" % int(told["captured"]))
+	p.ok(int(told["captured"]) == 0 and c._rolling <= 0.0, "nothing of the last report comes to rest in this one (a land said taken for %d frames of a round nobody attacked in)" % int(told["captured"]))
 	p.ok(seen > 5 and off < 3.0 and over == 0, "every caption of the report stands in the middle, off the round's plate (%d frames, %.1f px at most from it, %d on the plate)" % [seen, off, over])
 
 

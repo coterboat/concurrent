@@ -118,7 +118,7 @@ func _walkin() -> void:
 	p.ok(head.contains(s.hex_name(land)), "walkin: the headline names the land: \"%s\" (%s)" % [head, s.hex_name(land)])
 	p.ok(copy0 == "Dad marched out of %s, and Grand Marshal Varek marched in with 5." % s.hex_name(land), "walkin: its copy is the moment's sentence: \"%s\"" % copy0)
 	p.ok(g.copy_labels.size() == 2, "walkin: two lines of copy (\"%s\")" % ((g.copy_labels[1] as Label).text if g.copy_labels.size() > 1 else ""))
-	p.ok(not (g.plate is TextureRect) and g.plate.get("caption") == s.hex_name(land), "walkin: with no engraving accepted the plate is drawn, its cartouche naming %s" % s.hex_name(land))
+	p.ok(g.plate is TextureRect and str((g.plate as TextureRect).texture.resource_path).contains("plate_walkin"), "walkin: the page carries the open door's engraving (v2.11: it was an empty plate with %s written in it)" % s.hex_name(land))
 	p.ok(gs.recap.visible and s.phase == Session.Phase.RECAP, "walkin: the round's report is up under it")
 	var mast: Array = g.find_children("*", "Label", true, false).filter(func(l): return (l as Label).text == Gazette.MASTHEAD)
 	var date: Array = g.find_children("*", "Label", true, false).filter(func(l): return (l as Label).text.begins_with("ROUND %d OF" % (s.world.round - 1)))

@@ -357,7 +357,7 @@ func _posting_endings() -> void:
 	var panel: Control = go.find_child("Posting", true, false)
 	var ticks := 0
 	for l in (panel.find_children("*", "Label", true, false) if panel != null else []):
-		ticks += 1 if (l as Label).text.begins_with("✔") or (l as Label).text.begins_with("✘") else 0
+		ticks += 1 if (l as Label).text.begins_with("✔") or (l as Label).text.begins_with("✘") or (l as Label).text.begins_with("–  ") else 0
 	p.ok(not r.is_empty() and panel != null and ticks == (r.get("terms", []) as Array).size() and ticks == 3, "a posting's ending: the Road's answer (%s, medal \"%s\") and its three terms ticked off" % [str(r.get("name", "")), str(r.get("medal", ""))])
 	var first := ""
 	for b in go.find_children("*", "Button", true, false):
