@@ -20,6 +20,7 @@ const Telemetry := preload("res://engine/telemetry.gd")
 const Maneuver := preload("res://engine/maneuver.gd")
 const Capitals := preload("res://engine/capitals.gd")
 const Story := preload("res://engine/story.gd")
+const Breaker := preload("res://game/core/breaker.gd") ## v2.11
 const Victory := preload("res://engine/victory.gd")
 const Weather := preload("res://engine/weather.gd")
 const LastRound := preload("res://game/core/last_round.gd")
@@ -488,7 +489,7 @@ func brain_of(pid: String) -> Dictionary:
 	## holds from the war's story, the same heat feuds() reports, so what he says is what he does
 	var p: Dictionary = Ai.profile_for(ai_of(pid))
 	if rivals_lean():
-		var heat: Dictionary = Story.heat_of(stories(), pid)
+		var heat: Dictionary = Story.heat_of(felt(), pid)
 		if not heat.is_empty():
 			p["grudge"] = heat
 	return p
@@ -818,7 +819,9 @@ func _absorb(sheets: Array, result: Dictionary) -> void:
 			cash_log.append({"round": prev_round, "pid": str(e.get("playerId", "")), "value": int(e.get("value", 0)), "lands": e.get("lands", [])})
 		elif str(e.get("kind", "")) == Types.EVENT_CAPITAL_TAKEN:
 			capital_log.append({"round": prev_round, "pid": str(e.get("playerId", "")), "by": str(e.get("by", "")), "land": str(e.get("terrId", ""))})
-	_snapshot_history(prev_round, Story.of_round(before, world, events, map))
+	var story: Array = Story.of_round(before, world, events, map)
+	_snapshot_history(prev_round, Breaker.told(story, before, map))
+	history[-1]["felt"] = story ## (as the rivals' planning reads it: Breaker)
 	for e in events:
 		if str(e.get("kind", "")) == Types.EVENT_ROUND_ENDED:
 			winner = str(e.get("winner", ""))
@@ -1868,6 +1871,8 @@ func orders_of(pid: String) -> Dictionary:
 	for k in ["rival", "was"]:
 		if o.has(k):
 			out[k] = str(o[k])
+	if bool(o.get("broke", false)):
+		out["took"] = str(o.get("took", "")) ## v2.11: the capital he took (objective_facts.gd: lost again, it is his to take back)
 	if o.has("regions"):
 		out["regions"] = (o["regions"] as Array).duplicate() ## v2.11: the ones it names (objective_facts.gd to_break)
 	return out
@@ -1944,6 +1949,11 @@ func stories() -> Array:
 	return out
 
 
+func felt() -> Array:
+	## v2.11: the same, as the rivals' grudges read it (engine/story.gd, untouched: who a claimant blames; breaker.gd)
+	return history.map(func(h): return h.get("felt", h.get("story", [])))
+
+
 func grudge_of(pid: String) -> Dictionary:
 	## The grudge a commander is acting on this round: {"on": the rival, "heat": his grudge's heat, "lean":
 	## how far it turns his planning (0..1, by his temper)}; {} when he acts on none. It is feuds()'s
@@ -1963,7 +1973,7 @@ func feuds() -> Array:
 	## Who has hurt whom this war, the hottest first: [{"a": the one hurt, "b": the one who did it,
 	## "heat": float, "why": [the story's facts, the newest first, each with its "round"]}], between
 	## commanders still in the war. The rivals plan by the same numbers (engine/ai.gd, rules 24).
-	return Story.feuds(stories(), Array(MapLib.living_player_ids(world)) if world != null else [])
+	return Story.feuds(felt(), Array(MapLib.living_player_ids(world)) if world != null else [])
 
 
 # ================================================================ leaderboard

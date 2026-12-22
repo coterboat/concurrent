@@ -664,7 +664,7 @@ func _build_beats() -> Array:
 				## (the round's last word, after the dust settles and the regions: every event is on the map by then)
 				closing.append(CrownMoments.claim_beat(session, e, cw, n - 1, str(load("res://game/ui/recap.gd").order_said(e.get("order", {}) as Dictionary, session)) if str(e.get("how", "")) == "orders" else ""))
 			Types.EVENT_CLAIM_BROKEN:
-				closing.append(CrownMoments.broken_beat(session, e, Moments.breaker(Moments.offences(evs, _pre, session.map) if _pre != null else [], str(e.get("playerId", ""))), n - 1))
+				closing.append(CrownMoments.broken_beat(session, e, Moments.breaker(session.history[-1].get("story", []) if not session.history.is_empty() else (Moments.offences(evs, _pre, session.map) if _pre != null else []), str(e.get("playerId", ""))), n - 1))
 			Types.EVENT_ENTRENCHED:
 				dug += 1
 			Types.EVENT_CARD_DRAWN:
@@ -933,6 +933,8 @@ func _open_theater(first: Dictionary) -> void:
 		## v2.11: the caption came back with no word of how the fight ended (a skipped one was "Assault on Quarry" over an empty box)
 		if _sub.text == "":
 			_sub.text = _ended_said(lb)
+		## (v2.11: the board at the fight's end before the favours are counted: one spent in this fight was still counted in hand)
+		board.world = ViewEvents.apply_through(_pre, _events, int(lb["upto"]))
 		if skip_rest and _favours_kept() != "":
 			_sub.text += ("\n" if _sub.text != "" else "") + _favours_kept()
 		_sub.visible = _sub.text != ""
@@ -945,7 +947,6 @@ func _open_theater(first: Dictionary) -> void:
 			_settle_arrows(g)
 		for o in board.orders:
 			o["alpha"] = 0.28 if _resolved.has(str(o["to"])) else 1.0
-		board.world = ViewEvents.apply_through(_pre, _events, int(lb["upto"]))
 		board.refresh()
 		shown.emit()
 		if skip_rest:

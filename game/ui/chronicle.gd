@@ -649,9 +649,9 @@ static func _claim_line(ctx: Dictionary, f: Dictionary, rec: Dictionary, crowns_
 static func _broken_line(ctx: Dictionary, f: Dictionary, facts: Array) -> String:
 	var claimant: String = str(f.get("from", ""))
 	var by: String = str(f.get("by", ""))
-	var at := ""
+	var at: String = str(f.get("land", "")) ## (v2.11: game/core/breaker.gd says which)
 	for f2 in facts:
-		if str(f2.get("kind", "")) in ["capital", "took", "walkin"] and str(f2.get("from", "")) == claimant and str(f2.get("by", "")) == by:
+		if at == "" and str(f2.get("kind", "")) in ["capital", "took", "walkin"] and str(f2.get("from", "")) == claimant and str(f2.get("by", "")) == by:
 			at = str(f2.get("land", ""))
 			break
 	if str(f.get("how", "")) == "orders":
@@ -903,7 +903,8 @@ func _ready() -> void:
 	_scrub.marks = _marks()
 	_scrub.picked.connect(func(i: int):
 		playing = false
-		show_round(i))
+		show_round(i)
+		_sync_play()) ## (v2.11: after a jump the button still said Pause over a reel that had stopped)
 	ctl.add_child(_scrub)
 	var fwd := Style.chip("▶", func(): step(1), Style.CREAM, 20)
 	fwd.custom_minimum_size = Vector2(52, 46)
@@ -983,6 +984,12 @@ func _marks() -> Dictionary:
 				var m: String = "claim" if k in ["claim", "claim_broken"] else ("crown" if k == "capital" else "line")
 				if int(rank[m]) >= int(rank.get(str(marks.get(i, "line")), 0)):
 					marks[i] = m
+		## v2.11 (a points war's player: Hask's last capital fell in round 6, and the reel had no crown there): a crown for
+		## every capital that fell, whether or not the chronicle had room to tell it
+		if str(marks.get(i, "")) != "claim":
+			for f in (_rounds[i] as Dictionary).get("story", []):
+				if str(f.get("kind", "")) == "capital":
+					marks[i] = "crown"
 	return marks
 
 
@@ -1156,10 +1163,19 @@ func _sync_play() -> void:
 	_play.text = "❚❚  Pause" if playing else ("▶  Play" if at < _rounds.size() - 1 else "↺  Again")
 
 
-func _process(delta: float) -> void:
+var _tick := 0 ## the clock at the last frame (0: the reel is stopped)
+
+
+func _process(_delta: float) -> void:
 	if not playing:
+		_tick = 0
 		return
-	_hold -= delta
+	## v2.11: by the clock, not the frames: the game's time steps an eighth of a second a frame at most, and on a box that
+	## draws a frame a second a round stood for most of a minute (three players thought the reel had stopped)
+	var now: int = Time.get_ticks_msec()
+	if _tick > 0:
+		_hold -= float(now - _tick) / 1000.0
+	_tick = now
 	if _hold > 0.0:
 		return
 	if at >= _rounds.size() - 1:

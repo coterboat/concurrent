@@ -651,10 +651,7 @@ func refresh() -> void:
 			_tally_row.add_child(_chip("Advisor's marches", func():
 				s.advise_moves()
 				## v2.11 (a Capital-war player, his claim just made: these marches took every free man out of Throne, one of its crowns)
-				var claim: Array = Counsel.own_claim_lands(s)
-				if not claim.is_empty():
-					s.moves[s.planner] = (s.moves.get(s.planner, []) as Array).filter(func(m): return not claim.has(str(m["from"])))
-					s.changed.emit()
+				Counsel.march_to_claim(s)
 				Audio.sfx("maneuver", -4.0), Style.CREAM))
 			_tally_row.add_child(_chip("Clear", func(): s.clear_moves(), Style.MUTED))
 			_dial.set_label("MARCH", "done")

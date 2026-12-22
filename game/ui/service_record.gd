@@ -181,7 +181,9 @@ func _head() -> Control:
 	who.add_child(Style.label("SERVICE RECORD", 16, Style.GOLD, "bold"))
 	var name: String = str(record.get("name", ""))
 	var shown: String = name if name != "" else "Commander"
-	if wars >= 1 and name != "":
+	if name.strip_edges().to_lower() == "you":
+		shown = "Your war record" ## (v2.11: "Colonel (you)", under the rank's own Colonel)
+	elif wars >= 1 and name != "":
 		shown = Career.worn(name, r)
 	var nm := Style.label(shown, 36, Style.CREAM, "display")
 	nm.name = "Name"

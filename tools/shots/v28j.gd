@@ -218,7 +218,8 @@ func _ending(war: Dictionary) -> void:
 		"round 9 F: the ending's first frame covers the war (the ending drawn at %.2f, its painting at %.2f; the tally fading in at %.2f)" % [go.modulate.a, art0.modulate.a if art0 else -1.0, go.content.modulate.a if go.content else -1.0])
 	p.ok(go._rank_note.text.begins_with("Ensign to Major: three ranks."), "J1: from its first frame the plate says \"%s\"" % go._rank_note.text)
 	var t0: int = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < GameOver.CEREMONY_MS + 1500:
+	## (v2.11: the ending's painting has the screen first, and the ceremony's clock starts when it lifts)
+	while Time.get_ticks_msec() - t0 < int(GameOver.PICTURE_S * 1000.0) + GameOver.CEREMONY_MS + 2500:
 		await p.frames(1)
 	var shown := 0
 	var medals: Array = go.career.get("medals", [])

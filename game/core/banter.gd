@@ -305,7 +305,7 @@ func acting_on(s: Node, pid: String) -> String:
 			var rd: Variant = (script as Dictionary).get(str(now), (script as Dictionary).get(now))
 			if typeof(rd) == TYPE_DICTIONARY and (rd as Dictionary).has(pid):
 				return ""
-	var heat: Dictionary = Story.heat_of(s.stories().slice(0, now), pid)
+	var heat: Dictionary = Story.heat_of((s.felt() if s.has_method("felt") else s.stories()).slice(0, now), pid)
 	if heat.is_empty():
 		return ""
 	var brain: Dictionary = Ai.profile_for(s.ai_of(pid)).duplicate()

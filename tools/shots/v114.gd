@@ -134,6 +134,28 @@ func _fates() -> void:
 				on_names.append(str(f[0]))
 	p.ok(on_names.is_empty(), "no fate mark sits on a land's name (%d marks; on names: %s)" % [b.drawn_fates.size(), str(on_names)])
 	await snap("02_fates_and_cut_off")
+	## v2.11 (a points war's player: "Map markers sit on top of troop counts"): nor on any land's number. The planning map
+	## at its worst: a column thrown back along every road there is
+	var many: Array = []
+	for id in b.art.order:
+		for to in MapLib.neighbors(map, str(id)):
+			if str(id) < str(to):
+				many.append({"from": str(id), "to": str(to), "strength": 3, "owner": "blue", "result": LastRound.THROWN_BACK if many.size() % 2 == 0 else LastRound.FELL_BACK, "fellTo": str(id), "kind": "attack"})
+	var sat := 0
+	var tried := 0
+	for g in many:
+		b.ghosts = [g]
+		b.overlay.queue_redraw()
+		await p.frames(1)
+		for f in b.drawn_fates:
+			tried += 1
+			for id in b.art.order:
+				if (f[1] as Vector2).distance_to(b.anchor(str(id))) < b.token_radius() * 0.42 + b.fate_mark_size() + 5.0:
+					sat += 1
+	p.ok(tried > 20 and sat == 0, "no fate mark sits on a land's number (%d of %d roads)" % [sat, tried])
+	b.ghosts = ghosts
+	b.overlay.queue_redraw()
+	await p.frames(2)
 	b.zoom_at(b.anchor(aimed) if aimed != "" else b.size * 0.5, 2.0)
 	await p.frames(4)
 	await snap("02b_fates_zoomed")

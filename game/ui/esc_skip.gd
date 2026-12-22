@@ -4,7 +4,7 @@
 ## Esc does, as before. Space plays on.
 extends RefCounted
 
-const AGAIN_MS := 4000
+const AGAIN_MS := 6000 ## (v2.11: 4000, until two presses 4 to 5 s apart did nothing under the words still asking for the second)
 const ASK := "Esc again to skip the rest of this round's battles. Space plays on."
 
 

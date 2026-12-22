@@ -114,16 +114,46 @@ static func final_item(s: Node, pid: String) -> Dictionary:
 	## through the round wins the war; otherwise the points do. (No voice then: the recorded line says only land counts)
 	var by: String = Victory.claimant(s.world)
 	var order: Dictionary = own_order(s)
+	if Victory.capital_war(s.map):
+		return _item("final", _crowns_final(s, pid, by), "alarmed", "", [], 90)
 	if by == "" and not order.is_empty():
 		## v2.11 (22 Dec: the last round of a war of orders spoken of as a war for points): an order done as it ends wins
-		return _item("final", "Final round. %s %s, the points decide: a point a land and a region's bonus." % [
-			("Hold %d crowns as it ends and the war is ours: we have %d." % [int(order["of"]), int(order["done"])] if bool(order.get("crowns", false)) else "Carry out your order, %s, as it ends and the war is ours." % str(order["title"])) if bool(order["reach"]) else "%s is out of reach now (%d of %d)." % ["The win by crowns" if bool(order.get("crowns", false)) else "Your order, %s," % str(order["title"]), int(order["done"]), int(order["of"])], "If nobody holds that many" if bool(order.get("crowns", false)) else "If nobody carries an order out"], "alarmed", "", [], 90)
+		return _item("final", "Final round. %s If nobody carries an order out, the points decide: a point a land and a region's bonus." % (
+			"Carry out your order, %s, as it ends and the war is ours." % str(order["title"]) if bool(order["reach"]) else "Your order, %s, is out of reach now (%d of %d)." % [str(order["title"]), int(order["done"]), int(order["of"])]), "alarmed", "", [], 90)
 	if by == "":
 		return _item("final", "Final round. What you hold when this resolves is your final score, a point a land and a region's bonus: strike where you can take it, and keep enough at home to hold what you have.", "alarmed", "final", [], 90)
 	var lands: Array = (s.orders_of(by).get("lands", []) as Array) if Victory.orders_war(s.map) else []
 	if by == pid:
 		return _item("final", "Final round. Our claim stands: hold it through this round and the war is ours, whatever the score. If it breaks, the points decide: a point a land and a region's bonus.", "alarmed", "", lands, 90)
 	return _item("final", "Final round. %s claim stands: if it holds through this round, the war is %s. Break it, and the points decide: a point a land and a region's bonus." % [Style.owns(s.name_of(by), true), s.name_of(by) + "'s"], "alarmed", "", lands, 90)
+
+
+static func most_crowns(s: Node) -> Dictionary:
+	## a Capital war's count, as its last round is judged: {"n": the most any commander holds, "by": [who holds that many]}
+	var out := {"n": 0, "by": []}
+	for pid in s.world.players.keys():
+		var n: int = Victory.crowns_held(s.world, str(pid)) if s.world.players[pid].alive else 0
+		if n > int(out["n"]):
+			out = {"n": n, "by": [str(pid)]}
+		elif n == int(out["n"]) and n > 0:
+			out["by"].append(str(pid))
+	return out
+
+
+static func _crowns_final(s: Node, pid: String, by: String) -> String:
+	## v2.11 (a Capital-war player, 22 Dec, told "if nobody holds that many, the points decide", and his plan thinned one of
+	## his two crowns for a common land: "the advisor had the winning rule wrong"): the last round goes to the most crowns,
+	## claim or no claim, and points only break a tie (engine/victory.gd, _settle_crowns)
+	var top: Dictionary = most_crowns(s)
+	var mine: int = Victory.crowns_held(s.world, pid)
+	var rule := "Final round. Whoever holds the most crowns as it ends wins the war, and points break a tie."
+	if (top["by"] as Array).has(pid):
+		if (top["by"] as Array).size() == 1:
+			return "%s We hold the most, %d%s: keep every one of them." % [rule, mine, ", and our claim stands" if by == pid else ""]
+		return "%s We hold %d, and so does %s: take one more, and lose none." % [rule, mine, " and ".join(PackedStringArray((top["by"] as Array).filter(func(x): return str(x) != pid).map(func(x): return s.name_of(str(x)))))]
+	if (top["by"] as Array).is_empty():
+		return rule
+	return "%s %s %d and we hold %s: a crown taken from them counts twice." % [rule, Style.says(" and ".join(PackedStringArray((top["by"] as Array).map(func(x): return s.name_of(str(x))))), "holds" if (top["by"] as Array).size() == 1 else "hold"), int(top["n"]), str(mine) if mine > 0 else "none"]
 
 
 static func _item(key: String, text: String, mood: String, voice: String, focus: Array, rank: int) -> Dictionary:
@@ -180,6 +210,7 @@ static func draft(s: Node) -> Types.Sheet:
 	_break_claim(s, sheet)
 	_serve_order(s, sheet)
 	_guard_claim(s, sheet)
+	_guard_crowns(s, sheet)
 	_last_throw(s, sheet)
 	return sheet
 
@@ -289,7 +320,7 @@ static func _crowns_to_take(s: Node) -> Dictionary:
 			lands.append(str(t))
 	var left: int = maxi(1, s.rounds_total() - w.round + 1)
 	return {"title": "the crowns", "said": "the crowns", "done": held, "of": need, "go": need - held, "rounds": left, "lands": lands, "any": false,
-		"crowns": true, "reach": s.conquest() or need - held <= left * 2}
+		"crowns": true, "reach": true} ## (always worth a step: the most crowns at the last round wins)
 
 
 static func _toward_crown(s: Node, crowns: Array, used: Array) -> Dictionary:
@@ -340,11 +371,73 @@ static func _guard_claim(s: Node, sheet: Types.Sheet) -> void:
 	sheet.placements = place
 
 
+static func _own_crowns(s: Node) -> Array:
+	return Victory.crown_holders(s.world).keys().filter(func(t): return str(Victory.crown_holders(s.world)[t]) == s.planner)
+
+
+static func _guard_crowns(s: Node, sheet: Types.Sheet) -> void:
+	## v2.11 (the same player, two crowns of three: no recruits on Wind Gate, 4 men there and his own word that Oren could
+	## bring 10; it fell that round): with no claim yet, a crown of ours that a rival could take gets the recruits that no
+	## column is counting on, up to what would hold it
+	if not Victory.capital_war(s.map) or Victory.claimant(s.world) != "":
+		return
+	var going := {}
+	for raw in sheet.packets:
+		going[(raw as Types.Packet).from_id] = true
+	for c in _own_crowns(s):
+		var t: String = str(c)
+		var th: Dictionary = _threat(s.world, s.map, s.planner, t)
+		if going.has(t) or th.is_empty():
+			continue
+		var have: int = int(sheet.placements.get(t, 0))
+		var want: int = mini(int(th["max"]) + 1 - s.world.get_territory(t).held(), Income.cap_of(s.world, s.map, t))
+		for k in sheet.placements.keys():
+			if have >= want:
+				break
+			if str(k) == t or going.has(str(k)) or _own_crowns(s).has(str(k)):
+				continue
+			var take: int = mini(int(sheet.placements[k]), want - have)
+			sheet.placements[k] = int(sheet.placements[k]) - take
+			if int(sheet.placements[k]) <= 0:
+				sheet.placements.erase(k)
+			have += take
+		if have > 0:
+			sheet.placements[t] = have
+
+
+static func march_to_claim(s: Node) -> void:
+	## the regroup's marches with a claim of his own standing: nobody out of a land it stands on, and (v2.11, a Secret-orders
+	## player told Oren could bring 9 against Thorn Gate, the claim: the marches went to three other lands) every free man
+	## beside one goes into it, the weakest of them first
+	var claim: Array = own_claim_lands(s)
+	if claim.is_empty():
+		return
+	s.moves[s.planner] = (s.moves.get(s.planner, []) as Array).filter(func(m): return not claim.has(str(m["from"])))
+	claim.sort_custom(func(a, b): return s.world.get_territory(str(a)).held() < s.world.get_territory(str(b)).held())
+	var spent := {}
+	for t in claim:
+		if _threat(s.world, s.map, s.planner, str(t)).is_empty():
+			continue
+		for n in MapLib.neighbors(s.map, str(t)):
+			if spent.has(n) or claim.has(n) or s.world.get_territory(n).owner != s.planner or not s.marches_to(n, str(t)):
+				continue
+			var kept: Array = s.moves[s.planner]
+			s.moves[s.planner] = kept.filter(func(m): return str(m["from"]) != n)
+			if s.add_move(n, str(t)) == "":
+				spent[n] = true
+			else:
+				s.moves[s.planner] = kept
+	s.changed.emit()
+
+
 static func own_claim_lands(s: Node) -> Array:
 	## the lands the planner's own claim stands on ([] when none does, or when it is a count of any lands)
 	var w: Types.World = s.world
 	if Victory.capital_war(s.map) and Victory.claimant(w) == s.planner:
-		return Victory.crown_holders(w).keys().filter(func(t): return str(Victory.crown_holders(w)[t]) == s.planner)
+		return _own_crowns(s)
+	## v2.11: and in a Capital war's last round, ahead on crowns or level: the most crowns wins, so they stand as a claim does
+	if Victory.capital_war(s.map) and s.is_last_round() and not s.conquest() and (most_crowns(s)["by"] as Array).has(s.planner):
+		return _own_crowns(s)
 	if Victory.orders_war(s.map) and Victory.claimants(w).has(s.planner):
 		return Victory.lands_of(w, s.map, s.planner).filter(func(t): return w.get_territory(str(t)) != null and w.get_territory(str(t)).owner == s.planner)
 	return []
@@ -387,9 +480,16 @@ static func _serve_order(s: Node, sheet: Types.Sheet) -> void:
 			return
 		var best: Dictionary = best_throw(s, targets, used)
 		if (best.is_empty() or float(best["p"]) < least) and bool(o.get("crowns", false)):
-			best = _toward_crown(s, targets, used)
+			var via: Dictionary = _toward_crown(s, targets, used)
+			best = via if not via.is_empty() else best
 		if best.is_empty() or float(best["p"]) < least:
-			return
+			## v2.11 (a Capital-war player: "No attack for the crowns has better than an even chance", and the recruits he had
+			## just placed gave 78% from two lands at once): the lands around it together
+			var pair: Dictionary = joint_throw(s, targets, used)
+			if pair.is_empty() or float(pair["p"]) < least:
+				return
+			_send_joint(s, sheet, pair)
+			continue
 		_send(s, sheet, best)
 		if str(best.get("crown", "")) != "":
 			(sheet.packets[-1] as Types.Packet).surge_to = str(best["crown"])
@@ -417,6 +517,71 @@ static func best_throw(s: Node, targets: Array, used: Array = []) -> Dictionary:
 			if best.is_empty() or p > float(best["p"]):
 				best = {"p": p, "from": str(f), "to": t}
 	return best
+
+
+static func joint_throw(s: Node, targets: Array, used: Array = []) -> Dictionary:
+	## the attack from two lands at once likeliest to win, onto one of `targets`, the round's recruits shared between them:
+	## {"to", "p", "from": [a, b], "put": [n, n]}, {} when no two can join
+	var w: Types.World = s.world
+	var best := {}
+	for t in targets:
+		var ts: Types.TerritoryState = w.get_territory(str(t))
+		if ts == null or ts.owner == s.planner:
+			continue
+		var by: Array = []
+		for f in MapLib.neighbors(s.map, str(t)):
+			if w.get_territory(f).owner == s.planner and not used.has(f) and s.map.is_adjacent(f, str(t)) and not Weather.closed(s.map, w.round, f, str(t)):
+				by.append(f)
+		by.sort_custom(func(a, b): return Income.max_send(w.get_territory(a)) > Income.max_send(w.get_territory(b)))
+		for i in by.size():
+			for j in range(i + 1, by.size()):
+				var left: int = Income.income_of(w, s.map, s.planner)
+				var men: Array = []
+				var put: Array = []
+				for f in [by[i], by[j]]:
+					var n: int = mini(Income.cap_of(w, s.map, f), left)
+					left -= n
+					put.append(n)
+					men.append(Income.max_send(w.get_territory(f)) + n)
+				if mini(int(men[0]), int(men[1])) < 1:
+					continue
+				var d: int = maxi(1, ts.held())
+				var bonus: int = MapLib.defender_bonus(w, s.map, str(t))
+				var p: float = Combat.fronts_capture_rate(men, d, s.map.battle, bonus) if s.map.rules >= 21 else Combat.capture_rate(int(men[0]) + int(men[1]), d, s.map.battle, bonus)
+				if best.is_empty() or p > float(best["p"]):
+					best = {"to": str(t), "p": p, "from": [by[i], by[j]], "put": put}
+	return best
+
+
+static func _send_joint(s: Node, sheet: Types.Sheet, best: Dictionary) -> void:
+	var from: Array = best["from"]
+	sheet.packets = sheet.packets.filter(func(raw): return not from.has((raw as Types.Packet).from_id))
+	var need := 0
+	for i in from.size():
+		need += int(best["put"][i])
+	## (the recruits come out of the sheet's others; what is left over stays where it was)
+	var spare: int = Income.income_of(s.world, s.map, s.planner)
+	var keep := {}
+	spare -= need
+	for k in sheet.placements.keys():
+		if from.has(str(k)) or spare <= 0:
+			continue
+		keep[k] = mini(int(sheet.placements[k]), spare)
+		spare -= int(keep[k])
+	for i in from.size():
+		if int(best["put"][i]) > 0:
+			keep[str(from[i])] = int(best["put"][i])
+	sheet.placements = keep
+	for raw in sheet.packets:
+		var pk: Types.Packet = raw
+		pk.strength = mini(pk.strength, Income.max_send(s.world.get_territory(pk.from_id)) + int(keep.get(pk.from_id, 0)))
+	sheet.packets = sheet.packets.filter(func(raw): return (raw as Types.Packet).strength > 0)
+	for i in from.size():
+		var q := Types.Packet.new()
+		q.from_id = str(from[i])
+		q.to_id = str(best["to"])
+		q.strength = Income.max_send(s.world.get_territory(q.from_id)) + int(best["put"][i])
+		sheet.packets.append(q)
 
 
 static func _send(s: Node, sheet: Types.Sheet, best: Dictionary) -> void:
@@ -545,6 +710,8 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 		var p: Types.Packet = raw
 		if not by_target.has(p.to_id):
 			by_target[p.to_id] = {"n": 0, "from": [], "by_from": {}, "surge": p.surge_to}
+		if p.surge_to != "":
+			by_target[p.to_id]["surge"] = p.surge_to ## (v2.11: any of its columns', not the first one's alone)
 		by_target[p.to_id]["n"] += p.strength
 		by_target[p.to_id]["from"].append(s.hex_name(p.from_id))
 		by_target[p.to_id]["by_from"][p.from_id] = int(by_target[p.to_id]["by_from"].get(p.from_id, 0)) + p.strength
@@ -588,15 +755,22 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 		var hit2: Array = serving(s, sheet, order)
 		var far: String = "%s (%d of %d)" % [str(order["said"]), int(order["done"]), int(order["of"])]
 		var crowns: bool = bool(order.get("crowns", false))
+		var count := ""
+		if crowns and int(order["rounds"]) == 1:
+			var top: Dictionary = most_crowns(s)
+			far = "the crowns"
+			count = " The most of them wins the war as this round ends: we hold %d, %s." % [int(order["done"]), "the most" if (top["by"] as Array) == [s.planner] else "level with the most" if (top["by"] as Array).has(s.planner) else "and the most is %d" % int(top["n"])]
 		if not bool(order["reach"]):
-			lines.append(["seal", "%s: out of reach in the %s left. This plan plays for the points, which decide the war if nobody %s." % [far.left(1).to_upper() + far.substr(1), "one round" if int(order["rounds"]) == 1 else "%d rounds" % int(order["rounds"]), "wins by the crowns" if crowns else "carries an order out"]])
+			lines.append(["seal", "%s: out of reach in the %s left. This plan plays for the points, which decide the war if nobody carries an order out." % [far.left(1).to_upper() + far.substr(1), "one round" if int(order["rounds"]) == 1 else "%d rounds" % int(order["rounds"])]])
 		elif hit2.is_empty():
-			lines.append(["seal", "No attack for %s has better than an even chance this round, so this plan builds up for the next." % far if int(order["rounds"]) > 1 else "No attack for %s has a fair chance, and this is the last round." % far])
+			lines.append(["seal", "No attack for %s has better than an even chance this round, so this plan builds up for the next." % far if int(order["rounds"]) > 1 else ("No attack for another crown has a fair chance." + count if count != "" else "No attack for %s has a fair chance, and this is the last round." % far)])
 		else:
-			lines.append(["crown" if crowns else "seal", "%s for %s." % ["The attack on %s is" % s.hex_name(str(hit2[0])) if hit2.size() == 1 else "The attacks on %s are" % " and ".join(PackedStringArray(hit2.map(func(t): return s.hex_name(str(t))))), far]])
+			var surged: bool = hit2.size() == 1 and not by_target.has(str(hit2[0]))
+			lines.append(["crown" if crowns else "seal", "%s for %s." % ["The surge on into %s is" % s.hex_name(str(hit2[0])) if surged else "The attack on %s is" % s.hex_name(str(hit2[0])) if hit2.size() == 1 else "The attacks on %s are" % " and ".join(PackedStringArray(hit2.map(func(t): return s.hex_name(str(t))))), far] + count])
 	var ours: Array = own_claim_lands(s)
 	if not ours.is_empty():
-		lines.append(["shield", "Our claim wins the war if it stands as this round ends: nobody marches out of %s, and the recruits go there first." % _and_names(ours.map(func(t): return s.hex_name(str(t))))])
+		lines.append(["shield", ("Our claim wins the war if it stands as this round ends: nobody" if Victory.claimants(s.world).has(s.planner) or Victory.claimant(s.world) == s.planner else "Our crowns are the war now: nobody") + " marches out of %s%s." % [_and_names(ours.map(func(t): return s.hex_name(str(t)))),
+			", and the recruits go there first" if ours.any(func(t): return int(sheet.placements.get(str(t), 0)) > 0) else ". No recruits can reach %s this round" % ("it" if ours.size() == 1 else "them")]])
 	elif sheet.packets.is_empty() and claim.is_empty():
 		lines.append(["shield", "Hold this round. Nothing out there is worth the risk."])
 	elif claim.is_empty() and behind_at_last(s):

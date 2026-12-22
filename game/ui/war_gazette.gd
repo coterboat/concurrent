@@ -165,6 +165,7 @@ static func turning_point(session: Node, stories: Array) -> Dictionary:
 	##   "never"  the winner led from the first count to the last: the round is the one his lead grew most
 	##   "late"   the winner was not ahead until the war's last round (a claim, or the last count)
 	##   "claim"  a war won by a claim held a round (rules 24): the round the claim was made
+	##   "crowns" a Capital war nobody claimed, won on the count at the last round: the round of the winner's last crown
 	##   "gain"   no lead to speak of (a war nobody won, or scores never kept): the round the board changed most
 	var w: String = str(session.winner)
 	var hist: Array = session.history
@@ -184,6 +185,15 @@ static func turning_point(session: Node, stories: Array) -> Dictionary:
 	var o: Dictionary = Career.how_won(session)
 	if str(o.get("how", "")) in ["capitals", "orders"]:
 		var since: int = int((o.get("detail", {}) as Dictionary).get("since", 0))
+		if bool((o.get("detail", {}) as Dictionary).get("count", false)):
+			## v2.11 (a Capital-war player, 22 Dec: "when you laid claim to it. Nobody could break it", of a war won on two crowns
+			## to one with no claim made): it turned on the last crown the winner took, or when the count was made
+			var turned := 0
+			for pr in stories:
+				for f in pr[1]:
+					if str(f.get("kind", "")) == "capital" and str(f.get("by", "")) == w:
+						turned = maxi(turned, int(pr[0]))
+			return {"round": turned if turned > 0 else since, "how": "crowns", "from": "", "gain": 0, "took": turned > 0}
 		if since > 0:
 			return {"round": since, "how": "claim", "from": "", "gain": 0, "ended": int((o.get("detail", {}) as Dictionary).get("round", since))}
 	## the last round after which the winner was not the sole leader on points
@@ -274,6 +284,10 @@ static func _lead(ctx: Dictionary, turn: Dictionary, stories: Array, played: int
 			var from: String = str(turn.get("from", ""))
 			var took: String = ("took the lead from %s" % Chronicle._who(ctx, from)) if from != "" and from != w else "took the lead"
 			out.append("The war turned in the %s round. %s %s and %s never headed again." % [ordinal(rn), who, took, Chronicle._was(ctx, w)])
+			if deeds != "":
+				out.append("What did it: %s" % deeds)
+		"crowns":
+			out.append("The war turned in the %s round%s. Nobody held enough crowns to claim it, and as the last round ended %s held the most." % [ordinal(rn), ", when %s took a crown and kept it" % Chronicle._who(ctx, w) if bool(turn.get("took", false)) else "", Chronicle._who(ctx, w)])
 			if deeds != "":
 				out.append("What did it: %s" % deeds)
 		"claim":
@@ -367,7 +381,7 @@ static func _deeds(ctx: Dictionary, stories: Array, rn: int, pid: String) -> Str
 		var shown: Array = names.slice(0, 3)
 		var named: String = Chronicle._list(shown) if names.size() <= 3 else "%s and %s more" % [", ".join(PackedStringArray(shown)), Chronicle._num(names.size() - 3)]
 		var only_cap: bool = cap_in and names.size() == 1
-		parts.append("%s fell to %s%s" % [named, Chronicle._who(ctx, pid), (" (from %s)" % Chronicle._list(whose)) if not whose.is_empty() and not only_cap else ""])
+		parts.append("%s fell to %s%s" % [named, Chronicle._who(ctx, pid), (" (from %s%s)" % [Chronicle._list(whose), " between them" if whose.size() > 1 else ""]) if not whose.is_empty() and not only_cap else ""])
 	if capital != "" and not cap_in:
 		parts.append("the capital at %s was taken" % Chronicle._land(ctx, capital))
 	if not regions.is_empty():
@@ -416,6 +430,25 @@ static func great_battle(rounds: Array) -> Dictionary:
 	var most := 0
 	for rec in rounds:
 		for e in rec.get("events", []):
+			if typeof(e) == TYPE_DICTIONARY and str(e.get("kind", "")) == Types.EVENT_MELEE:
+				## v2.11 (a war won at Thorn Gate, 8 against 9 from two sides, and the paper's great battle was another): one
+				## commander's columns from several lands are one assault
+				var fronts: Array = e.get("fronts", [])
+				if fronts.is_empty() or not fronts.all(func(x): return str(x.get("attackerId", "")) == str(fronts[0].get("attackerId", ""))) or not Story.commander(str(fronts[0].get("attackerId", ""))):
+					continue
+				var fa := 0
+				var fl := 0
+				for x in fronts:
+					fa += int(x.get("size", 0))
+					fl += int(x.get("left", 0))
+				var fd: int = int(e.get("defenderSize", 0))
+				var dl: int = int(e.get("defenderLeft", 0))
+				if fa + fd <= most or fa + fd < 8:
+					continue
+				most = fa + fd
+				best = {"round": int(rec.get("round", 0)), "land": str(e.get("to", "")), "att": str(fronts[0]["attackerId"]), "def": str(e.get("defenderId", "")), "a": fa, "d": fd, "won": dl <= 0,
+					"left": fl if dl <= 0 else dl, "fell": (fa - fl) + (fd - dl), "back": dl > 0 and fl > 0, "a_left": fl}
+				continue
 			if typeof(e) != TYPE_DICTIONARY or str(e.get("kind", "")) != Types.EVENT_INVASION or bool(e.get("pending", false)):
 				continue
 			var att: String = str(e.get("attackerId", ""))
@@ -484,7 +517,7 @@ static func quarrel(stories: Array, seats: Array) -> Dictionary:
 					t["lands"] = int(t["lands"]) + 1
 					t["walkins"] = int(t["walkins"]) + 1
 				"capital":
-					t["capital"] = [str(f.get("land", "")), rn]
+					(t["capital"] as Array).append_array([str(f.get("land", "")), rn]) ## v2.11: every one (a last capital taken had stood for all three)
 				"claim_broken":
 					t["broke"] = int(t["broke"]) + 1
 				"held":
@@ -531,11 +564,15 @@ static func _feud_said(ctx: Dictionary, feud: Dictionary) -> Array:
 	return out
 
 
+static func _times(n: int) -> String:
+	return "twice" if n == 2 else "%s times" % Chronicle._num(n)
+
+
 static func _hurts(ctx: Dictionary, doer: String, hurt: String, t: Dictionary, first: bool) -> String:
 	var bits: Array = []
 	var cap: Array = t["capital"]
 	## v2.11 ("one land from Quill and the capital at Harbor" was one land, told twice): the capital is not also a land
-	var lands: int = int(t["lands"]) - (1 if cap.size() == 2 else 0)
+	var lands: int = int(t["lands"]) - cap.size() / 2
 	if lands > 0:
 		var walk: int = int(t["walkins"])
 		var extra := ""
@@ -544,7 +581,12 @@ static func _hurts(ctx: Dictionary, doer: String, hurt: String, t: Dictionary, f
 		elif walk > 0:
 			extra = ", %s by walking in" % Chronicle._num(walk)
 		bits.append("took %s from %s%s" % [Style.plural(lands, "land") if lands > 12 else "%s %s" % [Chronicle._num(lands), "land" if lands == 1 else "lands"], Chronicle._who(ctx, hurt), extra])
-	if cap.size() == 2:
+	if cap.size() > 2:
+		var at: Array = []
+		for i in range(0, cap.size(), 2):
+			at.append("%s (round %d)" % [Chronicle._land(ctx, str(cap[i])), int(cap[i + 1])])
+		bits.append("%s, at %s" % [("took %s capital %s" % [Chronicle._owns(ctx, hurt), _times(cap.size() / 2)]) if bits.is_empty() else "the capital %s" % _times(cap.size() / 2), Chronicle._list(at)])
+	elif cap.size() == 2:
 		bits.append("%s capital at %s (round %d)" % ["took %s" % Chronicle._owns(ctx, hurt) if bits.is_empty() else "the", Chronicle._land(ctx, str(cap[0])), int(cap[1])])
 	if int(t["broke"]) > 0:
 		bits.append("broke %s claim to the war" % Chronicle._owns(ctx, hurt))

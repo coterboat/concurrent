@@ -681,7 +681,10 @@ func _lines(evs: Array) -> Array:
 				out.append(_l("coins", cashed_said(s, e, evs), Style.GOLD, HIS if s.is_human(str(e["playerId"])) else OTHERS))
 			Types.EVENT_CARDS_CAPTURED:
 				var mine5: bool = s.is_human(str(e["to"])) or s.is_human(str(e["from"]))
-				out.append(_l("coins", "%s seized %s cards." % [s.name_of(str(e["to"])), Style.owns(s.name_of(str(e["from"])))], Style.GOLD, HIS if mine5 else OTHERS))
+				var seized: String = "%s seized %s cards." % [s.name_of(str(e["to"])), Style.owns(s.name_of(str(e["from"])))]
+				## v2.11: once (a commander whose crown and last land both fell in a round was robbed twice running)
+				if not out.any(func(l): return str(l.get("text", "")) == seized):
+					out.append(_l("coins", seized, Style.GOLD, HIS if mine5 else OTHERS))
 			Types.EVENT_CLAIMED:
 				out.append(claim_said(s, e)) ## v2.7: a claim to the war
 			Types.EVENT_CLAIM_BROKEN:

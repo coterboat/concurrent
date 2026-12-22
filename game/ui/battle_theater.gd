@@ -1591,7 +1591,9 @@ func _settle_pair(pr: Dictionary, k: int) -> void:
 	## v2.9.1 (round 9, D: "three exchanges all went against me but only two -1 markers showed over my dice"): the
 	## mark stays over the losing die until the dice are taken up (it faded in 0.8 s, so a throw's first was gone
 	## by its third)
-	_float_at(k * 2 + (1 if w == "a" else 0), "−1", Style.CRIMSON.lightened(0.35), _throw_s, true)
+	## (v2.11: and never more marks than there were men: a lone defender stormed from three sides lost "−1" three times over)
+	if int(_left[loser_army]) >= 0:
+		_float_at(k * 2 + (1 if w == "a" else 0), "−1", Style.CRIMSON.lightened(0.35), _throw_s, true)
 	var sound: String = _field.volley(winner_army, loser_army)
 	_field.set_count(loser_army, maxi(0, int(_left[loser_army])))
 	if _scramble:

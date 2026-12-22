@@ -17,12 +17,16 @@ const WIDE := "res://wars/20261222T072515-1797924489.json" ## round 3's players:
 const EMPTY := "res://wars/20261222T072449-1797924510.json" ## ...First Command, lost in round 4, Docks taken as Oren marched out
 const MELEE := "res://wars/20261222T084359-1797929864.json" ## ...a war for points, four commanders, third of them
 const CROWNS := "res://wars/20261222T084731-1797929439.json" ## ...a Capital war, won in round 4
+const RING := "res://wars/20261222T095924-1797933846.json" ## round 4's: The Ring for points, third of four, Hask out in round 6
+const CROWNS2 := "res://wars/20261222T095954-1797934245.json" ## ...round 4's Capital war, two crowns to one at the last round, never a claim
+const RECKON := "res://wars/20261222T100246-1797934490.json" ## ...round 4's Secret orders, The Reckoning: claimed, broken by Oren, claimed again, won
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
 
 func run(ok: Callable, tree: Object = null) -> void:
 	if tree != null:
 		_players(ok, tree)
+		_ring(ok, tree)
 	_settings(ok)
 	_assets(ok)
 	_road(ok)
@@ -181,6 +185,72 @@ func _players(ok: Callable, tree: Object) -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
 	Session.SAVE_PATH = was
 	ok.call(FileAccess.get_file_as_string("res://game/core/tutorial.gd").contains("The most points after five rounds wins"), "the tutorial says how the war is won, in its first words")
+
+
+func _crowns(ok: Callable, tree: Object) -> void:
+	## round four's Capital war: "the advisor had the winning rule wrong"
+	var s: Node = _war(tree, CROWNS2)
+	var paper: String = str(Gazette.edition(s))
+	ok.call(not paper.contains("laid claim") and not paper.contains("made the claim") and paper.contains("Nobody held enough crowns to claim it"), "a war won on the count is not told as one won by a claim")
+	s.free()
+	var struck := {}
+	for rounds in range(1, 8):
+		s = _war(tree, CROWNS2, rounds)
+		var sheet = Counsel.draft(s)
+		var say: String = str(Counsel.explain(s, sheet))
+		var held: Array = Counsel._own_crowns(s)
+		print("      crowns II, round %d, ours %s: %s\n        %s" % [s.world.round, str(held), str(sheet.packets.map(func(x): return "%s>%s %d%s" % [x.from_id, x.to_id, x.strength, "" if x.surge_to == "" else " >" + x.surge_to])), say])
+		struck[s.world.round] = Counsel.serving(s, sheet, Counsel.own_order(s)) if not Counsel.own_order(s).is_empty() else []
+		if s.is_last_round():
+			var last: String = str(Counsel.final_item(s, "red")["text"])
+			ok.call(last.contains("the most crowns") and not last.contains("the points decide") and last.contains("We hold the most, 2"), "the last round's word is the rule (%s)" % last)
+			ok.call(not sheet.packets.any(func(x): return held.has(x.from_id)) and held.all(func(t): return int(sheet.placements.get(t, 0)) > 0), "ahead on crowns at the last, nobody marches out of one and each takes recruits")
+		Counsel.adopt(s, sheet)
+		ok.call(s.lock() == "", "crowns II, round %d: the plan seals" % s.world.round)
+		s.free()
+	ok.call(not (struck.get(6, []) as Array).is_empty(), "round 6: a crown two lands can take together is struck at (%s)" % str(struck))
+
+
+func _reckoning(ok: Callable, tree: Object) -> void:
+	## round four's Secret orders: "being told Quill broke my claim just after watching Oren do it"
+	var s: Node = _war(tree, RECKON)
+	var told: String = str(Chronicle.lines(s))
+	ok.call(told.contains("At Thorn Gate, Oren broke your sealed orders") and not told.contains("Quill broke"), "the one who took the land the claim stood on broke it, not the first to take any land")
+	var f: Array = (s.stories()[2] as Array).filter(func(x): return str(x["kind"]) == "claim_broken")
+	var raw: Array = (s.felt()[2] as Array).filter(func(x): return str(x["kind"]) == "claim_broken")
+	ok.call(f.size() == 1 and str(f[0]["by"]) == "blue" and str(f[0]["land"]) == "thorngate" and str(raw[0]["by"]) == "green", "every page reads the same fact; the rivals' grudges read the engine's, as before")
+	var big: Dictionary = Gazette.great_battle(load("res://game/core/career.gd").annals(s)["rounds"])
+	ok.call(int(big["a"]) + int(big["d"]) >= 23, "one commander's columns from two lands are one assault, and may be the war's greatest (%s)" % str(big))
+	s.free()
+	const Facts := preload("res://game/ui/objective_facts.gd")
+	s = _war(tree, RECKON, 2)
+	ok.call(Facts.progress_words(s, s.orders_of("red")) == "Thorn Gate, the capital we took, is lost: take it back", "the capital taken and lost again is named (\"%s\")" % Facts.progress_words(s, s.orders_of("red")))
+	s.free()
+	s = _war(tree, RECKON, 3)
+	var sheet = Counsel.draft(s)
+	var say: String = str(Counsel.explain(s, sheet))
+	ok.call(say.contains("nobody marches out of Thorn Gate") and say.contains("the recruits go there first") == (int(sheet.placements.get("thorngate", 0)) > 0), "the plan says recruits go to the claim only when they do (%s)" % str(sheet.placements))
+	s.free()
+
+
+func _ring(ok: Callable, tree: Object) -> void:
+	## round four's points war, 22 Dec: the paper's quarrel (the reel and the map are probe v211z's)
+	var was: String = Session.SAVE_PATH
+	Session.SAVE_PATH = "user://test_v211_save.json"
+	var s: Node = _war(tree, RING)
+	var paper: String = str(Gazette.edition(s))
+	var from := RegEx.create_from_string("\\(from [^)]*( and |, )[^)]*\\)").search_all(paper).map(func(m): return m.get_string())
+	ok.call(not from.is_empty() and from.all(func(t): return str(t).ends_with("between them)")), "lands from several commanders are theirs between them, not each in turn %s" % str(from))
+	s.free()
+	_crowns(ok, tree)
+	_reckoning(ok, tree)
+	if FileAccess.file_exists(Session.SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
+	Session.SAVE_PATH = was
+	var st := [[1, [{"kind": "took", "by": "blue", "from": "red", "land": "a", "n": 3}, {"kind": "capital", "by": "blue", "from": "red", "land": "a"}]],
+		[2, [{"kind": "took", "by": "blue", "from": "red", "land": "b", "n": 3}, {"kind": "capital", "by": "blue", "from": "red", "land": "b"}, {"kind": "took", "by": "blue", "from": "red", "land": "c", "n": 3}]]]
+	var tally: Dictionary = Gazette.quarrel(st, ["red", "blue"])["ab"]
+	ok.call(tally["capital"] == ["a", 1, "b", 2], "a quarrel remembers every capital taken (%s)" % str(tally["capital"]))
 
 
 func _road(ok: Callable) -> void:

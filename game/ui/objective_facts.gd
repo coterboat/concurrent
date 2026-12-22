@@ -168,6 +168,9 @@ static func progress_words(s: Node, o: Dictionary) -> String:
 			if s.world != null and s.world.players.has(rival) and not s.world.players[rival].alive and s.phase == Session.Phase.RECAP:
 				return "%s is out of the war" % s.name_of(rival)
 			var at: Array = o.get("lands", [])
+			if str(o.get("took", "")) != "":
+				## (taken once and lost again: that land is the order's, wherever the court has fled to)
+				return "%s, the capital we took, is lost: take it back" % s.hex_name(str(o["took"]))
 			## v2.11 (a player with this order all war: "the card never names the land"): where it stands, and it moves
 			return "%s capital, %s, still stands" % [Style.owns(s.name_of(rival), true), s.hex_name(str(at[0]))] if at.size() == 1 else "%s capital still stands" % Style.owns(s.name_of(rival), true)
 	return "%d of %d" % [done, of]

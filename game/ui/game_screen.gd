@@ -1368,7 +1368,20 @@ func place_order_card(ctrl: Control, a: String, b: String) -> void:
 	## v2.9.1 (round 8, F8: "order cards open on top of the land they target", Quarry and Mill): the card stands
 	## where it covers neither end of its order (each token with its name), the target above all, then the fewest
 	## of their neighbours; beside the march first, as before
-	ctrl.position = order_card_spot(ctrl.size, a, b)
+	## v2.11 (a Capital-war player pressed − eight times: the first press added a line, the card grew, and the button had
+	## moved from under the pointer): the card stays where it opened while it is the same order's, and it opens with room
+	## to grow by a few lines
+	var key: String = "%s|%s|%s" % [a, b, size]
+	var from: Vector2 = board.anchor(a)
+	var stay: bool = str(ctrl.get_meta("spot_key", "")) == key and from.distance_to(ctrl.get_meta("spot_from", Vector2.INF)) < 3.0 and ctrl.position.y + ctrl.size.y <= size.y - BAR - 4.0
+	if stay:
+		return
+	ctrl.position = order_card_spot(ctrl.size + Vector2(0, CARD_ROOM), a, b)
+	ctrl.set_meta("spot_key", key)
+	ctrl.set_meta("spot_from", from)
+
+
+const CARD_ROOM := 60.0 ## the order card's room to grow in, below it
 
 
 func order_card_spot(sz: Vector2, a: String, b: String) -> Vector2:

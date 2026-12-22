@@ -75,6 +75,13 @@ What finished means is `docs/v210/FINISHED.md`, a checklist: poke at anything it
 - **Credits**, bottom right of the title. **Poke:** the Licences page to its end; Esc.
 - **`JOBS=4 ./scripts/test.sh`** on your box: the same count of facts as `./scripts/test.sh`, sooner.
 
+- **The planning map after a hard round** (round four of the players). **Poke:** last round's crosses and arrows: every troop
+  count readable? A region's name inside its own lands, at every zoom, 2D and 3D?
+- **A Capital war's last round.** **Poke:** does everything on the screen say the same rule, the most crowns, points only on a
+  tie? **An attack card:** press − ten times without moving the pointer.
+- **A Secret-orders claim broken by one rival while another takes a land of yours:** the banner, the report, the ending, the
+  paper and the playback should all name the same man, the right one.
+
 ### The living pictures
 
 - **The launch:** the war room should come back from the harbour window and settle; the title comes up after about two

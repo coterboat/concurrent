@@ -1310,7 +1310,10 @@ func _draw_region_labels(ci: CanvasItem) -> void:
 		var p: Vector2 = map_to_screen(art.regions[r])
 		var name: String = str(map.region_names.get(r, r)).to_upper()
 		var bonus := "+%d" % int(map.region_bonus[r])
-		var w: float = _region_font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		## v2.11 (every round of fresh players: "big region names run behind counters and labels", out over the sea and the
+		## black beyond the map): a name no wider than the lands it names
+		var ns: int = _region_name_size(str(r), name, sz)
+		var w: float = _region_font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, ns).x
 		## a painted-map watermark: large, spaced, faint; tokens read on top of it
 		var col: Color = region_color(r).lightened(0.6)
 		col.a = 0.55
@@ -1327,9 +1330,9 @@ func _draw_region_labels(ci: CanvasItem) -> void:
 				if rk > 0.0 and rk < 1.0 and art.anchors.has(ms[mi]):
 					ci.draw_arc(anchor(ms[mi]), token_radius() * (1.1 + 1.8 * rk), 0, TAU, 40, Color(oc, 0.95 * (1.0 - rk)), 7.0 * (1.0 - rk) + 1.5, true)
 					ci.draw_arc(anchor(ms[mi]), token_radius() * (1.0 + 1.2 * rk), 0, TAU, 40, Color(1.0, 0.9, 0.6, 0.7 * (1.0 - rk)), 2.0, true)
-			ci.draw_string_outline(_region_font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 9, Color(0.05, 0.03, 0.02, 0.5 * glow))
-		ci.draw_string_outline(_region_font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 5, Color(0.05, 0.03, 0.02, 0.35))
-		ci.draw_string(_region_font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
+			ci.draw_string_outline(_region_font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 9, Color(0.05, 0.03, 0.02, 0.5 * glow))
+		ci.draw_string_outline(_region_font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 5, Color(0.05, 0.03, 0.02, 0.35))
+		ci.draw_string(_region_font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, col)
 		var bf := Style.font("display")
 		var bs: int = int(sz * 0.8)
 		var bw: float = bf.get_string_size(bonus, HORIZONTAL_ALIGNMENT_LEFT, -1, bs).x
@@ -1347,6 +1350,21 @@ func _draw_region_labels(ci: CanvasItem) -> void:
 		if shares.has(r):
 			## beside the bonus, over the tokens (a pip hidden under a crown would miscount)
 			_late.append(_draw_region_pips.bind(shares[r], bp + Vector2(bw + 10.0, -bs * 0.34), sz))
+
+
+func _region_name_size(r: String, name: String, most: int) -> int:
+	## the size a region's name is written at: `most`, or as wide as its lands stand on the screen (never under 14)
+	var lo := INF
+	var hi := -INF
+	for t in MapLib.region_members(map, r):
+		if art.anchors.has(t):
+			lo = minf(lo, anchor(str(t)).x)
+			hi = maxf(hi, anchor(str(t)).x)
+	if hi < lo:
+		return most
+	var room: float = hi - lo + token_radius() * 2.6
+	var w: float = _region_font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, most).x
+	return most if w <= room else clampi(int(float(most) * room / w), 14, most)
 
 
 var _bonus_at := {} ## v1.14: region -> [where its bonus sits from its label at _bonus_zoom, its size]
@@ -1823,18 +1841,38 @@ func _off_names(at: Vector2, toward: Vector2, home: Vector2) -> Vector2:
 	## whichever clears first
 	if _names_now.is_empty():
 		_names_now = token_boxes(true, false)
+	## v2.11 (a points war's player, 22 Dec: "Map markers sit on top of troop counts, hiding the number you need when
+	## planning"): nor on any land's number. Back along its arrow first, then round the rim of the land it fell at,
+	## the side it came from first; the spot that covers least when none is clear
 	var m: float = fate_mark_size() + 6.0
-	var rim: float = token_radius() * 0.75
+	var tries: Array = []
+	## (never past the middle of its road: a cross at the far end reads as a fight at the land it came from)
+	var far: float = maxf(home.distance_to(toward) * 0.5, at.distance_to(home) + 1.0)
 	for k in 13:
-		for c in [at.move_toward(toward, 4.0 * k), at.move_toward(home, minf(3.0 * k, rim))]:
-			var hit := false
-			for b in _names_now:
-				if (b as Rect2).intersects(Rect2(c - Vector2(m, m), Vector2(m, m) * 2.0)):
-					hit = true
-					break
-			if not hit:
-				return c
-	return at
+		var back: Vector2 = at.move_toward(toward, 4.0 * k)
+		if back.distance_to(home) <= far:
+			tries.append(back)
+		tries.append(at.move_toward(home, 3.0 * k))
+	var out: Vector2 = (at - home).normalized() if at.distance_to(home) > 1.0 else Vector2.UP
+	for k2 in 13:
+		for sgn in ([1.0] if k2 == 0 else [1.0, -1.0]):
+			tries.append(home + out.rotated(deg_to_rad(15.0 * k2) * sgn) * (token_radius() * 0.62 + m + 1.0))
+	var best: Vector2 = at
+	var least := INF
+	for c in tries:
+		var cost: float = _overlap(Rect2((c as Vector2) - Vector2(m, m), Vector2(m, m) * 2.0), _names_now)
+		var own: float = minf((c as Vector2).distance_to(home), (c as Vector2).distance_to(toward))
+		for id in art.order:
+			var gap: float = (c as Vector2).distance_to(anchor(str(id)))
+			cost += 3.0 * maxf(0.0, token_radius() * 0.5 + m - gap) * m
+			if gap < own - 1.0:
+				cost += m * 2.0 ## (nearer a land that had no part in it)
+		if cost <= 0.0:
+			return c
+		if cost < least:
+			least = cost
+			best = c
+	return best
 
 
 var hovered_mark := "" ## v2.8.1: the fate mark under the pointer, "fate@where" ("" for none)

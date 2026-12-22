@@ -131,6 +131,36 @@ to its ending; no crash; their wars are in `wars/`, and `tests/test_v211.gd` rep
   through". *The fallen* are lifted off the table as they lie. *The regroup* says "the next round's end", as the report does.
   *The map played back* says its numbers are lands held.
 
+**Round four, a Capital war** (22 Dec, 75 min, won on two crowns to one; "it looks and plays like a finished game. The one
+thing that stops me is the advisor"; `tests/test_v211.gd` `_crowns`, on that war):
+- *He told the wrong rule in the last round* ("the points decide"). The most crowns wins, points only break a tie: said so in
+  his strip, his plan and the crowns' plate, and ahead on crowns nobody marches out of one (`counsel.gd` `_crowns_final`).
+- *"No attack for the crowns has better than an even chance"*, and two lands together had 78%. His plan counts an attack from
+  two lands (`joint_throw`), and gives a threatened crown the recruits no column is counting on (`_guard_crowns`). A surge
+  into a crown is called a surge. Advice only: the AI seats plan as they did.
+- *The Gazette told of a claim nobody made.* A war won on the count is told as one.
+- *The attack card moved under the pointer* (38 px at the first press, and seven presses missed). It stays where it opened.
+- *Region names ran over their neighbours, the sea and the black.* A name is no wider than its own lands.
+
+**Round four, Secret orders** (22 Dec, 85 min, won on a claim held; "what stops me is that the game gets its own story
+wrong at the key moment"; `_reckoning`):
+- *The wrong man was blamed for breaking the claim*, on five pages: whoever first took any land, not the land the claim stood
+  on. One place says it now (`game/core/breaker.gd`). The rivals' own grudges still read the engine's fact, so no plan of
+  theirs changes; that is a rule to change with a version, if at all.
+- *The order card gave the ending away* before the last battle was shown. While a round is told it says how the round opened.
+- *A capital taken and lost again* is named on the card, wherever the court has fled. *Advisor's marches* go to the land the
+  claim stands on. The plan says recruits go there only when they can.
+- *The great battle* counts one commander's columns from two lands as one assault. A lone defender stormed from three sides
+  loses one man, not three "−1"s.
+
+**Round four, a war for points** (22 Dec, 68 min, third of four; "what holds me back is the crowded planning map"; probe
+`v211z`, five of its facts red on the code before):
+- *Last round's marks sat on the troop counts.* They keep off every land's number, by the land the column fell at.
+- *The playback stalled* (its clock ran by the frames, not the time), said Pause when moved by hand, and had no crown where a
+  capital fell that the chronicle had no room for.
+- *"Your ✦ 3 stay in hand"* with one just spent; lands "from Hask, you and Oren" read as one each, in turn; the same line
+  twice in a report; a quarrel that remembered only the last capital; four seconds to press Esc again are six.
+
 **The 1.0 branch comes in** (`claude/concurrent-notes-1221`, v2.10.1 and v2.10.2 below, 21 Dec): its battlefield and this
 one's had mended the same three faults apart. Kept, element by element, from pictures of the same battles:
 - *the verdict:* this one's dark band, at a height the other measured (over the losses and the tags), and never up in the shout;
