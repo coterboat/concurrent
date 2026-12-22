@@ -24173,6 +24173,402 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/43abec22680ec613d94e5271908ed92c.png",
   "v": 1
  },
+ "v29g_capital_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/capital_a.webp",
+  "id": "v29g_capital_a",
+  "job": "3057de29-9452-4666-9e90-dc3de63a310b",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A conquering Napoleonic army entering a captured capital city in triumph: columns of infantry in shakos marching under a grand triumphal arch, cavalry with sabres raised, the victor's eagle standard carried high, the defeated city's banner lying in the street, cathedral domes and palace roofs behind. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/ed61270662319343db383a5c52785a55.webp",
+  "v": 1
+ },
+ "v29g_capital_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/capital_b.webp",
+  "id": "v29g_capital_b",
+  "job": "5b4673c3-d545-4ce3-ab7c-1b7804f2eb64",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A conquering Napoleonic army entering a captured capital city in triumph: columns of infantry in shakos marching under a grand triumphal arch, cavalry with sabres raised, the victor's eagle standard carried high, the defeated city's banner lying in the street, cathedral domes and palace roofs behind. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/c5797e45cb20d7c41f4b6e52b3c08901.webp",
+  "v": 1
+ },
+ "v29g_claim_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/claim_a.webp",
+  "id": "v29g_claim_a",
+  "job": "c4eb45a4-d55e-4edc-84a1-bbe721e04592",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A victorious Napoleonic marshal in a bicorne and epaulettes standing on a dais with one hand resting on a table where three royal crowns sit on velvet cushions, officers and grenadiers in bearskins saluting around him, standards and eagles raised behind. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/695852f2cce2244be157f54d3dc7b65f.webp",
+  "v": 1
+ },
+ "v29g_claim_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/claim_b.webp",
+  "id": "v29g_claim_b",
+  "job": "eb8f67b4-0e55-4c1d-bb41-3b3832665791",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A victorious Napoleonic marshal in a bicorne and epaulettes standing on a dais with one hand resting on a table where three royal crowns sit on velvet cushions, officers and grenadiers in bearskins saluting around him, standards and eagles raised behind. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/fb747729df30a7f952b9d7af9ff76f7d.webp",
+  "v": 1
+ },
+ "v29g_claim_broken_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/claim_broken_a.webp",
+  "id": "v29g_claim_broken_a",
+  "job": "ae16f580-838b-4c12-98b1-76879645950c",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A Napoleonic eagle standard toppled and lying across a broken crown on a battlefield, a victorious line of infantry in shakos cheering with muskets raised high behind it, smoke drifting over the field. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/d0ebc270b2e112ac6ad9259419cd57b7.webp",
+  "v": 1
+ },
+ "v29g_claim_broken_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/claim_broken_b.webp",
+  "id": "v29g_claim_broken_b",
+  "job": "c4adad29-4164-4df9-a347-72119ca148f4",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A Napoleonic eagle standard toppled and lying across a broken crown on a battlefield, a victorious line of infantry in shakos cheering with muskets raised high behind it, smoke drifting over the field. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/12b387169c7cf3d5418a81c8e61f3a4e.webp",
+  "v": 1
+ },
+ "v29g_claim_orders_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/claim_orders_a.webp",
+  "id": "v29g_claim_orders_a",
+  "job": "ece7f411-7bf2-476c-bde3-b9c2f4b7216f",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A Napoleonic staff officer in a bicorne breaking the wax seal of a folded despatch at a campaign table by lantern light, a map spread under his hand with pins planted in it, a courier in a hussar's pelisse standing at attention beside him, an eagle standard in the tent's corner. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/f9e50b6842d83870311ea9dd8dafdc9f.webp",
+  "v": 1
+ },
+ "v29g_claim_orders_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/claim_orders_b.webp",
+  "id": "v29g_claim_orders_b",
+  "job": "b2445c6f-f569-478b-b0e1-004483c2d8e7",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A Napoleonic staff officer in a bicorne breaking the wax seal of a folded despatch at a campaign table by lantern light, a map spread under his hand with pins planted in it, a courier in a hussar's pelisse standing at attention beside him, an eagle standard in the tent's corner. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/b74008027f59f322cc13e7008d8a1778.webp",
+  "v": 1
+ },
+ "v29g_held_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/held_a.webp",
+  "id": "v29g_held_a",
+  "job": "c3bcd3de-82c1-4c5e-825d-39d3f03df751",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A thin line of Napoleonic infantry in shakos holding a stone wall around a farmhouse, firing a volley in a cloud of musket smoke, their colours still flying over them, while a great enemy column falls back down the slope in front of them leaving its fallen behind. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/31c8c9617a8dbcf4dde4e462e14005ad.webp",
+  "v": 1
+ },
+ "v29g_held_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/held_b.webp",
+  "id": "v29g_held_b",
+  "job": "f7307370-8b8e-43d9-a96c-d0fc1d42f7e7",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A thin line of Napoleonic infantry in shakos holding a stone wall around a farmhouse, firing a volley in a cloud of musket smoke, their colours still flying over them, while a great enemy column falls back down the slope in front of them leaving its fallen behind. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/fed950dd101f169120cf65513abf1e0f.webp",
+  "v": 1
+ },
+ "v29g_masthead_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/masthead_a.webp",
+  "id": "v29g_masthead_a",
+  "job": "493e7605-031e-4f0d-8673-9c08528c8c67",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A heraldic ornament for a newspaper masthead: an imperial eagle with spread wings standing on a laurel wreath, crossed standards and a cannon behind it, a ribbon scroll beneath, centred on a plain background. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/4a1c27622d701f5de57bc7e77e4ebbdc.webp",
+  "v": 1
+ },
+ "v29g_masthead_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/masthead_b.webp",
+  "id": "v29g_masthead_b",
+  "job": "4062ed8f-847c-4bee-a549-bced3ba251fc",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A heraldic ornament for a newspaper masthead: an imperial eagle with spread wings standing on a laurel wreath, crossed standards and a cannon behind it, a ribbon scroll beneath, centred on a plain background. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/a00e66ff83351fbb432f1d1e284f61ac.webp",
+  "v": 1
+ },
+ "v29g_out_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/out_a.webp",
+  "id": "v29g_out_a",
+  "job": "c4ab04e1-b9e0-4270-8bfd-d7f4f90f74e0",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A defeated Napoleonic general in a long greatcoat and bicorne handing over his sword to a mounted victorious marshal, his last soldiers laying their muskets in a pile and their furled flags on the ground beside it, a ruined farmhouse and bare trees behind. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/166b9c96384bf8eec46b8f5c325efc05.webp",
+  "v": 1
+ },
+ "v29g_out_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/out_b.webp",
+  "id": "v29g_out_b",
+  "job": "72761696-d60a-4ac1-9a89-fdca7bd192a3",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A defeated Napoleonic general in a long greatcoat and bicorne handing over his sword to a mounted victorious marshal, his last soldiers laying their muskets in a pile and their furled flags on the ground beside it, a ruined farmhouse and bare trees behind. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/1780d794a560fa9eff399befa2bf3e2f.webp",
+  "v": 1
+ },
+ "v29g_region_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/region_a.webp",
+  "id": "v29g_region_a",
+  "job": "fa50a544-cc14-4193-973e-7870ff615411",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A Napoleonic army's columns marching across a wide valley under the victor's eagle standards, a captured fortress on one hill and a captured town on another both flying the victor's flag, peasants watching from a roadside, mountains beyond. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/76fe813345004b004afb127e66d5cb94.webp",
+  "v": 1
+ },
+ "v29g_region_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/region_b.webp",
+  "id": "v29g_region_b",
+  "job": "1b8b0f58-aa0d-440b-b1d5-3d6e0fbc868e",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A Napoleonic army's columns marching across a wide valley under the victor's eagle standards, a captured fortress on one hill and a captured town on another both flying the victor's flag, peasants watching from a roadside, mountains beyond. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/980c0165f258fba0f3d0166a3a9a14ad.webp",
+  "v": 1
+ },
+ "v29g_storm_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/storm_a.webp",
+  "id": "v29g_storm_a",
+  "job": "653e3522-9d68-4545-8f95-b10859ac6a6f",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A great storm at sea off a rocky coast: tall ships of the line with reefed sails heeling in towering waves, lightning splitting the clouds, a harbour lighthouse on the headland, a troop transport sheltering in the harbour with soldiers in shakos watching from the quay. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/941592ee30acc9ebc5b5ced5f5b70eff.webp",
+  "v": 1
+ },
+ "v29g_storm_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/storm_b.webp",
+  "id": "v29g_storm_b",
+  "job": "204c6375-8c12-4ba1-9ccb-5ef20a893c0a",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A great storm at sea off a rocky coast: tall ships of the line with reefed sails heeling in towering waves, lightning splitting the clouds, a harbour lighthouse on the headland, a troop transport sheltering in the harbour with soldiers in shakos watching from the quay. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/2adfabf1b8b1b7dd68b05d10774a23a4.webp",
+  "v": 1
+ },
+ "v29g_upset_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/upset_a.webp",
+  "id": "v29g_upset_a",
+  "job": "03a4e7d1-ce44-4d2b-8cd6-4ae46eb49385",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A small band of Napoleonic light infantry in shakos storming over the earthwork walls of a big redoubt and planting their flag on its battlements, the fleeing defenders' abandoned cannon and toppled gabions all around them, a much larger enemy column already in flight down the far slope. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/5c640dc5c07089125497e715c3533d97.webp",
+  "v": 1
+ },
+ "v29g_upset_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/upset_b.webp",
+  "id": "v29g_upset_b",
+  "job": "c3345185-d5a7-4f7b-972b-957b80160a48",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "A small band of Napoleonic light infantry in shakos storming over the earthwork walls of a big redoubt and planting their flag on its battlements, the fleeing defenders' abandoned cannon and toppled gabions all around them, a much larger enemy column already in flight down the far slope. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, pure black ink lines on clean, even cream paper, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/f57005e58a7222f360043b114212768a.webp",
+  "v": 1
+ },
+ "v29g_walkin_a": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/walkin_a.webp",
+  "id": "v29g_walkin_a",
+  "job": "8eab5347-9c51-4d2f-aef0-541be5ea9e93",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Napoleonic-era infantry in shakos and white crossbelts strolling in through the wide-open gates of an empty hilltop fort, muskets shouldered, one soldier raising their own regimental flag over the gatehouse, while far off on the road the fort's former garrison marches away in a long column with their backs turned. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, monochrome black and white, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/4da054e1747afe38a32b050785bc86b2.webp",
+  "v": 1
+ },
+ "v29g_walkin_b": {
+  "credits": 0.5,
+  "endpoint": "/assets/image",
+  "file": "review/v29g_gazette/raw/walkin_b.webp",
+  "id": "v29g_walkin_b",
+  "job": "c0639949-10eb-4298-b665-726b10240e35",
+  "params": {
+   "art_style": "Hand-Painted",
+   "aspect_ratio": "ar_16_9",
+   "augment_prompt": true,
+   "image_type": "art",
+   "n": 1,
+   "perspective": "Any perspective",
+   "prompt": "Napoleonic-era infantry in shakos and white crossbelts strolling in through the wide-open gates of an empty hilltop fort, muskets shouldered, one soldier raising their own regimental flag over the gatehouse, while far off on the road the fort's former garrison marches away in a long column with their backs turned. A finely detailed steel engraving printed in black ink on cream newsprint, as in a broadsheet newspaper of 1810: crisp line work, cross-hatching and stippled shading, monochrome black and white, the look of an antique woodcut illustration; the scene is kept in the middle band of the picture, with open sky above and plain ground below"
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/d54dfa91b3b8c01c81eb996f5ffc236b.webp",
+  "v": 1
+ },
  "voice2_hask": {
   "credits": 1,
   "endpoint": "/audio/voice",

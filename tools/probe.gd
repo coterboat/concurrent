@@ -36,6 +36,7 @@ func _ready() -> void:
 	Settings.data["battle_land"] = false ## v2.0: the older probes watch the painted field (diorama turns the land on)
 	Settings.data["map_land"] = false ## v2.0: ...and the chart (v20 and board3d turn the land on)
 	Settings.data["motion"] = "paintings" ## v1.9: no cutscenes over the older probes' screenshots (v19 turns them on)
+	Settings.data["gazette"] = false ## v2.9g: no front page over the older probes' reports (v29g turns it on)
 	_parse_args()
 	## v2.7: a probe is silent. The comment above said so and nothing did it: only eight probes zeroed
 	## their own volumes, and the rest played at whatever the player's settings.cfg held (0.35 on the PC,

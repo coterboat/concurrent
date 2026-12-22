@@ -24,6 +24,7 @@ const Theater := preload("res://game/ui/battle_theater.gd")
 const Recap := preload("res://game/ui/recap.gd")
 const GameOver := preload("res://game/ui/game_over.gd")
 const Cutscene := preload("res://game/ui/cutscene.gd")
+const GazettePage := preload("res://game/ui/gazette_page.gd") ## v2.9g
 const Intro := preload("res://game/ui/intro.gd")
 const PlanDialog := preload("res://game/ui/plan_dialog.gd")
 const OpenDoors := preload("res://game/board/open_doors.gd") ## v2.9 (pitch 1)
@@ -549,6 +550,7 @@ func _on_phase(ph: int) -> void:
 			_react_to_round()
 			_lead_moment()
 			_maybe_defeat_notice()
+			GazettePage.offer(self, session) ## v2.9g: the round's biggest moment, on a front page over the report
 		Session.Phase.GAME_OVER:
 			var won: bool = session.is_human(session.winner)
 			var any_human := false

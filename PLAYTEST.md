@@ -137,6 +137,27 @@ No rule changed; every kept war replays as it was. What to poke at:
 - **Probes:** `./scripts/probes.sh v29mt v29mb` (both play rounds of the players' kept war again; each checks it ends on its
   kept hash).
 
+## v2.9g: The Gazette (branch claude/concurrent-gazette-1210)
+
+<!-- v2.9g gazette: begin (its own section, so it merges beside v2.8.8 and v2.9) -->
+Presentation only: no rule changed (rules 25), and every kept war replays as it was.
+
+- **A front page after a big round.** When a round has a big moment, the report opens under a broadsheet, *The
+  Gazette Extraordinary*: the round for a dateline, a headline, a picture, two lines of what happened. It stays about
+  two seconds; a click or any key puts it away sooner and does nothing else. Always news: a claim to the war made or
+  broken, a commander put out. News when a commander at the table is in it, and not in the round after another page: a
+  capital taken, a walk-in, a battle won or a land held against the odds, a region taken whole from a rival, a storm
+  between two commanders. A quiet round prints nothing. Off in Settings ("The Gazette after a big round"); never in the
+  tutorial. **Poke:** play a standard war on the Known World with weather on and leave a land empty to be walked into;
+  lose your capital; press a key, then click, while the page is up (the report must still be there after either);
+  set Large text and look at a page; turn it off in Settings. How often does a page come (the study says about two
+  rounds in five)? Does any page say anything the report didn't, or anything about anyone's orders? It must not.
+- **Its pictures aren't in yet.** The engravings are in a review batch (`v29g_gazette`, gitignored); until one is
+  accepted the page draws a ruled plate with the place's name in a cartouche. That plate is by design, not a missing
+  picture.
+- **Probe `v29g`** (26 facts) and `tests/test_v29gz.gd`. `tools/study/gazette_rate.gd` counts how often it prints.
+<!-- v2.9g gazette: end -->
+
 ## v2.9.4: the bugs lane (B-019 to B-027)
 
 No rule changed; every kept war replays as it was. Most of the nine were probes that had fallen behind the screen;
@@ -244,6 +265,26 @@ Screen only; no rule changed, every kept war replays as it was.
   dialog sits on the side away from the plan. Close it and the map is as it was; Use this plan puts it on the sheet.
   **Poke:** is every reason true when you check it against the map? Does a note ever sit under the dialog or over a
   token you need to read, at Large text?
+## v2.9g: The Gazette (branch claude/concurrent-gazette-1210)
+
+<!-- v2.9g gazette: begin (its own section, so it merges beside v2.8.8 and v2.9) -->
+Presentation only: no rule changed (rules 25), and every kept war replays as it was.
+
+- **A front page after a big round.** When a round has a big moment, the report opens under a broadsheet, *The
+  Gazette Extraordinary*: the round for a dateline, a headline, a picture, two lines of what happened. It stays about
+  two seconds; a click or any key puts it away sooner and does nothing else. Always news: a claim to the war made or
+  broken, a commander put out. News when a commander at the table is in it, and not in the round after another page: a
+  capital taken, a walk-in, a battle won or a land held against the odds, a region taken whole from a rival, a storm
+  between two commanders. A quiet round prints nothing. Off in Settings ("The Gazette after a big round"); never in the
+  tutorial. **Poke:** play a standard war on the Known World with weather on and leave a land empty to be walked into;
+  lose your capital; press a key, then click, while the page is up (the report must still be there after either);
+  set Large text and look at a page; turn it off in Settings. How often does a page come (the study says about two
+  rounds in five)? Does any page say anything the report didn't, or anything about anyone's orders? It must not.
+- **Its pictures aren't in yet.** The engravings are in a review batch (`v29g_gazette`, gitignored); until one is
+  accepted the page draws a ruled plate with the place's name in a cartouche. That plate is by design, not a missing
+  picture.
+- **Probe `v29g`** (26 facts) and `tests/test_v29g.gd`. `tools/study/gazette_rate.gd` counts how often it prints.
+<!-- v2.9g gazette: end -->
 
 ## v2.8.1: your report on b2a5766 (this push)
 
