@@ -1133,7 +1133,8 @@ func _no_room_note() -> void:
 	if n <= 0 or _no_room_said == "%d|%s" % [session.world.round, session.planner]:
 		return
 	_no_room_said = "%d|%s" % [session.world.round, session.planner]
-	log_line("%s no room on our lands and %s home (a land takes 1 + your neighbouring lands)." % [Style.plural(n, "recruit") + (" has" if n == 1 else " have"), "goes" if n == 1 else "go"], Style.PARCH)
+	## (v2.11: short enough for the bar's narrow log; the order bar says how many a land takes)
+	log_line("%s no room, and %s home." % [Style.plural(n, "recruit") + (" has" if n == 1 else " have"), "goes" if n == 1 else "go"], Style.PARCH)
 
 
 var _no_room_said := ""
@@ -2838,6 +2839,7 @@ func _drop_planning_question() -> void:
 
 func _clear_cover() -> void:
 	for c in _cover.get_children():
+		(c as Control).visible = false ## (v2.11: or a frame shows the old card under the new)
 		c.queue_free()
 
 
