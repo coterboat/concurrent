@@ -25,6 +25,7 @@ const Recap := preload("res://game/ui/recap.gd")
 const GameOver := preload("res://game/ui/game_over.gd")
 const LivingPicture := preload("res://game/ui/living_picture.gd")
 const Cutscene := preload("res://game/ui/cutscene.gd")
+const GazettePage := preload("res://game/ui/gazette_page.gd") ## v2.9g
 const Intro := preload("res://game/ui/intro.gd")
 const PlanDialog := preload("res://game/ui/plan_dialog.gd")
 const OpenDoors := preload("res://game/board/open_doors.gd") ## v2.9 (pitch 1)
@@ -508,7 +509,7 @@ func _on_phase(ph: int) -> void:
 			if ph == Session.Phase.PLANNING:
 				_war_alive()
 				Audio.tent(_sky())
-				phase_banner("REINFORCEMENT PHASE", "Round %d · place %d fresh recruits on your lands" % [session.world.round, session.income_total()])
+				phase_banner("REINFORCEMENT PHASE", "Round %d · place %d fresh recruits on your lands" % [session.world.round, maxi(0, session.income_total() - session.no_room())])
 				_pre_regions = _regions_of_humans()
 				_note_rival_marches()
 				if talk.claim_at_hand():
@@ -551,6 +552,7 @@ func _on_phase(ph: int) -> void:
 			_react_to_round()
 			_lead_moment()
 			_maybe_defeat_notice()
+			GazettePage.offer(self, session) ## v2.9g: the round's biggest moment, on a front page over the report
 		Session.Phase.GAME_OVER:
 			var won: bool = session.is_human(session.winner)
 			var any_human := false
@@ -866,7 +868,25 @@ func focus_advice(item: Dictionary) -> void:
 		board.refresh())
 
 
+func _plan_owned() -> void:
+	## v2.11 (two players: his plan called Ridge "a risk I would take", and at SEAL he stopped them for the same land):
+	## the lands the plan leaves open were said on its card, so the seal's question has been asked. A land opened by the
+	## player's own orders afterwards is still named
+	var open: Array = SealWarning.found(session)
+	if open.is_empty():
+		return
+	var turn: String = "%d|%s" % [session.world.round, session.planner]
+	for key in [SealWarning.SAID, "tutorial_said"]:
+		var said: Dictionary = get_meta(key, {})
+		if str(said.get("turn", "")) != turn:
+			said = {"turn": turn, "lands": {}}
+		for o in open:
+			said["lands"][o["land"]] = true
+		set_meta(key, said)
+
+
 func plan_adopted() -> void:
+	_plan_owned()
 	## v2.8.1: the advisor's plan is on the sheet; say what it holds and where to look before sealing
 	var n: int = 0
 	var seen := {}
@@ -993,6 +1013,7 @@ func _on_click(id: String, button: int) -> void:
 			_toast(err)
 			Audio.sfx("error")
 		else:
+			clear_toast() ## v2.11 ("Click a land next to The Gate…" stayed up after he had)
 			Audio.sfx("surge", -6.0)
 			log_line("Surge planned into %s." % session.hex_name(id), Style.GOLD)
 		surge_pick = -1
@@ -1412,7 +1433,7 @@ func place(id: String, delta: int) -> void:
 		board.pulse_token(id, 0.3)
 		if delta > 0:
 			var n: int = session.placed_on(id)
-			var txt := "%s placed in %s." % ["A battalion has been" if n == 1 else "%d battalions have been" % n, session.hex_name(id)]
+			var txt := "%s placed in %s." % [Style.plural(n, "recruit"), session.hex_name(id)]
 			if _last_place == id and not log_lines.is_empty():
 				log_lines[-1] = [txt, Style.CREAM]
 				## v2.9.3 (the release-candidate run's Road player: "5 battalions have been placed in Docks" with 6 placed):
@@ -1573,6 +1594,7 @@ func _attack_into(dest: String) -> int:
 func begin_surge_pick(i: int) -> void:
 	surge_pick = i
 	edit_order("", "")
+	land_card.show_for("") ## v2.11: the attacker's own card stood under the question
 	var p: Types.Packet = session.sheet().packets[i]
 	_toast("Click a land next to %s to surge into it. (Esc cancels)" % session.hex_name(p.to_id))
 	_refresh()
@@ -1898,6 +1920,7 @@ func _build_draft() -> void:
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 6)
+	pc.add_to_group("headline") ## v2.11 (leader_face.gd: the roster's bubbles keep below it)
 	pc.add_child(v)
 	_draft_title = Style.label("", 24, Style.GOLD, "display")
 	_draft_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

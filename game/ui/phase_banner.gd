@@ -22,6 +22,7 @@ static func make(title: String, sub: String, top: float) -> Control:
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", Style.flat(Color(0.05, 0.035, 0.03, 0.9), Color(Style.GOLD, 0.85), 2, 6, 22))
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.add_to_group("headline") ## v2.11 (leader_face.gd)
 	root.add_child(pc)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER

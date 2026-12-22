@@ -85,6 +85,14 @@ New pictures, sounds and music only; no rule, word or timing of a round changed.
   text: nothing cut off, nothing over a face.
 - Turn the weather on and listen in the planning: rain, snow or mud on the tent, and back to the dry tent when it clears,
   after a battle, and in the next war.
+## v2.11: the finished game
+
+What finished means is `docs/v210/FINISHED.md`, a checklist: poke at anything it ticks. No rule changed.
+
+- **The battlefield's words.** **Poke:** a battle against Governor Quill, his words up beside his name: the name whole?
+  A battle's end: the verdict on its band above the dice, nothing written through it? A melee of three commanders?
+- **Credits**, bottom right of the title. **Poke:** the Licences page to its end; Esc.
+- **`JOBS=4 ./scripts/test.sh`** on your box: the same count of facts as `./scripts/test.sh`, sooner.
 
 ## v2.10: moments (the war better to watch and to feel)
 
@@ -147,6 +155,45 @@ No rule changed; every kept war replays as it was. What to poke at:
   looked lost (it should not)?
 - **Probes:** `./scripts/probes.sh v29mt v29mb` (both play rounds of the players' kept war again; each checks it ends on its
   kept hash).
+
+## v2.9g: The Gazette (branch claude/concurrent-gazette-1210)
+
+<!-- v2.9g gazette: begin (its own section, so it merges beside v2.8.8 and v2.9) -->
+Presentation only: no rule changed (rules 25), and every kept war replays as it was.
+
+- **A front page after a big round.** When a round has a big moment, the report opens under a broadsheet, *The
+  Gazette Extraordinary*: the round for a dateline, a headline, a picture, two lines of what happened. It stays about
+  two seconds; a click or any key puts it away sooner and does nothing else. Always news: a claim to the war made or
+  broken, a commander put out. News when a commander at the table is in it, and not in the round after another page: a
+  capital taken, a walk-in, a battle won or a land held against the odds, a region taken whole from a rival, a storm
+  between two commanders. A quiet round prints nothing. Off in Settings ("The Gazette after a big round"); never in the
+  tutorial. **Poke:** play a standard war on the Known World with weather on and leave a land empty to be walked into;
+  lose your capital; press a key, then click, while the page is up (the report must still be there after either);
+  set Large text and look at a page; turn it off in Settings. How often does a page come (the study says about two
+  rounds in five)? Does any page say anything the report didn't, or anything about anyone's orders? It must not.
+- **Its pictures aren't in yet.** The engravings are in a review batch (`v29g_gazette`, gitignored); until one is
+  accepted the page draws a ruled plate with the place's name in a cartouche. That plate is by design, not a missing
+  picture.
+- **Probe `v29g`** (26 facts) and `tests/test_v29gz.gd`. `tools/study/gazette_rate.gd` counts how often it prints.
+<!-- v2.9g gazette: end -->
+
+## v2.9.4: the bugs lane (B-019 to B-027)
+
+No rule changed; every kept war replays as it was. Most of the nine were probes that had fallen behind the screen;
+the game changes are three.
+
+- **Capital chip, quick clicks (B-021).** "★ Make this our capital" ignores a press that comes with the click that opened
+  the card (under 800 ms, or under 2 frames, which is what a slow box turns a quick double-click into).
+  **Poke:** click a land of yours twice in a row, fast: the crown must not move. Wait a second and press the chip: it moves.
+- **Tutorial, rounds 1 and 2 (B-022).** The advisor's "could bring up to N against X. We will have ..." says a land's men
+  as its token does and never "dug in" (round 3 teaches the shield). **Poke:** play the tutorial; read round 1 and 2's
+  danger lines, then round 3's shield lesson.
+- **The Road's page on a short window (B-025).** At 1440×900 with Large text the posting's page closes up to stay inside
+  the window. **Poke:** the Road, any posting, Large text: the "Take the posting" button must be whole and on screen.
+- **Skip as a battle closes (B-028).** The map's camera comes home however the report is skipped. **Poke:** a land
+  battle, win or lose it, and press Skip (the report's) as the battlefield fades; then in regroup and the next orders: is the
+  map at the view it had before the battles, not zoomed down on the fight?
+- **The report's lines** ("…, marching from Cairn.", "…; Dad lost 6.") are by design; their probes were stale.
 
 ## v2.9.3: the release candidate (the exported game, every mode)
 
@@ -237,6 +284,26 @@ Screen only; no rule changed, every kept war replays as it was.
   dialog sits on the side away from the plan. Close it and the map is as it was; Use this plan puts it on the sheet.
   **Poke:** is every reason true when you check it against the map? Does a note ever sit under the dialog or over a
   token you need to read, at Large text?
+## v2.9g: The Gazette (branch claude/concurrent-gazette-1210)
+
+<!-- v2.9g gazette: begin (its own section, so it merges beside v2.8.8 and v2.9) -->
+Presentation only: no rule changed (rules 25), and every kept war replays as it was.
+
+- **A front page after a big round.** When a round has a big moment, the report opens under a broadsheet, *The
+  Gazette Extraordinary*: the round for a dateline, a headline, a picture, two lines of what happened. It stays about
+  two seconds; a click or any key puts it away sooner and does nothing else. Always news: a claim to the war made or
+  broken, a commander put out. News when a commander at the table is in it, and not in the round after another page: a
+  capital taken, a walk-in, a battle won or a land held against the odds, a region taken whole from a rival, a storm
+  between two commanders. A quiet round prints nothing. Off in Settings ("The Gazette after a big round"); never in the
+  tutorial. **Poke:** play a standard war on the Known World with weather on and leave a land empty to be walked into;
+  lose your capital; press a key, then click, while the page is up (the report must still be there after either);
+  set Large text and look at a page; turn it off in Settings. How often does a page come (the study says about two
+  rounds in five)? Does any page say anything the report didn't, or anything about anyone's orders? It must not.
+- **Its pictures aren't in yet.** The engravings are in a review batch (`v29g_gazette`, gitignored); until one is
+  accepted the page draws a ruled plate with the place's name in a cartouche. That plate is by design, not a missing
+  picture.
+- **Probe `v29g`** (26 facts) and `tests/test_v29g.gd`. `tools/study/gazette_rate.gd` counts how often it prints.
+<!-- v2.9g gazette: end -->
 
 ## v2.8.1: your report on b2a5766 (this push)
 

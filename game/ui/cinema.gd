@@ -69,6 +69,7 @@ func _ready() -> void:
 	_banner.offset_top = 92 ## below the commander strip, so a wide caption never covers it
 	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.add_to_group("headline") ## v2.11: the roster's faces speak below it, never over it
 	add_child(_banner)
 	var bv := VBoxContainer.new()
 	bv.add_theme_constant_override("separation", 0)
@@ -594,6 +595,9 @@ func _build_beats() -> Array:
 			Types.EVENT_FORTUNE:
 				## v1.8: the dice have been cruel to someone: Fortune pays what she owes
 				var fp: String = str(e["playerId"])
+				if session.world.players.has(fp) and not (session.world.players[fp] as Types.PlayerState).alive:
+					i += 1
+					continue ## v2.11 (two players: a favour announced for a commander the same report had just put out)
 				out.append({"upto": i, "caption": "Fortune owes %s a favour" % Style.who(_name(fp)), "sub": Moments.favour_said(int(e.get("fortune", 1)), _pre != null and Moments.last_round(_pre.round, session.rounds_total(), session.conquest())),
 					"sound": "fortune_gained" if Audio.has_sfx("fortune_gained") else "war_chest", "delay": 1.8, "fortune_to": fp})
 			Types.EVENT_CAPITAL_FOUNDED:

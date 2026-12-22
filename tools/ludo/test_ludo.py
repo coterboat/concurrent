@@ -187,5 +187,23 @@ class Faces(unittest.TestCase):
         self.assertEqual([r["id"] for r in json.load(open(os.path.join(d, "rejected.json")))], ["quill_lose"])
 
 
+def each_test(suite):
+    for t in suite:
+        if isinstance(t, unittest.TestSuite):
+            yield from each_test(t)
+        else:
+            yield t.id().split(".", 1)[1]
+
+
 if __name__ == "__main__":
-    unittest.main(verbosity=1)
+    if len(sys.argv) == 1:
+        ## v2.11: every test found is run, shared out over four processes (the voice tests decode a lot of sound)
+        import subprocess
+        ids = list(each_test(unittest.defaultTestLoader.loadTestsFromModule(sys.modules["__main__"])))
+        runs = [subprocess.Popen([sys.executable, os.path.abspath(__file__)] + ids[k::4], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for k in range(4) if ids[k::4]]
+        outs = [r.communicate()[0] for r in runs]
+        print("\n".join(outs))
+        bad = any(r.returncode for r in runs)
+        print("%s: %d tests" % ("FAILED" if bad else "OK", len(ids)))
+        sys.exit(1 if bad else 0)
+    unittest.main()

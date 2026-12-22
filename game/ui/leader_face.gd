@@ -34,6 +34,8 @@ var pid := "" ## seat colour for the ring glow
 var display_name := ""
 var bubble_side := "right" ## right | left | top | bottom | none
 var clear_of: Array = [] ## v2.8.3 (H8): Controls whose words the bubble must not sit on (a battle's title); it drops below them
+var bubble_gap := 10.0 ## v2.11: from the ring to a bubble beside it (the battlefield's names are wider than their rings)
+var mind_headlines := false ## v2.11: the bubble keeps off the banners up now too (group "headline")
 var show_name := false
 var ring_scale := 1.0
 var animate := true ## idle/talk loops (off for tiny faces if ever needed)
@@ -357,24 +359,10 @@ func say_text(text: String, hold: float = 2.8, to: String = "", words_only: bool
 	_bubble_text.text = ("To %s: “%s”" % [to, text]) if to != "" else "“%s”" % text
 	_bubble.visible = true
 	_bubble.reset_size()
-	var gp: Vector2 = get_global_rect().position
-	var gs: Vector2 = get_global_rect().size
-	var bs: Vector2 = _bubble.size
-	match side:
-		"left":
-			_bubble.global_position = gp + Vector2(-bs.x - 10, gs.y * 0.5 - bs.y * 0.5)
-		"top":
-			_bubble.global_position = gp + Vector2(gs.x * 0.5 - bs.x * 0.5, -bs.y - 8)
-		"bottom":
-			_bubble.global_position = gp + Vector2(gs.x * 0.5 - bs.x * 0.5, gs.y + 8)
-		_:
-			_bubble.global_position = gp + Vector2(gs.x + 10, gs.y * 0.5 - bs.y * 0.5)
-	var vp: Vector2 = get_viewport_rect().size
-	_bubble.global_position = _bubble.global_position.clamp(Vector2(6, 6), vp - bs - Vector2(6, 6))
-	_bubble.global_position = clear_spot(Rect2(_bubble.global_position, bs), _clear_rects())
+	_place_bubble(side)
 	## v2.7: two commanders' words never sit on each other (a quarrel's answer, side by side in the
 	## roster): the one that spoke first gives way
-	var mine := Rect2(_bubble.global_position, bs)
+	var mine := Rect2(_bubble.global_position, _bubble.size)
 	for f in _up.duplicate():
 		if not is_instance_valid(f) or f == self or not (f as Control).is_inside_tree() or not f._bubble.visible:
 			_up.erase(f)
@@ -392,8 +380,52 @@ func say_text(text: String, hold: float = 2.8, to: String = "", words_only: bool
 	_bubble_timer = hold
 
 
+var _placed_side := "right"
+var _placed_for := 0 ## v2.11: what the bubble was placed against (_place_key)
+
+
+func _place_key() -> int:
+	## v2.11: what a bubble keeps clear of can move or change its words while it is up (the battlefield still opening
+	## out of the map, the rule line said a moment after the charge): then it is placed again. Not the face's own bump
+	var k: Array = [(get_parent() as CanvasItem).get_global_transform() if get_parent() is CanvasItem else Transform2D(), position]
+	for c in clear_of:
+		if c is Label and is_instance_valid(c):
+			k.append((c as Label).text)
+	k.append_array(_headlines())
+	return hash(k)
+
+
+func _place_bubble(side: String) -> void:
+	_placed_side = side
+	_placed_for = _place_key()
+	var gp: Vector2 = get_global_rect().position
+	var gs: Vector2 = get_global_rect().size
+	var bs: Vector2 = _bubble.size
+	match side:
+		"left":
+			_bubble.global_position = gp + Vector2(-bs.x - bubble_gap, gs.y * 0.5 - bs.y * 0.5)
+		"top":
+			_bubble.global_position = gp + Vector2(gs.x * 0.5 - bs.x * 0.5, -bs.y - 8)
+		"bottom":
+			_bubble.global_position = gp + Vector2(gs.x * 0.5 - bs.x * 0.5, gs.y + 8)
+		_:
+			_bubble.global_position = gp + Vector2(gs.x + bubble_gap, gs.y * 0.5 - bs.y * 0.5)
+	var vp: Vector2 = get_viewport_rect().size
+	_bubble.global_position = _bubble.global_position.clamp(Vector2(6, 6), vp - bs - Vector2(6, 6))
+	_bubble.global_position = clear_spot(Rect2(_bubble.global_position, bs), _clear_rects())
+
+
+func _headlines() -> Array:
+	var out: Array = []
+	if mind_headlines and is_inside_tree():
+		for c in get_tree().get_nodes_in_group("headline"):
+			if c is Control and (c as Control).is_visible_in_tree() and (c as Control).modulate.a > 0.2:
+				out.append((c as Control).get_global_rect())
+	return out
+
+
 func _clear_rects() -> Array:
-	var out := []
+	var out: Array = _headlines()
 	for c in clear_of:
 		if c is Control and is_instance_valid(c) and (c as Control).is_visible_in_tree():
 			var r: Rect2 = (c as Control).get_global_rect()
@@ -473,6 +505,8 @@ func _process(delta: float) -> void:
 	elif _veil_hid:
 		_veil_hid = false
 		_bubble.visible = _bubble_timer > 0.0
+	if _bubble.visible and (mind_headlines or not clear_of.is_empty()) and _place_key() != _placed_for:
+		_place_bubble(_placed_side)
 	if _bubble_timer > 0.0:
 		_bubble_timer -= delta
 		if _bubble_timer <= 0.0:

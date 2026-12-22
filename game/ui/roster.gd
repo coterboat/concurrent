@@ -212,6 +212,7 @@ func _make_row(seat: Dictionary) -> Dictionary:
 	var face: Control = LeaderFace.new()
 	face.custom_minimum_size = Vector2(44, 44)
 	face.bubble_side = "bottom"
+	face.mind_headlines = true ## v2.11 (two players: "Governor Quill's capital F…" under Oren's bubble)
 	face.setup(str(seat.get("portrait", "player")), pid, str(seat["name"]))
 	h.add_child(face)
 	faces[pid] = face
@@ -239,7 +240,8 @@ func _make_row(seat: Dictionary) -> Dictionary:
 	mark.custom_minimum_size = Vector2(14, 44)
 	h.add_child(mark)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", -4)
+	v.add_theme_constant_override("separation", 1) ## v2.11 (two players: the name and its line jammed together at the top, the card empty under them)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(v)
@@ -268,7 +270,7 @@ func _make_row(seat: Dictionary) -> Dictionary:
 	pips.visible = false
 	nh.add_child(pips)
 	v.add_child(nh)
-	var sub := Style.label("", 13, Style.PARCH)
+	var sub := Style.label("", 14, Style.PARCH)
 	v.add_child(sub)
 	var crown := TextureRect.new()
 	crown.texture = Style.icon("crown")

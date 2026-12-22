@@ -6,7 +6,7 @@
 ## battlefield as it was played (the player's sheet sealed, the officers calling as the standing order says; the round
 ## ends on its kept hash), at 1440×900, at Large text, and with motion off:
 ##   the bar's lowest for the player in that fight is under 30%, and the fight's last word is FROM THE BRINK!, shouted
-##   over the field inside the window, with "Decided, from N% down." under the bar
+##   over the field inside the window, with "Decided. It stood at N% at its worst." under the bar
 ##   SHOT_DIR=/dir ./scripts/shot.sh v29mb
 extends RefCounted
 
@@ -120,7 +120,7 @@ func _round(tag: String) -> void:
 		p.ok(float(sun["low"]) < 0.3, "%s: the bar fell to %d%% for the player during it" % [tag, int(round(100.0 * float(sun["low"])))])
 		p.ok(str(sun["kind"]) == "brink" and str(sun["shout"]) == "FROM THE BRINK!" and view.encloses(sun["rect"]),
 			"%s: its last word is \"%s\", inside the window (%s)" % [tag, str(sun["shout"]), str(sun["rect"])])
-		p.ok(str(sun["score"]).begins_with("Decided, from ") and str(sun["score"]).ends_with("% down."), "%s: under the bar, \"%s\"" % [tag, str(sun["score"])])
+		p.ok(str(sun["score"]).begins_with("Decided. It stood at ") and str(sun["score"]).ends_with("% at its worst."), "%s: under the bar, \"%s\"" % [tag, str(sun["score"])])
 	p.ok(sure.is_empty(), "%s: while both sides stand, the bar never says 100%% or 0%% (%s)" % [tag, str(sure.keys())])
 	p.ok(late_one.is_empty(), "%s: no \"ONE MAN LEFT\" stands over a verdict (%s)" % [tag, str(late_one.keys())])
 	var kept: String = str((_d["hashes"] as Array)[ROUND - 1])

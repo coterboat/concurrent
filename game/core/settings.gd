@@ -37,6 +37,7 @@ var data := {
 	"motion": "all", ## v1.9: all (cutscenes and living paintings) | paintings (no cutscenes) | off (stills)
 	"living": "full", ## v2.11: the living pictures (living_picture.gd): full | gentle | films (v1.9's loops instead) | still
 	"shields": "ranked", ## v2.4: how a garrison's shield shows its depth: ranked (Alex's pick) | number | chevrons (map_board.gd)
+	"gazette": true, ## v2.9g: a broadsheet's front page over the report after a round with a big moment (gazette_page.gd)
 	"land_quality": -1, ## v2.5: the step the land's watchdog settled on, on this machine; -1 not yet (land.gd)
 }
 

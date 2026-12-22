@@ -1,10 +1,10 @@
 #!/bin/bash
 # A box for a fresh player (v2.9.3, the release-candidate run): the exported Linux game on a screen of its own
-# (Xvfb, 1440×900), a user folder of its own, and a hand on it through screenshots, clicks and keys, so someone who
+# (Xvfb, 1696×1060: the game opens its window at 85% of the screen, so it plays at 1440×900 in the middle of it), a user folder of its own, and a hand on it through screenshots, clicks and keys, so someone who
 # never read the source can play the build as a player does. Linux only (Xvfb, xdotool, ImageMagick's import).
 #   tools/playbox.sh start NAME [BUILD]   the game opens on a fresh user folder (BUILD: build/linux/CONCURRENT.x86_64)
 #   tools/playbox.sh shot NAME [LABEL]    a screenshot, numbered in the box's shots folder; prints its path
-#   tools/playbox.sh click NAME X Y       a left click at X,Y on the 1440×900 screen (rclick for the right button)
+#   tools/playbox.sh click NAME X Y       a left click at X,Y on the 1696×1060 screen, as in the screenshot (rclick for the right button)
 #   tools/playbox.sh drag NAME X1 Y1 X2 Y2
 #   tools/playbox.sh scroll NAME X Y up|down [N]
 #   tools/playbox.sh key NAME KEY         an xdotool key name: Escape, Return, space, Tab, F11, ctrl+z…
@@ -33,7 +33,7 @@ case "$cmd" in
 		## v2.9.4: the X server picks a free display itself and says which (-displayfd). Two boxes started at the same
 		## moment both found :90 free and shared one game (12-17: two players drove one war without knowing it)
 		rm -f "$box/displayfd"
-		Xvfb -displayfd 3 -screen 0 1440x900x24 -nolisten tcp 3>"$box/displayfd" >"$box/xvfb.log" 2>&1 &
+		Xvfb -displayfd 3 -screen 0 1696x1060x24 -nolisten tcp 3>"$box/displayfd" >"$box/xvfb.log" 2>&1 &
 		echo $! >"$box/xpid"
 		n=""
 		for _ in $(seq 100); do n="$(tr -dc 0-9 <"$box/displayfd" 2>/dev/null)"; [ -n "$n" ] && break; sleep 0.1; done

@@ -103,16 +103,33 @@ static func flat(bg: Color, border: Color = Color(0, 0, 0, 0), bw: int = 0, radi
 	return sb
 
 
+static var _small_panel: Texture2D
+
+
 static func panel_box(pad: int = 18) -> StyleBox:
 	var t: Texture2D = tex("res://game/ui/panel.png")
+	## v2.11 (three players: words run into the red corner pieces on the ending and the service record): a panel with little
+	## room inside wears the same frame at half its size, its corners 22 px and not 44
+	var edge := 44
+	if t != null and pad <= 18:
+		if _small_panel == null:
+			var img: Image = t.get_image()
+			if img != null and not img.is_empty():
+				if img.is_compressed():
+					img.decompress()
+				img.resize(t.get_width() / 2, t.get_height() / 2, Image.INTERPOLATE_LANCZOS)
+				_small_panel = ImageTexture.create_from_image(img)
+		if _small_panel != null:
+			t = _small_panel
+			edge = 22
 	if t == null:
 		return flat(PANEL, GOLD, 2, 8, pad)
 	var sb := StyleBoxTexture.new()
 	sb.texture = t
-	sb.texture_margin_left = 44
-	sb.texture_margin_right = 44
-	sb.texture_margin_top = 44
-	sb.texture_margin_bottom = 44
+	sb.texture_margin_left = edge
+	sb.texture_margin_right = edge
+	sb.texture_margin_top = edge
+	sb.texture_margin_bottom = edge
 	sb.content_margin_left = pad + 4
 	sb.content_margin_right = pad + 4
 	sb.content_margin_top = pad
@@ -195,6 +212,7 @@ static func theme() -> Theme:
 	t.set_stylebox("hover", "CheckButton", StyleBoxEmpty.new())
 	t.set_stylebox("pressed", "CheckButton", StyleBoxEmpty.new())
 	t.set_stylebox("focus", "CheckButton", StyleBoxEmpty.new())
+	t.set_stylebox("hover_pressed", "CheckButton", StyleBoxEmpty.new()) ## v2.11: lit and hovered, the engine's own padded box cut the last letters ("Enemy ceilin")
 	## Tooltips
 	t.set_stylebox("panel", "TooltipPanel", flat(Color(0.04, 0.06, 0.1, 0.97), GOLD, 1, 5, 10))
 	t.set_color("font_color", "TooltipLabel", CREAM)
@@ -303,6 +321,15 @@ static func rule(width: float = 300.0, height: float = 5.0, color: Color = CRIMS
 	r.custom_minimum_size = Vector2(width, height)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return r
+
+
+static func ink_button(text: String, cb: Callable, size: int = 19) -> Button:
+	## v2.11 (three players: "Fold the paper" squashed, cream on cream): a button for a sheet of paper, dark on its own
+	var b := chip(text, cb, CREAM, size)
+	b.add_theme_stylebox_override("normal", flat(Color(0.12, 0.15, 0.23), Color(0.42, 0.28, 0.1), 2, 6, 12))
+	b.add_theme_stylebox_override("hover", flat(Color(0.2, 0.24, 0.34), GOLD, 2, 6, 12))
+	b.custom_minimum_size = Vector2(0, 46)
+	return b
 
 
 static func chip(text: String, cb: Callable, color: Color = CREAM, size: int = 16) -> Button:

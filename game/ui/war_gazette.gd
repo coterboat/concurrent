@@ -284,7 +284,8 @@ static func _lead(ctx: Dictionary, turn: Dictionary, stories: Array, played: int
 		"never":
 			out.append("%s led from the first count to the last, and nobody ever drew level." % who)
 			if rn > 0 and deeds != "":
-				out.append("The %s round put it beyond doubt: %s" % [ordinal(rn), deeds])
+				## v2.11 (a war lost by one point, "put beyond doubt" in round 1): only a lead that ended wide was beyond doubt
+				out.append(("The %s round put it beyond doubt: %s" if _margin(s, w) >= 3 else "The %s round made the lead, and it was never wide: %s") % [ordinal(rn), deeds])
 		"late":
 			var from2: String = str(turn.get("from", ""))
 			if from2 != "" and from2 != w:
@@ -297,6 +298,19 @@ static func _lead(ctx: Dictionary, turn: Dictionary, stories: Array, played: int
 			if rn > 0 and deeds != "":
 				out.append("The %s round was the war's busiest: %s" % [ordinal(rn), deeds])
 	return out
+
+
+static func _margin(s: Node, w: String) -> int:
+	## the winner's points over the next commander's, at the last count
+	var hist: Array = s.history
+	if hist.is_empty():
+		return 0
+	var sc: Dictionary = (hist[-1] as Dictionary).get("score", {})
+	var next := 0
+	for pid in sc.keys():
+		if str(pid) != w:
+			next = maxi(next, int(sc[pid]))
+	return int(sc.get(w, 0)) - next
 
 
 static func _facts_of(stories: Array, rn: int) -> Array:
@@ -333,10 +347,12 @@ static func _deeds(ctx: Dictionary, stories: Array, rn: int, pid: String) -> Str
 	var cap_in: bool = capital != "" and lands.has(capital)
 	if cap_in:
 		lands.erase(capital)
-		var whose_cap: String = ("%s capital" % Chronicle._owns(ctx, capital_of)) if Story.commander(capital_of) else "a capital"
-		names.append("%s, %s" % [Chronicle._land(ctx, capital), whose_cap])
 	for l in lands:
 		names.append(Chronicle._land(ctx, str(l)))
+	if cap_in:
+		## v2.11 ("Mill, Oren's capital and Ridge fell"): the capital last of the three named, its commas closed
+		var whose_cap: String = ("%s capital" % Chronicle._owns(ctx, capital_of)) if Story.commander(capital_of) else "a capital"
+		names.insert(mini(2, names.size()), "%s, %s%s" % [Chronicle._land(ctx, capital), whose_cap, "," if names.size() < 3 else ""])
 	if not names.is_empty():
 		var whose: Array = []
 		for fr2 in from.keys():
@@ -344,8 +360,6 @@ static func _deeds(ctx: Dictionary, stories: Array, rn: int, pid: String) -> Str
 		var shown: Array = names.slice(0, 3)
 		var named: String = Chronicle._list(shown) if names.size() <= 3 else "%s and %s more" % [", ".join(PackedStringArray(shown)), Chronicle._num(names.size() - 3)]
 		var only_cap: bool = cap_in and names.size() == 1
-		if only_cap:
-			named += ","
 		parts.append("%s fell to %s%s" % [named, Chronicle._who(ctx, pid), (" (from %s)" % Chronicle._list(whose)) if not whose.is_empty() and not only_cap else ""])
 	if capital != "" and not cap_in:
 		parts.append("the capital at %s was taken" % Chronicle._land(ctx, capital))
@@ -481,9 +495,15 @@ static func quarrel(stories: Array, seats: Array) -> Dictionary:
 	var none := {"lands": 0, "capital": [], "walkins": 0, "broke": 0, "held": 0, "first": 0, "heat": 0.0}
 	var xy: Dictionary = pair[best].get("%s>%s" % [x, y], none)
 	var yx: Dictionary = pair[best].get("%s>%s" % [y, x], none)
+	var hunts := func(who: String, whom: String) -> bool:
+		for k2 in keys:
+			for dir2 in (pair[k2] as Dictionary).keys():
+				if str(dir2).begins_with(who + ">") and str(dir2) != "%s>%s" % [who, whom]:
+					return false
+		return true
 	if float(yx["heat"]) > float(xy["heat"]):
-		return {"a": y, "b": x, "heat": float(pair[best]["heat"]), "ab": yx, "ba": xy}
-	return {"a": x, "b": y, "heat": float(pair[best]["heat"]), "ab": xy, "ba": yx}
+		return {"a": y, "b": x, "heat": float(pair[best]["heat"]), "ab": yx, "ba": xy, "only": hunts.call(y, x)}
+	return {"a": x, "b": y, "heat": float(pair[best]["heat"]), "ab": xy, "ba": yx, "only": hunts.call(x, y)}
 
 
 static func _feud_said(ctx: Dictionary, feud: Dictionary) -> Array:
@@ -494,7 +514,8 @@ static func _feud_said(ctx: Dictionary, feud: Dictionary) -> Array:
 	var out: Array = []
 	var one_sided: bool = float(ba["heat"]) <= 0.0
 	if one_sided:
-		out.append("%s had one quarry all war: %s." % [Chronicle._who(ctx, a, true), Chronicle._who(ctx, b)])
+		## v2.11 (a Capital-war player: "one quarry all war: Oren", who had taken Quill's capital too): only when it's true
+		out.append(("%s had one quarry all war: %s." if bool(feud.get("only", true)) else "%s bore hardest on %s.") % [Chronicle._who(ctx, a, true), Chronicle._who(ctx, b)])
 	else:
 		out.append("The war's bitterest quarrel was between %s and %s." % [Chronicle._who(ctx, a), Chronicle._who(ctx, b)])
 	out.append(_hurts(ctx, a, b, ab, true))
@@ -505,7 +526,9 @@ static func _feud_said(ctx: Dictionary, feud: Dictionary) -> Array:
 
 static func _hurts(ctx: Dictionary, doer: String, hurt: String, t: Dictionary, first: bool) -> String:
 	var bits: Array = []
-	var lands: int = int(t["lands"])
+	var cap: Array = t["capital"]
+	## v2.11 ("one land from Quill and the capital at Harbor" was one land, told twice): the capital is not also a land
+	var lands: int = int(t["lands"]) - (1 if cap.size() == 2 else 0)
 	if lands > 0:
 		var walk: int = int(t["walkins"])
 		var extra := ""
@@ -514,7 +537,6 @@ static func _hurts(ctx: Dictionary, doer: String, hurt: String, t: Dictionary, f
 		elif walk > 0:
 			extra = ", %s by walking in" % Chronicle._num(walk)
 		bits.append("took %s from %s%s" % [Style.plural(lands, "land") if lands > 12 else "%s %s" % [Chronicle._num(lands), "land" if lands == 1 else "lands"], Chronicle._who(ctx, hurt), extra])
-	var cap: Array = t["capital"]
 	if cap.size() == 2:
 		bits.append("%s capital at %s (round %d)" % ["took %s" % Chronicle._owns(ctx, hurt) if bits.is_empty() else "the", Chronicle._land(ctx, str(cap[0])), int(cap[1])])
 	if int(t["broke"]) > 0:
@@ -542,7 +564,7 @@ static func fortunes(session: Node, seats: Array) -> Dictionary:
 		if n <= 0:
 			continue
 		out["fights"] = int(out["fights"]) + n
-		var sw: float = float(lk.get("swing", 0.0))
+		var sw: float = snappedf(float(lk.get("swing", 0.0)), 0.1) ## v2.11: rounded as the ending's table rounds it, so "fair" there is no news here
 		if sw >= hi:
 			hi = sw + 0.0001
 			out["lucky"] = str(pid)
@@ -563,7 +585,7 @@ static func _luck_said(ctx: Dictionary, luck: Dictionary) -> Array:
 	var lucky: String = str(luck.get("lucky", ""))
 	var unlucky: String = str(luck.get("unlucky", ""))
 	if lucky == "" and unlucky == "":
-		out.append("The dice played no favourites in this war. Whoever lost it lost it by their own orders.")
+		out.append("Over the whole war the dice came out about even. Whoever lost it lost it by their own orders.")
 		return out
 	if lucky != "":
 		out.append("The dice loved %s: %s better than the odds, over %s." % [Chronicle._who(ctx, lucky), _worth(float(luck["lucky_swing"])), Style.plural(int(luck["lucky_n"]), "fight")])

@@ -35,18 +35,22 @@ func _run() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SLOT))
 		print("==== %s (loaded %s, winner '%s', %d rounds)" % [src, ok, s.winner, (s.rounds_log as Array).size()])
 		if ok:
-			var ed: Dictionary = Gazette.edition(s)
-			print(str(ed["masthead"]).to_upper())
-			print(ed["dateline"])
-			print("## " + str(ed["headline"]).to_upper())
-			print(ed["deck"])
-			print("[%s] %s" % [ed["portrait"], ed["caption"]])
-			for para in ed["lead"]:
-				print("  " + str(para))
-			for col in ed["columns"]:
-				print("-- " + str(col["head"]).to_upper())
-				for para in col["body"]:
-					print("  " + str(para))
-			print("facts: %s" % str(ed["facts"]))
+			_tell(s)
 		s.queue_free()
 	quit(0)
+
+
+func _tell(s: Node) -> void:
+	var ed: Dictionary = Gazette.edition(s)
+	print(str(ed["masthead"]).to_upper())
+	print(ed["dateline"])
+	print("## " + str(ed["headline"]).to_upper())
+	print(ed["deck"])
+	print("[%s] %s" % [ed["portrait"], ed["caption"]])
+	for para in ed["lead"]:
+		print("  " + str(para))
+	for col in ed["columns"]:
+		print("-- " + str(col["head"]).to_upper())
+		for para in col["body"]:
+			print("  " + str(para))
+	print("facts: %s" % str(ed["facts"]))

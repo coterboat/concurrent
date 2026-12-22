@@ -106,7 +106,7 @@ func _ready() -> void:
 	_box.add_child(foot)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	row.add_child(Style.button("Use this plan", func():
+	row.add_child(Style.ink_button("Use this plan", func():
 		Counsel.adopt(session, _sheet)
 		## v2.8.1 (a first-time player, 9 Dec): it went straight on to the orders here, so the dial under the hand that
 		## had just pressed ORDERS a round before said SEAL, and one press sealed attacks never seen. The plan stays on
@@ -115,8 +115,8 @@ func _ready() -> void:
 		if gs != null and gs.has_method("plan_adopted"):
 			gs.plan_adopted()
 		Audio.sfx("seal", -6.0)
-		queue_free(), 0, 20))
-	row.add_child(Style.button("Keep my own", func(): queue_free(), 0, 20))
+		queue_free(), 20))
+	row.add_child(Style.ink_button("Keep my own", func(): queue_free(), 20))
 	_box.add_child(row)
 	face.react("happy", "plan", 2.0)
 	var gs: Node = get_parent()

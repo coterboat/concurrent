@@ -149,6 +149,11 @@ func show_howto(page: int = 0) -> void:
 	_swap(h, "forward")
 
 
+func show_credits() -> void:
+	## v2.11: who made it, and the licences of what it is made with
+	_show_door("res://game/ui/credits_screen.gd")
+
+
 func has_tour() -> bool:
 	return ResourceLoader.exists(tour_path)
 

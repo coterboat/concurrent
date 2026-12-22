@@ -24,32 +24,54 @@ GODOT="${GODOT:-}"
 for g in "$HOME/Downloads/Godot.app/Contents/MacOS/Godot" "/Applications/Godot.app/Contents/MacOS/Godot" "$HOME/Documents/godot/Godot_v4.7.1-stable_win64_console.exe" "$(command -v godot)"; do
 	[ -z "$GODOT" ] && [ -x "$g" ] && GODOT="$g"
 done
-LOG="$(mktemp "${TMPDIR:-/tmp}/concurrent_check.XXXXXX")"
-trap 'rm -f "$LOG"' EXIT
+## v2.11: the steps don't depend on each other, so they run at the same time (at most four, one Godot user folder
+## each on Linux), each into its own log; the lines come out in order when all are in.
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/concurrent_check.XXXXXX")"
+trap 'rm -rf "$TMP"' EXIT
 failed=0
+nstep=0
 
 ## A GDScript runtime error doesn't quit headless Godot: it hangs. So every run is time-boxed
 ## (perl's alarm survives the exec), and its output is searched for SCRIPT ERROR.
-timed() {
-	secs=$1
-	shift
-	perl -e 'alarm shift; exec @ARGV' "$secs" "$@" >"$LOG" 2>&1
+one() {
+	## one <n> <label> <seconds> <must-say or ""> <command...>: one line per step, the tail of the log when it fails
+	LOG="$TMP/$1.log"
+	label=$2
+	secs=$3
+	must=$4
+	mkdir -p "$TMP/user$1"
+	user="${XDG_DATA_HOME:-}"
+	[ "$(uname -s)" = Linux ] && user="$TMP/user$1"
+	shift 4
+	start=$(date +%s)
+	## (dash would wait on the last call's own status; the `if` keeps it)
+	if ( [ -n "$user" ] && export XDG_DATA_HOME="$user"; exec perl -e 'alarm shift; exec @ARGV' "$secs" "$@" ) >"$LOG" 2>&1 \
+		&& ! grep -q "SCRIPT ERROR" "$LOG" && grep -q -- "$must" "$LOG"; then
+		echo "check: ok    $label ($(($(date +%s) - start)) s)" >"$LOG.said"
+	else
+		{
+			echo "check: FAIL  $label"
+			grep -E "SCRIPT ERROR|FAIL|Error|error:|Traceback" "$LOG" | head -12 | sed 's/^/        /'
+			tail -4 "$LOG" | sed 's/^/        /'
+		} >"$LOG.said"
+		: >"$LOG.failed"
+	fi
 }
 
 step() {
-	## step <label> <seconds> <command...>: one line per step, the tail of the log when it fails
-	label=$1
-	secs=$2
-	shift 2
-	start=$(date +%s)
-	if timed "$secs" "$@" && ! grep -q "SCRIPT ERROR" "$LOG"; then
-		echo "check: ok    $label ($(($(date +%s) - start)) s)"
-	else
-		echo "check: FAIL  $label"
-		grep -E "SCRIPT ERROR|FAIL|Error|error:|Traceback" "$LOG" | head -12 | sed 's/^/        /'
-		tail -4 "$LOG" | sed 's/^/        /'
-		failed=1
-	fi
+	nstep=$((nstep + 1))
+	one $((100 + nstep)) "$@" &
+	[ $((nstep % ${CHECK_JOBS:-4})) = 0 ] && wait
+}
+
+tell() {
+	wait
+	for f in "$TMP"/*.said; do
+		[ -f "$f" ] && cat "$f"
+	done
+	ls "$TMP"/*.failed >/dev/null 2>&1 && failed=1
+	[ $failed = 1 ] && echo "check: something failed; fix it, or commit anyway with git commit --no-verify"
+	exit $failed
 }
 
 ## what this commit touches: the staged files when git is committing, else everything changed
@@ -63,18 +85,19 @@ for p in python3 python; do
 	[ -z "$PY" ] && "$p" -c "" >/dev/null 2>&1 && PY="$p"
 done
 if [ -n "$PY" ]; then
-	step "tool tests" 120 sh -c "$PY tools/review/test_review.py && $PY tools/ludo/test_notes.py && $PY tools/ludo/test_ludo.py"
+	step "tool tests: the review table" 120 "" "$PY" tools/review/test_review.py
+	step "tool tests: the note rewriter" 120 "" "$PY" tools/ludo/test_notes.py
+	step "tool tests: ludo" 120 "" "$PY" tools/ludo/test_ludo.py
 else
 	echo "check: skip  tool tests (no python3)"
 fi
 
 if [ -z "$GODOT" ]; then
 	echo "check: skip  the Godot checks (no Godot found; set GODOT=/path/to/Godot)"
-	exit $failed
+	tell
 fi
 
-step "compile every script" 120 "$GODOT" --headless --path . --script res://tools/compile_check.gd
-grep -q ", 0 failed" "$LOG" || { [ $failed = 0 ] && echo "check: FAIL  compile (no '0 failed' line)"; failed=1; }
+step "compile every script" 120 ", 0 failed" "$GODOT" --headless --path . --script res://tools/compile_check.gd
 
 ## the newest version's tests (test_v20 is 2.0, test_v112 is 1.12, test_v19 is 1.9), plus any test file changed
 newest="$(ls tests/test_v2*.gd 2>/dev/null | sed -E 's#^tests/test_v2([0-9]+)\.gd$#\1 &#' | sort -n | tail -1 | cut -d' ' -f2)"
@@ -85,10 +108,7 @@ if echo "$changed" | grep -qE '^engine/|^game/core/session\.gd$|^game/view_event
 fi
 for t in $(echo $tests | tr ' ' '\n' | sort -u); do
 	[ -f "$t" ] || continue
-	step "$t" ${CHECK_SECS:-300} "$GODOT" --headless --path . --script res://tools/test_one.gd -- "$t"
+	step "$t" ${CHECK_SECS:-300} "" "$GODOT" --headless --path . --script res://tools/test_one.gd -- "$t"
 done
 
-if [ $failed = 1 ]; then
-	echo "check: something failed; fix it, or commit anyway with git commit --no-verify"
-fi
-exit $failed
+tell

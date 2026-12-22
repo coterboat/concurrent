@@ -227,7 +227,13 @@ func _play_war() -> void:
 	p.ok(not capital_lost, "the player who follows the lessons held his capital, Harbor, through the war")
 	p.ok(s.winner == "red" or int(me["score"]) >= int(him["score"]) - 1,
 		"...and won it, or came within a point (%s won after %d rounds, %d to %d)" % [s.name_of(s.winner), rounds, int(me["score"]), int(him["score"])])
-	p.ok(stops.size() == 1 and int(stops[0][0]) == 2 and str(stops[0][1]) == "ridge", "the seal stopped him once, in round 2, for Ridge (%s)" % str(stops.map(func(x): return "r%d %s" % [x[0], x[1]])))
+	## (B-022: v2.9.1 F4 made the stop come every turn a sheet leaves a land open, each land named once a turn, so round 4's
+	## plan, which left Ridge open again, was stopped too: the first stop is round 2's, and no round is stopped twice)
+	var per_round: Dictionary = {}
+	for x in stops:
+		per_round[int(x[0])] = int(per_round.get(int(x[0]), 0)) + 1
+	p.ok(not stops.is_empty() and int(stops[0][0]) == 2 and str(stops[0][1]) == "ridge" and per_round.values().all(func(n): return int(n) == 1),
+		"the seal first stopped him in round 2, for Ridge, and never twice in a round (%s)" % str(stops.map(func(x): return "r%d %s" % [x[0], x[1]])))
 
 
 func _recruits(r: int) -> void:

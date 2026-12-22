@@ -1472,7 +1472,7 @@ func set_regroup(from_id: String, to_id: String, n: int = -1) -> String:
 	var a: Types.TerritoryState = world.get_territory(from_id)
 	var b: Types.TerritoryState = world.get_territory(to_id)
 	if a == null or b == null or a.owner != planner or b.owner != planner:
-		return "Moves go from one of your lands to a neighboring land of yours."
+		return "Moves go from one of your lands to a neighbouring land of yours."
 	if not marches_to(from_id, to_id):
 		return "%s does not border %s." % [hex_name(to_id), hex_name(from_id)]
 	var mx: int = max_regroup(from_id)
@@ -1640,7 +1640,7 @@ func warnings() -> PackedStringArray:
 				if hinges.has(p.from_id):
 					var cut: Array = hinges[p.from_id]
 					road = " It holds the road home for %s: lose it and %s cut off." % [", ".join(cut.map(func(x): return hex_name(str(x)))), "that land is" if cut.size() == 1 else "they are"]
-				out.append("%s will be left with %d — a neighbor could walk right in.%s" % [hex_name(p.from_id), left, road])
+				out.append("%s will be left with %d — a neighbour could walk right in.%s" % [hex_name(p.from_id), left, road])
 				warned[p.from_id] = true
 		if hand().size() >= Cards.HAND_LIMIT and sheet().cash_set.is_empty():
 			out.append("Your hand is full: trade a set in or you won't draw new cards.")

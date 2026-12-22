@@ -1448,5 +1448,7 @@ class _Chart extends Control:
 			var box: Rect2 = clear_of(Rect2(at_n - Vector2(0, 13), Vector2(nw, 17)), mark_rects + name_rects, 0.0, size.y)
 			at_n = box.position + Vector2(0, 13)
 			name_rects.append(box)
+			## v2.11 (a player: "graph lines run through the names"): the name on a little ground of its own, over the lines
+			draw_rect(Rect2(at_n + Vector2(-3, -13), Vector2(nw + 6, 17)), Color(0.035, 0.05, 0.085, 0.88))
 			draw_string_outline(nf, at_n, str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(0, 0, 0, 0.8))
 			draw_string(nf, at_n, str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, en["col"])

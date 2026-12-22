@@ -128,7 +128,7 @@ func _film_and_seats(main: Control) -> void:
 	p.steady(false)
 	gs.cutscene.skip()
 	await _wait(func(): return not gs.cutscene.visible, 120)
-	await p.frames(2)
+	await _wait(func(): return Audio._current == "plan" and Audio._amb.playing and gs._draft_title.text != "", 120) ## (B-023: the film's done callback runs on the frame after the fade; a slow box needs more than 2)
 	Settings.data["motion"] = "paintings"
 	p.ok(Audio._current == "plan", "1: the film skipped, the war's music begins (\"%s\")" % Audio._current)
 	p.ok(Audio._amb.playing, "1: and the tent's sounds")

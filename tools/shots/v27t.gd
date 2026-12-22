@@ -386,6 +386,8 @@ func _pages(step: String) -> void:
 	## every posting's page, on every screen
 	var bad: Array = []
 	var seen := 0
+	var gaps := {} ## B-025: the gap between the Crown's page's lines, by screen
+	var room := {} ## ...and what its page needs against what the screen has
 	for sc in SCREENS:
 		await _on(sc)
 		var vp: Viewport = main.get_viewport()
@@ -405,10 +407,17 @@ func _pages(step: String) -> void:
 			seen += 1
 			bad.append_array(_page_held(str(sc[2]), vis, k))
 			if str(q["id"]) == "crown_besieged":
+				gaps[str(sc[2])] = road_screen.dispatch.get_theme_constant("separation")
+				room[str(sc[2])] = "%d of %d" % [int(road_screen.dispatch.get_combined_minimum_size().y), int(road_screen.page_room())]
 				if not _says("the other four sworn together"):
 					bad.append("%s: the Crown's page doesn't say the four are sworn together" % str(sc[2]))
 				await _snap("v27t_page_four_commanders_%s" % str(sc[2]).replace(" ", "_").replace("%", ""))
 	p.ok(bad.is_empty() and seen == SCREENS.size() * Tour.POSTINGS.size(), "%s: every posting's page holds on every screen, its words in the dispatch and its button whole (%d pages: %s)" % [step, seen, "all right" if bad.is_empty() else "; ".join(bad.slice(0, 5))])
+	## B-025: the Crown Besieged's page (four commanders, two rows of them) is 14 px taller than a 1440×900 screen
+	## at Large text has: there it closes up its lines to fit; where it fits it is left as it was
+	p.ok(int(gaps.get("1440", -1)) == TourScreen.PAGE_GAP and int(gaps.get("1440 Large", 99)) < TourScreen.PAGE_GAP,
+		"%s: the Crown's page stands at its ease on 1440 (%d px between lines, %s px) and closes up at Large to stay on the screen (%d px, %s px)" % [
+			step, int(gaps.get("1440", -1)), str(room.get("1440", "?")), int(gaps.get("1440 Large", -1)), str(room.get("1440 Large", "?"))])
 	road_screen.choose(Tour.next_id(road_screen.prog))
 	await p.frames(3)
 

@@ -83,7 +83,7 @@ func _draw() -> void:
 					var tw: float = float(full.get_width())
 					var th: float = float(full.get_height())
 					draw_texture_rect_region(full, Rect2(dst.position + Vector2(0, cut), Vector2(dst.size.x, dst.size.y - cut)),
-						Rect2(0, th * (1.0 - share), tw, th * share), Color(1, 1, 1, 0.8))
+						Rect2(0, th * (1.0 - share), tw, th * share), Color(0.78, 0.66, 0.5, 0.5)) ## (v2.11, two players counted three lit stars with two in hand: owed, not held, so it is dull until it is)
 				else:
 					Style.draw_shape(self, "star", c, star_px * 0.46 * share, Color(Style.GOLD, 0.7), Color(0, 0, 0, 0), 0.0)
 	if show_bar:

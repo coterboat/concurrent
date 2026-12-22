@@ -497,7 +497,7 @@ func _column(t: Control) -> Array:
 	## the title's buttons as the eye meets them: top to bottom, then left to right
 	var out: Array = []
 	for c in t.find_children("*", "Button", true, false):
-		if (c as Button).is_visible_in_tree():
+		if (c as Button).is_visible_in_tree() and c != t.get("credits_button"): ## (v2.11: the credits are a corner, not a door)
 			out.append(c)
 	out.sort_custom(func(a, b):
 		var ra: Rect2 = a.get_global_rect()

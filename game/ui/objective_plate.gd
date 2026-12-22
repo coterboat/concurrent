@@ -590,14 +590,16 @@ func _fill_crowns(s: Node) -> void:
 	for c in cr:
 		_rows.add_child(_crown_row(s, c, changed_hands.has(str(c["land"])), by != "" and str(c["holder"]) == by, ours))
 	var warn_t: String = _short_words(s, cr, n)
-	if not claim.is_empty():
+	if not claim.is_empty() and str(s.winner) != "":
+		warn_t = "" ## v2.11: the war is won: nobody has a next round to take one back
+	elif not claim.is_empty():
 		var theirs: Array = Facts.held(cr, by).map(func(t): return s.hex_name(str(t)))
 		warn_t = ("They have %s to take one back: hold %s." % [_when(s), _and(theirs)]) if ours else ("Take back %s %s." % [_or(theirs), _when(s)])
 	_warn = Style.label(warn_t, 15, Style.GOLD if ours else Style.CRIMSON.lightened(0.4), "bold")
 	_warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_warn.custom_minimum_size = Vector2(WIDE - 20.0, 0)
 	_warn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_warn.visible = alarm
+	_warn.visible = alarm and warn_t != ""
 	_box.add_child(_warn)
 	_fit()
 

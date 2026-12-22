@@ -228,6 +228,14 @@ func _set_round() -> Array:
 		"Grand Marshal Varek held %s against Dad, 3 against 6." % s.hex_name(vr[1])]
 
 
+func _begins(texts: Array, prefix: String) -> int:
+	## the line that opens with these words (the report may close it with what the fight cost him)
+	for i in texts.size():
+		if str(texts[i]).begins_with(prefix):
+			return i
+	return -1
+
+
 func _report() -> void:
 	Audio.skip_voice()
 	var was: Types.World = s.world
@@ -239,10 +247,10 @@ func _report() -> void:
 	_shown_lines(gs.recap, shown)
 	var texts: Array = shown.map(func(x): return str(x[0]))
 	var wi: int = texts.find(want[0])
-	var fi: int = texts.find(want[1])
+	var fi: int = _begins(texts, str(want[1]).trim_suffix(".")) ## (the report adds "; Dad lost 6." to his fights: recap.gd, v2.9)
 	p.ok(wi >= 0 and (shown[wi][1] as Color).is_equal_approx(Style.PARCH),
 		"the report says the round's weather, naming the region and the port of Dad's it shut (not \"ships stayed in harbour\": he ordered none), in parchment: %s" % (texts[wi] if wi >= 0 else str(texts)))
-	p.ok(fi >= 0 and wi > fi, "...after his own fights (his fight at line %d, the weather at %d)" % [fi + 1, wi + 1])
+	p.ok(fi >= 0 and wi > fi, "...after his own fights (his fight at line %d, the weather at %d; %s)" % [fi + 1, wi + 1, str(texts)])
 	await _snap("01_weather_report")
 	gs.recap.visible = false
 	s.world = was
@@ -277,11 +285,14 @@ func _charge_report() -> void:
 	var mine: String = "Dad charged with the bayonet at %s, 6 men left against 3, and carried it." % s.hex_name(vr[1])
 	var theirs: String = "Dad held %s against Grand Marshal Varek, 5 against 6, and broke Grand Marshal Varek's bayonet charge: 4 men left against 5." % s.hex_name(br[1])
 	var mi: int = texts.find(mine)
-	var ti: int = texts.find(theirs)
-	var took: int = texts.find("Dad took %s from Grand Marshal Varek, 8 against 4." % s.hex_name(vr[1]))
+	var ti: int = _begins(texts, theirs.trim_suffix("."))
+	var took: int = -1 ## (the line now ends ", marching from <land>.": recap.gd came_from, v2.9)
+	for i in texts.size():
+		if str(texts[i]).begins_with("Dad took %s from Grand Marshal Varek, 8 against 4" % s.hex_name(vr[1])):
+			took = i
 	p.ok(mi >= 0 and (shown[mi][1] as Color).is_equal_approx(Style.GOOD) and took == mi + 1,
 		"the report says Dad's bayonet charge: who, the men left, carried, in the gain colour, just before the land it took: %s" % (texts[mi] if mi >= 0 else str(texts)))
-	p.ok(ti >= 0 and (shown[ti][1] as Color).is_equal_approx(Style.GOOD), "...and a rival's charge that broke on him, his gain: %s" % (texts[ti] if ti >= 0 else "none"))
+	p.ok(ti >= 0 and (shown[ti][1] as Color).is_equal_approx(Style.GOOD), "...and a rival's charge that broke on him, his gain: %s" % (texts[ti] if ti >= 0 else str(texts)))
 	p.ok(texts.filter(func(t): return str(t).contains(s.hex_name(br[1]))).size() == 1, "...told in one line with the land he held, not two lines with different numbers for one fight (%s)" % str(texts.filter(func(t): return str(t).contains(s.hex_name(br[1])))))
 	await _snap("05_charge_report")
 	gs.recap.visible = false

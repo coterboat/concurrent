@@ -277,9 +277,13 @@ func _build() -> Control:
 		l.name = "LeadFirst" if first else "LeadMore"
 		c1.add_child(l)
 		first = false
-	_story(c1, cols.get("battle", {}))
+	## v2.11 (three players: the middle and right columns half empty after a short war): with no engraving of its own the
+	## middle column takes the count, and with no notices the right one takes the great battle
+	var plate: Control = _plate() if plate_on else null
 	var chart: Control = _count_chart()
-	if chart != null:
+	if cols.has("notices"):
+		_story(c1, cols.get("battle", {}))
+	if chart != null and plate != null:
 		c1.add_child(chart)
 	row.add_child(_vrule())
 	var c2 := _column(1.0)
@@ -288,13 +292,16 @@ func _build() -> Control:
 	_story(c2, cols.get("feud", {}))
 	_story(c2, cols.get("fortune", {}))
 	_story(c2, cols.get("odds", {}))
-	var plate: Control = _plate() if plate_on else null
 	if plate != null:
 		c2.add_child(plate)
+	elif chart != null:
+		c2.add_child(chart)
 	row.add_child(_vrule())
 	var c3 := _column(1.0)
 	c3.name = "Right"
 	row.add_child(c3)
+	if not cols.has("notices"):
+		_story(c3, cols.get("battle", {}))
 	_story(c3, cols.get("bill", {}))
 	_story(c3, cols.get("notices", {}))
 	_quotes(c3)
@@ -308,9 +315,9 @@ func _build() -> Control:
 	imprint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	imprint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot.add_child(imprint)
-	var b := Style.button("Fold the paper", func(): close(), 190, 18)
+	var b := Style.ink_button("Fold the paper", func(): close(), 18)
 	b.name = "Fold"
-	b.custom_minimum_size.y = 40
+	b.custom_minimum_size = Vector2(170, 40)
 	b.tooltip_text = "Back to the ending (Esc)"
 	foot.add_child(b)
 	v.add_child(foot)
