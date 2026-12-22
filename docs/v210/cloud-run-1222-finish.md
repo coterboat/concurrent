@@ -117,6 +117,9 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   it's done." The question is off the list below.
 - **Alex's answer on the broken claim's grudge** (passed on by the director, 19:16Z): "Yeah, for the Grudge, that's fine." The
   director reads that as: leave it as it is, the pick. `engine/` is unchanged; it is under "Known quirks" in case he meant otherwise.
+- **Alex on the last three** (passed on by the director, 19:18Z). "SameTime": "that's fine for now. We can come up with better
+  wording than that." The credits: his full name, not "Alex"; nothing is written until he has typed the spelling. "Lone holdout
+  dice": undecided. So one small change to `game/ui` is expected after the proving run on df40540, and the new commit is proven again.
 - **The kept wars on df40540:** all 40 replay to the hashes they were played to.
 
 ## Never verified here
@@ -129,12 +132,13 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **A broken claim's grudge:** the rivals blame whoever took any land first that round, who may not be the one who broke the claim.
   Left as it is on Alex's word; mending it would change how the rivals plan, so it would need a new rules version, gated.
 
+## Later wording
+
+- **"A SameTime conquest game"** (`game/ui/credits_screen.gd` line 96): stays for now; Alex wants better words than these some day.
+
 ## For Alex
 
-1. **The credits name you as "Alex"**, first name only, and say the code is yours with Claude. a) Keep. b) Your full name, or
+1. **(Answered: your full name; waiting for its spelling.)** **The credits name you as "Alex"**, first name only, and say the code is yours with Claude. a) Keep. b) Your full name, or
    a studio name: `game/ui/credits_screen.gd`, the first two lines of `CREDITS`.
 2. **"Lone holdout dice" for two men.** Two players read it as a mistake. a) Leave it (my pick: the dice are named in your own
    list, and the tip says "1 to 2 men"). b) Call them "Holdout dice": one word in `game/ui/dice_stage.gd`.
-3. **"A SameTime conquest game"** under the credits' title was read as a typo by one player. It is Risk II's name for its
-   simultaneous turns. a) Leave it (my pick for tonight: the line is yours). b) "A conquest game where everyone moves at
-   once": `game/ui/credits_screen.gd` line 96. I'd take b before strangers see it.
