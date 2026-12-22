@@ -1,0 +1,120 @@
+{
+ "painting": "res://assets/art/howto_secret_orders.webp",
+ "w": 1344,
+ "h": 768,
+ "cover": 1.04,
+ "rest_depth": 0.5,
+ "far_zoom": 0.6,
+ "lamps": [
+  {
+   "at": [
+    1088,
+    290
+   ],
+   "reach": 430,
+   "power": 0.17,
+   "quick": 0.75
+  }
+ ],
+ "camera": {
+  "drift": {
+   "x": 14,
+   "y": 4,
+   "zoom": 0.03,
+   "secs": 28
+  },
+  "pointer": 12
+ },
+ "layers": [
+  {
+   "id": "night",
+   "file": "night.webp",
+   "from": [
+    "a",
+    4
+   ],
+   "depth": 0.0,
+   "full": true,
+   "lit": false,
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tent",
+   "file": "tent.webp",
+   "from": [
+    "a",
+    3
+   ],
+   "depth": 0.3,
+   "stir": [
+    {
+     "kind": "cloth",
+     "rect": [
+      1150,
+      0,
+      220,
+      720
+     ],
+     "feather": 60,
+     "from": [
+      1200,
+      0
+     ],
+     "dir": [
+      0.2,
+      1
+     ],
+     "long": 700,
+     "amp": 6,
+     "waves": 0.7,
+     "secs": 6.4,
+     "shade": 0.06
+    }
+   ],
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "front",
+   "file": "front.webp",
+   "from": [
+    "a",
+    2
+   ],
+   "depth": 0.6,
+   "also": [
+    [
+     "a",
+     1
+    ],
+    [
+     "a",
+     0
+    ]
+   ],
+   "stir": [
+    {
+     "kind": "waver",
+     "rect": [
+      1062,
+      212,
+      54,
+      92
+     ],
+     "feather": 14,
+     "amp": 3.2,
+     "secs": 1.3
+    }
+   ],
+   "at": [
+    22,
+    0
+   ]
+  }
+ ]
+}
