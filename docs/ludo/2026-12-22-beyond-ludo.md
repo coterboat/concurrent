@@ -139,6 +139,10 @@ and it plainly did not use them:
 | **Big cannon** | **heavy footsteps** | Wrong |
 | **Horse gallop** | **sound of car engine** | Wrong |
 
+**Update, later the same day:** asked five times, it hears the gallop as a car engine every time, but the cannon as an explosion twice.
+So only the gallop is a clear miss. Every effect has now been checked, with new takes to play against the old:
+[the sounds page](2026-12-22-sounds/README.md).
+
 Either it misheard, or those last two do not sound like what they should. **Alex can settle that in ten seconds**, by playing
 `assets/audio/sfx/cannon_big.mp3` and `horse_gallop.wav`. It gives a name, never an opinion, so it can flag a wrong sound but
 not a dull one. The usage counter did not move for the eight calls, though it may lag.
