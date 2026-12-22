@@ -87,13 +87,13 @@ func _standing(report: Callable, tree: SceneTree) -> void:
 	var said: String = Tour.term_now(["region", reg], s)
 	report.call(said.ends_with(": yes" if Tour._holds(["region", reg], s) else ": no"), "L1: a region's line agrees with the ending: \"%s\"" % said)
 	var words: String = Tour.standing_words(s)
-	report.call(words.begins_with("Posting II, The Open Door: Punish the walk-in.") and words.contains("GOLD: Make it five") and words.contains("now: walked in on: 1 of 1 allowed"),
+	report.call(words.begins_with("Posting II, The Open Door: Walk in where they march out.") and words.contains("GOLD: Make it five") and words.contains("now: walked in on: 1 of 1 allowed"),
 		"L1: the words for the plate and the Rules")
 	var brief: String = Tour.standing_brief(s)
-	report.call(brief.begins_with("Posting II, The Open Door: Punish the walk-in.\nBronze: Win the war (now: settled when the war ends).") and brief.contains("Gold: Make it five, and never be walked in on more than once (now: walked into lands marched out of: 2 of 5; walked in on: 1 of 1 allowed)")
+	report.call(brief.begins_with("Posting II, The Open Door: Walk in where they march out.\nBronze: Win the war (now: settled when the war ends).") and brief.contains("Gold: Make it five, and never be walked in on more than once (now: walked into lands marched out of: 2 of 5; walked in on: 1 of 1 allowed)")
 		and brief.count("\n") == 1, "L1: the Rules' head, in two lines: \"%s\"" % brief.replace("\n", " | "))
 	var PP: Script = load("res://game/ui/posting_plate.gd")
-	report.call(str(PP.head(s)) == "POSTING II · THE OPEN DOOR" and str(PP.task(s)).begins_with("Punish the walk-in"), "L1: the plate's head: \"%s\"" % PP.head(s))
+	report.call(str(PP.head(s)) == "POSTING II · THE OPEN DOOR" and str(PP.task(s)).begins_with("Walk in where they march out"), "L1: the plate's head: \"%s\"" % PP.head(s))
 	s.config.erase("tour")
 	report.call(PP.head(s) == "" and PP.tip(s) == "" and Tour.standing(s).is_empty(), "L1: nothing said in a war that isn't a posting")
 	s.queue_free()

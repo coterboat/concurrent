@@ -153,7 +153,16 @@ func _ending() -> void:
 	p.get_tree().root.add_child(go)
 	go.session = s2
 	go.show_result()
+	go.picture_veil.set_meta("shown", Time.get_ticks_msec() + 60000) ## (held for the picture: a slow box's frame outlasts the beat)
+	await p.steady(true, 0.1)
+	await p.secs(0.9)
+	var row: Control = go.content.get_child(0).get_child(go.content.get_child(0).get_child_count() - 1)
+	p.ok(go.picture_veil != null and row.modulate.a < 0.05 and (go.find_child("Shade", true, false) as ColorRect).color.a < 0.1, "the ending opens on its painting, the headline over it, the tally not yet there")
+	await _snap("4a_the_painting_first")
+	await p.steady(false)
 	go.finish()
+	await p.frames(3)
+	p.ok(go.picture_veil == null and is_equal_approx(row.modulate.a, 1.0) and (go.find_child("Shade", true, false) as ColorRect).color.a > 0.3, "...and a click brings the tally in, whole")
 	await p.secs(1.0)
 	await _snap("4_the_ending")
 	var words := ""

@@ -97,6 +97,13 @@ static func to_break(s: Node, pid: String, o: Dictionary, who: String = "") -> S
 		"break":
 			if not lands.is_empty():
 				return "take %s from %s" % [s.hex_name(str(lands[0])), who]
+		"regions":
+			## v2.11 (a Secret-orders player surged for Eastshore to break Hask's claim, and Hask had made another region whole):
+			## the regions it names always break it; the one of his choosing only while he has no other
+			var rs: Array = o.get("regions", [])
+			var nm: Array = rs.map(func(r): return str(s.map.region_names.get(str(r), str(r))))
+			if not nm.is_empty():
+				return "take a land of %s from %s" % [" or ".join(PackedStringArray(nm)), who]
 		"road":
 			return "cut the road: take one of %s lands on it" % Style.owns(who)
 	return "take one of its lands from %s" % who
@@ -157,7 +164,12 @@ static func progress_words(s: Node, o: Dictionary) -> String:
 			## a Reckoning: take a named rival's capital and hold it as a round ends
 			if bool(o.get("complete", false)):
 				return "the capital is taken: hold it"
-			return "%s capital still stands" % Style.owns(s.name_of(str(o.get("rival", ""))), true)
+			var rival: String = str(o.get("rival", ""))
+			if s.world != null and s.world.players.has(rival) and not s.world.players[rival].alive and s.phase == Session.Phase.RECAP:
+				return "%s is out of the war" % s.name_of(rival)
+			var at: Array = o.get("lands", [])
+			## v2.11 (a player with this order all war: "the card never names the land"): where it stands, and it moves
+			return "%s capital, %s, still stands" % [Style.owns(s.name_of(rival), true), s.hex_name(str(at[0]))] if at.size() == 1 else "%s capital still stands" % Style.owns(s.name_of(rival), true)
 	return "%d of %d" % [done, of]
 
 

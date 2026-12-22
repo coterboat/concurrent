@@ -213,6 +213,7 @@ func _hotseat() -> void:
 
 func _endings() -> void:
 	var go: Control = load("res://game/ui/game_over.gd").new()
+	go.theme = load("res://game/core/style.gd").theme() ## (v2.11: as in the game: without it its buttons had no plates)
 	p.get_tree().root.add_child(go)
 	var k := 0
 	for spec in WARS:

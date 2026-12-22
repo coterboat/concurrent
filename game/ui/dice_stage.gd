@@ -162,7 +162,7 @@ func _draw() -> void:
 		var n := 18
 		for i in n:
 			var y: float = fade * i / n
-			draw_texture_rect_region(t, Rect2(0, y, size.x, fade / n), Rect2(0, ts.y * y / size.y, ts.x, ts.y * (fade / n) / size.y), Color(1, 1, 1, float(i) / n))
+			draw_texture_rect_region(t, Rect2(0, y, size.x, fade / n), Rect2(0, ts.y * y / size.y, ts.x, ts.y * (fade / n) / size.y), Color(float(i) / n, float(i) / n, float(i) / n, float(i) / n)) ## (premultiplied: the colour fades with the alpha, or the slice is only washed white)
 		draw_texture_rect_region(t, Rect2(0, fade, size.x, size.y - fade), Rect2(0, ts.y * fade / size.y, ts.x, ts.y * (1.0 - fade / size.y)))
 
 
@@ -388,13 +388,13 @@ func set_piece(side: int, kind: String, tint: Color) -> void:
 	## v2.9.2 (rounds 10 and 11, two players: "a red-coat on Quill's green base", "a blue-coated horseman on my red
 	## base"): the models wear their own painted coats (the foot red, the horse blue), whoever they stand for. A piece
 	## is cast in its side's colour, as its plinth is, its shading kept
-	if kind != "flag":
-		var cast := StandardMaterial3D.new()
-		cast.albedo_color = tint.lightened(0.08)
-		cast.metallic = 0.35
-		cast.roughness = 0.45
-		for mi in model.find_children("*", "MeshInstance3D", true, false):
-			(mi as MeshInstance3D).material_override = cast
+	## (v2.11: the colour bearer too, the winner's piece: a redcoat stood on blue Bert's base and on green Quill's)
+	var cast := StandardMaterial3D.new()
+	cast.albedo_color = tint.lightened(0.08)
+	cast.metallic = 0.35
+	cast.roughness = 0.45
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).material_override = cast
 	var want: float = PIECE_H * (0.48 if kind == "cannon" else 1.0)
 	var k: float = want / box.size.y
 	model.scale = Vector3.ONE * k

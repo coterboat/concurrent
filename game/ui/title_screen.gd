@@ -1,6 +1,7 @@
 extends Control
 
 const Style := preload("res://game/core/style.gd")
+const Tour := preload("res://game/tour/tour.gd")
 const SessionScript := preload("res://game/core/session.gd")
 
 const LivingPainting := preload("res://game/ui/living_painting.gd")
@@ -82,7 +83,7 @@ func _ready() -> void:
 	var road: Dictionary = road_state(str(main.tour_data)) if main != null and main.has_tour() else {}
 	var done: bool = tutorial_won(road, seen, wars_seen_through()) if tutorial_done < 0 else tutorial_done == 1
 	if not info.is_empty():
-		primary = _wide("Continue  ·  %s, round %s" % [info.get("map", ""), info.get("round", "?")], func(): main.continue_game(), 68, 23)
+		primary = _wide("Continue  ·  %s, round %s" % [_saved_name(info), info.get("round", "?")], func(): main.continue_game(), 68, 23)
 		col.add_child(primary)
 	if not done:
 		var tut := _wide("Finish the Tutorial" if seen else "First time? Play the Tutorial", func(): _tutorial(), 68 if primary == null else 56, 23 if primary == null else 21)
@@ -582,3 +583,9 @@ class _Pips extends Control:
 				draw_arc(c, r, 0.0, TAU, 20, Style.CREAM, 2.0, true)
 			else:
 				draw_arc(c, r - 0.5, 0.0, TAU, 20, Color(Style.PARCH, 0.4), 1.5, true)
+
+
+static func _saved_name(info: Dictionary) -> String:
+	## v2.11: the war Continue goes back to: a posting by its own name (it said the map's alone), else its map's
+	var p: Dictionary = Tour.posting(Tour.posting_of(info))
+	return str(info.get("map", "")) if p.is_empty() else str(p["name"])

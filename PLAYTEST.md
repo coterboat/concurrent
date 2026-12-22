@@ -67,6 +67,7 @@ shown: fine" is as useful as a bug.
   the clone.
 
 ## v2.11: living pictures (cloud run 12-22)
+## v2.11: the finished game
 
 - **The launch:** the war room should come back from the harbour window and settle; the title comes up after about two
   seconds. Click, press a key or move the mouse during those seconds: the title comes at once and nothing opens. Try it on a
@@ -74,6 +75,11 @@ shown: fine" is as useful as a bug.
 - **Settings, Moving paintings:** each of the four choices, from the title, changes the picture behind at once.
 - **A hotseat war:** the cover between turns flickers and breathes. **A finished war's Gazette:** its engraving stirs.
 - Say if a frame gets slow on integrated graphics at the title: this draws seven layers where one film was.
+
+- **The battlefield's words.** **Poke:** a battle against Governor Quill, his words up beside his name: the name whole?
+  A battle's end: the verdict on its band above the dice, nothing written through it? A melee of three commanders?
+- **Credits**, bottom right of the title. **Poke:** the Licences page to its end; Esc.
+- **`JOBS=4 ./scripts/test.sh`** on your box: the same count of facts as `./scripts/test.sh`, sooner.
 
 ## v2.10, art and sound (cloud run 12-22)
 

@@ -45,7 +45,7 @@ func refresh() -> void:
 			if view.players.has(r["id"]):
 				r["lands"] = MapLib.player_territory_ids(view, r["id"]).size()
 				r["score"] = Income.score_of(view, s.map, r["id"])
-				r["alive"] = view.players[r["id"]].alive and int(r["lands"]) > 0
+				r["alive"] = view.players[r["id"]].alive ## (v2.11: out when the report says so; his last land empty in mid-melee read "fallen", then not)
 	var lead := -1
 	var leaders := 0
 	for r in rows:

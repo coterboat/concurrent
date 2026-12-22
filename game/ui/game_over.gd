@@ -45,6 +45,7 @@ func show_result() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_tweens.clear()
 	_shown_ms = Time.get_ticks_msec()
+	picture_veil = null
 	film = null
 	gazette = null
 	var s = session
@@ -167,7 +168,61 @@ func show_result() -> void:
 	var fade := create_tween()
 	fade.tween_property(m, "modulate:a", 1.0, 0.6)
 	_tweens.append(fade)
+	if over and str(Settings.get_value("motion", "all")) != "off":
+		_picture_first(shade, [row, btns])
 	set_process(true)
+
+
+const PICTURE_S := 2.6 ## v2.11: how long the ending's painting has the screen, the headline over it, before the tally
+var picture_veil: Control ## up while it does (null after): a click anywhere on it brings the tally in
+
+
+func _picture_first(shade: ColorRect, parts: Array) -> void:
+	## v2.11 (the director, 22 Dec: each way a war ends has its own painting now, and the panels hid all of it but a strip):
+	## the painting alone under the headline for a moment, undimmed; then its shade falls and the tally comes in, and only
+	## then does the ceremony (the chronicle's lines, the medals) begin. Set to Still paintings, all of it is there at once
+	var dark: float = shade.color.a
+	shade.color.a = 0.06
+	var art: Control = get_node_or_null("Backdrop")
+	if art != null:
+		art.modulate = Color(1.7, 1.7, 1.56) ## (its tint under the tally is about half: whole light for its moment)
+	for c in parts:
+		(c as Control).modulate.a = 0.0
+	var waiting: Array = _tweens.slice(0, _tweens.size() - 1) ## (all but the headline's own fade)
+	for tw in waiting:
+		if tw != null and tw.is_valid():
+			tw.pause()
+	picture_veil = Control.new()
+	picture_veil.name = "Picture"
+	picture_veil.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	picture_veil.mouse_filter = Control.MOUSE_FILTER_STOP ## (the buttons under it are not there yet)
+	picture_veil.set_meta("shown", Time.get_ticks_msec())
+	picture_veil.set_meta("end", func():
+		for tw2 in waiting:
+			if tw2 != null and tw2.is_valid():
+				tw2.play()
+		_shown_ms = Time.get_ticks_msec()
+		var come := create_tween().set_parallel(true)
+		come.tween_property(shade, "color:a", dark, 0.5)
+		if art != null and is_instance_valid(art):
+			come.tween_property(art, "modulate", Color.WHITE, 0.5)
+		for c2 in parts:
+			come.tween_property(c2, "modulate:a", 1.0, 0.5)
+		_tweens.append(come))
+	picture_veil.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			end_picture())
+	add_child(picture_veil)
+	_shown_ms = 0
+
+
+func end_picture() -> void:
+	if picture_veil == null or not is_instance_valid(picture_veil):
+		return
+	var v: Control = picture_veil
+	picture_veil = null
+	(v.get_meta("end") as Callable).call()
+	v.queue_free()
 
 
 # ================================================================ the words
@@ -422,7 +477,7 @@ func _orders_panel() -> Control:
 		mark.name = "Mark"
 		g.add_child(mark)
 		var how_far: String = "carried out" if won else ("done" if done else "%d of %d" % [int(o2.get("done", 0)), int(o2.get("of", 0))])
-		var line := Style.label("%s, %s: “%s”  (%s)" % [Style.who(Chronicle.short_name(s, pid), true), str(o2.get("title", "")), order_words(str(o2["text"])), how_far], 15,
+		var line := Style.label("%s, %s: “%s”  (%s)" % [Style.who(Chronicle.short_name(s, pid), true), str(o2.get("title", "")), order_words(str(o2["text"])) + _was_said(s, o2), how_far], 15,
 			Style.GOOD if done else Style.seat_color(pid).lightened(0.5), "bold" if won else "body")
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.custom_minimum_size = Vector2(200, 0)
@@ -431,6 +486,13 @@ func _orders_panel() -> Control:
 		line.mouse_filter = Control.MOUSE_FILTER_PASS
 		g.add_child(line)
 	return panel
+
+
+static func _was_said(s: Node, o: Dictionary) -> String:
+	## v2.11 (a player who held The Reckoning all war found another man's order against their name): the order this one replaced
+	if str(o.get("was", "")) != "break":
+		return ""
+	return " Dealt when %s fell to another; first, The Reckoning: take %s capital." % [s.name_of(str(o.get("rival", ""))), Style.owns(s.name_of(str(o.get("rival", ""))))]
 
 
 static func order_words(text: String) -> String:
@@ -832,7 +894,7 @@ func _posting_panel() -> Control:
 	v.add_child(top)
 	for tm in road.get("terms", []):
 		var met: bool = bool(tm.get("met", false))
-		var line := Style.label("%s  %s: %s" % ["✔" if met else "✘", str(tm.get("medal", "")).capitalize(), str(tm.get("text", ""))], 15, Style.GOOD if met else Style.MUTED, "bold" if met else "body")
+		var line := Style.label(term_said(tm), 15, Style.GOOD if met else Style.MUTED, "bold" if met else "body")
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.custom_minimum_size = Vector2(200, 0)
 		v.add_child(line)
@@ -1050,6 +1112,14 @@ func _pinned(id: String, fresh: bool, delay: float) -> Control:
 	return holder
 
 
+static func term_said(tm: Dictionary) -> String:
+	## a posting's medal at the ending. v2.11 (22 Dec: a cross beside "Take Captain Oren's capital", which he had): a
+	## medal's own deed done, and one before it not, is said as that: done, and which it waits on
+	var met: bool = bool(tm.get("met", false))
+	var done: bool = bool(tm.get("done", met)) and not met
+	return "%s  %s: %s%s" % ["✔" if met else ("–" if done else "✘"), str(tm.get("medal", "")).capitalize(), str(tm.get("text", "")), " Done, but it needs the medal before it." if done else ""]
+
+
 func _road_medal(delay: float) -> Control:
 	## the posting's medal (the tour lane's call): bronze, silver or gold, or the empty place for one
 	var medal: String = str(road.get("medal", ""))
@@ -1058,7 +1128,7 @@ func _road_medal(delay: float) -> Control:
 	holder.custom_minimum_size = Vector2(140, 108)
 	var terms: Array = []
 	for tm in road.get("terms", []):
-		terms.append("%s %s: %s" % ["✔" if bool(tm.get("met", false)) else "✘", str(tm.get("medal", "")).capitalize(), str(tm.get("text", ""))])
+		terms.append(term_said(tm))
 	holder.tooltip_text = "%s\n%s" % [str(road.get("name", "The posting")), "\n".join(PackedStringArray(terms))]
 	holder.mouse_filter = Control.MOUSE_FILTER_PASS
 	var md: Control = Medal.new()
@@ -1104,6 +1174,7 @@ func _road_medal(delay: float) -> Control:
 
 func finish() -> void:
 	## the ceremony at its end at once: every line written, every medal on, the rank as it now stands
+	end_picture()
 	for tw in _tweens:
 		if tw != null and tw.is_valid() and tw.is_running():
 			tw.custom_step(60.0)
@@ -1189,6 +1260,9 @@ func _process(_delta: float) -> void:
 	## player's box drew the ending a frame every second or two (the game's time steps at most an eighth of a
 	## second a frame), so after 45 s on the Victory screen it still said Ensign with two medals of six pinned
 	## on, and the Service Record said Major: the promotions were the war's biggest news and he never saw them
+	## (v2.11: by the clock, not the frames, so a slow box doesn't hold the painting longer)
+	if picture_veil != null and is_instance_valid(picture_veil) and visible and Time.get_ticks_msec() - int(picture_veil.get_meta("shown")) > int(PICTURE_S * 1000.0):
+		end_picture()
 	if _shown_ms > 0 and visible and Time.get_ticks_msec() - _shown_ms > CEREMONY_MS:
 		_shown_ms = 0
 		finish()
@@ -1370,7 +1444,7 @@ class _Chart extends Control:
 			draw_polyline(pts, col, 3.5, true)
 			for p in pts:
 				draw_circle(p, 4.0, col)
-			ends.append({"y": pts[pts.size() - 1].y - 10.0, "x": pts[pts.size() - 1].x, "name": str(seat["name"]), "col": col})
+			ends.append({"y": pts[pts.size() - 1].y - 10.0, "x": pts[pts.size() - 1].x, "name": str(seat["name"]), "col": col, "from_y": (pts[pts.size() - 2].y if pts.size() > 1 else pts[pts.size() - 1].y) - 10.0})
 
 		for i in h.size():
 			var x2: float = area.position.x + area.size.x * float(i) / float(h.size() - 1)
@@ -1445,6 +1519,10 @@ class _Chart extends Control:
 			## px short now
 			var at_n := Vector2(minf(float(en["x"]) - nw - 12.0, size.x - nw - 4.0), clampf(float(en["y"]), area.position.y + 12.0, area.end.y - 2.0))
 			## (and off the names already written: a name moved off a marker had landed on the name above it)
+			## v2.11 ("Anna's name is struck through by her own line"): where her line comes down to its end from above, the name
+			## goes under it, not across it
+			if float(en.get("from_y", en["y"])) < float(en["y"]) - 6.0:
+				at_n.y = minf(at_n.y + 20.0, area.end.y - 2.0)
 			var box: Rect2 = clear_of(Rect2(at_n - Vector2(0, 13), Vector2(nw, 17)), mark_rects + name_rects, 0.0, size.y)
 			at_n = box.position + Vector2(0, 13)
 			name_rects.append(box)

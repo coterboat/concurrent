@@ -44,6 +44,7 @@ func run(probe) -> void:
 	p.get_window().min_size = Vector2i(200, 200)
 	await _on(SCREENS[0])
 	go = load("res://game/ui/game_over.gd").new()
+	go.theme = load("res://game/core/style.gd").theme() ## (v2.11: as in the game)
 	p.get_tree().root.add_child(go)
 	var k := 0
 	for spec in WARS:

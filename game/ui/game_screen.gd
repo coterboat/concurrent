@@ -542,6 +542,7 @@ func _on_phase(ph: int) -> void:
 			board.smolder([]) ## the report makes its own smoke
 			cinema.play(session, board)
 		Session.Phase.RECAP:
+			_drop_fallen()
 			if session.winner == "":
 				Audio.music(_hot_or("plan")) ## v1.13: the endgame doesn't drop back to the plan theme
 			## (the war's last reckoning keeps the battle playing until the ending)
@@ -897,7 +898,7 @@ func plan_adopted() -> void:
 			n += 1
 	var att: String = CommandBar.attacks_said(session.sheet().packets.size(), n) if n > 0 else "no attack"
 	if session.phase == Session.Phase.PLANNING and session.plan_step == "reinforce":
-		log_line("The advisor's plan is on your sheet: recruits placed, %s. ORDERS shows them before anything is sealed." % att, Style.GOLD)
+		log_line("The advisor's plan is on your sheet: recruits placed, %s. ORDERS shows them first." % att, Style.GOLD)
 	else:
 		log_line("The advisor's plan is on your sheet: %s, drawn on the map. Look them over, then SEAL." % att, Style.GOLD)
 	_refresh()
@@ -2139,6 +2140,8 @@ func _draft_claimed(pid: String, land: String) -> void:
 	Audio.sfx("flag_plant", -5.0 if draft_fast else -2.0)
 	board.float_text(land, "⚑ " + session.name_of(pid).get_slice(" ", session.name_of(pid).get_slice_count(" ") - 1), Style.seat_color(pid).lightened(0.45), 1.4, 20)
 	board.pulse_token(land, 0.7)
+	if session.is_human(pid) and session.phase == Session.Phase.DRAFT:
+		bar.set_message("%s is yours. %d more to claim." % [session.hex_name(land), session.draft_left(pid)]) ## (v2.11: it said one too many until the next turn)
 	var voice: String = str(session.seat(pid).get("portrait", ""))
 	if not _draft_spoke.has(pid) and roster.faces.has(pid) and not session.is_human(pid):
 		_draft_spoke[pid] = true
@@ -2152,7 +2155,9 @@ func _draft_claimed(pid: String, land: String) -> void:
 	else:
 		_draft_state = "done"
 		draft_fast = false
-		log_line("Every land is claimed. Deploy your armies.", Style.GOOD)
+		## v2.11: (26 lands among three: 8 each, and two stood empty under "Every land is claimed")
+		var bare: int = Array(session.map.territory_ids()).filter(func(t): return str(session.world.get_territory(str(t)).owner) in ["", "neutral"]).size()
+		log_line("Every claim is made%s. Deploy your armies." % ("" if bare == 0 else ", and %s nobody's" % ("one land is" if bare == 1 else "%d lands are" % bare)), Style.GOOD)
 
 
 # ================================================================ the commanders take their seats (v2.4)
@@ -2686,8 +2691,12 @@ func _film(kind: String, caption: String, voice_key: String, then: Callable = Ca
 	return true
 
 
+var _fallen_card: Control ## v2.11: the last "HAS FALLEN" card (gone with the report it belongs to: it stood over the ending)
+
+
 func _show_fallen(pid: String) -> void:
 	var card := PanelContainer.new()
+	_fallen_card = card
 	card.add_theme_stylebox_override("panel", Style.panel_box(22))
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(card)
@@ -2833,10 +2842,27 @@ func _clear_cover() -> void:
 		c.queue_free()
 
 
+func _drop_fallen() -> void:
+	if _fallen_card != null and is_instance_valid(_fallen_card):
+		_fallen_card.queue_free()
+	_fallen_card = null
+
+
+func sealed_said() -> String:
+	## what the round waits for once the last at the table has sealed: a rival's pen, or nothing (v2.11: it said "the
+	## other commanders are writing theirs" to two players whose last rival had fallen)
+	for st in session.seats:
+		if str(st["kind"]) != "human" and session.world.players.has(st["id"]) and session.world.players[st["id"]].alive:
+			return "The other commanders are writing theirs…"
+	return "Every sheet is in…"
+
+
 func _show_pass() -> void:
 	_clear_cover()
 	_cover.visible = true
+	_drop_fallen() ## v2.11: (Quill's farewell stood over "Pass the computer to Anna")
 	hand_off_clear()
+	_pass_card()
 
 
 const HOTSEAT_REPORT_SAID := "The battles, everyone's orders at once. Watch together: nothing here was anyone's secret."
@@ -2851,12 +2877,21 @@ func hand_off_clear() -> void:
 	bar.refresh()
 	clear_toast()
 	_hover_tip.visible = false
+	## v2.11 (the hotseat players, 22 Dec: Anna's Ridge, where she had just ordered her attack from, stayed lit on Bert's
+	## map all his turn): what she had chosen goes with her, on the board and its shader
+	select("")
+	board.selected = ""
+	board.hovered = ""
+	board.refresh()
 	## (and the words rising over the map: the second hotseat player saw Anna's "WALK-IN?" from her seal still over Keep
 	## on Ben's map, and took Keep)
 	board.fx.clear()
 	board.queue_redraw()
 	for c in get_tree().get_nodes_in_group("refusal"):
 		c.queue_free()
+
+
+func _pass_card() -> void:
 	var bg := TextureRect.new()
 	bg.texture = Style.tex("res://assets/tex/wood.webp")
 	bg.stretch_mode = TextureRect.STRETCH_TILE
@@ -2929,7 +2964,7 @@ func _show_sealing() -> void:
 	var t := Style.label("Orders sealed", 44, Style.CREAM, "display")
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	var sub := Style.label("The other commanders are writing theirs…", 20, Style.PARCH, "italic")
+	var sub := Style.label(sealed_said(), 20, Style.PARCH, "italic")
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	seal.scale = Vector2(1.6, 1.6)

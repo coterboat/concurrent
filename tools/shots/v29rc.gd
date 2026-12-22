@@ -246,6 +246,10 @@ func _hotseat() -> void:
 	await p.frames(2)
 	var anna_saw: bool = gs.log_lines.any(func(l): return str(l[0]).contains("placed in %s" % s.hex_name(first)))
 	s.auto_deploy()
+	gs.select(first)
+	await p.frames(2)
+	var lit: bool = gs.board.selected == first
+	gs._show_fallen("blue")
 	s.lock()
 	await _until(func(): return s.phase == Session.Phase.PASS and s.pass_to == "blue", 300)
 	await p.frames(6)
@@ -259,9 +263,12 @@ func _hotseat() -> void:
 	var floats: int = gs.board.fx.size()
 	p.ok(anna_saw and leaked.is_empty() and notes == 0 and floats == 0 and not bar_words.contains("placed in"),
 		"hotseat: Anna's log said her placement on %s; at the cover for Bert it holds none of hers (%d lines left), the bar says none, no note of hers stands (%d), no word rises over her lands (%d)" % [s.hex_name(first), leaked.size(), notes, floats])
+	p.ok(gs._fallen_card == null, "hotseat: no farewell card stands over \"Pass the computer to\"")
 	s.seated()
 	await _until(func(): return s.phase == Session.Phase.OPENING and s.planner == "blue", 300)
 	await p.frames(4)
+	p.ok(lit and gs.selected == "" and gs.board.selected == "" and int(gs.board._mat.get_shader_parameter("select_id")) == -1 and int(gs.board._mat.get_shader_parameter("hover_id")) == -1,
+		"hotseat: the land Anna had chosen (%s) is not lit on Bert's map" % s.hex_name(first))
 	var second: String = str(Array(load("res://engine/map.gd").player_territory_ids(s.world, "blue"))[0])
 	gs.place(second, 1)
 	s.auto_deploy()
@@ -416,7 +423,7 @@ func _log_place(at: String) -> void:
 		while s.placed_on(land) > 0:
 			gs.place(land, -1)
 	await p.frames(3)
-	var want: String = "3 battalions have been placed in %s." % s.hex_name(land)
+	var want: String = "3 recruits placed in %s." % s.hex_name(land)
 	var shown := false
 	for l in gs.bar.find_children("*", "Label", true, false):
 		if (l as Label).is_visible_in_tree() and (l as Label).text.contains(want):

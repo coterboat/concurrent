@@ -290,7 +290,7 @@ func _fill_claims(s: Node) -> void:
 	## v2.9.3 (the release-candidate run's Secret-orders player: on the report of the round that ended the war, "Break it
 	## next round… Unbroken, the war ends with the next round"): once the war is won the claim has nothing left to ask
 	var show: bool = not them.is_empty() and not (s.phase in [Session.Phase.GAME_OVER, Session.Phase.PASS, Session.Phase.NONE, Session.Phase.DRAFT]) \
-		and str(s.winner) == ""
+		and (str(s.winner) == "" or _reporting(s)) ## (v2.11: and it stands till the report has told the round out: it vanished half-way, giving the end away)
 	if not show:
 		claim_panel.visible = false
 		shown_claims = []

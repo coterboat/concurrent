@@ -2,8 +2,6 @@
 extends RefCounted
 
 const SettingsPanel := "res://game/ui/settings_panel.gd"
-## art hooked before it is made (the art lane, 12-22): each is drawn only when it loads, and the page is whole without it
-const AWAITED := ["res://assets/gazette/paper.webp", "res://assets/gazette/crest.webp"]
 const Credits := preload("res://game/ui/credits_screen.gd")
 
 
@@ -14,6 +12,7 @@ const Chronicle := preload("res://game/ui/chronicle.gd")
 const Tutorial := preload("res://game/core/tutorial.gd")
 const DOM := "res://wars/20261222T045429-1797916190.json" ## round 1's players, 22 Dec: a war for points, lost 5 to 6
 const CAP := "res://wars/20261222T045308-1797915774.json" ## ...a Capital war, won in round 3
+const SEC := "res://wars/20261222T055656-1797919331.json" ## ...Secret orders, lost to Hask's claim in round 4
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
 
@@ -22,6 +21,7 @@ func run(ok: Callable, tree: Object = null) -> void:
 		_players(ok, tree)
 	_settings(ok)
 	_assets(ok)
+	_road(ok)
 	_credits(ok)
 	_version(ok)
 
@@ -58,7 +58,7 @@ func _assets(ok: Callable) -> void:
 	for f in _files("res://game", ["gd", "json", "tscn"], []) + _files("res://maps", ["json"], []) + _files("res://engine", ["gd"], []):
 		for m in RegEx.create_from_string("res://[\\w/.\\-]+\\.\\w+").search_all(FileAccess.get_file_as_string(f)):
 			named[m.get_string()] = f
-	var missing: Array = named.keys().filter(func(r): return not AWAITED.has(r) and not ResourceLoader.exists(r) and not FileAccess.file_exists(r))
+	var missing: Array = named.keys().filter(func(r): return not ResourceLoader.exists(r) and not FileAccess.file_exists(r))
 	ok.call(named.size() > 150 and missing.is_empty(), "every file the game names is in it (%d named, missing %s)" % [named.size(), str(missing)])
 
 
@@ -117,7 +117,38 @@ func _players(ok: Callable, tree: Object) -> void:
 	Counsel.adopt(s, sheet)
 	ok.call(s.lock() == "", "and the plan's sheet seals")
 	s.free()
+	## a rival's claim stands: the plan strikes at it
+	s = _war(tree, SEC, 3)
+	var c: Dictionary = Counsel.claim_lands(s)
+	sheet = Counsel.draft(s)
+	ok.call(not c.is_empty() and s.name_of(str(c["by"])).contains("Hask"), "the war of Secret orders stands with Hask's claim made (%s)" % str(c))
+	ok.call(Counsel.strikes(sheet, c.get("lands", [])).size() >= int(c.get("k", 1)), "the advisor's plan strikes at the claim (%s)" % str(Counsel.explain(s, sheet)))
+	Counsel.adopt(s, sheet)
+	ok.call(s.lock() == "", "and seals")
+	s.free()
+	s = _war(tree, SEC)
+	ok.call(Chronicle.how_said(s).contains("one region more") and not Chronicle.how_said(s).contains("Crownlands"), "the ending names only the region he held throughout (%s)" % Chronicle.how_said(s))
+	s.free()
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
 	Session.SAVE_PATH = was
 	ok.call(FileAccess.get_file_as_string("res://game/core/tutorial.gd").contains("the most land after five rounds wins"), "the tutorial says how the war is won, in its first words")
+
+
+func _road(ok: Callable) -> void:
+	## round two's posting, 22 Dec: the paper speaks to you, and the ending says what was done
+	const Paper := preload("res://game/core/gazette.gd")
+	var ctx := {"name": func(p): return "You" if str(p) == "red" else "Captain Oren", "land": func(x): return str(x).capitalize(), "region": func(x): return str(x).capitalize()}
+	var a: String = Paper.copy({"kind": "capital", "by": "red", "from": "blue", "land": "quarry"}, ctx)
+	var b: String = Paper.copy({"kind": "walkin", "by": "red", "from": "blue", "land": "quarry", "n": 4}, ctx)
+	var c: String = Paper.copy({"kind": "capital", "by": "blue", "from": "red", "land": "ridge"}, ctx)
+	ok.call(a == "You have marched into Quarry, Captain Oren's capital." and b == "Captain Oren marched out of Quarry, and you marched in with 4." and c == "Captain Oren has marched into Ridge, your capital.", "the round's paper has its verbs right for you (%s | %s | %s)" % [a, b, c])
+	var bad: Array = []
+	for k in Paper.HEADLINES:
+		for h in Paper.HEADLINES[k]:
+			var t: String = Paper._fill(str(h), {"by": "red", "from": "red", "land": "quarry", "region": "north"}, ctx)
+			if RegEx.create_from_string("You (Is|Claims|Quits|Defies|Walks|Master|Has)\\b").search(t) != null:
+				bad.append(t)
+	ok.call(bad.is_empty(), "and so have its headlines %s" % str(bad))
+	const Over := preload("res://game/tour/tour.gd")
+	ok.call(Over.posting_of({"tour": {"posting": "first_command"}}) == "first_command", "a saved posting is known by its config")

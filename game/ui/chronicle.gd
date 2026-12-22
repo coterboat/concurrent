@@ -221,7 +221,11 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 		## (v2.11: not in a war won by its crowns or orders: points settled nothing there, and the paper has it turn on the claim)
 		var by_points: bool = not str(Career.how_won(session).get("how", "")) in ["capitals", "orders"]
 		if i == leads.size() - 1 and by2 == winner and winner != "" and by_points and int(ld["round"]) < last_round:
-			cands.append(_c(int(ld["round"]), "swung", 10, "This was the round it swung: %s went past %s and %s never caught." % [_who(ctx, by2), _who(ctx, str(ld["from"])), _was(ctx, by2)]))
+			## (v2.11: a lead taken from the level start of round 1 swung nothing: the paper beside it says he led from the first)
+			if int(ld["round"]) == 1:
+				cands.append(_c(1, "swung", 10, "%s took the lead, and %s never caught." % [_who(ctx, by2, true), _was(ctx, by2)]))
+			else:
+				cands.append(_c(int(ld["round"]), "swung", 10, "This was the round it swung: %s went past %s and %s never caught." % [_who(ctx, by2), _who(ctx, str(ld["from"])), _was(ctx, by2)]))
 		else:
 			cands.append(_c(int(ld["round"]), "lead", 5, _pick(ctx, int(ld["round"]), by2, [
 				"%s went past %s into the lead." % [_who(ctx, by2, true), _who(ctx, str(ld["from"]))],
@@ -456,6 +460,11 @@ static func how_said(session: Node) -> String:
 			var raw: Dictionary = Victory.order_of(session.world, w) if session.world != null else {}
 			var ph: Array = order_phrase(session, w, raw)
 			var since: int = int(d.get("since", rn))
+			if str(raw.get("kind", "")) == "regions" and int(raw.get("any", 0)) > 0 and since < rn:
+				## v2.11 ("all of Crownlands held from round 3", whose last land fell in round 4): the region of his choosing may
+				## not be the one he claimed with, so it isn't named
+				var fixed: Array = (raw.get("regions", []) as Array).map(func(r): return _region(ctx, str(r)))
+				ph[0] = "all of " + " and all of ".join(PackedStringArray(fixed)) + (" and one region more" if int(raw["any"]) == 1 else " and %s regions more" % _num(int(raw["any"])))
 			var when: String = (" from round %d to the end of round %d" % [since, rn]) if since < rn else (" as round %d ended" % rn)
 			var line: String = "%s sealed orders, carried out: %s %s%s." % [_owns(ctx, w, true), ph[0], ph[1], when]
 			var also: Array = []

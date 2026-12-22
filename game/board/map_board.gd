@@ -1342,8 +1342,8 @@ func _draw_region_labels(ci: CanvasItem) -> void:
 		if world != null and not plain:
 			bp = p + _bonus_spot(str(r), p, bp - p, Vector2(bw_all, bs), w, sz)
 		drawn_bonus[r] = Rect2(bp + Vector2(0, -bs * 0.8), Vector2(bw_all, bs))
-		ci.draw_string_outline(bf, bp, bonus, HORIZONTAL_ALIGNMENT_LEFT, -1, bs, 5, Color(0.05, 0.03, 0.02, 0.4))
-		ci.draw_string(bf, bp, bonus, HORIZONTAL_ALIGNMENT_LEFT, -1, bs, Color(1.0, 0.85, 0.45, 0.7))
+		## v2.11 (the Ring's Crown, seven lands packed in the middle: its pips stood over the tokens and its +7 under one)
+		_late.append(_draw_bonus.bind(bf, bp, bonus, bs))
 		if shares.has(r):
 			## beside the bonus, over the tokens (a pip hidden under a crown would miscount)
 			_late.append(_draw_region_pips.bind(shares[r], bp + Vector2(bw + 10.0, -bs * 0.34), sz))
@@ -1606,6 +1606,11 @@ static func _pips_width(n: int, sz: int) -> float:
 	## the region pips' pill, as _draw_region_pips draws it
 	var pr: float = clampf(float(sz) * 0.13, 3.5, 6.5)
 	return (pr * 2.0 + 3.0) * float(maxi(n, 1) - 1) + pr * 2.0 + 8.0
+
+
+func _draw_bonus(ci: CanvasItem, f: Font, at: Vector2, t: String, sz: int) -> void:
+	ci.draw_string_outline(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 6, Color(0.05, 0.03, 0.02, 0.6))
+	ci.draw_string(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(1.0, 0.85, 0.45, 0.8))
 
 
 func _draw_region_pips(ci: CanvasItem, sh: Dictionary, at: Vector2, sz: int) -> void:

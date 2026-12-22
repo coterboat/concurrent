@@ -172,8 +172,133 @@ static func draft(s: Node) -> Types.Sheet:
 	prof["noise"] = 0.0
 	var sheet: Types.Sheet = Ai.plan(s.world, s.map, s.planner, rng, prof)
 	_keep_cards(s, sheet)
+	_break_claim(s, sheet)
 	_last_throw(s, sheet)
 	return sheet
+
+
+static func claim_lands(s: Node) -> Dictionary:
+	## a rival's claim standing against the planner: {"by": pid, "lands": [the lands whose loss breaks it], "k": how many must
+	## fall} ({} when none stands). Only what the table has been told: a claim, and the order it revealed
+	var w: Types.World = s.world
+	if Victory.capital_war(s.map):
+		var by: String = Victory.claimant(w)
+		if by == "" or by == s.planner:
+			return {}
+		var held: Array = []
+		for t in Victory.crown_holders(w).keys():
+			if str(Victory.crown_holders(w)[t]) == by:
+				held.append(str(t))
+		return {"by": by, "lands": held, "k": maxi(1, held.size() - Victory.crowns_needed(w) + 1)}
+	if not Victory.orders_war(s.map):
+		return {}
+	for raw in Victory.claimants(w):
+		var pid: String = str(raw)
+		if pid == s.planner:
+			continue
+		var o: Dictionary = Victory.order_of(w, pid)
+		var lands: Array = []
+		var need := 1
+		match str(o.get("kind", "")):
+			"regions":
+				for r in o.get("regions", []):
+					lands.append_array(Array(MapLib.region_members(s.map, str(r))))
+			"lands":
+				lands = Array(MapLib.player_territory_ids(w, pid))
+				need = maxi(1, lands.size() - int(o.get("n", 0)) + 1)
+			"holds":
+				lands = (o.get("lands", []) as Array).duplicate()
+			_:
+				lands = Victory.lands_of(w, s.map, pid)
+		lands = lands.filter(func(t): return w.get_territory(str(t)) != null and w.get_territory(str(t)).owner == pid)
+		if str(o.get("kind", "")) == "holds":
+			need = maxi(1, lands.size() - int(o.get("n", lands.size())) + 1)
+		if not lands.is_empty():
+			return {"by": pid, "lands": lands, "k": need}
+	return {}
+
+
+static func strikes(sheet: Types.Sheet, lands: Array) -> Array:
+	## the claim's lands this sheet marches or surges into
+	var out := {}
+	for raw in sheet.packets:
+		var pk: Types.Packet = raw
+		for t in [pk.to_id, pk.surge_to]:
+			if t != "" and lands.has(t):
+				out[t] = true
+	return out.keys()
+
+
+static func _break_claim(s: Node, sheet: Types.Sheet) -> void:
+	## v2.11 (two Secret-orders players, 11 and 22 Dec: "take one of Hask's lands, or the war is lost", and his plan on the same
+	## screen was one attack on somebody else; both lost by it): while a rival's claim stands, the advisor's plan strikes at
+	## it, with the attacks likeliest to win, as many as it takes. Whatever else the plan does stays where it can
+	var c: Dictionary = claim_lands(s)
+	if c.is_empty():
+		return
+	var guard := 0
+	while strikes(sheet, c["lands"]).size() < int(c["k"]) and guard < 6:
+		guard += 1
+		var open: Array = (c["lands"] as Array).filter(func(t): return not strikes(sheet, c["lands"]).has(t))
+		var used: Array = []
+		for raw in sheet.packets:
+			var pk: Types.Packet = raw
+			if (c["lands"] as Array).has(pk.to_id):
+				used.append(pk.from_id)
+		var best: Dictionary = best_throw(s, open, used)
+		if best.is_empty():
+			return
+		_send(s, sheet, best)
+
+
+static func best_throw(s: Node, targets: Array, used: Array = []) -> Dictionary:
+	## the single attack likeliest to win, everyone who could march in it, onto one of `targets` ([]: anywhere not ours), from
+	## a land not in `used`: {"from", "to", "p"}, {} when none can be ordered
+	var w: Types.World = s.world
+	var income: int = Income.income_of(w, s.map, s.planner)
+	var best := {}
+	for f in MapLib.player_territory_ids(w, s.planner):
+		if used.has(str(f)):
+			continue
+		var men: int = Income.max_send(w.get_territory(str(f))) + mini(Income.cap_of(w, s.map, str(f)), income)
+		if men < 1:
+			continue
+		for t in MapLib.neighbors(s.map, str(f)):
+			var ts: Types.TerritoryState = w.get_territory(t)
+			if ts.owner == s.planner or not s.map.is_adjacent(str(f), t) or Weather.closed(s.map, w.round, str(f), t):
+				continue
+			if not targets.is_empty() and not targets.has(t):
+				continue
+			var p: float = Combat.capture_rate(men, maxi(1, ts.held()), s.map.battle, MapLib.defender_bonus(w, s.map, t))
+			if best.is_empty() or p > float(best["p"]):
+				best = {"p": p, "from": str(f), "to": t}
+	return best
+
+
+static func _send(s: Node, sheet: Types.Sheet, best: Dictionary) -> void:
+	## the attack put on the sheet: its land's recruits filled first (from the sheet's others), its other columns called in
+	var w: Types.World = s.world
+	var from: String = str(best["from"])
+	sheet.packets = sheet.packets.filter(func(raw): return (raw as Types.Packet).from_id != from)
+	var put: int = mini(Income.cap_of(w, s.map, from), Income.income_of(w, s.map, s.planner))
+	var have: int = int(sheet.placements.get(from, 0))
+	for k in sheet.placements.keys():
+		if have >= put:
+			break
+		if str(k) == from:
+			continue
+		var take: int = mini(int(sheet.placements[k]), put - have)
+		sheet.placements[k] = int(sheet.placements[k]) - take
+		if int(sheet.placements[k]) <= 0:
+			sheet.placements.erase(k)
+		have += take
+	if have > 0:
+		sheet.placements[from] = have
+	var q := Types.Packet.new()
+	q.from_id = from
+	q.to_id = str(best["to"])
+	q.strength = Income.max_send(w.get_territory(from)) + have
+	sheet.packets.append(q)
 
 
 static func behind_at_last(s: Node) -> bool:
@@ -197,41 +322,10 @@ static func _last_throw(s: Node, sheet: Types.Sheet) -> void:
 	## Ai.plan directly, so nothing in a war changes but the advice
 	if not sheet.packets.is_empty() or not behind_at_last(s):
 		return
-	var w: Types.World = s.world
-	var best := {}
-	for f in MapLib.player_territory_ids(w, s.planner):
-		var men: int = Income.max_send(w.get_territory(str(f))) + mini(Income.cap_of(w, s.map, str(f)), Income.income_of(w, s.map, s.planner))
-		if men < 1:
-			continue
-		for t in MapLib.neighbors(s.map, str(f)):
-			var ts: Types.TerritoryState = w.get_territory(t)
-			if ts.owner == s.planner or not s.map.is_adjacent(str(f), t) or Weather.closed(s.map, w.round, str(f), t):
-				continue
-			var p: float = Combat.capture_rate(men, maxi(1, ts.held()), s.map.battle, MapLib.defender_bonus(w, s.map, t))
-			if best.is_empty() or p > float(best["p"]):
-				best = {"p": p, "from": str(f), "to": t, "men": men}
+	var best: Dictionary = best_throw(s, [])
 	if best.is_empty() or float(best["p"]) < 0.03:
 		return
-	var from: String = str(best["from"])
-	var put: int = mini(Income.cap_of(w, s.map, from), Income.income_of(w, s.map, s.planner))
-	var have: int = int(sheet.placements.get(from, 0))
-	for k in sheet.placements.keys():
-		if have >= put:
-			break
-		if str(k) == from:
-			continue
-		var take: int = mini(int(sheet.placements[k]), put - have)
-		sheet.placements[k] = int(sheet.placements[k]) - take
-		if int(sheet.placements[k]) <= 0:
-			sheet.placements.erase(k)
-		have += take
-	if have > 0:
-		sheet.placements[from] = have
-	var q := Types.Packet.new()
-	q.from_id = from
-	q.to_id = str(best["to"])
-	q.strength = Income.max_send(w.get_territory(from)) + have
-	sheet.packets.append(q)
+	_send(s, sheet, best)
 
 
 static func trade_fit(s: Node, sheet: Types.Sheet) -> Dictionary:
@@ -335,9 +429,16 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 		if str(info["surge"]) != "":
 			txt += " If it falls, surge on into %s." % s.hex_name(str(info["surge"]))
 		lines.append(["attack", txt])
-	if sheet.packets.is_empty():
+	var claim: Dictionary = claim_lands(s)
+	if not claim.is_empty():
+		var hit: Array = strikes(sheet, claim["lands"])
+		if hit.is_empty():
+			lines.append(["shield", "%s claim wins the war as this round ends, and no land that breaks it is in our reach. Hope another breaks it." % Style.owns(s.name_of(str(claim["by"])), true)])
+		else:
+			lines.append(["shield", "%s claim wins the war as this round ends unless it is broken: that is what %s for." % [Style.owns(s.name_of(str(claim["by"])), true), "the attack on %s is" % s.hex_name(str(hit[0])) if hit.size() == 1 else "the attacks on %s are" % " and ".join(PackedStringArray(hit.map(func(t): return s.hex_name(str(t)))))]])
+	if sheet.packets.is_empty() and claim.is_empty():
 		lines.append(["shield", "Hold this round. Nothing out there is worth the risk."])
-	elif behind_at_last(s):
+	elif claim.is_empty() and behind_at_last(s):
 		lines.append(["shield", "It is the last round and we are behind on points: holding loses the war, so we throw what we have."])
 	## v2.8.1 (a first-time player, 9 Dec): the advisor's own dispatch said "Quill could bring up to 16 against Reef",
 	## and his plan marched Reef's men off without a word. Where his plan leaves a land for the taking, he says so,
