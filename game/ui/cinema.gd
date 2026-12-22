@@ -761,9 +761,14 @@ func _show(b: Dictionary) -> void:
 	_caption.text = str(b.get("caption", ""))
 	_emblem.texture = Style.icon("beat_" + str(b["emblem"])) if b.has("emblem") else null
 	_emblem.visible = _emblem.texture != null
-	_banner.reset_size() ## (a container keeps the height an emblem gave it)
 	_sub.text = str(b.get("sub", ""))
 	_sub.visible = _sub.text != ""
+	_banner.reset_size() ## (a container keeps the height an emblem gave it)
+	## v2.11 (a posting's player: the captions sat over the round's plate): reset_size keeps the left edge, so a short
+	## caption after a wide one stood left of the middle, on the plate. Back to the middle every time
+	_banner.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_KEEP_SIZE)
+	_banner.offset_bottom += 92.0 - _banner.offset_top
+	_banner.offset_top = 92.0
 	_progress.text = ("%d / %d…" if not session.pending.is_empty() else "%d / %d") % [index + 1, beats.size()]
 	var s: String = str(b.get("sound", ""))
 	if s != "":
@@ -919,6 +924,11 @@ func _open_theater(first: Dictionary) -> void:
 		## v2.8.3 (H7): the caption comes back with the battle just fought, not the stage's words from before it
 		_caption.text = str(lb.get("caption", ""))
 		_sub.text = str(lb.get("sub", ""))
+		## v2.11: the caption came back with no word of how the fight ended (a skipped one was "Assault on Quarry" over an empty box)
+		if _sub.text == "":
+			_sub.text = _ended_said(lb)
+		if skip_rest and _favours_kept() != "":
+			_sub.text += ("\n" if _sub.text != "" else "") + _favours_kept()
 		_sub.visible = _sub.text != ""
 		_banner.visible = true
 		if said_hook.is_valid():
@@ -1186,3 +1196,26 @@ static func last_round_said(claim: bool) -> String:
 	if claim:
 		return "The last round. A claim held through it wins the war; if it breaks, the score decides."
 	return "The last round. What stands when the smoke clears is the final score."
+
+
+func _favours_kept() -> String:
+	## v2.11 (a posting's player, 22 Dec: skipped a battle at 92%, lost all 14, and nobody had said his two favours would
+	## not be thrown): what Skip battles hands over, and what it can't, said as it does it ("" with no favour in hand)
+	if session == null or session.map == null or not session.map.fortune:
+		return ""
+	for h in session.living_humans():
+		var n: int = int(session.world.players[str(h)].fortune) if session.world.players.has(str(h)) else 0
+		if n > 0 and session.living_humans().size() == 1:
+			return "Your officers make the calls from here. Your ✦ %d stay in hand: only you can spend them." % n if n > 1 else "Your officers make the calls from here. Your ✦ stays in hand: only you can spend it."
+	return ""
+
+
+func _ended_said(b: Dictionary) -> String:
+	## "Bert takes Quarry with 9 left.": an assault's end in a line ("" for any other fight, whose caption says it)
+	var e: Dictionary = b.get("event", {})
+	if str(e.get("kind", "")) != Types.EVENT_INVASION or not e.has("attackerWon"):
+		return ""
+	var won: bool = bool(e["attackerWon"])
+	var pid: String = str(e["attackerId"] if won else e["defenderId"])
+	var nm: String = "The garrison" if pid == "neutral" else _name(pid)
+	return "%s %s, with %d left." % [Style.says(nm, "takes" if won else "holds"), _hex(str(e["to"])), int(e.get("winnerRemaining", 0))]

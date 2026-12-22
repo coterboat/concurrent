@@ -48,7 +48,7 @@ func _ready() -> void:
 	dh.tooltip_text = "How a throw is scored, and why big armies roll finer dice"
 	add_child(dh)
 	var skip := _chip("Skip battles ▶▶", func(): skip_pressed.emit(), Style.PARCH)
-	skip.tooltip_text = "Put the battlefield away for this round (Esc): the fights still left play out on the map, your standing orders deciding the calls. The report's own Skip ▶▶ then ends it"
+	skip.tooltip_text = "Put the battlefield away for this round (Esc): the fights still left play out on the map, your standing orders deciding the calls. Fortune's favours (✦) are never spent for you. The report's own Skip ▶▶ then ends it"
 	add_child(skip)
 	skip_btn = skip
 

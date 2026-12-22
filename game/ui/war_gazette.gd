@@ -285,7 +285,10 @@ static func _lead(ctx: Dictionary, turn: Dictionary, stories: Array, played: int
 			out.append("%s led from the first count to the last, and nobody ever drew level." % who)
 			if rn > 0 and deeds != "":
 				## v2.11 (a war lost by one point, "put beyond doubt" in round 1): only a lead that ended wide was beyond doubt
-				out.append(("The %s round put it beyond doubt: %s" if _margin(s, w) >= 3 else "The %s round made the lead, and it was never wide: %s") % [ordinal(rn), deeds])
+				## (and "it was never wide" only where it never was: a hotseat war, 22 Dec, stood 7 to 2 after round 3 and ended 6 to 5)
+				var wide: bool = _margin(s, w) >= 3
+				var once: bool = s.history.any(func(h): return _margin_at(h, w) >= 3)
+				out.append(("The %s round put it beyond doubt: %s" if wide else ("The %s round opened the lead up: %s" if once else "The %s round made the lead, and it was never wide: %s")) % [ordinal(rn), deeds])
 		"late":
 			var from2: String = str(turn.get("from", ""))
 			if from2 != "" and from2 != w:
@@ -305,7 +308,11 @@ static func _margin(s: Node, w: String) -> int:
 	var hist: Array = s.history
 	if hist.is_empty():
 		return 0
-	var sc: Dictionary = (hist[-1] as Dictionary).get("score", {})
+	return _margin_at(hist[-1], w)
+
+
+static func _margin_at(h: Dictionary, w: String) -> int:
+	var sc: Dictionary = h.get("score", {})
 	var next := 0
 	for pid in sc.keys():
 		if str(pid) != w:

@@ -221,7 +221,11 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 		## (v2.11: not in a war won by its crowns or orders: points settled nothing there, and the paper has it turn on the claim)
 		var by_points: bool = not str(Career.how_won(session).get("how", "")) in ["capitals", "orders"]
 		if i == leads.size() - 1 and by2 == winner and winner != "" and by_points and int(ld["round"]) < last_round:
-			cands.append(_c(int(ld["round"]), "swung", 10, "This was the round it swung: %s went past %s and %s never caught." % [_who(ctx, by2), _who(ctx, str(ld["from"])), _was(ctx, by2)]))
+			## (v2.11: a lead taken from the level start of round 1 swung nothing: the paper beside it says he led from the first)
+			if int(ld["round"]) == 1:
+				cands.append(_c(1, "swung", 10, "%s took the lead, and %s never caught." % [_who(ctx, by2, true), _was(ctx, by2)]))
+			else:
+				cands.append(_c(int(ld["round"]), "swung", 10, "This was the round it swung: %s went past %s and %s never caught." % [_who(ctx, by2), _who(ctx, str(ld["from"])), _was(ctx, by2)]))
 		else:
 			cands.append(_c(int(ld["round"]), "lead", 5, _pick(ctx, int(ld["round"]), by2, [
 				"%s went past %s into the lead." % [_who(ctx, by2, true), _who(ctx, str(ld["from"]))],

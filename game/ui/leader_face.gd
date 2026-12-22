@@ -188,6 +188,10 @@ static func loop_for(p_who: String, kind: String) -> Dictionary:
 
 
 static func still_for(p_who: String, suffix: String = "") -> Texture2D:
+	if p_who == "table":
+		return Style.tex("res://assets/icons/crown.png") ## v2.11: a moment that is everyone's at a shared computer
+	if p_who == "garrison":
+		return Style.tex("res://assets/icons/fort.png") ## v2.11: a neutral garrison has no commander's face
 	var name: String = p_who if suffix == "" else "%s_%s" % [p_who, suffix]
 	var t: Texture2D = Style.portrait(name)
 	if t == null and suffix != "":

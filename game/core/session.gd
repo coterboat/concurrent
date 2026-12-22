@@ -1699,7 +1699,7 @@ static func save_summary() -> Dictionary:
 	var m: Variant = JSON.parse_string(FileAccess.get_file_as_string(str((d["config"] as Dictionary).get("map", ""))))
 	if typeof(m) == TYPE_DICTIONARY:
 		map_name = str(m.get("name", map_name))
-	return {"map": map_name, "round": (d["sheets"] as Array).size() + 1, "saved": d.get("saved", "")}
+	return {"map": map_name, "round": (d["sheets"] as Array).size() + 1, "saved": d.get("saved", ""), "tour": (d["config"] as Dictionary).get("tour", {})}
 
 
 func clear_save() -> void:

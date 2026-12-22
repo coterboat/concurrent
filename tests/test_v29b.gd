@@ -276,6 +276,9 @@ func _battles(report: Callable, s: Node) -> void:
 	report.call(int(l["shared"]) == 4 and int(l["won"]["red"]) + int(l["won"]["blue"]) == int(l["shared"]) and int(l["won"]["red"]) == 3
 		and (l["own"]["red"] as Array) == [1, 1] and (l["own"]["blue"] as Array) == [1, 1],
 		"F6: the battles split as they add up: 4 between them (3 and 1), one each against the neutral lands (%s)" % str(l))
+	var side: Dictionary = Career.battle_ledger([{"events": [{"kind": Types.EVENT_MELEE, "defenderId": "neutral", "defenderLeft": 0, "fronts": [
+		{"attackerId": "red", "left": 5}, {"attackerId": "blue", "left": 3}]}]}], "red", "blue")
+	report.call(int(side["shared"]) == 0 and (side["own"]["red"] as Array) == [1, 1] and (side["own"]["blue"] as Array) == [1, 1], "v2.11: two who storm the neutral land side by side fought the garrison, not each other (%s)" % str(side))
 	var line: String = Career.battles_said(s, [{"events": evs}])
 	report.call(line.begins_with("You and Captain Oren fought 4 battles against each other: you won 3, Captain Oren 1.") and line.contains("Against the neutral lands, you won 1 of 1, Captain Oren won 1 of 1."),
 		"F6: the standings' line says how \"5 of 8\" and \"4 of 8\" add up (\"%s\")" % line)

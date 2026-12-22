@@ -108,7 +108,7 @@ func _biggest(report: Callable) -> void:
 	report.call(str(Gazette.pick(two)["fact"]["land"]) == "keep", "two walk-ins: the bigger column; an even pair, the first told")
 	## no other moment: the second line counts the lands that changed hands, or says none did
 	var one := [{"kind": "walkin", "by": "red", "from": "blue", "land": "vale", "n": 6}]
-	report.call(str(Gazette.page(one, [], 5, 7, _ctx(), 4)["lines"][1]) == "4 lands changed hands in all." and str(Gazette.page(one, [], 5, 7, _ctx(), 1)["lines"][1]) == "Every other land stood as it was.",
+	report.call(str(Gazette.page(one, [], 5, 7, _ctx(), 4)["lines"][1]) == "4 lands changed hands in all." and str(Gazette.page(one, [], 5, 7, _ctx(), 1)["lines"][1]) == "No other land changed hands.",
 		"one moment: the second line from the round's events")
 	## the same round, the same headline; another seed may choose another
 	var a: String = str(Gazette.page(one, [], 5, 7, _ctx())["headline"])

@@ -57,6 +57,28 @@ to its ending; no crash; their wars are in `wars/`, and `tests/test_v211.gd` rep
 - *A commander is "fallen" when the report says so*, not while his last land is being fought over. His card goes with the
   report. A commander's bubble waits under the round's report.
 
+**Round two, a shared computer** (22 Dec, 80 min, Anna 6, Bert 5):
+- *A secret leaked:* the land Anna had chosen before she sealed stayed lit on Bert's map all his turn. What a commander had
+  selected goes with them (`game_screen.gd` `hand_off_clear`, probe `v29rc`).
+- *Whose moment it is:* the bar's face is whoever is claiming a land, and a crown over THE WAR TABLE through the report
+  everyone watches (it was the last to seal); a battle's call is headed with the name it asks ("ANNA: Your call…").
+- *A fallen commander's card* no longer stands over "Pass the computer to Anna"; "Every sheet is in" when no rival is left to
+  write one; "Begin the final round" is only on a button that begins it.
+- *The ending:* a lead taken in round 1 no longer "swung" the war, and the paper doesn't call a lead of five "never wide".
+
+**Round two, the Marshal's Road** (22 Dec, First Command lost 5 to 6):
+- *The report's captions had drifted onto the round's plate:* a short caption after a wide one kept the wide one's left edge.
+  Every caption stands in the middle again (probe `v211w`), and one that comes back after a battle says how it ended.
+- *The neutral garrison wore the player's own face.* It wears a fort.
+- *Words that contradicted the war:* "You has marched into Quarry"; "Every other land stood as it was" beside a land attacked
+  and held; "8 battles against each other: you won 3, Oren 6" (two who storm a neutral land together fought its garrison);
+  a cross beside "Take Captain Oren's capital" for a player who had (done, but it needs the medal before it); "Every land is
+  claimed" with two empty.
+- *A posting half fought* is named on Continue, and the Road offers "Continue, round 3" (and to begin it again).
+- *Skip battles* says that your officers make the calls from there and your ✦ stay in hand.
+- *Posting II's task* says what to do ("Walk in where they march out"). A region's bonus is drawn over the tokens.
+- *Dice thrown high* fade out at the top of the table's picture instead of ending in a white straight edge.
+
 **Tools:** `JOBS=4 ./scripts/test.sh` runs the suite's files in four processes at once (Linux; 45 minutes on this box
 became 4, the same 1,840 facts), and `scripts/check.sh` runs its steps side by side (48 s became 18).
 

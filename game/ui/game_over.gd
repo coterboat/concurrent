@@ -894,7 +894,7 @@ func _posting_panel() -> Control:
 	v.add_child(top)
 	for tm in road.get("terms", []):
 		var met: bool = bool(tm.get("met", false))
-		var line := Style.label("%s  %s: %s" % ["✔" if met else "✘", str(tm.get("medal", "")).capitalize(), str(tm.get("text", ""))], 15, Style.GOOD if met else Style.MUTED, "bold" if met else "body")
+		var line := Style.label(term_said(tm), 15, Style.GOOD if met else Style.MUTED, "bold" if met else "body")
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.custom_minimum_size = Vector2(200, 0)
 		v.add_child(line)
@@ -1112,6 +1112,14 @@ func _pinned(id: String, fresh: bool, delay: float) -> Control:
 	return holder
 
 
+static func term_said(tm: Dictionary) -> String:
+	## a posting's medal at the ending. v2.11 (22 Dec: a cross beside "Take Captain Oren's capital", which he had): a
+	## medal's own deed done, and one before it not, is said as that: done, and which it waits on
+	var met: bool = bool(tm.get("met", false))
+	var done: bool = bool(tm.get("done", met)) and not met
+	return "%s  %s: %s%s" % ["✔" if met else ("–" if done else "✘"), str(tm.get("medal", "")).capitalize(), str(tm.get("text", "")), " Done, but it needs the medal before it." if done else ""]
+
+
 func _road_medal(delay: float) -> Control:
 	## the posting's medal (the tour lane's call): bronze, silver or gold, or the empty place for one
 	var medal: String = str(road.get("medal", ""))
@@ -1120,7 +1128,7 @@ func _road_medal(delay: float) -> Control:
 	holder.custom_minimum_size = Vector2(140, 108)
 	var terms: Array = []
 	for tm in road.get("terms", []):
-		terms.append("%s %s: %s" % ["✔" if bool(tm.get("met", false)) else "✘", str(tm.get("medal", "")).capitalize(), str(tm.get("text", ""))])
+		terms.append(term_said(tm))
 	holder.tooltip_text = "%s\n%s" % [str(road.get("name", "The posting")), "\n".join(PackedStringArray(terms))]
 	holder.mouse_filter = Control.MOUSE_FILTER_PASS
 	var md: Control = Medal.new()
@@ -1436,7 +1444,7 @@ class _Chart extends Control:
 			draw_polyline(pts, col, 3.5, true)
 			for p in pts:
 				draw_circle(p, 4.0, col)
-			ends.append({"y": pts[pts.size() - 1].y - 10.0, "x": pts[pts.size() - 1].x, "name": str(seat["name"]), "col": col})
+			ends.append({"y": pts[pts.size() - 1].y - 10.0, "x": pts[pts.size() - 1].x, "name": str(seat["name"]), "col": col, "from_y": (pts[pts.size() - 2].y if pts.size() > 1 else pts[pts.size() - 1].y) - 10.0})
 
 		for i in h.size():
 			var x2: float = area.position.x + area.size.x * float(i) / float(h.size() - 1)
@@ -1511,6 +1519,10 @@ class _Chart extends Control:
 			## px short now
 			var at_n := Vector2(minf(float(en["x"]) - nw - 12.0, size.x - nw - 4.0), clampf(float(en["y"]), area.position.y + 12.0, area.end.y - 2.0))
 			## (and off the names already written: a name moved off a marker had landed on the name above it)
+			## v2.11 ("Anna's name is struck through by her own line"): where her line comes down to its end from above, the name
+			## goes under it, not across it
+			if float(en.get("from_y", en["y"])) < float(en["y"]) - 6.0:
+				at_n.y = minf(at_n.y + 20.0, area.end.y - 2.0)
 			var box: Rect2 = clear_of(Rect2(at_n - Vector2(0, 13), Vector2(nw, 17)), mark_rects + name_rects, 0.0, size.y)
 			at_n = box.position + Vector2(0, 13)
 			name_rects.append(box)

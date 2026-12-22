@@ -10,6 +10,7 @@
 extends Control
 
 const Style := preload("res://game/core/style.gd")
+const Tour := preload("res://game/tour/tour.gd")
 const SessionScript := preload("res://game/core/session.gd")
 
 signal closed ## it has gone (an answer, or Esc), before the answer's own work is done
@@ -149,6 +150,9 @@ static func saved_war_line() -> String:
 	var info: Dictionary = SessionScript.save_summary()
 	if info.is_empty():
 		return ""
+	var post: Dictionary = Tour.posting(Tour.posting_of(info))
+	if not post.is_empty():
+		return "Your posting, %s, is saved at round %s." % [str(post["name"]), info.get("round", "?")]
 	return "Your war on %s is saved at round %s." % [info.get("map", ""), info.get("round", "?")]
 
 

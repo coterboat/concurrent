@@ -10,6 +10,7 @@ extends Control
 
 const Style := preload("res://game/core/style.gd")
 const AssetHooks := preload("res://game/core/asset_hooks.gd") ## v2.8.8: the hooks for assets in review
+const SessionScript := preload("res://game/core/session.gd")
 const Tour := preload("res://game/tour/tour.gd")
 const Road := preload("res://game/ui/tour_road.gd")
 const Medal := preload("res://game/ui/tour_medal.gd")
@@ -25,6 +26,7 @@ var main: Control
 var road: Control
 var take_button: Button
 var selected := ""
+var anew: Button ## v2.11: a saved posting's other button: begin it again (null when none is saved)
 var leg := 1 ## the sheet shown: 1 the Road, 2 the Far Postings
 var prog := {} ## the shown leg's progress
 var road_prog := {} ## the Road's own (the Far Postings' seals hang on it)
@@ -289,7 +291,7 @@ func _standing_line() -> String:
 		var far: Array = Tour.leg2()
 		var won2: int = int(Tour.medals_in(far, prog)["won"])
 		if not Tour.leg2_open(road_prog):
-			return "%d more postings, farther afield. Their seals break once %d postings of the Road are won (the Road: %d of %d won so far)." % [far.size(), Tour.LEG2_OPENS, int(Tour.medals(road_prog)["won"]), Tour.LEG2_OPENS]
+			return "%d more postings, farther afield. Their seals break once %d postings of the Road are won (%d won so far)." % [far.size(), Tour.LEG2_OPENS, int(Tour.medals(road_prog)["won"])]
 		if Tour.leg2_done(prog):
 			return "Every one of %s is won. The medals can still be bettered." % Tour.LEG2_NAME
 		var nx: Dictionary = Tour.posting(_next())
@@ -359,11 +361,16 @@ func choose(id: String, by_hand: bool = false) -> void:
 		dispatch.add_child(grow)
 	var words := "Take the posting" if int(mine.get("tries", 0)) == 0 else "Fight it again"
 	var can := open and Tour.playable(p)
+	## v2.11: a posting whose war is saved is gone on with, not taken again (it offered to start a new war over it)
+	var on: Dictionary = SessionScript.save_summary()
+	var here: bool = can and not on.is_empty() and Tour.posting_of(on) == str(p.get("id", ""))
+	if here:
+		words = "Continue, round %s" % on.get("round", "?")
 	if not open:
 		words = "Under seal"
 	elif not can:
 		words = "Not in this build yet"
-	take_button = Style.button(words, func(): take(), 0, 24)
+	take_button = Style.button(words, func(): main.continue_game() if here else take(), 0, 24)
 	take_button.custom_minimum_size = Vector2(0, 66)
 	take_button.disabled = not can
 	if not open:
@@ -378,6 +385,10 @@ func choose(id: String, by_hand: bool = false) -> void:
 		take_button.expand_icon = true
 		take_button.add_theme_constant_override("icon_max_width", 42)
 	dispatch.add_child(take_button)
+	anew = null
+	if here:
+		anew = Style.chip("Or begin it again from the first round", func(): take(), Style.PARCH, 15)
+		dispatch.add_child(anew)
 	_fit_soon()
 	if by_hand and open:
 		_speak(id)
@@ -514,6 +525,9 @@ func _page(p: Dictionary, mine: Dictionary) -> void:
 		dispatch.add_child(row)
 		first = false
 	var record := "Not yet fought."
+	var saved: Dictionary = SessionScript.save_summary()
+	if not saved.is_empty() and Tour.posting_of(saved) == str(p.get("id", "")):
+		record = "You are on it now: its war is saved at round %s." % saved.get("round", "?")
 	var tries: int = int(mine.get("tries", 0))
 	if str(mine.get("medal", "")) != "" and bool(mine.get("tutorial", false)):
 		## v2.8: First Command's medal earned in the tutorial (its ground, its rival)
@@ -605,7 +619,7 @@ func _sealed_page() -> void:
 	var words := "These orders are under seal. Win one of the postings open to you, and the next seal on the Road breaks."
 	if leg == 2:
 		words = "These orders are under seal. Win one of the far postings open to you, and the next seal breaks." if Tour.leg2_open(road_prog) \
-			else "These orders are under seal until %d postings of the Road are won (the Road: %d of %d won so far)." % [Tour.LEG2_OPENS, int(Tour.medals(road_prog)["won"]), Tour.LEG2_OPENS]
+			else "These orders are under seal until %d postings of the Road are won (%d won so far)." % [Tour.LEG2_OPENS, int(Tour.medals(road_prog)["won"])]
 	var why := Style.label(words, 18, Style.PARCH)
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

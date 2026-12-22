@@ -428,7 +428,10 @@ static func battle_ledger(rounds: Array, a: String, b: String) -> Dictionary:
 						who[pid] = pid == str(e.get("winnerId", ""))
 				_:
 					continue
-			if who.has(a) and who.has(b):
+			## v2.11 (a posting's player: "8 battles against each other: you won 3, Captain Oren 6"): two columns that storm
+			## a third party's land beside each other fought the garrison, not each other (their scramble after it is that)
+			var beside: bool = str(e.get("kind", "")) == Types.EVENT_MELEE and str(e.get("defenderId", "")) != a and str(e.get("defenderId", "")) != b
+			if who.has(a) and who.has(b) and not beside:
 				out["shared"] = int(out["shared"]) + 1
 				for pid in [a, b]:
 					if bool(who[pid]):

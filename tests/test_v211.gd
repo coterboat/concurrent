@@ -21,6 +21,7 @@ func run(ok: Callable, tree: Object = null) -> void:
 		_players(ok, tree)
 	_settings(ok)
 	_assets(ok)
+	_road(ok)
 	_credits(ok)
 	_version(ok)
 
@@ -132,3 +133,22 @@ func _players(ok: Callable, tree: Object) -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
 	Session.SAVE_PATH = was
 	ok.call(FileAccess.get_file_as_string("res://game/core/tutorial.gd").contains("the most land after five rounds wins"), "the tutorial says how the war is won, in its first words")
+
+
+func _road(ok: Callable) -> void:
+	## round two's posting, 22 Dec: the paper speaks to you, and the ending says what was done
+	const Paper := preload("res://game/core/gazette.gd")
+	var ctx := {"name": func(p): return "You" if str(p) == "red" else "Captain Oren", "land": func(x): return str(x).capitalize(), "region": func(x): return str(x).capitalize()}
+	var a: String = Paper.copy({"kind": "capital", "by": "red", "from": "blue", "land": "quarry"}, ctx)
+	var b: String = Paper.copy({"kind": "walkin", "by": "red", "from": "blue", "land": "quarry", "n": 4}, ctx)
+	var c: String = Paper.copy({"kind": "capital", "by": "blue", "from": "red", "land": "ridge"}, ctx)
+	ok.call(a == "You have marched into Quarry, Captain Oren's capital." and b == "Captain Oren marched out of Quarry, and you marched in with 4." and c == "Captain Oren has marched into Ridge, your capital.", "the round's paper has its verbs right for you (%s | %s | %s)" % [a, b, c])
+	var bad: Array = []
+	for k in Paper.HEADLINES:
+		for h in Paper.HEADLINES[k]:
+			var t: String = Paper._fill(str(h), {"by": "red", "from": "red", "land": "quarry", "region": "north"}, ctx)
+			if RegEx.create_from_string("You (Is|Claims|Quits|Defies|Walks|Master|Has)\\b").search(t) != null:
+				bad.append(t)
+	ok.call(bad.is_empty(), "and so have its headlines %s" % str(bad))
+	const Over := preload("res://game/tour/tour.gd")
+	ok.call(Over.posting_of({"tour": {"posting": "first_command"}}) == "first_command", "a saved posting is known by its config")

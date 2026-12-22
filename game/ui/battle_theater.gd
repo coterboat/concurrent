@@ -1166,7 +1166,7 @@ func _face_of_front(i: int) -> Control:
 
 func _who(pid: String) -> String:
 	if pid == "neutral" or pid == "":
-		return "player"
+		return "garrison" ## v2.11: the fort's crest (it wore the player's own face, and he seemed to fight himself)
 	return str(session.seat(pid).get("portrait", "player"))
 
 
@@ -2209,6 +2209,9 @@ func _ask() -> void:
 			fortune_kept += 1
 	_quiet = only_fortune and not fortune ## nothing left to ask: the exchange stands by itself
 	_fortune_ask = fortune and session.is_human(str(p.get("chooser", "")))
+	## v2.11 (the hotseat players: "Your call, Commander", with both of them watching): at a shared computer the plate is
+	## headed with the name of whoever it asks
+	var shared: String = "" if session.living_humans().size() < 2 else str(session.name_of(str(p.get("chooser", p.get("attacker", "")))))
 	_btn_fortune.visible = fortune
 	_btn_reserves.visible = not only_fortune
 	_btn_fall.visible = not only_fortune
@@ -2232,6 +2235,8 @@ func _ask() -> void:
 	else:
 		_btn_fortune.modulate = Color.WHITE
 		_hint.text = CALL_HINT
+	if shared != "":
+		_hint.text = "%s: %s" % [shared.to_upper(), _hint.text]
 	if res > 0:
 		var keeps: int = _home_keeps(p.get("reserveFrom", []))
 		_odds.text += "   ·   with the reserves: %d%%%s" % [int(round(pr2_for(a, d, res, together, mine, d_all) * 100.0)),

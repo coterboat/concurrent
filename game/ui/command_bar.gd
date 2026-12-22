@@ -488,10 +488,17 @@ func refresh() -> void:
 	_hold_column()
 	_tally.tooltip_text = ""
 	var focus_pid: String = s.planner if planning or ph == Session.Phase.MANEUVER else ""
+	var shared: bool = s.living_humans().size() > 1
+	if focus_pid == "" and shared and ph == Session.Phase.DRAFT and s.drafting() and s.is_human(s.draft_turn()):
+		focus_pid = s.draft_turn() ## v2.11: two at one computer: the bar's face is whoever is claiming
 	if focus_pid != "":
 		var seat: Dictionary = s.seat(focus_pid)
 		commander.setup(str(seat.get("portrait", "player")), focus_pid, s.name_of(focus_pid))
 		_ribbon.text = _worn(s, focus_pid)
+	elif shared:
+		## v2.11 (the hotseat players, 22 Dec: the last to seal stayed up through the report everyone watches, as if it were his turn)
+		commander.setup("table", "", "")
+		_ribbon.text = "The War Table"
 	elif commander.who == "player" and _ribbon.text == "":
 		_ribbon.text = "The War Table"
 	_coin.visible = planning
@@ -654,7 +661,7 @@ func refresh() -> void:
 			_dial.set_label("NEXT", "")
 		Session.Phase.RESOLVING:
 			_tally_title.text = "SEALED"
-			_tally.text = "The others are writing theirs…"
+			_tally.text = gs.sealed_said()
 			_hint = ""
 			_dial.set_label("…", "")
 		_:

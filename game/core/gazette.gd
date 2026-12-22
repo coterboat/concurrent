@@ -65,7 +65,7 @@ const COPY := {
 }
 const ELSEWHERE := "Elsewhere: "
 const CHANGED := "%d lands changed hands in all."
-const STOOD := "Every other land stood as it was."
+const STOOD := "No other land changed hands." ## (v2.11: "Every other land stood as it was", over a land attacked and held)
 
 
 # ---------------------------------------------------------------- the picker
@@ -223,10 +223,23 @@ static func _fill(t: String, f: Dictionary, ctx: Dictionary) -> String:
 	var by: String = str(name.call(str(f.get("by", "")))) if str(f.get("by", "")) != "" else ""
 	var from: String = str(name.call(str(f.get("from", "")))) if str(f.get("from", "")) != "" else ""
 	var need: int = int(f.get("need", ctx.get("need", 0)))
-	return t.format({
+	return _to_you(t.format({
 		"by": by, "from": from, "by_owns": _owns(by), "from_owns": _owns(from),
 		"land": str(land.call(str(f.get("land", "")))), "to": str(land.call(str(f.get("to", "")))),
-		"region": str(region.call(str(f.get("region", "")))), "n": str(int(f.get("n", 0))), "need": str(need)})
+		"region": str(region.call(str(f.get("region", "")))), "n": str(int(f.get("n", 0))), "need": str(need)}), t.ends_with(".") or t.contains(": "))
+
+
+const YOU_VERBS := {"has": "have", "holds": "hold", "is": "are", "Is": "Are", "Claims": "Claim", "Quits": "Quit", "Defies": "Defy", "Walks": "Walk", "Master": "Are Master"}
+
+static func _to_you(t: String, sentence: bool) -> String:
+	## v2.11 (a posting's player, 22 Dec: "You has marched into Quarry"): the default human seat is called You, and the
+	## paper's verbs follow it; in a sentence (the copy, not a headline) it is "you" and "your" past the first word
+	for v in YOU_VERBS:
+		t = t.replace("You %s " % v, "You %s " % YOU_VERBS[v])
+	if sentence:
+		for w in ["You", "Your"]:
+			t = RegEx.create_from_string("(?<=[a-z,:] )%s\\b" % w).sub(t, w.to_lower(), true)
+	return t
 
 
 static func _owns(nm: String) -> String:

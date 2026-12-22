@@ -2,7 +2,7 @@
 ## was or what its medals asked; the top-left plate said only "THE RING / Round 7 of 10"). The words the war's
 ## round plate (game_screen.gd `_build_plate`) adds in a posting war, and what its Rules open with:
 ##   head   "POSTING II · THE OPEN DOOR", over the map's name
-##   task   "Punish the walk-in · point here for the medals", under the phase
+##   task   "Walk in where they march out · point here for the medals", under the phase
 ##   tip    the three medals, each condition with where it stands this round (Tour.standing_words: every yes or no
 ##          is the ending's own evaluator, Tour._holds)
 ## Display only; nothing here is said in a war that isn't a posting.

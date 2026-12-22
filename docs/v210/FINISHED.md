@@ -11,6 +11,9 @@ A proof is a command and what it printed, or a picture. The finish lane keeps th
 - [ ] A war left half-way is offered again as Continue and picks up at its round, in every one of them.
 - [ ] A fresh player, who has never read the source, has played each on the exported build, and the last round of players
       found nothing that would embarrass a release.
+- [ ] Both papers print: the Gazette Extraordinary over a round's report (Settings turns it off), and the war's own Gazette at
+      the ending, of every kind of war; what they say happened.
+- [ ] At a shared computer nothing one player did is shown to the next.
 - [ ] No kept war breaks: every war in `wars/` still replays to its hashes.
 
 ## 2. It is whole

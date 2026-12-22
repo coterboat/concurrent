@@ -55,7 +55,7 @@ const POSTINGS := [
 		"terms": [
 			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},
 			{"medal": "silver", "text": "Take Captain Oren's capital.", "all": [["capitals", 1]]},
-			{"medal": "gold", "text": "Walk into a land he marched out of.", "all": [["walkins", 1]]},
+			{"medal": "gold", "text": "Walk into a land he marched out of and left empty.", "all": [["walkins", 1]]},
 		],
 	},
 	{
@@ -63,10 +63,10 @@ const POSTINGS := [
 		"map": "res://maps/ring26.json", "rivals": ["hask", "oren"], "length": "standard", "rules": "standard",
 		"icon": "move",
 		"brief": "Commodore Hask attacks everything and garrisons nothing, and Captain Oren is little better. Watch where their columns come from, Commander: the land behind each one is left thin, and it is ours for the walking.",
-		"task": "Punish the walk-in.",
+		"task": "Walk in where they march out.",
 		"terms": [
 			{"medal": "bronze", "text": "Win the war.", "all": [["win"]]},
-			{"medal": "silver", "text": "Walk into three lands marched out of.", "all": [["walkins", 3]]},
+			{"medal": "silver", "text": "Walk into three lands marched out of and left empty.", "all": [["walkins", 3]]},
 			{"medal": "gold", "text": "Make it five, and never be walked in on more than once.", "all": [["walkins", 5], ["unwalked", 1]]},
 		],
 	},
@@ -723,16 +723,16 @@ static func judge(session: Node) -> Dictionary:
 		return {}
 	var medal := ""
 	var met := {}
+	var own := {} ## v2.11: a medal's own conditions, whether or not the ones before it held
 	var holding := true
 	for term in p["terms"]:
-		for c in term["all"]:
-			if not _holds(c, session):
-				holding = false
-				break
+		own[str(term["medal"])] = (term["all"] as Array).all(func(c): return _holds(c, session))
+		if not bool(own[str(term["medal"])]):
+			holding = false
 		met[str(term["medal"])] = holding
 		if holding:
 			medal = str(term["medal"])
-	return {"posting": str(p["id"]), "medal": medal, "rounds": rounds_played(session), "met": met}
+	return {"posting": str(p["id"]), "medal": medal, "rounds": rounds_played(session), "met": met, "own": own}
 
 
 # ================================================================ the medals as they stand (v2.8.6)
@@ -1091,7 +1091,8 @@ static func war_ended(session: Node) -> Dictionary:
 			opened.append(o)
 	var terms: Array = []
 	for term in p["terms"]:
-		terms.append({"medal": str(term["medal"]), "text": str(term["text"]), "met": bool((j["met"] as Dictionary).get(str(term["medal"]), false))})
+		terms.append({"medal": str(term["medal"]), "text": str(term["text"]), "met": bool((j["met"] as Dictionary).get(str(term["medal"]), false)),
+			"done": bool((j["own"] as Dictionary).get(str(term["medal"]), false))})
 	var result := {"posting": id, "name": str(p["name"]), "medal": medal, "was": was,
 		"next": next_id(after, id) if leg == 1 else leg2_next(road_after, after, id),
 		"best": str(entry["medal"]), "won": won_war, "rounds": rounds, "opened": opened,
