@@ -4,6 +4,10 @@
 
 | Pair | What changed | Still wrong in the after |
 |---|---|---|
+| `14_hotseat_ending_name.jpg` | the name off its own falling line; a lead held from round 1 no longer "swung" the war | the right-hand panel is half empty after a short war |
+| `13_medal_done_but_waiting.jpg` | the medal's deed said to be done; the battles add up | the sum now runs on to a second line |
+| `12_captions_in_the_middle.jpg` | the report's captions stay in the middle (a long one ran 411 px off to the right; a short one after a stage's banner sat 116 px left, on the plate) | a caption still covers the top of the map (the words are the probe's, longer than any the game has) |
+| `11_road_goes_on_with_a_saved_posting.jpg` | a posting half fought is gone on with, or begun again | the second button is plainer than the first |
 | `10_gazette.jpg` | the paper's columns shared out, its words true, "Fold the paper" whole | the lead's picture is small for its frame |
 | `09_ending.jpg` | the last stand told; the words off the corners | the right-hand panel is half empty after a short war |
 | `08_press_on.jpg` | the odds inside the button, on two lines | small: 14 px under a battle |
@@ -19,12 +23,13 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 
 ## HANDOFF (kept current)
 
-- **State:** main (8de3e93) + bugs-1217 (aa6368e) + moments-1217 (aef1250) merged at 9271640; + the per-round Gazette
-  (gazette-1210 acde0f4) at 1bc8d3d; + the art lane's heads (art-1222 98666fb, 089a739, 7ff006d), the last at b87307c; version **2.11**.
+- **State:** main (8de3e93) + bugs-1217 + moments-1217 + the per-round Gazette (gazette-1210) + the art lane (its last head
+  7ff006d) + the motion lane's living pictures (31637b6), all merged at 64ed883; version **2.11**. `engine/` is as on main.
 - **The definition of finished:** `docs/v210/FINISHED.md`. What is ticked there is proven; the rest is the work left.
-- **In flight:** the probe sweep; fresh players' round two (Secret orders, the Road, hotseat; boxes `sec`, `road`, `hot`).
-- **Next:** close FINISHED.md's open boxes worst first; merge `claude/concurrent-art-1222` when the director sends its head;
-  re-export; the walk; the last sweep.
+- **In flight:** the suite and the whole probe sweep on the merged tree; the fresh players' round three (Secret orders, the Road,
+  a shared computer), on the build of 7da9f7c.
+- **Next:** what they report; the tutorial, a Capital war and domination played on the build with the living pictures; the
+  walk; the last exports.
 
 **Box gotchas**
 - The setup script worked: Godot 4.5.1 at `/opt/godot/Godot_v4.5.1-stable_linux.x86_64` and xvfb were there. xdotool wasn't
@@ -55,6 +60,13 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   fallen commander's flag (a want on the art lane's list already).
 - **The suite's one red under load:** `monkey 1000 games (<30s)` is a wall-clock fact; with three games running it took 41 s,
   alone 9.4 s.
+
+- **Round two of the players** (Secret orders lost to a claim in round 4; the Road's First Command lost 5 to 6; two at one
+  computer, 6 to 5; no crash). What stopped each: the advisor's plan ignored the claim that was about to win; words that
+  contradict what just happened; one player's chosen land lit on the other's map. The fixes are in the CHANGELOG.
+- **A probe that proved nothing:** the first fact for the drifting captions passed on the old code too (a quiet round's captions
+  are one width). Shown long, short and with a stage between, the old code reads +411, 0, −116 and stays at −116; the new reads 0.
+- **Every kept war** (19, the players' six among them) replays to the hashes it was played to.
 
 ## Never verified here
 

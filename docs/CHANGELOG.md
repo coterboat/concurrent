@@ -67,8 +67,9 @@ to its ending; no crash; their wars are in `wars/`, and `tests/test_v211.gd` rep
 - *The ending:* a lead taken in round 1 no longer "swung" the war, and the paper doesn't call a lead of five "never wide".
 
 **Round two, the Marshal's Road** (22 Dec, First Command lost 5 to 6):
-- *The report's captions had drifted onto the round's plate:* a short caption after a wide one kept the wide one's left edge.
-  Every caption stands in the middle again (probe `v211w`), and one that comes back after a battle says how it ended.
+- *The report's captions had drifted onto the round's plate:* a caption kept the left edge of the one before it (a long one ran 411 px
+  to the right, a short one after a stage's banner sat 116 px left).
+  Every caption stands in the middle again, a long one on two lines (probe `v211w`), and one that comes back after a battle says how it ended.
 - *The neutral garrison wore the player's own face.* It wears a fort.
 - *Words that contradicted the war:* "You has marched into Quarry"; "Every other land stood as it was" beside a land attacked
   and held; "8 battles against each other: you won 3, Oren 6" (two who storm a neutral land together fought its garrison);

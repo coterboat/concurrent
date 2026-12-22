@@ -84,6 +84,37 @@ func _captions() -> void:
 		guard += 1
 		await p.frames(1)
 	gs._clear_banner()
+	## long captions and short ones in turn, as a round of battles has them (a quiet round's are all one width: it showed
+	## nothing on the tree that drifted)
+	var c: Control = gs.cinema
+	c.visible = true
+	var hook: Callable = c.beat_hook
+	c.beat_hook = Callable()
+	c._pre = s.world
+	c.session = s
+	c.board = gs.board
+	var mid: float = gs.get_global_rect().get_center().x
+	var said: Array = []
+	var worst := 0.0
+	var hid := false
+	var tall := 0.0
+	var long := "Governor Quill's war chest is divided among the commanders who took his last lands"
+	for step in [["long", long, false], ["short", "Assault on Quarry", false], ["short", "Assault on Quarry", true], ["long", long, true], ["short", "Assault on Quarry", true], ["short", "Assault on Docks", false]]:
+		if bool(step[2]):
+			c._show({"upto": -1, "caption": "THE ASSAULTS", "sub": "", "stage": "x", "delay": 9.0, "sound": ""}) ## (a stage's banner between)
+			await p.frames(3)
+		c._show({"upto": -1, "caption": step[1], "sub": "12 push on from Quarry into Docks.", "delay": 9.0, "sound": ""})
+		await p.frames(3)
+		var off0: float = c._banner.get_global_rect().get_center().x - mid
+		said.append("%s%s %+d" % [step[0], " after a stage" if step[2] else "", int(round(off0))])
+		worst = maxf(worst, absf(off0))
+		hid = hid or c._banner.get_global_rect().intersects(gs._plate.get_global_rect())
+		tall = maxf(tall, c._banner.size.y)
+		if said.size() == 1:
+			await _snap("2_caption_long")
+	p.ok(worst < 3.0 and not hid and tall < 175.0, "a caption stands in the middle, off the plate, whatever came before it (px off it: %s; %.0f px tall at most)" % [", ".join(said), tall])
+	c.beat_hook = hook
+	c._banner.visible = false
 	s.auto_deploy()
 	s.lock()
 	var seen := 0
