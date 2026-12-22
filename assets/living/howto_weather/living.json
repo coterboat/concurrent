@@ -1,0 +1,177 @@
+{
+ "painting": "res://assets/art/howto_weather.webp",
+ "w": 1344,
+ "h": 768,
+ "cover": 1.04,
+ "rest_depth": 0.5,
+ "far_zoom": 0.6,
+ "camera": {
+  "drift": {
+   "x": 14,
+   "y": 4,
+   "zoom": 0.03,
+   "secs": 28
+  },
+  "pointer": 12
+ },
+ "layers": [
+  {
+   "id": "land",
+   "file": "land.webp",
+   "from": [
+    "a",
+    5
+   ],
+   "depth": 0.3,
+   "also": [
+    [
+     "a",
+     4
+    ],
+    [
+     "a",
+     2
+    ],
+    [
+     "a",
+     3
+    ]
+   ],
+   "full": true,
+   "stir": [
+    {
+     "kind": "flow",
+     "rect": [
+      -60,
+      -60,
+      690,
+      330
+     ],
+     "feather": 90,
+     "dir": [
+      0.8,
+      0.15
+     ],
+     "amp": 22,
+     "secs": 14,
+     "long": 150,
+     "waves": 2
+    },
+    {
+     "kind": "flow",
+     "rect": [
+      790,
+      -60,
+      640,
+      300
+     ],
+     "feather": 90,
+     "dir": [
+      0.8,
+      0.15
+     ],
+     "amp": 22,
+     "secs": 15,
+     "long": 150,
+     "waves": 2
+    }
+   ],
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "motes": {
+    "rect": [
+     -40,
+     -40,
+     1420,
+     760
+    ],
+    "count": 90,
+    "streak": 30,
+    "size": 1.3,
+    "power": 0.22,
+    "go": [
+     0.22,
+     1.0
+    ],
+    "run": 170,
+    "life": 0.55,
+    "color": [
+     0.82,
+     0.87,
+     0.95
+    ]
+   },
+   "depth": 0.45
+  },
+  {
+   "id": "men",
+   "file": "men.webp",
+   "from": [
+    "a",
+    1
+   ],
+   "depth": 0.7,
+   "specks": 2500,
+   "at": [
+    0,
+    196
+   ]
+  },
+  {
+   "id": "officer",
+   "file": "officer.webp",
+   "from": [
+    "a",
+    0
+   ],
+   "depth": 0.75,
+   "specks": 2500,
+   "clear": [
+    [
+     826,
+     560,
+     884,
+     560,
+     893,
+     712,
+     826,
+     712
+    ]
+   ],
+   "at": [
+    822,
+    185
+   ]
+  },
+  {
+   "motes": {
+    "rect": [
+     -40,
+     -40,
+     1420,
+     760
+    ],
+    "count": 36,
+    "streak": 50,
+    "size": 1.8,
+    "power": 0.18,
+    "go": [
+     0.22,
+     1.0
+    ],
+    "run": 260,
+    "life": 0.5,
+    "color": [
+     0.82,
+     0.87,
+     0.95
+    ]
+   },
+   "depth": 1.0
+  }
+ ]
+}
