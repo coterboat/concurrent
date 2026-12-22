@@ -2,6 +2,7 @@
 
 one line per review, newest first. each file is play critic's verdict, verbatim.
 
+- [2026-12-22-90ecb97-playtest-notes.md](2026-12-22-90ecb97-playtest-notes.md): v2.10.2 playtest notes (f2) @ 90ecb97 (2026-12-22)
 - [2026-11-28-b2a5766-far-postings.md](2026-11-28-b2a5766-far-postings.md): v2.8 far postings @ b2a5766 (2026-11-28)
 - [2026-11-28-b2a5766-the-globe.md](2026-11-28-b2a5766-the-globe.md): v2.8 the globe @ b2a5766 (2026-11-28)
 - [2026-11-28-b2a5766-the-charge.md](2026-11-28-b2a5766-the-charge.md): v2.8 the charge @ b2a5766 (2026-11-28)
