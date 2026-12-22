@@ -54,7 +54,11 @@ func _run() -> void:
 		if words.length() <= 3000:
 			bad += 1
 	## v2.11: every living picture is in the pack, its json and every layer (without them the game shows the still, and says nothing)
-	for name in ["splash_title", "pass_cover", "plate_capital", "plate_held", "plate_orders", "plate_storm", "plate_walkin"]:
+	var living: PackedStringArray = DirAccess.get_directories_at("res://assets/living")
+	print("SMOKE %s %d living pictures in the pack" % ["ok  " if living.size() >= 9 else "FAIL", living.size()])
+	if living.size() < 9:
+		bad += 1
+	for name in living:
 		var spec: Dictionary = load("res://game/ui/living_picture.gd").read(name)
 		var lost: Array = (spec.get("layers", []) as Array).filter(func(l): return str(l.get("file", "")) != "" and not ResourceLoader.exists("res://assets/living/%s/%s" % [name, l["file"]]))
 		var whole: bool = not (spec.get("layers", []) as Array).is_empty() and lost.is_empty()
