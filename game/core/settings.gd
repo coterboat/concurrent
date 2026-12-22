@@ -35,6 +35,7 @@ var data := {
 	"map_land": true, ## v2.0: the board stands on the map's own land in 3D (false: the chart); L in the game
 	"motion": "all", ## v1.9: all (cutscenes and living paintings) | paintings (no cutscenes) | off (stills)
 	"shields": "ranked", ## v2.4: how a garrison's shield shows its depth: ranked (Alex's pick) | number | chevrons (map_board.gd)
+	"gazette": true, ## v2.9g: a broadsheet's front page over the report after a round with a big moment (gazette_page.gd)
 	"land_quality": -1, ## v2.5: the step the land's watchdog settled on, on this machine; -1 not yet (land.gd)
 }
 

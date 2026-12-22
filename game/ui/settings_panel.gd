@@ -47,6 +47,7 @@ func _ready() -> void:
 	v.add_child(_toggles("The land in 3D", [["The map", "map_land"], ["Battles", "battle_land"]])) ## v2.0 (L in a game)
 	v.add_child(_toggle("Roll the dice yourself in your battles", "roll_yourself"))
 	v.add_child(_choice("Films", "motion", ["Cutscenes and living paintings", "Living paintings only", "Still paintings"], ["all", "paintings", "off"]))
+	v.add_child(_toggle("The Gazette after a big round", "gazette")) ## v2.9g (gazette_page.gd)
 	v.add_child(_choice("Battle speed", "speed", ["Slow — savor every roll", "Normal", "Fast"], ["slow", "normal", "fast"]))
 	v.add_child(_choice("Text size", "ui_scale", ["Normal", "Large"], [1.0, Settings.UI_SCALE_MAX])) ## (v2.5: no Extra large, see settings.gd)
 	v.add_child(_toggle("Advisor tips", "tips"))
