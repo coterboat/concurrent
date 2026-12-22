@@ -11,29 +11,31 @@ The title's real "before" was the looping film: it is beside the new one under "
 
 | Picture | Before and after | Layers | Clip | Still wrong |
 |---|---|---|---|---|
-| The opening and the title | [stills](img/motion/splash_title_before_after.jpg) | [layers](img/motion/splash_title_layers.jpg) | [clip](img/motion/splash_title.mp4) | the ornament under the tricolour's lower corner looks a little smeared; the picture is soft for the first seconds, at 1.6 times its size |
+| The opening and the title | [stills](img/motion/splash_title_before_after.jpg) | [layers](img/motion/splash_title_layers.jpg) | [clip](img/motion/splash_title.mp4) | the closest frames are still a little soft (they start at 1.35 times the painting's size, 1.6 before); the final frame trims the left window and the right chair |
 | The hotseat cover | [stills](img/motion/pass_cover_before_after.jpg) | [layers](img/motion/pass_cover_layers.jpg) | [clip](img/motion/pass_cover.mp4) | the guards move as flat pieces if you watch them; the frame crops them slightly |
 | Plate: the breach stormed | [stills](img/motion/plate_storm_before_after.jpg) | [layers](img/motion/plate_storm_layers.jpg) | [clip](img/motion/plate_storm.mp4) | nothing found; the men themselves don't move |
 | Plate: a capital taken | [stills](img/motion/plate_capital_before_after.jpg) | [layers](img/motion/plate_capital_layers.jpg) | [clip](img/motion/plate_capital.mp4) | the marchers are frozen mid-stride |
 | Plate: the line held | [stills](img/motion/plate_held_before_after.jpg) | [layers](img/motion/plate_held_layers.jpg) | [clip](img/motion/plate_held.mp4) | the least gained of the five; one hat has a pale halo (the original has some of it too) |
 | Plate: the open door | [stills](img/motion/plate_walkin_before_after.jpg) | [layers](img/motion/plate_walkin_layers.jpg) | [clip](img/motion/plate_walkin.mp4) | the marching men are softer than in the original; the cat's breath is small at the size it prints |
-| Plate: the rider | [stills](img/motion/plate_orders_before_after.jpg) | [layers](img/motion/plate_orders_layers.jpg) | [clip](img/motion/plate_orders.mp4) | a galloping horse that doesn't gallop; the storm clouds swim a little |
+| How to Play: Secret orders | [stills](img/motion/howto_secret_orders_before_after.jpg) | [layers](img/motion/howto_secret_orders_layers.jpg) | [clip](img/motion/howto_secret_orders.mp4) | slightly soft edges on the letter and the candle |
+| How to Play: the weather | [stills](img/motion/howto_weather_before_after.jpg) | [layers](img/motion/howto_weather_layers.jpg) | [clip](img/motion/howto_weather.mp4) | wins only narrowly; soft, faintly haloed edges on the officer; I made the rain fainter after the last review of it |
+| How to Play: Fortune | [stills](img/motion/howto_fortune_before_after.jpg) | [layers](img/motion/howto_fortune_layers.jpg) | [clip](img/motion/howto_fortune.mp4) | a faint pale outline round the candles; the wheel doesn't turn |
 
 ![](img/motion/splash_title_before_after.jpg)
 
 ## HANDOFF
 
 - **State:** done. Merged with the finish lane (869b500) and the art lane (7ff006d) at 0101b89, which is the tree tested below.
-  The opening, the hotseat cover and five Gazette plates move; everything else is as it was.
-- **Turn it all off:** Settings, Moving paintings, Still (or The old films for v1.9's title). For good: revert the seven
-  "provisional install: living …" commits; the code then shows what it showed before. The first of them also holds
+  The opening, the hotseat cover, four Gazette plates and three How to Play pages move; everything else is as it was.
+- **Turn it all off:** Settings, Moving paintings, Still (or The old films for v1.9's title). For good: revert the
+  "provisional install: living …" commits (newest first); the code then shows what it showed before. The first of them also holds
   `title_loop.ogg`, the film's sound.
 - **What changed in code:** new `game/ui/living_picture.gd`; `living_painting.gd` prefers a stack to a film; one line each in
   `game_screen.gd` (the cover) and `war_gazette_page.gd` (the plate); the launch's curtain in `title_screen.gd`; the setting.
 - **Proof, on 0101b89:** the full suite, 1,943 facts, none failed; `check.sh`; probes `v211l` (22 facts), `v27s`, `v210a`, `v211c`,
   `v29g`; the first-launch walk, both halves, a whole war played from a true launch (its first half on the merge before the last
   fix). `v19` fails one fact (the capital-taken film doesn't show in time), and fails it the same way on this branch's base.
-- **Pick up from:** the ranked list under the inventory, once Alex says which.
+- **Pick up from:** nothing is waiting. What is left in the inventory is low value.
 
 ## For Alex, shortest first
 
@@ -43,7 +45,6 @@ The title's real "before" was the looping film: it is beside the new one under "
    `SOLO_SECS` in `game/ui/title_screen.gd`.
 3. The review batch is `v211_living`: `python3 tools/ludo/living.py --import`, then the Review Table. Reject a picture and
    press the button, and it is still again. Each is also its own "provisional install" commit.
-4. The pictures below the line in the inventory, at 1 or 2 credits each: tell us which, if any.
 
 ## What the opening was, and is
 
@@ -68,10 +69,17 @@ glaring fault it found was in the old one: the tricolour's crest melts and re-fo
 | Hotseat cover | **Moves** | Fires flicker, sparks rise, real depth. "Better, modestly." The guards were then set to slide less |
 | Plates: breach stormed, capital taken | **Move** | "The best of the four"; "better, smoke and flames carry it" |
 | Plate: the line held | **Moves** | "Better, just" |
-| Plates: the open door, the rider | **Move** | "Better, slightly / modestly". The rider's horse bobbed at first and gave the trick away: he now holds still and his cloak and the clouds move. The cat breathes |
+| Plate: the open door | **Moves** | "Better, slightly". The cat breathes |
+| Plate: the rider | Still | Three tries: bobbing, then cloak and swimming clouds, then cloak, rain and dirt. "Toss-up" each of the last two times. A gallop needs legs |
 | Plate: the crowns | Still | The ground tore open around the monks and hooves ("worse than still"). The rarest plate |
 | Victory ending | Keeps its film | The film has gulls, broadsides and a flag that truly flies. Layers can't match it |
 | The painted officer (portrait) | Keeps his loop | Layers, breathing and lamplight looked the same as the loop he has, at the size he is seen |
+| How to Play: Secret orders | **Moves** | "Better … the calmest beside text" |
+| How to Play: Fortune | **Moves** | "Better" once the ranks behind were fused back into the painting |
+| How to Play: the weather | **Moves** | "Better, narrowly": the rain reads as rain |
+| How to Play: the clash, the scramble | Still | In layers the muskets, fort and flags tore. Left whole with only smoke, fire and embers moving, nothing is wrong and too little happens: "toss-up" |
+| How to Play: the charge | Still | A pale halo round the flag, the brightest thing in it: "worse" |
+| How to Play: the round | Still | Clean, "but so little happens that it gains little" |
 | Service record backdrop | Still | Split, never built: it stands at about an eighth of its brightness behind the panels |
 
 ![](img/living_cover.webp)
@@ -89,10 +97,10 @@ Tried and not kept. The victory film (left) against my layers (right), then the 
 | Hotseat cover | every turn at one computer | still | **living** |
 | Endings (8 paintings) | every war's end | a film each | leave: the films are better |
 | `cut_intro` and five cutscenes | once a war | films | leave: they have acting |
-| Gazette plates (6) | every war's end, if it is opened | still | **five living**; crowns 1 credit for another split |
+| Gazette plates (6) | every war's end, if it is opened | still | **four living**; the crowns and the rider stay still |
 | *— below: not done, for a yes —* | | | |
-| 1. How to Play, page 1 "The round" and the pages with smoke or candles (`secret_orders`, `clash`, `charge`, `weather`, `fortune`, `scramble`) | a first evening | still, about half the screen | 1 to 2 credits each, 14 at most. The best of what is left |
-| 2. How to Play, the other 19 pages | a first evening | still | 1 to 2 each. Low value |
+| How to Play, seven pages with smoke or candles | a first evening | still, about half the screen | **three living**, four tried and left still |
+| How to Play, the other 19 pages | a first evening | still | 1 each. Low value, after the seven: crowds and thin steel tear |
 | 3. The painted battlefields (9) | only with the 3D land off | still | 1 to 2 each. Low value: figures and smoke already move over them |
 | 4. Service record backdrop | every visit | still, very dark | already split; 0. Needs a lighter backdrop first |
 | Rank boards, postings, weather plate, ink country | often | small emblems | leave: too small to show it |
@@ -100,13 +108,14 @@ Tried and not kept. The victory film (left) against my layers (right), then the 
 
 ## How it works
 
-`docs/ASSETS.md`, "Living pictures". One component (`game/ui/living_picture.gd`), one json a picture. Callers changed by one
+`docs/ASSETS.md`, "Living pictures". One component (`game/ui/living_picture.gd`), one json a picture. The lesson of the second round: cut out only what has
+air round it. Crowds, bayonets and flags on poles tear; fuse them back into the painting (`also`) and move candles, veils, rain. Callers changed by one
 line each: `living_painting.gd` (title, endings), the hotseat cover, the Gazette's plate. The title also has the curtain.
 Built but used by no picture that shipped: the normal-map lamps and a rig's parent and child parts (the officer's trial used the rig).
 
 ## The ledger
 
-**13 Ludo credits of 80**, every one a layer split (`cloud-review/living_ledger_1222.json`). One of them was my mistake: the first
+**20 Ludo credits of 80**, every one a layer split (`cloud-review/living_ledger_1222.json`). One of them was my mistake: the first
 officer was the old silhouette file, not the painted one. Nothing new was painted. The normal map was free.
 
 ## Not verified

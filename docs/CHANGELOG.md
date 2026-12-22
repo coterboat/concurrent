@@ -94,16 +94,17 @@ run's log, every verdict and what nobody has seen are in `docs/v210/cloud-run-12
 
 - **The opening.** Until now the title was a 4.7 s film looping over its painting, upscaled from 480p: the flags' crests
   melted and re-formed, and the globe was smooth. Now the painting itself moves. At a launch the camera comes back from the
-  harbour window, over the table, to the whole room (9 s), and drifts on; flags, sea, sunbeams and dust stir, and the near
+  harbour window, over the table, to the whole room (8 s), and drifts on; flags, sea, sunbeams and dust stir, and the near
   things lean a little with the pointer. The picture has the screen to itself for 2.4 s, then the title comes up over it; any
   key, click or movement brings it at once and opens no door. The harbour's sound is the film's own.
-- **The hotseat cover** (the camp at night) and **five of the end-of-war Gazette's six engravings** move a little.
+- **The hotseat cover** (the camp at night), **four of the end-of-war Gazette's six engravings** and
+  **three How to Play pages** (Secret orders, the weather, Fortune) move a little.
 - **One piece does it:** `game/ui/living_picture.gd`, with a json beside each picture's layers (`assets/living/<name>/`).
   A picture without a stack shows its painting, as before.
 - **Settings, "Moving paintings":** Full, Gentle (half as far, no opening move, no pointer), The old films (v1.9's, the
   title's included), Still. Films set to Still paintings stills them too.
 - **Tried and left out,** because what the game had was as good or better: the victory ending (its film has gulls and
-  broadsides), the painted officer (his loop already breathes), the crowns engraving (its ground tore), the service record's
+  broadsides), the painted officer (his loop already breathes), the crowns and the rider engravings, four How to Play pages (thin steel and flags tear), the service record's
   backdrop (too dark behind the panels to see it move).
 - Evidence: `tests/test_v29lp.gd` (each stack whole, the same moment the same picture, and no layer's edge in view on six
   shapes of screen with the pointer in every corner); probe `v211l` (the title and its four settings, the launch, the cover, a

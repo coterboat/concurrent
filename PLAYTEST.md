@@ -73,7 +73,8 @@ shown: fine" is as useful as a bug.
   seconds. Click, press a key or move the mouse during those seconds: the title comes at once and nothing opens. Try it on a
   slow machine and on an ultra-wide screen: no picture edge, no seam, no jump.
 - **Settings, Moving paintings:** each of the four choices, from the title, changes the picture behind at once.
-- **A hotseat war:** the cover between turns flickers and breathes. **A finished war's Gazette:** its engraving stirs.
+- **A hotseat war:** the cover between turns flickers and breathes. **A finished war's Gazette:** its engraving
+  stirs, but for the crowns and the rider. **How to Play:** Secret orders, the weather and Fortune stir; turn past them and back.
 - Say if a frame gets slow on integrated graphics at the title: this draws seven layers where one film was.
 
 - **The battlefield's words.** **Poke:** a battle against Governor Quill, his words up beside his name: the name whole?

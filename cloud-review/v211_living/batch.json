@@ -128,31 +128,6 @@
    }
   },
   {
-   "id": "living_plate_orders",
-   "kind": "image",
-   "group": "living pictures",
-   "label": "Gazette plate: the rider",
-   "text": "Cloak, tail and storm clouds move; the horse holds its stride.",
-   "prompt": "Split into layers from assets/gazette/plate_orders.webp: no new art",
-   "target": "assets/living/plate_orders/living.json",
-   "file": "takes/plate_orders.webp",
-   "take_label": "moving",
-   "takes": [
-    {
-     "file": "takes/plate_orders_still.webp",
-     "label": "the still, as it was"
-    }
-   ],
-   "meta": {
-    "context": "Cloak, tail and storm clouds move; the horse holds its stride.",
-    "lane": "cloud run 1222, moving pictures",
-    "take_info": {
-     "takes/plate_orders.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
-     "takes/plate_orders_still.webp": "accept this one to keep the picture still"
-    }
-   }
-  },
-  {
    "id": "living_plate_walkin",
    "kind": "image",
    "group": "living pictures",
@@ -174,6 +149,81 @@
     "take_info": {
      "takes/plate_walkin.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
      "takes/plate_walkin_still.webp": "accept this one to keep the picture still"
+    }
+   }
+  },
+  {
+   "id": "living_howto_secret_orders",
+   "kind": "image",
+   "group": "living pictures",
+   "label": "How to Play: Secret orders",
+   "text": "The candle burns, and its light moves over the tent.",
+   "prompt": "Split into layers from assets/art/howto_secret_orders.webp: no new art",
+   "target": "assets/living/howto_secret_orders/living.json",
+   "file": "takes/howto_secret_orders.webp",
+   "take_label": "moving",
+   "takes": [
+    {
+     "file": "takes/howto_secret_orders_still.webp",
+     "label": "the still, as it was"
+    }
+   ],
+   "meta": {
+    "context": "The candle burns, and its light moves over the tent.",
+    "lane": "cloud run 1222, moving pictures",
+    "take_info": {
+     "takes/howto_secret_orders.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
+     "takes/howto_secret_orders_still.webp": "accept this one to keep the picture still"
+    }
+   }
+  },
+  {
+   "id": "living_howto_weather",
+   "kind": "image",
+   "group": "living pictures",
+   "label": "How to Play: the weather",
+   "text": "Rain falls and the storm clouds move.",
+   "prompt": "Split into layers from assets/art/howto_weather.webp: no new art",
+   "target": "assets/living/howto_weather/living.json",
+   "file": "takes/howto_weather.webp",
+   "take_label": "moving",
+   "takes": [
+    {
+     "file": "takes/howto_weather_still.webp",
+     "label": "the still, as it was"
+    }
+   ],
+   "meta": {
+    "context": "Rain falls and the storm clouds move.",
+    "lane": "cloud run 1222, moving pictures",
+    "take_info": {
+     "takes/howto_weather.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
+     "takes/howto_weather_still.webp": "accept this one to keep the picture still"
+    }
+   }
+  },
+  {
+   "id": "living_howto_fortune",
+   "kind": "image",
+   "group": "living pictures",
+   "label": "How to Play: Fortune",
+   "text": "Three candles burn; the goddess's veil stirs.",
+   "prompt": "Split into layers from assets/art/howto_fortune.webp: no new art",
+   "target": "assets/living/howto_fortune/living.json",
+   "file": "takes/howto_fortune.webp",
+   "take_label": "moving",
+   "takes": [
+    {
+     "file": "takes/howto_fortune_still.webp",
+     "label": "the still, as it was"
+    }
+   ],
+   "meta": {
+    "context": "Three candles burn; the goddess's veil stirs.",
+    "lane": "cloud run 1222, moving pictures",
+    "take_info": {
+     "takes/howto_fortune.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
+     "takes/howto_fortune_still.webp": "accept this one to keep the picture still"
     }
    }
   }

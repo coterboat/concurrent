@@ -181,8 +181,10 @@ SHOWN = {
     "plate_held": ("Gazette plate: the line held", "The gun smoke rolls."),
     "plate_storm": ("Gazette plate: the breach stormed", "The colours fly, the smoke climbs."),
     "plate_capital": ("Gazette plate: a capital taken", "The burning houses smoke; the column marches in."),
-    "plate_orders": ("Gazette plate: the rider", "Cloak, tail and storm clouds move; the horse holds its stride."),
     "plate_walkin": ("Gazette plate: the open door", "The cat asleep by the gate breathes."),
+    "howto_secret_orders": ("How to Play: Secret orders", "The candle burns, and its light moves over the tent."),
+    "howto_weather": ("How to Play: the weather", "Rain falls and the storm clouds move."),
+    "howto_fortune": ("How to Play: Fortune", "Three candles burn; the goddess's veil stirs."),
 }
 
 
