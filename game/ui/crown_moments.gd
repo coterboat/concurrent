@@ -83,7 +83,7 @@ static func claim_beat(session: Node, e: Dictionary, world: Types.World, upto: i
 		var held: String = ("%d of the %d crowns" % [int(e.get("held", focus.size())), all]) if all > 0 else Style.plural(int(e.get("held", 0)), "crown")
 		sub = "%s %s. " % [Style.says(nm, "holds"), held]
 		sub += "Hold them through the next round and the war is won." if ours else "Take one back next round, or the war is over."
-	var b := {"upto": upto, "caption": "%s the war!" % Style.says(nm, "claims"), "sub": sub, "sound": "drumroll", "delay": CLAIM_HOLD,
+	var b := {"upto": upto, "caption": "%s the war!" % Style.says(nm, "claims"), "sub": sub, "sound": "claim_drums", "emblem": "claim", "delay": CLAIM_HOLD,
 		"claim": pid, "claim_how": str(e.get("how", "")), "focus": focus}
 	if not focus.is_empty():
 		b["flash"] = str(focus[-1])

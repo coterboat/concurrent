@@ -31,6 +31,8 @@ const BODY_SIZE := 23
 ## (the ways to win: rules.gd's `victory` rule), "weather" (v2.8: rules.gd's `weather` rule), "tour" or "record"
 ## (the title's doors: main.gd). A
 ## page about something that isn't in the build is left out of the book
+const AssetHooks := preload("res://game/core/asset_hooks.gd")
+
 const PAGES := [
 	["The big idea", "howto_sealed",
 	"Every commander writes their orders in secret, at the same time. Nobody moves first. When everyone has sealed their orders, they all happen at once.\n\nThat is the whole game: you are always guessing what everyone else is about to do."],
@@ -258,6 +260,16 @@ static func page_of(title: String, host: Node = null) -> int:
 	return -1
 
 
+## v2.10: the pages that wore another page's picture, and the name of their own (assets/art/howto_<name>.webp,
+## batch v210_howto); one that isn't in the build wears the picture named in PAGES, as it did
+const OWN_ART := {"The round": "round", "Recruits": "muster", "Press, reserves, or fall back": "press", "The regroup phase": "regroup",
+	"Capital war": "capital_war", "Secret orders": "secret_orders", "Reading the map": "reading", "The Marshal's Road": "road", "The service record": "record"}
+
+
+static func picture(title: String, today: String) -> String:
+	return AssetHooks.howto(str(OWN_ART[title]), today) if OWN_ART.has(title) else today
+
+
 func _go(d: int) -> void:
 	if page + d >= pages.size():
 		_close()
@@ -270,7 +282,7 @@ func _go(d: int) -> void:
 func _show() -> void:
 	var p: Array = pages[page]
 	_title.text = p[0]
-	_art.texture = Style.tex("res://assets/art/%s.webp" % p[1])
+	_art.texture = Style.tex("res://assets/art/%s.webp" % picture(str(p[0]), str(p[1])))
 	_body.text = worded(str(p[2]))
 	_count.text = "%d / %d" % [page + 1, pages.size()]
 	_prev.disabled = page == 0

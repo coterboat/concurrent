@@ -54,10 +54,17 @@ func _ready() -> void:
 	if record.is_empty():
 		record = Career.read()
 	var bg := TextureRect.new()
+	bg.name = "Backdrop"
 	bg.texture = Style.tex("res://assets/tex/parchment.webp")
 	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	bg.stretch_mode = TextureRect.STRETCH_TILE
 	bg.modulate = Color(0.22, 0.2, 0.18)
+	var chest: String = AssetHooks.dims("record") ## v2.10: the campaign chest the record is kept in, in the dark
+	if chest != "":
+		bg.texture = Style.tex(chest)
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg.modulate = Color(0.3, 0.28, 0.27)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	var shade := ColorRect.new()

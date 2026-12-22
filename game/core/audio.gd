@@ -148,6 +148,16 @@ const VARIANTS := {
 	"far": ["far_cannon", "far_volley", "far_drums", "far_bugle", "far_shouts"],
 }
 var _last_variant := {}
+## v2.10: the moments' own sounds (tools/ludo/v210_content.py, batch v210_sfx), and what each borrowed before it had one:
+## with its file out of the build (a take rejected in the review) the moment sounds as it did
+const BORROWED := {
+	"press_thump": "dice_clunk", "count_roll": "drumroll", "region_broken": "hold", "lead_won": "flag_flap", "lead_lost": "flag_flap",
+	"level": "banner", "gamble_held": "hold", "herald": "drumroll", "brink": "fanfare_order", "last_man": "drumroll", "claim_drums": "drumroll",
+}
+
+
+func own_or_borrowed(name: String) -> String:
+	return str(BORROWED[name]) if BORROWED.has(name) and _stream(SFX_DIR + name) == null else name
 
 
 func has_sfx(name: String) -> bool:
@@ -166,6 +176,7 @@ func _sfx_ok(name: String) -> bool:
 
 func sfx(name: String, volume_db: float = 0.0, pitch_jitter: float = 0.04) -> void:
 	## Same sound within 60 ms is dropped so a burst of events does not stack.
+	name = own_or_borrowed(name)
 	if tracing:
 		note("sfx", name, _sfx_ok(name))
 	if VARIANTS.has(name):
@@ -331,8 +342,10 @@ const PLAYLISTS := {
 	## v1.9: Ludo remixes of the menu, plan and battle themes, and a sung march
 	"victory": ["victory", "march_song"],
 	"defeat": ["defeat", "lament"],
-	"besieged": ["besieged"],
-	"endgame": ["endgame", "battle_3"],
+	"besieged": ["besieged", "besieged_2"],
+	"endgame": ["endgame", "battle_3", "endgame_2"],
+	"claim": ["claim"], ## v2.10: a claim to the war stands, and there is one round to break it
+	"gazette": ["gazette"], ## v2.10: the paper read, after the war
 	"road": ["road"], ## v2.8.8: the Road and the Service Record (in review; asset_hooks.gd asks has_music first)
 }
 const XFADE := 6.0 ## seconds of overlap between takes
@@ -581,6 +594,14 @@ func distant(volume_db: float = -20.0) -> void:
 	_far.volume_db = volume_db + gain(SFX_DIR + _far_last)
 	_far.pitch_scale = randf_range(0.94, 1.04)
 	_far.play()
+
+
+func tent(kind: String) -> void:
+	## v2.10: the planning's tent in the round's weather ("storm", "snow", "mud"; "" or a bed not in the build: the dry tent)
+	var want: String = "ambience_%s" % str({"storm": "rain", "snow": "snow", "mud": "mud"}.get(kind, "tent"))
+	if want != "ambience_tent" and _stream(MUSIC_DIR + want, true) == null:
+		want = "ambience_tent"
+	ambience(true, want)
 
 
 func ambience(on: bool, name: String = "ambience_tent") -> void:

@@ -50,7 +50,7 @@ static func herald(session: Node, e: Dictionary, pre: Types.World, upto: int) ->
 	var p: float = Combat.capture_rate(a, d, session.map.battle, MapLib.defender_bonus(pre, session.map, to) if pre != null else 0)
 	var caption: String = ("%s capital is at stake" % Style.owns(str(session.name_of(def)), true)) if crown else ("A great battle at %s" % land)
 	var sub: String = "%d of %s men against %d of %s%s. %s: %d%% to take it." % [a, Style.owns(str(session.name_of(att))), d, _theirs(session, def), (" at %s" % land) if crown else "", OddsSaid.word(p).capitalize(), OddsSaid.pct(p)]
-	return {"upto": upto, "caption": caption, "sub": sub, "sound": "drumroll", "delay": HERALD_HOLD, "focus": [str(e.get("from", "")), to], "herald": to, "herald_capital": crown}
+	return {"upto": upto, "caption": caption, "sub": sub, "sound": "herald", "delay": HERALD_HOLD, "emblem": "herald", "focus": [str(e.get("from", "")), to], "herald": to, "herald_capital": crown}
 
 
 static func _theirs(session: Node, pid: String) -> String:
@@ -86,4 +86,4 @@ static func lead_beat(session: Node, round_n: int, upto: int) -> Dictionary:
 	var on_points: String = load("res://game/ui/turn_beats.gd").points_said(session)
 	if on_points != "":
 		sub += " " + on_points
-	return {"upto": upto, "caption": ("%s the lead on points" % Style.says(load("res://game/ui/turn_beats.gd").short(session, to), "takes")) if on_points != "" else ("%s the lead" % Style.says(str(session.name_of(to)), "takes")), "sub": sub, "sound": "flag_flap", "delay": LEAD_HOLD, "lead": to, "lead_from": from, "focus": []}
+	return {"upto": upto, "caption": ("%s the lead on points" % Style.says(load("res://game/ui/turn_beats.gd").short(session, to), "takes")) if on_points != "" else ("%s the lead" % Style.says(str(session.name_of(to)), "takes")), "sub": sub, "sound": "lead_won" if session.is_human(to) else "lead_lost", "emblem": "lead", "delay": LEAD_HOLD, "lead": to, "lead_from": from, "focus": []}

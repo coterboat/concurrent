@@ -67,7 +67,7 @@ func show_result() -> void:
 	var art: Control = load("res://game/ui/living_painting.gd").new()
 	art.name = "Backdrop"
 	## (v2.8.8: a Capital war's and a Secret Orders war's own ending once installed: asset_hooks.gd)
-	var ending: Array = AssetHooks.ending(str((s.config as Dictionary).get("victory", "")), good)
+	var ending: Array = AssetHooks.ending(str((s.config as Dictionary).get("victory", "")), good, str((s.outcome() as Dictionary).get("how", "")) if s.has_method("outcome") else "")
 	art.setup(str(ending[0]), str(ending[1]), Color(0.55, 0.55, 0.6))
 	add_child(art)
 	var shade := ColorRect.new()

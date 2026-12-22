@@ -21,6 +21,9 @@ const SPOTS := [Vector2(0.115, 0.755), Vector2(0.345, 0.81), Vector2(0.575, 0.75
 	Vector2(0.315, 0.165), Vector2(0.58, 0.135)]
 const BENDS := {3: Vector2(0.975, 0.67), 7: Vector2(0.045, 0.31)} ## the road's turns, after these postings
 const START := Vector2(-0.03, 0.70)
+## v2.10: [picture, its middle on the sheet, its width at unit 1]: assets/art/ink_<picture>.webp, clear of the road and its names
+const INK_1 := [["mountains", Vector2(0.33, 0.33), 170.0], ["citadel", Vector2(0.69, 0.32), 130.0], ["camp", Vector2(0.45, 0.93), 110.0]]
+const INK_2 := [["fleet", Vector2(0.27, 0.50), 190.0], ["woods", Vector2(0.60, 0.50), 150.0], ["citadel", Vector2(0.84, 0.18), 140.0]]
 const END := Vector2(0.855, 0.16) ## the baton
 ## the Far Postings' road: one leg up the sheet, its end the spot after the last posting
 const SPOTS2 := [Vector2(0.14, 0.75), Vector2(0.39, 0.80), Vector2(0.64, 0.72), Vector2(0.84, 0.49), Vector2(0.62, 0.30), Vector2(0.36, 0.25)]
@@ -227,6 +230,12 @@ func _draw() -> void:
 		draw_rect(sheet.grow(-float(i) * 3.0 - 1.5), Color(0.36, 0.2, 0.07, 0.16 - float(i) * 0.022), false, 4.0)
 	draw_rect(sheet.grow(-13.0 * u), Color(INK, 0.55), false, 2.0)
 	draw_rect(sheet.grow(-18.0 * u), Color(INK, 0.28), false, 1.0)
+	for v in (INK_1 if leg == 1 else INK_2): ## v2.10: the country between the postings, in the chart-maker's ink
+		var pic: Texture2D = Style.tex("res://assets/art/ink_%s.webp" % str(v[0]))
+		if pic != null:
+			var wide: float = float(v[2]) * u
+			var box := Vector2(wide, wide * float(pic.get_height()) / float(pic.get_width()))
+			draw_texture_rect(pic, Rect2((v[1] as Vector2) * size - box * 0.5, box), false, Color(0.75, 0.55, 0.35, 0.5))
 	var rose: Texture2D = Style.tex("res://assets/art/chart_rose.png")
 	if rose != null:
 		var rr: float = 52.0 * u
@@ -254,13 +263,17 @@ func _draw() -> void:
 func _frontier(c: Vector2, u: float) -> void:
 	## the Far Postings' end: a gold star on the sheet, dim until every one of them is won
 	var lit: float = 1.0 if baton_won else 0.34
+	var fort: Texture2D = Style.icon("road_frontier") ## v2.10: painted (assets/icons/road_frontier.png), else the star
 	if baton_won:
 		for k in 12:
 			var a: float = TAU * float(k) / 12.0 + _t * 0.12
 			draw_line(c + Vector2(cos(a), sin(a)) * 30.0 * u, c + Vector2(cos(a), sin(a)) * (46.0 + 6.0 * sin(_t * 1.3 + float(k))) * u, Color(0.86, 0.62, 0.18, 0.5), 3.0 * u, true)
-	draw_colored_polygon(Style.shape_points("star", c + Vector2(2, 3) * u, 26.0 * u), Color(0, 0, 0, 0.25 * lit))
-	draw_colored_polygon(Style.shape_points("star", c, 26.0 * u), Color(0.9, 0.7, 0.26, lit))
-	draw_colored_polygon(Style.shape_points("star", c, 14.0 * u), Color(1.0, 0.9, 0.58, lit))
+	if fort != null:
+		_fit_icon(fort, c, 74.0 * u, 1.0 if baton_won else 0.5)
+	else:
+		draw_colored_polygon(Style.shape_points("star", c + Vector2(2, 3) * u, 26.0 * u), Color(0, 0, 0, 0.25 * lit))
+		draw_colored_polygon(Style.shape_points("star", c, 26.0 * u), Color(0.9, 0.7, 0.26, lit))
+		draw_colored_polygon(Style.shape_points("star", c, 14.0 * u), Color(1.0, 0.9, 0.58, lit))
 	var f: Font = Style.font("italic")
 	var words := "The far frontier"
 	var fs: int = int(round(15.0 * u))
@@ -282,6 +295,25 @@ func _baton(c: Vector2, u: float) -> void:
 			var r0: float = 34.0 * u * grow
 			var r1: float = (56.0 + 8.0 * sin(_t * 1.3 + float(k))) * u * grow
 			draw_line(c + Vector2(cos(a), sin(a)) * r0, c + Vector2(cos(a), sin(a)) * r1, Color(0.86, 0.62, 0.18, 0.55 * lit), 3.0 * u, true)
+	var painted: Texture2D = Style.icon("posting_baton") ## v2.10: the baton as it is painted for its posting
+	if painted != null:
+		_fit_icon(painted, c, 78.0 * u * grow, lerpf(0.5, 1.0, inverse_lerp(0.34, 1.0, lit)))
+	else:
+		_drawn_baton(c, u, grow, lit)
+	var f: Font = Style.font("italic")
+	var words := "The marshal's baton"
+	var fs: int = int(round(15.0 * u))
+	var w: float = f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string(f, c + Vector2(-w * 0.5, 58.0 * u), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(INK, 0.9 if baton_won else 0.55))
+
+
+func _fit_icon(tex: Texture2D, c: Vector2, side: float, a: float) -> void:
+	var k: float = side / maxf(tex.get_width(), tex.get_height())
+	var box: Vector2 = Vector2(tex.get_width(), tex.get_height()) * k
+	draw_texture_rect(tex, Rect2(c - box * 0.5, box), false, Color(1, 1, 1, a))
+
+
+func _drawn_baton(c: Vector2, u: float, grow: float, lit: float) -> void:
 	draw_set_transform(c, -0.62, Vector2(grow, grow) * u)
 	var body := Rect2(-46, -8, 92, 16)
 	draw_rect(Rect2(body.position + Vector2(2, 3), body.size), Color(0, 0, 0, 0.3 * lit))
@@ -293,11 +325,6 @@ func _baton(c: Vector2, u: float) -> void:
 	for x in [-26.0, -9.0, 8.0, 25.0]:
 		draw_colored_polygon(Style.shape_points("star", Vector2(x, 0.5), 5.2), Color(0.95, 0.78, 0.32, lit))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	var f: Font = Style.font("italic")
-	var words := "The marshal's baton"
-	var fs: int = int(round(15.0 * u))
-	var w: float = f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	draw_string(f, c + Vector2(-w * 0.5, 58.0 * u), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(INK, 0.9 if baton_won else 0.55))
 
 
 # ------------------------------------------------------------------ a posting on the road

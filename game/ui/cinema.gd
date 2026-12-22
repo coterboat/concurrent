@@ -31,6 +31,7 @@ var _packets: Array = []
 var _resolved := {} ## destination -> true once its fight is over
 var _settled := {} ## v1.12: beat index -> true once a clash's arrows are settled
 var _banner: PanelContainer
+var _emblem: TextureRect
 var _caption: Label
 var _sub: Label
 var _card: PanelContainer
@@ -74,6 +75,15 @@ func _ready() -> void:
 	_banner.add_child(bv)
 	_caption = Style.label("", 28, Style.CREAM, "display")
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	## v2.10: a turning point wears its emblem over its words (assets/icons/beat_<emblem>.png; a beat without one is words)
+	_emblem = TextureRect.new()
+	_emblem.name = "Emblem"
+	_emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_emblem.custom_minimum_size = Vector2(0, 58)
+	_emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_emblem.visible = false
+	bv.add_child(_emblem)
 	bv.add_child(_caption)
 	_sub = Style.label("", 18, Style.PARCH, "italic")
 	_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -745,6 +755,9 @@ func _show(b: Dictionary) -> void:
 	var delay_base: float = Settings.battle_delay()
 	_banner.visible = not b.has("stage") ## a stage has the big banner of its own
 	_caption.text = str(b.get("caption", ""))
+	_emblem.texture = Style.icon("beat_" + str(b["emblem"])) if b.has("emblem") else null
+	_emblem.visible = _emblem.texture != null
+	_banner.reset_size() ## (a container keeps the height an emblem gave it)
 	_sub.text = str(b.get("sub", ""))
 	_sub.visible = _sub.text != ""
 	_progress.text = ("%d / %d…" if not session.pending.is_empty() else "%d / %d") % [index + 1, beats.size()]

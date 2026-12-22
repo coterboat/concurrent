@@ -34,13 +34,16 @@ static func rank_board(rank_id: String) -> String:
 	return path if ResourceLoader.exists(path) else ""
 
 
-static func ending(victory_kind: String, good: bool) -> Array:
+static func ending(victory_kind: String, good: bool, how: String = "") -> Array:
 	## the ending's painting and its film: a Capital war's or a Secret Orders war's own when they are on disk, else
 	## the victory's or the defeat's (each of the two falls back on its own)
 	var side: String = "victory" if good else "defeat"
 	var art: String = "res://assets/art/%s.webp" % side
 	var film: String = "res://assets/video/%s_loop.ogv" % side
-	if victory_kind in ["capitals", "orders"]:
+	## v2.10: a war ended outright (four-fifths of the map, or the last one standing) has its own, whatever it was fought for
+	if how in ["conquest", "domination"]:
+		victory_kind = "conquest"
+	if victory_kind in ["capitals", "orders", "conquest"]:
 		var a2: String = ENDING_ART % [victory_kind, side]
 		var f2: String = ENDING_FILM % [victory_kind, side]
 		if ResourceLoader.exists(a2):
@@ -56,6 +59,34 @@ static func posting_icon(p: Dictionary, today: String) -> String:
 	if id != "" and ResourceLoader.exists(POSTING_ICON % id):
 		return "posting_%s" % id
 	return today
+
+
+const HOWTO := "res://assets/art/howto_%s.webp"
+
+
+static func howto(own: String, today: String) -> String:
+	## v2.10: a How to Play page's own picture (batch v210_howto), else the one it borrowed
+	return "howto_" + own if ResourceLoader.exists(HOWTO % own) else today
+
+
+static func dims(own: String) -> String:
+	## v2.10: a screen's backdrop, a painting shown dark behind it ("" when it isn't in the build)
+	var path: String = HOWTO % own
+	return path if ResourceLoader.exists(path) else ""
+
+
+static func paper_music_in(audio: Object) -> String:
+	## v2.10: the Gazette is read to its own music once it's on disk; answers what to give back ("" for nothing)
+	if audio == null or not bool(audio.call("has_music", "gazette")):
+		return ""
+	var was: String = str(audio.get("_current"))
+	audio.call("music", "gazette")
+	return was
+
+
+static func paper_music_out(audio: Object, was: String) -> void:
+	if audio != null and was != "" and str(audio.get("_current")) == "gazette":
+		audio.call("music", was)
 
 
 static func road_music_in(audio: Object) -> String:

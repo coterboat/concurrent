@@ -87,7 +87,7 @@ static func gamble_beats(session: Node, pre: Types.World, upto: int) -> Array:
 			caption = "Nobody walked in"
 			sub = "%s left %s open, and the gamble held." % [who, listed.replace(" or ", " and ")]
 		out.append({"upto": upto, "caption": caption, "sub": sub,
-			"sound": "hold", "delay": 2.0, "focus": held, "pulse": held, "flash": held[0], "flash_text": "HELD",
+			"sound": "gamble_held", "emblem": "gamble", "delay": 2.0, "focus": held, "pulse": held, "flash": held[0], "flash_text": "HELD",
 			"flash_color": Style.GOLD, "turn": "gamble", "holder": str(pid)})
 	return out
 
@@ -110,7 +110,7 @@ static func broken_beats(session: Node, pre: Types.World, upto: int) -> Array:
 		var bonus: int = int(session.map.region_bonus.get(r, 0))
 		var sub: String = "Its +%d recruits a round are gone until %s it whole again." % [bonus, Style.says(Style.who(hn), "holds")]
 		var land: String = str(br.get("land", ""))
-		var b := {"upto": upto, "caption": caption, "sub": sub, "sound": "hold", "delay": HELD,
+		var b := {"upto": upto, "caption": caption, "sub": sub, "sound": "region_broken", "emblem": "broken", "delay": HELD,
 			"focus": Array(MapLib.region_members(session.map, r)), "pulse": Array(MapLib.region_members(session.map, r)),
 			"turn": "broken", "region": r, "by": by, "holder": holder}
 		if land != "":
@@ -148,7 +148,7 @@ static func level_beat(session: Node, upto: int) -> Dictionary:
 	var lands: Array = []
 	for t in MapLib.player_territory_ids(session.world, who):
 		lands.append(str(t))
-	return {"upto": upto, "caption": caption, "sub": ("%d points each at the top. %s" % [top, claim_war]).strip_edges(), "sound": "banner", "delay": HELD, "focus": [],
+	return {"upto": upto, "caption": caption, "sub": ("%d points each at the top. %s" % [top, claim_war]).strip_edges(), "sound": "level", "emblem": "level", "delay": HELD, "focus": [],
 		"pulse": lands, "stand_back": true, "turn": "level", "to": who, "from": was}
 
 

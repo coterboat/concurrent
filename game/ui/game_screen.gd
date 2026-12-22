@@ -506,6 +506,7 @@ func _on_phase(ph: int) -> void:
 					phase_banner("DEPLOYMENT", "Choose your capital (the crown), then place your starting armies" if session.capital_choosable() else "Place your starting armies")
 			if ph == Session.Phase.PLANNING:
 				_war_alive()
+				Audio.tent(_sky())
 				phase_banner("REINFORCEMENT PHASE", "Round %d · place %d fresh recruits on your lands" % [session.world.round, session.income_total()])
 				_pre_regions = _regions_of_humans()
 				_note_rival_marches()
@@ -2584,9 +2585,18 @@ func _hot_or(calm: String) -> String:
 	return m if m != "plan" else calm
 
 
+func _sky() -> String:
+	## v2.10: the weather heard on the planning's tent: this round's ("" when it is fair, or the war has none)
+	var ws: Array = load("res://game/ui/weather_facts.gd").now(session)
+	return str((ws[0] as Dictionary).get("kind", "")) if not ws.is_empty() else ""
+
+
 func _plan_mood() -> String:
 	## v1.9: the planning music follows the war. Your capital under the guns: "besieged".
 	## The last rounds, or someone near a conquest: "endgame". Otherwise the plan themes.
+	## v2.10: a claim to the war stands: one round to break it, or to hold it
+	if Audio.has_music("claim") and not load("res://game/ui/objective_facts.gd").claimants(session).is_empty():
+		return "claim"
 	for pid in session.living_humans():
 		var cap: String = str(session.world.players[pid].capital) if session.world.players.has(pid) else ""
 		if cap == "" or session.world.get_territory(cap) == null:
