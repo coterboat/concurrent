@@ -4,6 +4,8 @@
 
 | Pair | What changed | Still wrong in the after |
 |---|---|---|
+| `20_attack_card_stays.jpg` | the attack card holds still while its number is changed | it can still cover lands beside the march |
+| `19_chart_names_by_their_lines.jpg` | the ending's chart: each name by the end of its own line ("You" stood on Hask's) | a card's "+6" is still struck through by a line that passes it |
 | `18_marks_off_the_counts.jpg` | last round's crosses and arrows off the troop counts; a region's name inside its own lands | a cross can still cover the garrison's shield beside the count; the names still pass behind tokens |
 | `17_the_rounds_paper.jpg` | the paper after a round prints an engraving, and its verbs agree (two different walk-ins) | the kinds with no engraving (a region taken, a commander out) still print the drawn box |
 | `16_two_readability_fixes_in_one.jpg` | before: the 1.0 branch's battlefield (v2.10.1); after: its plates and letters, this branch's band, sums under their totals, the winner's piece in his colours | the band covers whatever figure stands behind it |
@@ -31,9 +33,9 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   motion lane (2bc1e9c, nine living pictures) + the 1.0 branch (notes-1221 90ecb97: v2.10.1 and v2.10.2, F2 Playtest Notes);
   version **2.11** on top of its numbering. `engine/` is as on main.
 - **The definition of finished:** `docs/v210/FINISHED.md`. What is ticked there is proven; the rest is the work left.
-- **In flight:** round four's second half (the Road, two at one computer, the tutorial) on the build of ba63354; the suite and
-  the whole probe sweep on the same commit.
-- **Next:** what they report; the last sweep, suite and exports; the walk; the ticks in FINISHED.md.
+- **In flight:** round five of the players (The Open Door, a two-person Capital war, Secret orders with three rivals) on the build of
+  eacafc9; the suite on the same commit; the walk of the exported game.
+- **Next:** what they report; the last sweep, suite, walk and exports; the ticks in FINISHED.md.
 
 **Box gotchas**
 - The setup script worked: Godot 4.5.1 at `/opt/godot/Godot_v4.5.1-stable_linux.x86_64` and xvfb were there. xdotool wasn't
@@ -84,6 +86,13 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **Round four, first half** (a war for points lost, 3rd of 4; a Capital war won; Secret orders won on a held claim; no crash).
   All three would show it to a friend. What stopped each: marks hiding the troop counts; the advisor wrong about how a Capital
   war is won; the wrong man named for breaking a claim. Fixed; five facts of `v211z` and the wars' own tests hold them.
+- **Round four, second half** (the tutorial won, Gold; two at one computer, Secret orders, a claim held; the Road: First Command
+  Gold, The Open Door lost 13 to 21; no crash). What stopped each: an advisor who contradicts himself; one player's secret
+  progress sliding across the other's card; plans that ignore the posting's task. The fixes are in the CHANGELOG.
+- **Two facts that proved nothing at first:** the sealed order's bar passed on the old code until the probe went to the second
+  handover, where 60% of the bar slid. The other (a column called back unasked) was red on it from the start.
+- **The walk's first run failed at the title:** the opening painting takes the first click for itself, and the script clicked in
+  that breath. The script waits it out now.
 - **Left for a rules version:** the engine's story (`engine/story.gd`) blames the first taker of any land for a broken claim, so a
   rival can bear a grudge against the wrong man. Only the telling is mended here; the grudge itself would change how the
   rivals plan.

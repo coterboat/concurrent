@@ -14,6 +14,8 @@ const RECKON := "res://wars/20261222T100246-1797934490.json" ## Secret orders, T
 
 const TWO := "res://wars/20261222T113527-1797940156.json" ## Eve and Finn at one computer, Secret orders, Finn's last assault on Ridge
 
+const DOOR := "res://wars/20261222T123425-1797943134.json" ## The Open Door, 13 to 21: "You" stood on Hask's line, Hask on yours
+
 var p
 var main: Control
 var gs: Control
@@ -40,6 +42,7 @@ func run(probe) -> void:
 	await _no_giving_away()
 	await _reel()
 	await _shared()
+	await _chart()
 	s.clear_save()
 	p.log("v211z probe done")
 
@@ -231,6 +234,43 @@ func _shared() -> void:
 				officers += (f.get("calls", []) as Array).filter(func(c): return str(c.get("call", "")) == "f").size()
 	p.ok(asked.size() > 0 and officers == 0, "every column's call is its commander's while a column of his stands (asked: %s; called back by his officers: %d)" % [str(asked), officers])
 	Settings.data["battles"] = "off"
+
+
+func _chart() -> void:
+	_save(DOOR, 99)
+	var s2: Node = Session.new()
+	s2.instant = true
+	p.get_tree().root.add_child(s2)
+	s2.load_save()
+	main.visible = false
+	var go: Control = load("res://game/ui/game_over.gd").new()
+	go.theme = Style.theme()
+	p.get_tree().root.add_child(go)
+	go.session = s2
+	go.show_result()
+	go.finish()
+	await p.secs(1.2)
+	go.finish()
+	await p.secs(0.6)
+	await _snap("6_chart")
+	var c: Control = null
+	for x in go.find_children("*", "Control", true, false):
+		if "name_rects" in x and "grid_lines" in x:
+			c = x
+	var off: Array = []
+	var n: Dictionary = s2.history[-1]["terr"]
+	var order: Array = n.keys()
+	order.sort_custom(func(a, b): return int(n[a]) > int(n[b]))
+	for i in order.size():
+		var y0: float = float(c.grid_lines[0][1])
+		var y: float = y0 + (float(c.grid_lines[-1][1]) - y0) * float(n[order[i]]) / float(c.grid_lines[-1][0])
+		var gap: float = (c.name_rects[i] as Rect2).get_center().y - y
+		if absf(gap) > 14.0:
+			off.append("%s %+.0f" % [order[i], gap])
+	p.ok(c.name_rects.size() == order.size() and off.is_empty(), "the ending's chart: every name by the end of its own line (off: %s)" % str(off))
+	go.queue_free()
+	s2.queue_free()
+	await p.frames(3)
 
 
 func _reel() -> void:
