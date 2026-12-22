@@ -1,0 +1,88 @@
+{
+ "jobs": [
+  {
+   "request_id": "concurrent-living-split-title-a",
+   "what": "split title (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:02:34Z"
+  },
+  {
+   "request_id": "concurrent-living-split-title-b",
+   "what": "split title (take b)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:02:43Z"
+  },
+  {
+   "request_id": "concurrent-living-split-pass_cover-a",
+   "what": "split pass_cover (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:03:06Z"
+  },
+  {
+   "request_id": "concurrent-living-split-record-a",
+   "what": "split record (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:03:25Z"
+  },
+  {
+   "request_id": "concurrent-living-split-victory-a",
+   "what": "split victory (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:04:58Z"
+  },
+  {
+   "request_id": "concurrent-living-split-player-a",
+   "what": "split player (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:05:18Z"
+  },
+  {
+   "request_id": "concurrent-living-split-plate_held-a",
+   "what": "split plate_held (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:05:36Z"
+  },
+  {
+   "request_id": "concurrent-living-split-plate_storm-a",
+   "what": "split plate_storm (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:06:07Z"
+  },
+  {
+   "request_id": "concurrent-living-split-plate_capital-a",
+   "what": "split plate_capital (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:06:24Z"
+  },
+  {
+   "request_id": "concurrent-living-split-plate_orders-a",
+   "what": "split plate_orders (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:06:53Z"
+  },
+  {
+   "request_id": "concurrent-living-split-officer-a",
+   "what": "split officer (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:10:23Z"
+  },
+  {
+   "request_id": "concurrent-living-normal-officer-n",
+   "what": "normal officer (take n)",
+   "credits": 0.0,
+   "at": "2026-12-22T06:11:55Z"
+  },
+  {
+   "request_id": "concurrent-living-split-plate_crowns-a",
+   "what": "split plate_crowns (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:18:40Z"
+  },
+  {
+   "request_id": "concurrent-living-split-plate_walkin-a",
+   "what": "split plate_walkin (take a)",
+   "credits": 1.0,
+   "at": "2026-12-22T06:18:58Z"
+  }
+ ]
+}

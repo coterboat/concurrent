@@ -191,6 +191,28 @@ is about 16,000 characters.
   - `game_screen.gd` `_film()` pauses the battle report while one plays.
 - Settings → **Films**: cutscenes and living paintings / living paintings only / stills.
 
+### Living pictures: `assets/living/<painting>/living.json` + layers (v2.11)
+
+A painting cut into depth layers and moved by `game/ui/living_picture.gd`. The folder has the painting's own file name, so
+`LivingPicture.over(rect, painting)` finds it, and `living_painting.gd` prefers it to the painting's film. To make one:
+
+1. Name its depth bands in `tools/ludo/living.py` `PICTURES`, then `python3 tools/ludo/living.py split <name> a` (1 credit, a
+   take in `review/living/`, gitignored). Look at every layer; roll a take `b` if one is torn. Layers may come from either.
+2. Write `living.json` by hand and run `python3 tools/ludo/living_build.py <name>`: it repairs, crops and writes the layers.
+   Then import in Godot (engravings with mipmaps on: they are drawn at a third of their size).
+3. Look: `tools/study/living.gd` makes stills at any moment and clips. **Compare with the still, and with the film if it has
+   one, and keep only what wins.** Run `tests/test_v29lp.gd` for the edges.
+
+- The picture: `painting`, `w`, `h`, `cover` (how much larger than its frame, the room to move in), `rest_depth` (the depth
+  that stands still when the camera leans), `far_zoom` (how much of a push the farthest layer feels), `ink` (an engraving:
+  printed onto the page), `camera` {`drift`, `pointer`, `open`}, `lamps` (each flickers over what it reaches).
+- A layer, back to front: `file`, `at` (written by the build), `depth` 0 to 1, `stir` (up to four regions: `cloth`, `water`,
+  `flow` for smoke and cloud, `waver` for flame, `breathe`), `sway` (the whole layer about a pivot, with a `parent`),
+  `normal` (a normal map the lamps shade). Or `beams` (sun through a window) or `motes` (dust, sparks).
+- For the build only: `from` [take, layer], `also`, `clear`, `keep`, `under`, `skirt`, `tips`, `matte`, `crop`, `shy`, `specks`.
+- **Lessons.** Things that stand on a surface belong in its layer, or they lose their shadows and slide. A rigid figure
+  can't gallop: let cloak, cloud and smoke move and hold him still. Hidden ground tears first; if it shows, leave it still.
+
 ### Textures and interface art
 
 - `assets/tex/felt.webp`, `rail_wood.webp`, `brass.webp` are seamless.

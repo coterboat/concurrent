@@ -51,6 +51,7 @@ lanes and the contracts between them), and `docs/v27/` each lane's notes, with e
 | Replay a kept war | `$G --headless --path . --script res://tools/wars/replay.gd -- wars/<id>.json`: every round checked against its hash, then the war round by round |
 | Pull what the bot pushed | `./scripts/sync_main.sh` (automatic: a hook runs it every prompt) |
 | Wait for the bots on a push | `./scripts/await_bots.sh` in the background: returns when the playtester and the play critic have both answered, with a digest (`--claim` / `--done <sha>` / `--release` for the loop; `--digest <sha>` rereads one) |
+| Move a painting (living pictures) | `python3 tools/ludo/living.py split <name> a`, then `tools/ludo/living_build.py <name>`: `docs/ASSETS.md`, "Living pictures" |
 | Generate assets | `python3 tools/ludo/ludo.py <ids>` or a `tools/ludo/vNN_content.py` script |
 | Voices, free on this Mac | VoiceStudio running (`http://127.0.0.1:3900`), then `python3 tools/voicestudio/vs_samples.py` (clones of our voices), `vs_designs.py` (new voices from a description) or `vs_lines.py` (every line in the chosen voices); see `docs/ASSETS.md` |
 
