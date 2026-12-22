@@ -34,17 +34,15 @@ var _nodes: Array = [] ## [{node, layer, mat, size}] back to front
 
 # ---------------------------------------------------------------- what there is
 
-static func setting(key: String, or_else: String) -> String:
-	var loop := Engine.get_main_loop() as SceneTree
-	var st: Node = loop.root.get_node_or_null("Settings") if loop != null else null
-	return str((st.get("data") as Dictionary).get(key, or_else)) if st != null else or_else
-
-
 static func wanted() -> String:
 	## full | gentle | films | still, as the player has it
-	if setting("motion", "all") == "off":
+	var loop := Engine.get_main_loop() as SceneTree
+	var st: Node = loop.root.get_node_or_null("Settings") if loop != null else null
+	if st == null:
+		return "full"
+	if str(st.get_value("motion", "all")) == "off":
 		return "still"
-	var m: String = setting("living", "full")
+	var m: String = str(st.get_value("living", "full"))
 	return m if m in ["full", "gentle", "films", "still"] else "full"
 
 
