@@ -3,6 +3,8 @@
 Every screen and moment with its own picture, music and sound. Started from `claude/concurrent-moments-1217` (aef1250).
 The box: a 4-core Linux cloud container, Godot 4.5.1, Xvfb 1440×900, no sound card.
 
+**Before and after:** nineteen pairs, newest first, in [pairs/](pairs/README.md).
+
 ## HANDOFF
 
 **State (22 Dec):** every batch is generated, looked at or measured, whole in `cloud-review/`, and my pick of each item is in
@@ -24,6 +26,10 @@ or the silhouette gets the painted man's loops); to drop the rank boards, take `
   too, so a hidden cover is built under every hotseat report. Harmless today: `_cover` is hidden there.
 - On this box the full suite runs in about 9 minutes as 62 separate files, three at a time through `tools/test_one.gd`,
   against 45 in one run.
+
+**Ludo's Forge is retired.** `ludo.py` asks for Ignis where a recipe says Forge or nothing, and v19's weapon keyframes ask for Griffin
+(`test_ludo.py` has the mapping; no sheet has been made through it yet). The research lane's docs are merged in. My runner held up to 16
+jobs in the shared queue; the director's cap of 6 reached me only after the run was over.
 
 **Box gotchas.** Godot 4.5.1's import rewrites 25 `assets/models/land/*.glb.import`: restore them. Probes are faster in a second
 copy of the clone (`cp -r`, its own `.git`, so its own probe lock) with its own `XDG_DATA_HOME`. Ludo allows 50 waiting jobs
@@ -157,6 +163,10 @@ Shortest first; each with my pick.
 5. **A war won outright** (80% of the map, or the last one standing) paints the arch. The other take, a commander before a map of the
    world painted wholly crimson, says it more plainly, but it is a map of the real world and its middle stands behind the panels. a) The arch
    (my pick). b) The map, and a film of it (10 credits).
-6. **Spoken lines wait**: Ysolde's two of 10 December (`cloud-review/v28x_voices`), the Road's briefings already waiting
+6. **The rank badges at badge size** (pair 19). The painted ones are handsomer, the drawn ones bolder. a) Painted (my pick, now rimmed in gold
+   and brightened). b) Drawn at badge size: delete `assets/ranks/`.
+7. **Ludo's lip-sync** (`POST /assets/video/from-audio`): the research lane measured that it follows the voice; nobody has heard it. Nothing
+   here is built on it. `docs/ludo/2026-12-22-whats-new.md` has the clip.
+8. **Spoken lines wait**: Ysolde's two of 10 December (`cloud-review/v28x_voices`), the Road's briefings already waiting
    on you are besides, and eleven new ones are written in `tools/voicestudio/waiting_lines.json` for the new moments. Nothing was recorded and
    no voiced line was touched.
