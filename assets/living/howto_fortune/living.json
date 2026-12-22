@@ -1,0 +1,193 @@
+{
+ "painting": "res://assets/art/howto_fortune.webp",
+ "w": 1344,
+ "h": 768,
+ "cover": 1.04,
+ "rest_depth": 0.5,
+ "far_zoom": 0.6,
+ "lamps": [
+  {
+   "at": [
+    1183,
+    507
+   ],
+   "reach": 300,
+   "power": 0.09,
+   "quick": 0.8
+  },
+  {
+   "at": [
+    1238,
+    440
+   ],
+   "reach": 330,
+   "power": 0.09,
+   "quick": 0.7
+  },
+  {
+   "at": [
+    1287,
+    371
+   ],
+   "reach": 360,
+   "power": 0.09,
+   "quick": 0.9
+  }
+ ],
+ "camera": {
+  "drift": {
+   "x": 14,
+   "y": 4,
+   "zoom": 0.03,
+   "secs": 28
+  },
+  "pointer": 12
+ },
+ "layers": [
+  {
+   "id": "tent",
+   "file": "tent.webp",
+   "from": [
+    "a",
+    5
+   ],
+   "depth": 0.45,
+   "full": true,
+   "at": [
+    0,
+    0
+   ],
+   "also": [
+    [
+     "a",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "goddess",
+   "file": "goddess.webp",
+   "from": [
+    "a",
+    3
+   ],
+   "depth": 0.47,
+   "stir": [
+    {
+     "kind": "cloth",
+     "rect": [
+      850,
+      38,
+      310,
+      300
+     ],
+     "feather": 40,
+     "from": [
+      850,
+      120
+     ],
+     "dir": [
+      1,
+      0.3
+     ],
+     "long": 320,
+     "amp": 9,
+     "waves": 1.0,
+     "secs": 4.6,
+     "shade": 0.12
+    },
+    {
+     "kind": "cloth",
+     "rect": [
+      590,
+      200,
+      120,
+      170
+     ],
+     "feather": 40,
+     "from": [
+      720,
+      220
+     ],
+     "dir": [
+      -1,
+      0.4
+     ],
+     "long": 140,
+     "amp": 7,
+     "waves": 0.8,
+     "secs": 4.2,
+     "shade": 0.1
+    }
+   ],
+   "at": [
+    478,
+    27
+   ]
+  },
+  {
+   "id": "front",
+   "file": "front.webp",
+   "from": [
+    "a",
+    2
+   ],
+   "depth": 0.55,
+   "also": [
+    [
+     "a",
+     1
+    ],
+    [
+     "a",
+     0
+    ]
+   ],
+   "stir": [
+    {
+     "kind": "waver",
+     "rect": [
+      1160,
+      462,
+      46,
+      82
+     ],
+     "feather": 12,
+     "amp": 3,
+     "secs": 1.2
+    },
+    {
+     "kind": "waver",
+     "rect": [
+      1215,
+      398,
+      46,
+      78
+     ],
+     "feather": 12,
+     "amp": 3,
+     "secs": 1.4,
+     "phase": 2
+    },
+    {
+     "kind": "waver",
+     "rect": [
+      1264,
+      326,
+      46,
+      80
+     ],
+     "feather": 12,
+     "amp": 3,
+     "secs": 1.1,
+     "phase": 4
+    }
+   ],
+   "at": [
+    0,
+    191
+   ],
+   "shy": 2
+  }
+ ]
+}
