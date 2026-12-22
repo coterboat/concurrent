@@ -22,6 +22,8 @@ const CROWNS2 := "res://wars/20261222T095954-1797934245.json" ## ...round 4's Ca
 const RECKON := "res://wars/20261222T100246-1797934490.json" ## ...round 4's Secret orders, The Reckoning: claimed, broken by Oren, claimed again, won
 const DOOR := "res://wars/20261222T123425-1797943134.json" ## ...round 4's posting II, The Open Door, lost 13 to 21 on his plans
 const FIRST := "res://wars/20261222T113454-1797940261.json" ## ...round 4's First Command, won 7 to 2, Harbor taken, lost and taken again
+const WIDE5 := "res://wars/20261222T131327-1797946190.json" ## ...round 5's Secret orders, nobody's carried out, lost 6 to 17
+const PAIR := "res://wars/20261222T131151-1797945667.json" ## ...round 5's Capital war for two at one computer, lost to Quill, 28 dead in one border clash
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
 
@@ -268,6 +270,38 @@ func _door(ok: Callable, tree: Object) -> void:
 	ok.call(held <= 2, "he says hold in %d of nine rounds (it was three running, and the task never named)" % held)
 
 
+func _undone(ok: Callable, tree: Object) -> void:
+	## round five: "a Secret orders war ends with a story that forgets the secret orders"
+	var s: Node = _war(tree, WIDE5)
+	var last: String = str(Chronicle.lines(s)[-1]["text"])
+	ok.call(last.contains("Nobody carried a sealed order out.") and last.contains("came nearest") and last.contains("You wanted twelve lands, and had four of twelve."), "the war's story says who was after what (%s)" % last)
+	var cols: Array = Gazette.edition(s)["columns"].filter(func(c): return str(c["id"]) == "orders")
+	ok.call(cols.size() == 1 and (cols[0]["body"] as Array).size() == 4, "and so does the paper (%s)" % str(cols))
+	var quiet: Array = []
+	for rec in load("res://game/core/career.gd").annals(s)["rounds"]:
+		if int(rec["round"]) > 0:
+			var t: String = Chronicle.round_said(s, rec)
+			if t == "":
+				quiet.append(int(rec["round"]))
+			elif int(rec["round"]) == 5:
+				print("      " + t)
+	ok.call(quiet.is_empty(), "every round played back has words")
+	s.free()
+
+
+func _pair(ok: Callable, tree: Object) -> void:
+	## round five, two at one computer: "the Gazette's death count leaves out the round 4 border clash"
+	var s: Node = _war(tree, PAIR)
+	ok.call(int(s.stats["red"]["armies_lost"]) == 34, "the men who fell on the road are in the bill (Gwen lost %d)" % int(s.stats["red"]["armies_lost"]))
+	s.free()
+	const Plate := preload("res://game/ui/objective_plate.gd")
+	s = _war(tree, PAIR, 3)
+	ok.call(Plate._last_now(s) and Plate._last_said(s) == "The most crowns wins as this round ends.", "the last round's rule, in the last round")
+	s.phase = Session.Phase.CINEMA
+	ok.call(not Plate._last_now(s), "and not while the round before it is still being told")
+	s.free()
+
+
 func _ring(ok: Callable, tree: Object) -> void:
 	## round four's points war, 22 Dec: the paper's quarrel (the reel and the map are probe v211z's)
 	var was: String = Session.SAVE_PATH
@@ -280,6 +314,8 @@ func _ring(ok: Callable, tree: Object) -> void:
 	_crowns(ok, tree)
 	_reckoning(ok, tree)
 	_door(ok, tree)
+	_undone(ok, tree)
+	_pair(ok, tree)
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
 	Session.SAVE_PATH = was

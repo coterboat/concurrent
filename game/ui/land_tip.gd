@@ -110,9 +110,17 @@ static func show(tip: PanelContainer, label: Label, text: String, at: Vector2, a
 	if tip.size.x > WIDE:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.custom_minimum_size.x = WIDE - (tip.size.x - label.size.x)
+		## (v2.11: its height is its words' at that width: a tip shown as the one before it was let go kept the old box, its
+		## first and last lines out over the map)
+		label.size = Vector2(label.custom_minimum_size.x, 0.0)
 		tip.reset_size()
 		tip.reset_size()
 	tip.position = place(at, tip.size, area, gap)
+	if tip.is_inside_tree():
+		tip.get_tree().process_frame.connect(func():
+			if is_instance_valid(tip) and tip.visible and label.text == text and absf(tip.size.y - tip.get_combined_minimum_size().y) > 1.0:
+				tip.reset_size()
+				tip.position = place(at, tip.size, area, gap), CONNECT_ONE_SHOT)
 
 
 static func place(at: Vector2, tip: Vector2, area: Rect2, gap: float) -> Vector2:

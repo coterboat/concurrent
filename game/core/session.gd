@@ -961,6 +961,10 @@ func _tally(evs: Array) -> void:
 						stats[pid]["battles"] += 1
 						if pid == w:
 							stats[pid]["won"] += 1
+						## v2.11 (two at one computer: "the Gazette's death count leaves out the border clash", 28 men): the loser's
+						## whole column, and what the winner's lost
+						var size: int = int(e.get("sizeA" if pid == str(e["playerA"]) else "sizeB", 0))
+						stats[pid]["armies_lost"] += size - (int(e.get("winnerRemaining", 0)) if pid == w else 0)
 			Types.EVENT_PLAYER_ELIMINATED:
 				pass
 			Types.EVENT_SET_CASHED:

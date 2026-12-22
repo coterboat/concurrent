@@ -194,6 +194,23 @@ posting II, not yet: the advisor ignores the posting's task"; `tests/test_v211.g
 - *"Your ✦ 3 stay in hand"* with one just spent; lands "from Hask, you and Oren" read as one each, in turn; the same line
   twice in a report; a quarrel that remembered only the last capital; four seconds to press Esc again are six.
 
+**Round five, Secret orders** (22 Dec, the Known World, 68 min, third of four; "yes, nearly. What stops me: a Secret orders war
+ends with a story that forgets the secret orders"; `tests/test_v211.gd` `_undone`):
+- *The ending's story and the Gazette say who was after what, and how near they came*, when nobody carried an order out.
+- *Every round played back has words*: one the chronicle had no line for says who took what.
+- *A column of yours that fell in a storm others carried* has its line in the round's report.
+- *A tooltip's words spilled out of its box; a plan's note stood behind the score chips; the order card kept an empty strip; the
+  paper marked "the turn" of a war never in doubt.* The report's last page is "The final count": the Reckoning was three things.
+
+**Round five, a Capital war for two at one computer** (22 Dec, 75 min, lost to Quill; no secret seen; "yes, as a nearly finished
+game: once both watch together, the game still talks as if one person is sitting there"; `_pair`):
+- *The bill of the dead* leaves nobody out: the men who fell on the road (28 in one border clash) are counted.
+- *In a battle between two players at the table the advisor stands aside*: he had cheered one as the other's last men died. A
+  fallen capital's film and a region won say whose they are, and each player's advice opens at its first page.
+- *The crowns' plate* says "the most crowns wins as this round ends" in the last round only, and nothing once the war is won.
+- *He no longer sends two men through The Gate to surge on ten*: a surge into a crown must have a chance.
+- *A long battle title* keeps between the portraits; "up to 24?" stands clear of the names and counts.
+
 **The 1.0 branch comes in** (`claude/concurrent-notes-1221`, v2.10.1 and v2.10.2 below, 21 Dec): its battlefield and this
 one's had mended the same three faults apart. Kept, element by element, from pictures of the same battles:
 - *the verdict:* this one's dark band, at a height the other measured (over the losses and the tags), and never up in the shout;

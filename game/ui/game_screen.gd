@@ -1906,7 +1906,7 @@ func _on_beat(b: Dictionary) -> void:
 			if not filmed:
 				bar.advisor.react("happy", "capital_taken", 3.4)
 		elif session.is_human(victim2):
-			filmed = _film("capital_lost", "Our capital has fallen", "capital_lost", commander_says)
+			filmed = _film("capital_lost", "Our capital has fallen" if session.living_humans().size() + (0 if session.living_humans().has(victim2) else 1) == 1 else "%s capital has fallen" % Style.owns(session.name_of(victim2), true), "capital_lost", commander_says) ## (v2.11: whose, when two watch)
 			if not filmed:
 				bar.advisor.react("alarm", "capital_lost", 3.4)
 		if not filmed:
@@ -2789,7 +2789,7 @@ func _react_to_round() -> void:
 	for k in now.keys():
 		if not _pre_regions.has(k):
 			var r: String = str(k).split("|")[1]
-			log_line("%s is ours! +%d every round." % [session.map.region_names.get(r, r), int(session.map.region_bonus[r])], Style.GOLD)
+			log_line("%s is %s! +%d every round." % [session.map.region_names.get(r, r), "ours" if session.living_humans().size() == 1 else Style.owns(session.name_of(str(k).split("|")[0])), int(session.map.region_bonus[r])], Style.GOLD)
 			_say_once("region", "happy", "region_" + r)
 			return
 
@@ -2909,6 +2909,7 @@ func hand_off_clear() -> void:
 	## player just secretly did": "4 battalions have been placed in Crest", "Attack ordered: Steppe → Reef with 5"
 	## under the next commander's map; and "Full: 2 at most" over the cover). The computer passes to another commander:
 	## the log of the one before goes, and so does anything left over their map
+	bar.forget()
 	log_lines.clear()
 	bar.refresh()
 	clear_toast()

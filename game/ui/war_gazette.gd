@@ -91,6 +91,16 @@ static func edition(session: Node, an: Dictionary = {}) -> Dictionary:
 	if not bill.is_empty():
 		(out["columns"] as Array).append({"id": "bill", "head": "The butcher's bill", "body": bill})
 
+	## ---- the sealed orders (v2.11: who was after what, and how near they came)
+	if str(session.map.victory) == "orders":
+		var ords: Array = []
+		for pid in seats:
+			var r: Array = Chronicle.order_reach(ctx, str(pid))
+			if not r.is_empty():
+				ords.append("%s: %s, %s." % [Chronicle._who(ctx, str(pid), true), r[0], "carried out" if int(r[1]) >= int(r[2]) else "%d of %d" % [int(r[1]), int(r[2])]])
+		if not ords.is_empty():
+			(out["columns"] as Array).insert(0, {"id": "orders", "head": "The sealed orders", "body": ords})
+
 	## ---- notices
 	var notes: Array = _notices(ctx, stories)
 	if not notes.is_empty():

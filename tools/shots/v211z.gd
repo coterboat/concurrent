@@ -16,6 +16,8 @@ const TWO := "res://wars/20261222T113527-1797940156.json" ## Eve and Finn at one
 
 const DOOR := "res://wars/20261222T123425-1797943134.json" ## The Open Door, 13 to 21: "You" stood on Hask's line, Hask on yours
 
+const WIDE5 := "res://wars/20261222T131327-1797946190.json" ## round 5's Secret orders: a plan's note half behind the score chips in round 4
+
 var p
 var main: Control
 var gs: Control
@@ -43,6 +45,7 @@ func run(probe) -> void:
 	await _reel()
 	await _shared()
 	await _chart()
+	await _plan_notes()
 	s.clear_save()
 	p.log("v211z probe done")
 
@@ -271,6 +274,23 @@ func _chart() -> void:
 	go.queue_free()
 	s2.queue_free()
 	await p.frames(3)
+
+
+func _plan_notes() -> void:
+	main.visible = true
+	var hid: Array = []
+	var seen := 0
+	for rounds in [2, 3]:
+		await _planning(WIDE5, rounds)
+		gs.open_plan()
+		await p.secs(1.0)
+		var foot: float = gs.TOP - 6.0
+		for t in gs.board.drawn_plan.keys():
+			seen += 1
+			if (gs.board.drawn_plan[t]["rect"] as Rect2).position.y < foot:
+				hid.append(t)
+		await _snap("7_plan_round_%d" % (rounds + 1))
+	p.ok(seen > 0 and hid.is_empty(), "the plan's notes stand clear of the score chips (%d notes, behind them: %s)" % [seen, str(hid)])
 
 
 func _reel() -> void:

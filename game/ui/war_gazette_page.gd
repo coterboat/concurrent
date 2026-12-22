@@ -399,7 +399,8 @@ func _count_chart() -> Control:
 	ch.custom_minimum_size = Vector2(0, 110)
 	ch.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	ch.winner = str(session.winner)
-	ch.turn = int((edition.get("facts", {}) as Dictionary).get("turn_round", 0))
+	## (v2.11: "the turn" at round 3 beside "Hask led from the first count to the last": a war never in doubt has none to mark)
+	ch.turn = int((edition.get("facts", {}) as Dictionary).get("turn_round", 0)) if str((edition.get("facts", {}) as Dictionary).get("turn_how", "")) != "never" else 0
 	for hrec in session.history:
 		ch.rounds.append(int(hrec.get("round", 0)))
 	for seat in session.seats:

@@ -478,7 +478,7 @@ func play(p_session: Node, beats: Array, human_involved: bool) -> void:
 	if human_involved and not manual:
 		_ctl.tell_skip()
 	_layout()
-	_advisor.visible = human_involved
+	_advisor.visible = human_involved ## (in _enter, not in a fight between two at one table: v2.11)
 	if human_involved:
 		_advisor.setup("advisor", "", "Chief of Staff")
 	visible = true
@@ -922,6 +922,13 @@ func _next_engagement() -> void:
 	var terrain: String = str(session.map.region_terrain.get(region, "grass"))
 	_bg.texture = Style.tex("res://assets/battle/field_%s.webp" % terrain)
 	_title.text = str(b["caption"]).to_upper()
+	## v2.11 ("The victors turn on each other at The Gate" ran into both portraits): as large as its room between them
+	var tf: Font = _title.get_theme_font("font")
+	var tw: float = tf.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+	_title.add_theme_font_size_override("font_size", clampi(int(40.0 * TITLE_ROOM / maxf(tw, 1.0)), 22, 40))
+	## v2.11 (two at one computer: "A fine start! They are wavering, Commander", as the panel asked the other one about Fortune):
+	## in a fight between two players at the table the advisor is neither's, and keeps out of it
+	_advisor.visible = _human and not _two_at_table(b)
 	match kind:
 		"Clash":
 			_sub.text = "Border clash! Both columns march at once and meet in the field — no retreat"
@@ -2367,6 +2374,21 @@ func _ask() -> void:
 		_call_plate.visible = false ## (v2.7: a pause that asks him nothing shows no plate)
 		_dial.set_label("…", "")
 	_counsel(a, d, res, refuge, pr)
+
+
+const TITLE_ROOM := 760.0 ## the title's width between the portraits (px of the 1440-wide design)
+
+
+func _two_at_table(b: Dictionary) -> bool:
+	var who := {}
+	for pid in [str(b.get("a", "")), str(b.get("b", ""))]:
+		if session.is_human(pid):
+			who[pid] = true
+	for f in (b.get("event", {}) as Dictionary).get("fronts", []):
+		var fp: String = str(f.get("attackerId", f.get("playerId", "")))
+		if session.is_human(fp):
+			who[fp] = true
+	return who.size() > 1
 
 
 func _counsel(a: int, d: int, res: int, refuge: String, pr: float = 1.0) -> void:

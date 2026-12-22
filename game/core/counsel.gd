@@ -339,6 +339,14 @@ static func _toward_crown(s: Node, crowns: Array, used: Array) -> Dictionary:
 	var best: Dictionary = best_throw(s, via.keys(), used)
 	if not best.is_empty():
 		best["crown"] = via[str(best["to"])]
+		## v2.11 (two men sent at The Gate "and surge on into Quarry", ten in it, his own capital stripped for it): the men who
+		## could come through the first fight must have a chance in the second
+		var from: Types.TerritoryState = s.world.get_territory(str(best["from"]))
+		var men: int = Income.max_send(from) + mini(Income.cap_of(s.world, s.map, str(best["from"])), Income.income_of(s.world, s.map, s.planner))
+		var through: int = men - 1 - int(ceil(0.7 * float(s.world.get_territory(str(best["to"])).held())))
+		var crown: Types.TerritoryState = s.world.get_territory(str(best["crown"]))
+		if through < 1 or Combat.capture_rate(through, maxi(1, crown.held()), s.map.battle, MapLib.defender_bonus(s.world, s.map, str(best["crown"]))) < 0.25:
+			return {}
 	return best
 
 

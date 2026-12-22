@@ -61,7 +61,22 @@ static func draw(b: Control, ci: CanvasItem) -> void:
 		var col: Color = Style.seat_color(str(d["by"])).lightened(0.35)
 		var mid: Vector2 = b.anchor(from).lerp(b.anchor(land), 0.5)
 		var sz: Vector2 = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+		## v2.11 ("up to 24?" half behind a land's name and his own column's count): beside the road, on the side and at the
+		## height that covers least of the names, the tokens and the road's middle
+		var side: Vector2 = (b.anchor(land) - b.anchor(from)).normalized().orthogonal()
+		var keep: Array = b.token_boxes(true, true)
+		keep.append(Rect2(mid - Vector2(18, 18), Vector2(36, 36)))
 		var at: Vector2 = mid + Vector2(-sz.x * 0.5, -b.token_radius() * 0.4)
+		var least := INF
+		for off in [0.0, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3]:
+			var c: Vector2 = mid + side * off * (sz.x * 0.5 * absf(side.x) + b.token_radius() * 0.8)
+			var box := Rect2(c - Vector2(sz.x * 0.5 + 2.0, fs * 0.6), Vector2(sz.x + 4.0, fs * 1.2))
+			var cost: float = absf(off) * 4.0
+			for k in keep:
+				cost += (k as Rect2).intersection(box).get_area()
+			if cost < least:
+				least = cost
+				at = Vector2(box.position.x + 2.0, c.y + fs * 0.35)
 		## (the arrow is faint; its words are not: a question has to be read to be a question)
 		ci.draw_string_outline(f, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0, 0, 0, 0.8))
 		ci.draw_string(f, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

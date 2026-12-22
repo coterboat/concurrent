@@ -418,6 +418,13 @@ func _show_item() -> void:
 	_fit_soon()
 
 
+func forget() -> void:
+	## v2.11: the next one at this computer starts at the first page (Hal's opened where Gwen had left hers, past "Choose our
+	## capital")
+	_items = []
+	_item_i = 0
+
+
 func set_counsel(items: Array, keep: bool = true) -> void:
 	if gs != null and gs.get("objective") != null:
 		items = gs.objective.with_counsel(items) ## v2.7: the crowns, or a rival close to something (objective_plate.gd)

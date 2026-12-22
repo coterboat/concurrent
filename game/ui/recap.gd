@@ -391,7 +391,7 @@ func show_round() -> void:
 	var n: int = s.world.round - 1
 	var title := "Round %d report" % n
 	if s.winner != "":
-		title = "The final reckoning"
+		title = "The final count"
 	_box.add_child(_center(Style.label(title, 34, Style.CREAM, "display")))
 	var lines: Array = lines_of_round()
 	if lines.all(func(l): return l.has("weather")): ## (v2.8: the weather alone is still a quiet round)
@@ -615,6 +615,12 @@ func _lines(evs: Array) -> Array:
 				## v1.13: several at once against one land
 				if int(e.get("defenderLeft", 0)) <= 0 and not bool(e.get("pending", false)):
 					_fought(won_at, e) ## stormed: whoever takes it says its numbers
+					## v2.11 (a player whose four stormed Vale beside Hask's six and died in it: "the report never says how I lost"):
+					## a column of the table's that fell in a storm that carried
+					for f in e.get("fronts", []):
+						var ap0: String = str(f.get("attackerId", ""))
+						if s.is_human(ap0) and int(f.get("left", 0)) <= 0:
+							out.append(_l("attack", "%s %d stormed %s with the others, and fell before it did." % [Style.owns(s.name_of(ap0), true), int(f.get("size", 0)) + int(f.get("reservesAdded", 0)), s.hex_name(str(e.get("to", "")))], bad, HIS))
 				if int(e.get("defenderLeft", 0)) > 0:
 					var foes: Array = []
 					var sizes := {}

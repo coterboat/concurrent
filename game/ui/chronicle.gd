@@ -419,7 +419,64 @@ static func _ending(ctx: Dictionary, last_round: int) -> String:
 	var scores: Array = []
 	for r in s.standings():
 		scores.append(str(int(r["score"])))
-	return "After %s rounds the count stood %s. The war was %s." % [_num(last_round), " to ".join(scores), whose]
+	return "%sAfter %s rounds the count stood %s. The war was %s." % [orders_undone(ctx), _num(last_round), " to ".join(scores), whose]
+
+
+static func order_reach(ctx: Dictionary, pid: String) -> Array:
+	## [what a commander's sealed order asked, done, of] as the war ended, [] when the war had none
+	var s: Node = ctx["s"]
+	var o: Dictionary = s.orders_of(pid) if s.has_method("orders_of") else {}
+	if o.is_empty() or int(o.get("of", 0)) <= 0:
+		return []
+	var asked: Array = order_phrase(s, pid, Victory.order_of(s.world, pid))
+	var raw: Dictionary = Victory.order_of(s.world, pid)
+	var more: int = int(raw.get("any", 0)) if str(raw.get("kind", "")) == "regions" and int(o["done"]) < int(o["of"]) else 0
+	return [str(asked[0]) + (" and %s region%s more" % [_num(more), "" if more == 1 else "s"] if more > 0 else ""), int(o["done"]), int(o["of"])]
+
+
+static func orders_undone(ctx: Dictionary) -> String:
+	## v2.11 (a Secret-orders player: "the war ends with a story that forgets the secret orders. Tell who was chasing what and
+	## how close they came"): a war of orders nobody carried out: who came nearest, and what the player was after ("" in any other)
+	var s: Node = ctx["s"]
+	if str(s.map.victory) != "orders":
+		return ""
+	var best := ""
+	var most := -1.0
+	for seat in s.seats:
+		var r: Array = order_reach(ctx, str(seat["id"]))
+		if not r.is_empty() and float(r[1]) / float(r[2]) > most:
+			most = float(r[1]) / float(r[2])
+			best = str(seat["id"])
+	if best == "" or most >= 1.0:
+		return ""
+	var b: Array = order_reach(ctx, best)
+	var out: String = "Nobody carried a sealed order out. "
+	if most > 0.0:
+		out += "%s came nearest, after %s: %s of %s. " % [_who(ctx, best, true), b[0], _num(int(b[1])), _num(int(b[2]))]
+	for h in Career.humans_of(s):
+		var mine: Array = order_reach(ctx, str(h))
+		if str(h) != best and not mine.is_empty():
+			out += "%s wanted %s, and had %s of %s. " % [_who(ctx, str(h), true), mine[0], _num(int(mine[1])), _num(int(mine[2]))]
+	return out
+
+
+static func round_said(session: Node, rec: Dictionary) -> String:
+	## v2.11 ("Playback has no words for round 5"): a round the chronicle had no line for, in a sentence: who took what
+	var ctx := {"s": session, "seed": int(session.match_seed)}
+	var by := {}
+	for f in rec.get("story", []):
+		if str(f.get("kind", "")) in ["took", "walkin"] and Story.commander(str(f.get("by", ""))):
+			var k: String = str(f["by"])
+			if not by.has(k):
+				by[k] = []
+			by[k].append(_land(ctx, str(f.get("land", ""))))
+	if by.is_empty():
+		return "Not a land changed hands."
+	var bits: Array = []
+	for k in by.keys():
+		var n: Array = by[k]
+		bits.append("%s took %s" % [_who(ctx, str(k), bits.is_empty()), _list(n) if n.size() <= 3 else "%s lands" % _num(n.size())])
+	return _list(bits) + "."
 
 
 static func _upset(ctx: Dictionary, f: Dictionary) -> String:
@@ -1080,6 +1137,8 @@ func show_round(i: int, first: bool = false) -> void:
 			said.append(str(l["text"]))
 			fell = fell or str(l["kind"]) == "capital"
 			claimed = claimed or str(l["kind"]) in ["claim", "claim_broken"]
+	if said.is_empty() and rn > 0:
+		said.append(round_said(session, rec))
 	_caption.text = "  ".join(PackedStringArray(said))
 	_tell_so_far(rn)
 	_caption.modulate.a = 0.0

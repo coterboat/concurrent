@@ -203,6 +203,9 @@ static func draw(b: Control, ci: CanvasItem) -> void:
 		notes.append(box)
 
 
+const HEAD := 82.0 ## the roster's foot, over the board
+
+
 static func _placed(b: Control, cands: Array, sz: Vector2, fs: int, names: Array, toks: Array, others: Array, keep: Control) -> Rect2:
 	## the first of `cands` (a note's centre; `sz` its words' size) whose box covers no land's name, no token, no
 	## note drawn, nor the plan's own dialog, and stays on the board. When none is clear: the one covering no name
@@ -215,6 +218,8 @@ static func _placed(b: Control, cands: Array, sz: Vector2, fs: int, names: Array
 		## (v2.9.1, round 9: above the command bar, which stands over the board's foot)
 		var foot: float = (b.get_global_transform().affine_inverse() * b.plan_bar.get_global_rect().position).y
 		view.size.y = minf(view.size.y, foot - 4.0)
+		## (v2.11: and below the score chips: "5 against 2" stood half behind them)
+		view = view.intersection(Rect2(0.0, HEAD, b.size.x, b.size.y))
 	var least := INF
 	var least_box := Rect2()
 	for i in cands.size():
