@@ -70,5 +70,23 @@
   },
   "max_step": 18.08,
   "check": "SUMMARY player_dead.t2.webp frame=878x900  median_step 3.39  max_step 18.08  seam(last->first) 40.06  seam(prev->first) 40.09  max_drift 22.6px"
+ },
+ "player_idle_c": {
+  "grid": "4x4, 15 frames of 256x262 at 8 fps, loops",
+  "likeness": {
+   "start": 7.2,
+   "end": 8.2
+  },
+  "max_step": 5.77,
+  "check": "SUMMARY player_idle.t3.webp frame=878x900  median_step 3.38  max_step 5.77  seam(last->first) 4.87  seam(prev->first) 4.43  max_drift 2.6px"
+ },
+ "player_idle_d": {
+  "grid": "4x4, 15 frames of 256x262 at 8 fps, loops",
+  "likeness": {
+   "start": 7.1,
+   "end": 7.7
+  },
+  "max_step": 9.39,
+  "check": "SUMMARY player_idle.t4.webp frame=878x900  median_step 5.22  max_step 9.39  seam(last->first) 4.97  seam(prev->first) 4.82  max_drift 4.7px"
  }
 }

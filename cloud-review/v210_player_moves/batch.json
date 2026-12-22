@@ -7,21 +7,31 @@
    "kind": "image",
    "group": "The player's face",
    "label": "No face chosen: at rest",
-   "text": "breathes slowly, his shoulders rising and falling a little, his head nearly still. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
-   "prompt": "breathes slowly, his shoulders rising and falling a little, his head nearly still. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
-   "file": "faces/player_idle.webp",
-   "take_label": "take A",
+   "text": "breathes slowly through his nose, his lips gently closed and still from beginning to end, his shoulders rising and falling a little, his head nearly still. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
+   "prompt": "breathes slowly through his nose, his lips gently closed and still from beginning to end, his shoulders rising and falling a little, his head nearly still. His eyes stay hidden in the shadow under the hat's brim from beginning to end.",
+   "file": "faces/.takes/player_idle.t3.webp",
+   "take_label": "take C",
    "takes": [
+    {
+     "file": "faces/player_idle.webp",
+     "label": "take A"
+    },
     {
      "file": "faces/.takes/player_idle.t2.webp",
      "label": "take B"
+    },
+    {
+     "file": "faces/.takes/player_idle.t4.webp",
+     "label": "take D"
     }
    ],
    "target": "assets/portraits/loops/player_idle.webp",
    "meta": {
     "take_info": {
      "faces/player_idle.webp": "4x4, 15 frames of 256x262 at 8 fps, loops; from the portrait: 7.3 in, 7.5 out; his lips part as he breathes: a little like speaking",
-     "faces/.takes/player_idle.t2.webp": "4x4, 15 frames of 256x262 at 8 fps, loops; from the portrait: 6.8 in, 8.7 out; his lips part, as if to speak"
+     "faces/.takes/player_idle.t2.webp": "4x4, 15 frames of 256x262 at 8 fps, loops; from the portrait: 6.8 in, 8.7 out; his lips part, as if to speak",
+     "faces/.takes/player_idle.t3.webp": "Claude's pick, provisionally in the game; 4x4, 15 frames of 256x262 at 8 fps, loops; from the portrait: 7.2 in, 8.2 out; the stillest mouth of the four; the hat turns a little",
+     "faces/.takes/player_idle.t4.webp": "4x4, 15 frames of 256x262 at 8 fps, loops; from the portrait: 7.1 in, 7.7 out; his lips part"
     },
     "lane": "cloud run 1222, art and sound",
     "context": "The player's face in the bar and the roster, until a face is chosen in Setup"
