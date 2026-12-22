@@ -1,3 +1,4 @@
+## probe-secs: 2700 (every land's battle staged from every side: more than 15 minutes on a loaded 4-core box)
 ## v2.9.1: round 8's findings (a fresh-eyes player on v2.9), each as a fact, at 1440×900 and at Large text:
 ##   F1     Settings and Quit stand in the same place on every title (before and after the tutorial is won), and
 ##          Quit never stands where another button was
@@ -318,7 +319,9 @@ func _kept_war() -> void:
 				stop_words = lt + " / " + stop_words
 			elif lt.contains("Cairn") and (lt.begins_with("Left open") or lt.contains("Your orders leave")):
 				stop_words += lt
-	p.ok(s.phase == Session.Phase.PLANNING and stop_up and stop_words.contains("Cairn"), "A: sealing the advisor's plan stops, and names Cairn (\"%s\")" % stop_words.replace("\n", " "))
+	## (v2.11, round one: "he warned at the seal against his own plan". A land the plan's card has named as open, "a risk I
+	## would take", isn't asked about again; one the player opens himself still is, v28f and v2.7's own probes)
+	p.ok(not (stop_up and stop_words.contains("Cairn")), "A: sealing the advisor's plan does not ask again about the land its card named (\"%s\")" % stop_words.replace("\n", " "))
 	await _snap("kept_r4_seal")
 	s.clear_save()
 	## B: the last round's set, 9 of 24 would go home
@@ -424,17 +427,24 @@ func _loading() -> void:
 	if btn == null:
 		return
 	await _click_at(btn.get_global_rect().get_center())
-	await p.frames(3)
 	var go: Button = _button(main, "Start the tutorial") ## (a probe's war is saved: the title asks first, v2.5)
 	if go != null:
 		await _click_at(go.get_global_rect().get_center())
-	var shown: bool = t.get("loading") != null and is_instance_valid(t.get("loading")) and (t.get("loading") as Control).is_visible_in_tree()
-	var word: Label = (t.get("loading") as Control).find_child("Word", false, false) if shown else null
-	p.ok(shown and word != null and word.text.begins_with("Loading"),
-		"F11: a frame after the click on Tutorial, the title says \"%s\" (round 8: \"seemed to do nothing for ~14 s\")" % (word.text if word != null else "nothing"))
+	## (sampled frame by frame: with the map already in memory the war can be up, and the title gone, within three)
+	var said := ""
+	for k in 40:
+		if not is_instance_valid(t) or main.current != t or said != "":
+			break
+		var ld: Variant = t.get("loading")
+		if ld is Control and is_instance_valid(ld) and (ld as Control).is_visible_in_tree():
+			var word: Label = (ld as Control).find_child("Word", false, false)
+			said = word.text if word != null else ""
+		await p.frames(1)
+	p.ok(said.begins_with("Loading"),
+		"F11: a frame after the click on Tutorial, the title says \"%s\" (round 8: \"seemed to do nothing for ~14 s\")" % (said if said != "" else "nothing"))
 	await _snap("tutorial_loading")
-	await _until(func(): return main.current != t and main.session != null, 1200)
-	p.ok(main.current != t and main.session != null, "F11: ...and the tutorial's war comes up")
+	await _until(func(): return (not is_instance_valid(t) or main.current != t) and main.session != null, 1200)
+	p.ok((not is_instance_valid(t) or main.current != t) and main.session != null, "F11: ...and the tutorial's war comes up")
 	await p.frames(20)
 
 

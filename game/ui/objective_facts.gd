@@ -280,3 +280,13 @@ static func how_won(s: Node) -> String:
 		"domination":
 			return "%s four-fifths of the map." % Style.says(w, "holds")
 	return "%s it on points." % Style.says(w, "wins")
+
+
+static func last_now(s: Node) -> bool:
+	## the round being written is the last (v2.11: in the report of the round before, the war's own round is already the
+	## next one, and the plate said "wins as this round ends" of round 3 of 4)
+	return s.is_last_round() and s.phase in [Session.Phase.PLANNING, Session.Phase.RECAP, Session.Phase.MANEUVER]
+
+
+static func last_said(s: Node) -> String:
+	return "The most crowns wins as %s ends." % ("this round" if s.phase == Session.Phase.PLANNING else "the next round")

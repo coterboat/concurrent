@@ -295,11 +295,11 @@ func _pair(ok: Callable, tree: Object) -> void:
 	var s: Node = _war(tree, PAIR)
 	ok.call(int(s.stats["red"]["armies_lost"]) == 34, "the men who fell on the road are in the bill (Gwen lost %d)" % int(s.stats["red"]["armies_lost"]))
 	s.free()
-	const Plate := preload("res://game/ui/objective_plate.gd")
+	const Plate := preload("res://game/ui/objective_facts.gd") ## (never the plate itself: it names an autoload)
 	s = _war(tree, PAIR, 3)
-	ok.call(Plate._last_now(s) and Plate._last_said(s) == "The most crowns wins as this round ends.", "the last round's rule, in the last round")
+	ok.call(Plate.last_now(s) and Plate.last_said(s) == "The most crowns wins as this round ends.", "the last round's rule, in the last round")
 	s.phase = Session.Phase.CINEMA
-	ok.call(not Plate._last_now(s), "and not while the round before it is still being told")
+	ok.call(not Plate.last_now(s), "and not while the round before it is still being told")
 	s.free()
 
 

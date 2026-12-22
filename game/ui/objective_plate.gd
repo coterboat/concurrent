@@ -705,22 +705,12 @@ func _short(s: Node, pid: String) -> String:
 	return parts[-1] if parts.size() > 1 and n.length() > 11 else n
 
 
-static func _last_now(s: Node) -> bool:
-	## the round being written is the last (v2.11: in the report of the round before, the war's own round is already the
-	## next one, and the plate said "wins as this round ends" of round 3 of 4)
-	return s.is_last_round() and s.phase in [Session.Phase.PLANNING, Session.Phase.RECAP, Session.Phase.MANEUVER]
-
-
-static func _last_said(s: Node) -> String:
-	return "The most crowns wins as %s ends." % ("this round" if s.phase == Session.Phase.PLANNING else "the next round")
-
-
 func _short_words(s: Node, cr: Array, n: int) -> String:
 	var bits: Array = []
 	for pid in short:
 		bits.append("%s %d of the %d." % [Style.says(_short(s, str(pid)), "holds"), Facts.held(cr, str(pid)).size(), n])
 	## v2.11 (the last round, and after it: "one more makes a claim", with no round left to hold one)
-	return "" if bits.is_empty() or str(s.winner) != "" else " ".join(bits) + (" " + _last_said(s) if _last_now(s) else " One more, held as a round ends, makes a claim on the war.")
+	return "" if bits.is_empty() or str(s.winner) != "" else " ".join(bits) + (" " + Facts.last_said(s) if Facts.last_now(s) else " One more, held as a round ends, makes a claim on the war.")
 
 
 # ================================================================ as each round's orders open
@@ -784,8 +774,8 @@ func _round_opens(s: Node) -> void:
 			var mine3: bool = str(pid) == v and v != ""
 			news.append({"rank": 4 if not mine3 else 5, "kind": "short", "key": "short|%s" % pid, "by": str(pid), "title": "ONE CROWN FROM VICTORY",
 				"line": "%s one crown short." % Style.says(s.name_of(str(pid)), "is"),
-				"sub": ("We hold %d of the %d crowns that win. %s" % [Facts.held(cr, str(pid)).size(), n, _last_said(s) if _last_now(s) else "One more, held as the round ends, makes our claim on the war."]) if mine3
-					else ("%s %d of the %d crowns that win. " + (_last_said(s) if _last_now(s) else "One more, held as the round ends, makes a claim on the war.")) % [Style.says(s.name_of(str(pid)), "holds"), Facts.held(cr, str(pid)).size(), n],
+				"sub": ("We hold %d of the %d crowns that win. %s" % [Facts.held(cr, str(pid)).size(), n, Facts.last_said(s) if Facts.last_now(s) else "One more, held as the round ends, makes our claim on the war."]) if mine3
+					else ("%s %d of the %d crowns that win. " + (Facts.last_said(s) if Facts.last_now(s) else "One more, held as the round ends, makes a claim on the war.")) % [Style.says(s.name_of(str(pid)), "holds"), Facts.held(cr, str(pid)).size(), n],
 				"mine": mine3, "lands": Facts.held(cr, str(pid))})
 	## Secret orders: a rival close to something (and not yet claiming)
 	if mode == "orders" and v != "":
@@ -921,7 +911,7 @@ func with_counsel(items: Array) -> Array:
 				add.append({"key": "claim_" + by, "text": "%s has claimed the war with %d crowns: %s. To break it, take one of them back this round, or the war is lost when it ends." % [s.name_of(by), theirs.size(), _and(theirs)],
 					"mood": "alarmed", "voice": "", "focus": Facts.held(cr, by), "rank": 99})
 		else:
-			for pid in (Facts.one_short(s, cr, n) if not _last_now(s) else []): ## (the last round has its own word: Counsel._crowns_final)
+			for pid in (Facts.one_short(s, cr, n) if not Facts.last_now(s) else []): ## (the last round has its own word: Counsel._crowns_final)
 				var held: Array = Facts.held(cr, str(pid)).map(func(t): return s.hex_name(str(t)))
 				if str(pid) == v:
 					add.append({"key": "crowns_ours", "text": "We hold %d of the %d crowns that win, Commander. One more, held as the round ends, and the war is ours if we keep them a round.%s" % [held.size(), n, _nearest(s, cr, v)],
