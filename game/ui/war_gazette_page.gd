@@ -218,19 +218,26 @@ func _build() -> Control:
 	mast.name = "Masthead"
 	mast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mast.autowrap_mode = TextServer.AUTOWRAP_OFF
-	v.add_child(mast)
 	var crest: Texture2D = Style.tex("res://assets/gazette/crest.webp") ## v2.10: the paper's device, either side of its name
-	if crest != null:
-		for side in [Control.PRESET_CENTER_LEFT, Control.PRESET_CENTER_RIGHT]:
+	if crest == null:
+		v.add_child(mast)
+	else:
+		var top := HBoxContainer.new()
+		top.name = "Top"
+		mast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for part in ["CrestLeft", "", "CrestRight"]:
+			if part == "":
+				top.add_child(mast)
+				continue
 			var d := TextureRect.new()
-			d.name = "Crest_%d" % side
+			d.name = part
 			d.texture = crest
 			d.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			d.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			d.custom_minimum_size = Vector2(92, 52)
-			d.set_anchors_and_offsets_preset(side)
+			d.custom_minimum_size = Vector2(66, 56) * type_scale
 			d.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			mast.add_child(d)
+			top.add_child(d)
+		v.add_child(top)
 	v.add_child(_rule(3))
 	var date := _ink(str(edition.get("dateline", "")), 15, "italic")
 	date.name = "Dateline"

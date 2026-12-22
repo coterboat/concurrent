@@ -218,6 +218,11 @@ func _endings() -> void:
 		var page: Control = go.open_gazette()
 		page.finish()
 		await p.frames(12)
+		for side_crest in ["CrestLeft", "CrestRight"]:
+			var cr: Control = page.find_child(side_crest, true, false)
+			if cr != null:
+				p.ok(page.paper.get_global_rect().encloses(cr.get_global_rect()) and cr.get_global_rect().end.y <= (page.find_child("Dateline", true, false) as Control).get_global_rect().position.y,
+					"its %s stands on the paper, over the rule" % side_crest)
 		var pl: Dictionary = page.edition.get("plate", {})
 		var art: TextureRect = page.find_child("PlateArt", true, false)
 		if _there("res://assets/gazette/plate_%s.webp" % str(pl.get("id", "none"))):
