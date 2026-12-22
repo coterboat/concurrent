@@ -80,6 +80,7 @@ func _run() -> void:
 
 func _first_launch() -> void:
 	var title: Control = main.current
+	await _past_the_picture()
 	ok(_button(title, "First time? Play the Tutorial") != null and _button(title, "Continue") == null,
 		"a fresh install's title offers the tutorial first, and nothing to continue")
 	## the settings, through the panel: every volume down (this walk plays silent), battles fast
@@ -141,6 +142,7 @@ func _second_launch() -> void:
 	ok(float(st.get_value("music", 1.0)) == 0.0 and str(st.get_value("speed", "")) == "fast" and bool(st.get_value("seen_tutorial", false)),
 		"the settings came back (music %s, speed %s, the tutorial seen)" % [str(st.get_value("music")), str(st.get_value("speed"))])
 	var title: Control = main.current
+	await _past_the_picture()
 	var cont: Button = _button(title, "Continue")
 	ok(cont != null and cont.text.contains("Known World") and cont.text.contains("round 3") and _button(title, "First time?") == null,
 		"opened again, the title offers the war at round 3 (%s)" % (cont.text if cont else "no Continue"))
@@ -288,6 +290,18 @@ func _wars_kept(n: int) -> void:
 
 
 # ------------------------------------------------------------------ the hand on the mouse
+
+func _past_the_picture() -> void:
+	## v2.11: at a launch the title's picture has the screen first; a click brings the title, and opens nothing
+	var cu: Variant = main.current.get("_curtain")
+	if cu == null or not is_instance_valid(cu):
+		print("WALK      (no picture first: the title is there at once)")
+		return
+	var was: Control = main.current
+	await _click(main.current.quit_button)
+	await _frames(30)
+	ok(main.current == was and not is_instance_valid(was.get("_curtain")), "the opening picture, then the title at a click, even one where Quit will stand")
+
 
 func _click(b: Control) -> void:
 	if b == null:

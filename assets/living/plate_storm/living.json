@@ -1,0 +1,121 @@
+{
+ "ink": true,
+ "w": 760,
+ "h": 434,
+ "cover": 1.0,
+ "rest_depth": 0.4,
+ "far_zoom": 0.6,
+ "painting": "res://assets/gazette/plate_storm.webp",
+ "camera": {
+  "drift": {
+   "x": 12,
+   "y": 2,
+   "zoom": 0.03,
+   "secs": 18
+  },
+  "pointer": 6
+ },
+ "layers": [
+  {
+   "id": "smoke",
+   "file": "smoke.webp",
+   "from": [
+    "a",
+    3
+   ],
+   "full": true,
+   "depth": 0.15,
+   "stir": [
+    {
+     "kind": "flow",
+     "rect": [
+      60,
+      20,
+      640,
+      290
+     ],
+     "feather": 60,
+     "dir": [
+      0.9,
+      -0.4
+     ],
+     "amp": 20,
+     "secs": 8,
+     "long": 90,
+     "waves": 2
+    }
+   ],
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wall",
+   "file": "wall.webp",
+   "from": [
+    "a",
+    2
+   ],
+   "depth": 0.45,
+   "specks": 60,
+   "at": [
+    3,
+    91
+   ]
+  },
+  {
+   "id": "colours",
+   "file": "colours.webp",
+   "from": [
+    "a",
+    1
+   ],
+   "depth": 0.55,
+   "specks": 60,
+   "stir": [
+    {
+     "kind": "cloth",
+     "rect": [
+      282,
+      10,
+      130,
+      210
+     ],
+     "feather": 8,
+     "from": [
+      285,
+      20
+     ],
+     "dir": [
+      0.5,
+      0.86
+     ],
+     "long": 190,
+     "amp": 6,
+     "waves": 1.0,
+     "secs": 2.6,
+     "shade": 0.12
+    }
+   ],
+   "at": [
+    210,
+    0
+   ]
+  },
+  {
+   "id": "rubble",
+   "file": "rubble.webp",
+   "from": [
+    "a",
+    0
+   ],
+   "depth": 0.8,
+   "specks": 60,
+   "at": [
+    1,
+    137
+   ]
+  }
+ ]
+}

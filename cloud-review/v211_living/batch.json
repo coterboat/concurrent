@@ -1,0 +1,202 @@
+{
+ "batch": "v211_living",
+ "title": "v2.11 the living pictures",
+ "items": [
+  {
+   "id": "living_splash_title",
+   "kind": "image",
+   "group": "living pictures",
+   "label": "The title and the opening",
+   "text": "Every launch: from the harbour window back over the map table, then a slow drift. Flags, sea, sunbeams and dust stir; the pointer leans it a little.",
+   "prompt": "Split into layers from assets/art/splash_title.webp: no new art",
+   "target": "assets/living/splash_title/living.json",
+   "file": "takes/splash_title.webp",
+   "take_label": "moving",
+   "takes": [
+    {
+     "file": "takes/splash_title_still.webp",
+     "label": "the still, as it was"
+    }
+   ],
+   "meta": {
+    "context": "Every launch: from the harbour window back over the map table, then a slow drift. Flags, sea, sunbeams and dust stir; the pointer leans it a little.",
+    "lane": "cloud run 1222, moving pictures",
+    "take_info": {
+     "takes/splash_title.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
+     "takes/splash_title_still.webp": "accept this one to keep the picture still"
+    }
+   }
+  },
+  {
+   "id": "living_pass_cover",
+   "kind": "image",
+   "group": "living pictures",
+   "label": "The computer passed on (hotseat)",
+   "text": "Every turn of a hotseat war: fires and lamplight flicker, sparks rise, the tent stirs.",
+   "prompt": "Split into layers from assets/art/pass_cover.webp: no new art",
+   "target": "assets/living/pass_cover/living.json",
+   "file": "takes/pass_cover.webp",
+   "take_label": "moving",
+   "takes": [
+    {
+     "file": "takes/pass_cover_still.webp",
+     "label": "the still, as it was"
+    }
+   ],
+   "meta": {
+    "context": "Every turn of a hotseat war: fires and lamplight flicker, sparks rise, the tent stirs.",
+    "lane": "cloud run 1222, moving pictures",
+    "take_info": {
+     "takes/pass_cover.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
+     "takes/pass_cover_still.webp": "accept this one to keep the picture still"
+    }
+   }
+  },
+  {
+   "id": "living_plate_held",
+   "kind": "image",
+   "group": "living pictures",
+   "label": "Gazette plate: the line held",
+   "text": "The gun smoke rolls.",
+   "prompt": "Split into layers from assets/gazette/plate_held.webp: no new art",
+   "target": "assets/living/plate_held/living.json",
+   "file": "takes/plate_held.webp",
+   "take_label": "moving",
+   "takes": [
+    {
+     "file": "takes/plate_held_still.webp",
+     "label": "the still, as it was"
+    }
+   ],
+   "meta": {
+    "context": "The gun smoke rolls.",
+    "lane": "cloud run 1222, moving pictures",
+    "take_info": {
+     "takes/plate_held.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
+     "takes/plate_held_still.webp": "accept this one to keep the picture still"
+    }
+   }
+  },
+  {
+   "id": "living_plate_storm",
+   "kind": "image",
+   "group": "living pictures",
+   "label": "Gazette plate: the breach stormed",
+   "text": "The colours fly, the smoke climbs.",
+   "prompt": "Split into layers from assets/gazette/plate_storm.webp: no new art",
+   "target": "assets/living/plate_storm/living.json",
+   "file": "takes/plate_storm.webp",
+   "take_label": "moving",
+   "takes": [
+    {
+     "file": "takes/plate_storm_still.webp",
+     "label": "the still, as it was"
+    }
+   ],
+   "meta": {
+    "context": "The colours fly, the smoke climbs.",
+    "lane": "cloud run 1222, moving pictures",
+    "take_info": {
+     "takes/plate_storm.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
+     "takes/plate_storm_still.webp": "accept this one to keep the picture still"
+    }
+   }
+  },
+  {
+   "id": "living_plate_capital",
+   "kind": "image",
+   "group": "living pictures",
+   "label": "Gazette plate: a capital taken",
+   "text": "The burning houses smoke; the column marches in.",
+   "prompt": "Split into layers from assets/gazette/plate_capital.webp: no new art",
+   "target": "assets/living/plate_capital/living.json",
+   "file": "takes/plate_capital.webp",
+   "take_label": "moving",
+   "takes": [
+    {
+     "file": "takes/plate_capital_still.webp",
+     "label": "the still, as it was"
+    }
+   ],
+   "meta": {
+    "context": "The burning houses smoke; the column marches in.",
+    "lane": "cloud run 1222, moving pictures",
+    "take_info": {
+     "takes/plate_capital.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
+     "takes/plate_capital_still.webp": "accept this one to keep the picture still"
+    }
+   }
+  },
+  {
+   "id": "living_plate_orders",
+   "kind": "image",
+   "group": "living pictures",
+   "label": "Gazette plate: the rider",
+   "text": "Cloak, tail and storm clouds move; the horse holds its stride.",
+   "prompt": "Split into layers from assets/gazette/plate_orders.webp: no new art",
+   "target": "assets/living/plate_orders/living.json",
+   "file": "takes/plate_orders.webp",
+   "take_label": "moving",
+   "takes": [
+    {
+     "file": "takes/plate_orders_still.webp",
+     "label": "the still, as it was"
+    }
+   ],
+   "meta": {
+    "context": "Cloak, tail and storm clouds move; the horse holds its stride.",
+    "lane": "cloud run 1222, moving pictures",
+    "take_info": {
+     "takes/plate_orders.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
+     "takes/plate_orders_still.webp": "accept this one to keep the picture still"
+    }
+   }
+  },
+  {
+   "id": "living_plate_walkin",
+   "kind": "image",
+   "group": "living pictures",
+   "label": "Gazette plate: the open door",
+   "text": "The cat asleep by the gate breathes.",
+   "prompt": "Split into layers from assets/gazette/plate_walkin.webp: no new art",
+   "target": "assets/living/plate_walkin/living.json",
+   "file": "takes/plate_walkin.webp",
+   "take_label": "moving",
+   "takes": [
+    {
+     "file": "takes/plate_walkin_still.webp",
+     "label": "the still, as it was"
+    }
+   ],
+   "meta": {
+    "context": "The cat asleep by the gate breathes.",
+    "lane": "cloud run 1222, moving pictures",
+    "take_info": {
+     "takes/plate_walkin.webp": "provisionally in the game; a small 10-a-second preview (the game draws it at its own size and rate)",
+     "takes/plate_walkin_still.webp": "accept this one to keep the picture still"
+    }
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Keep the accepted, still the rejected",
+   "help": "A picture you reject, or whose still you pick, has its layers taken out of assets/living: its painting (or the title's old film) shows again.",
+   "cmd": [
+    "python3",
+    "tools/ludo/living.py",
+    "--install"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

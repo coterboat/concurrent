@@ -20,6 +20,7 @@ func run(probe) -> void:
 	Settings.data["battles"] = "mine"
 	Settings.data["roll_yourself"] = true
 	Settings.data["motion"] = "all"
+	Settings.data["living"] = "films" ## (v2.11: the title is a living picture unless the old films are asked for)
 	var main: Control = load("res://game/main.tscn").instantiate()
 	p.get_tree().root.add_child(main)
 	await p.frames(5)

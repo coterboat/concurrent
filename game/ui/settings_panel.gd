@@ -34,7 +34,7 @@ func _ready() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	outer.add_child(_scroll)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 5) ## (v2.11: 10 until a fourteenth row; every row on the screen at 1440×900)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows = v
 	_scroll.add_child(v)
@@ -47,6 +47,7 @@ func _ready() -> void:
 	v.add_child(_toggles("The land in 3D", [["The map", "map_land"], ["Battles", "battle_land"]])) ## v2.0 (L in a game)
 	v.add_child(_toggle("Roll the dice yourself in your battles", "roll_yourself"))
 	v.add_child(_choice("Films", "motion", ["Cutscenes and living paintings", "Living paintings only", "Still paintings"], ["all", "paintings", "off"]))
+	v.add_child(_choice("Moving paintings", "living", ["Full", "Gentle", "The old films", "Still"], ["full", "gentle", "films", "still"])) ## v2.11
 	v.add_child(_toggle("The Gazette after a big round", "gazette")) ## v2.9g (gazette_page.gd)
 	v.add_child(_choice("Battle speed", "speed", ["Slow — savor every roll", "Normal", "Fast"], ["slow", "normal", "fast"]))
 	v.add_child(_choice("Text size", "ui_scale", ["Normal", "Large"], [1.0, Settings.UI_SCALE_MAX])) ## (v2.5: no Extra large, see settings.gd)
@@ -104,7 +105,7 @@ func _choice(title: String, key: String, labels: Array, values: Array) -> Contro
 	var h := _row(title)
 	var o := OptionButton.new()
 	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	o.custom_minimum_size = Vector2(0, 40)
+	o.custom_minimum_size = Vector2(0, 36)
 	for x in labels:
 		o.add_item(x)
 	var cur = Settings.get_value(key)

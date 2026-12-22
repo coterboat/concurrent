@@ -10,6 +10,7 @@ extends Control
 const Style := preload("res://game/core/style.gd")
 const Gazette := preload("res://game/ui/war_gazette.gd")
 const Chronicle := preload("res://game/ui/chronicle.gd")
+const LivingPicture := preload("res://game/ui/living_picture.gd")
 const AssetHooks := preload("res://game/core/asset_hooks.gd")
 
 signal closed
@@ -490,6 +491,7 @@ func _plate() -> Control:
 	t.custom_minimum_size = Vector2(0, 172)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(t)
+	LivingPicture.over(t, tex.resource_path) ## v2.11: the engraving stirs a little
 	var cap := _ink(str(pl["caption"]), 14, "italic", INK_SOFT)
 	cap.name = "PlateCaption"
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

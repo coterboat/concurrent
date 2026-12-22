@@ -63,6 +63,7 @@ const V29bTest = preload("res://tests/test_v29b.gd") ## v2.9.1: round 8's words 
 const V29cTest = preload("res://tests/test_v29c.gd") ## v2.9.1: round 9's plan, stops and numbers
 const V29dTest = preload("res://tests/test_v29d.gd") ## v2.9.2: round 10's numbers, worked from its kept war
 const V29eTest = preload("res://tests/test_v29e.gd") ## v2.9.3: round 11's numbers, worked from its kept war
+const V29lpTest = preload("res://tests/test_v29lp.gd") ## v2.11: the living pictures' stacks and their edges
 const V29fTest = preload("res://tests/test_v29f.gd") ## v2.9.3: the release-candidate run's players, from their kept wars
 const V29gTest = preload("res://tests/test_v29g.gd") ## v2.9.4: the bugs night (B-019 to B-027)
 const V210Test = preload("res://tests/test_v210.gd") ## v2.10: the Gazette, from the kept wars
@@ -205,6 +206,7 @@ func _initialize() -> void:
 	_file(V29cTest)
 	_file(V29dTest)
 	_file(V29eTest)
+	_file(V29lpTest)
 	_file(V29fTest)
 	_section("v2.9.4 the bugs night: the guard on a slow box, the tutorial's lesson order")
 	_file(V29gTest)

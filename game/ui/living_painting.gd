@@ -2,9 +2,12 @@
 ## painting) over its still. The still shows until the film is running, and for good if there
 ## is no film or Settings "motion" is off. Cover-scaled like the still (the films are 1.73:1).
 ## Its sound (room tone, gulls, a bell) sits on the ambience bus, quiet under the music.
+## v2.11: a painting cut into layers (assets/living/) moves as a living picture instead of the film, unless Settings
+## "living" asks for the films; the film's sound, saved beside it as <film>.ogg, plays on under it.
 extends Control
 
 const Style := preload("res://game/core/style.gd")
+const LivingPicture := preload("res://game/ui/living_picture.gd")
 
 var still_path := ""
 var video_path := ""
@@ -13,6 +16,10 @@ var tint := Color.WHITE
 var _still: TextureRect
 var _clip: Control
 var _vp: VideoStreamPlayer
+var opening := false ## v2.11: a launch: the living picture's opening move first
+var living: Control ## v2.11: the living picture, when that is what shows
+var _shown := "" ## what was built: living | film | still
+var _t := 0.0
 
 
 func setup(p_still: String, p_video: String, p_tint: Color = Color.WHITE) -> void:
@@ -28,7 +35,24 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	resized.connect(_fit)
+	Settings.changed.connect(_again)
 	_build()
+
+
+func shows() -> String:
+	## living | film | still: what this painting is, as Settings and the build have it now
+	if LivingPicture.available(LivingPicture.name_for(still_path)):
+		return "living"
+	return "film" if has_film(video_path) and LivingPicture.wanted() != "still" else "still"
+
+
+func _again() -> void:
+	## Settings changed under it: another kind of picture is built, the same one is left to run
+	if shows() != _shown:
+		if is_instance_valid(living):
+			_t = living.t
+		opening = false
+		_build()
 
 
 static func has_film(path: String) -> bool:
@@ -39,6 +63,9 @@ func _build() -> void:
 	for c in get_children():
 		c.queue_free()
 	_vp = null
+	living = null
+	_clip = null
+	_shown = shows()
 	_still = TextureRect.new()
 	_still.texture = Style.tex(still_path)
 	_still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -47,7 +74,17 @@ func _build() -> void:
 	_still.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_still.modulate = tint
 	add_child(_still)
-	if not has_film(video_path):
+	if _shown == "living":
+		living = LivingPicture.new()
+		living.name = "Living"
+		living.opening = opening
+		living.t = _t
+		living.modulate = tint
+		living.setup(LivingPicture.name_for(still_path))
+		add_child(living)
+		_room_tone()
+		return
+	if _shown != "film":
 		return
 	var stream: VideoStream = load(video_path)
 	if stream == null:
@@ -74,6 +111,23 @@ func _build() -> void:
 			create_tween().tween_property(_clip, "modulate:a", 1.0, 0.6))
 
 
+func _room_tone() -> void:
+	## the film's own sound, without its picture
+	var path: String = video_path.get_basename() + ".ogg"
+	if video_path == "" or not ResourceLoader.exists(path):
+		return
+	var a := AudioStreamPlayer.new()
+	a.name = "RoomTone"
+	var tone: AudioStream = load(path)
+	if tone is AudioStreamOggVorbis:
+		(tone as AudioStreamOggVorbis).loop = true
+	a.stream = tone
+	a.volume_db = volume_db
+	a.bus = "Ambience"
+	add_child(a)
+	a.play()
+
+
 func _fit() -> void:
 	if _vp == null:
 		return
@@ -89,3 +143,6 @@ func _fit() -> void:
 func stop() -> void:
 	if _vp != null:
 		_vp.stop()
+	var a: Node = get_node_or_null("RoomTone")
+	if a != null:
+		(a as AudioStreamPlayer).stop()

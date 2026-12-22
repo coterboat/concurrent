@@ -40,6 +40,7 @@ var _living := false
 func _ready() -> void:
 	## v1.9: the war room breathes (a looping film over the painting) when there is one
 	var lp: Control = LivingPainting.new()
+	lp.opening = fade_in ## v2.11: at a launch the camera comes back from the harbour window to the whole table
 	lp.setup("res://assets/art/splash_title.webp", "res://assets/video/title_loop.ogv")
 	_living = LivingPainting.has_film("res://assets/video/title_loop.ogv")
 	_art = lp
@@ -162,6 +163,51 @@ func _ready() -> void:
 	if fade_in:
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.6)
+		if solo or (main != null and get_tree().current_scene == main):
+			_picture_first()
+
+
+## v2.11: at a launch the opening picture has the screen to itself for a breath, then the title comes up over it. Any key,
+## click or movement brings the title at once (and does nothing else: no door opens unseen). Not under a probe (it isn't
+## the main scene) unless the probe sets `solo`; not when the picture is a still or the old film, nor with Gentle.
+const SOLO_SECS := 2.4
+var solo := false
+var _curtain: Control
+
+
+func _picture_first() -> void:
+	var lp: Control = _art.get("living")
+	if lp == null or str(lp.mode) != "full" or not (lp.spec.get("camera", {}) as Dictionary).has("open"):
+		return
+	_curtain = Control.new()
+	_curtain.name = "Curtain"
+	_curtain.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_curtain.mouse_filter = Control.MOUSE_FILTER_STOP
+	for c in get_children():
+		if c != _art and c is CanvasItem:
+			(c as CanvasItem).modulate.a = 0.0
+	add_child(_curtain)
+	_curtain.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton or (e is InputEventMouseMotion and (e as InputEventMouseMotion).relative.length() > 2.0):
+			curtain_up(0.25))
+	get_tree().create_timer(SOLO_SECS).timeout.connect(curtain_up.bind(0.9))
+
+
+func curtain_up(secs: float) -> void:
+	if not is_instance_valid(_curtain) or _curtain.is_queued_for_deletion():
+		return
+	_curtain.queue_free()
+	var tw := create_tween().set_parallel(true)
+	for c in get_children():
+		if c != _art and c != _curtain and c is CanvasItem:
+			tw.tween_property(c, "modulate:a", 1.0, secs)
+
+
+func _input(e: InputEvent) -> void:
+	if is_instance_valid(_curtain) and not _curtain.is_queued_for_deletion() and e is InputEventKey and e.pressed:
+		curtain_up(0.25)
+		if not Style.is_fullscreen_key(e):
+			get_viewport().set_input_as_handled()
 
 
 static func button_tip(text: String) -> String:
@@ -487,7 +533,12 @@ class _Shield extends Control:
 
 
 func _process(delta: float) -> void:
-	## A slow drift over the war table (the film moves on its own: a gentler drift then)
+	## A slow drift over the war table (the film moves on its own: a gentler drift then). v2.11: the living picture has
+	## its own camera, and a player who asked for stills has a still
+	if _art.get("living") != null or _art.shows() == "still":
+		_art.scale = Vector2.ONE
+		_art.position = Vector2.ZERO
+		return
 	_t += delta * (0.5 if _living else 1.0)
 	var s := 1.06 + 0.02 * sin(_t * 0.07)
 	_art.pivot_offset = _art.size * 0.5

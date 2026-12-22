@@ -75,6 +75,15 @@ What finished means is `docs/v210/FINISHED.md`, a checklist: poke at anything it
 - **Credits**, bottom right of the title. **Poke:** the Licences page to its end; Esc.
 - **`JOBS=4 ./scripts/test.sh`** on your box: the same count of facts as `./scripts/test.sh`, sooner.
 
+### The living pictures
+
+- **The launch:** the war room should come back from the harbour window and settle; the title comes up after about two
+  seconds. Click, press a key or move the mouse during those seconds: the title comes at once and nothing opens. Try it on a
+  slow machine and on an ultra-wide screen: no picture edge, no seam, no jump.
+- **Settings, Moving paintings:** each of the four choices, from the title, changes the picture behind at once.
+- **A hotseat war:** the cover between turns flickers and breathes. **A finished war's Gazette:** its engraving stirs.
+- Say if a frame gets slow on integrated graphics at the title: this draws seven layers where one film was.
+
 ## v2.10, art and sound (cloud run 12-22)
 
 New pictures, sounds and music only; no rule, word or timing of a round changed. What to poke at:

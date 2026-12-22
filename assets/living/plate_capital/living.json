@@ -1,0 +1,121 @@
+{
+ "ink": true,
+ "w": 760,
+ "h": 434,
+ "cover": 1.0,
+ "rest_depth": 0.4,
+ "far_zoom": 0.6,
+ "painting": "res://assets/gazette/plate_capital.webp",
+ "camera": {
+  "drift": {
+   "x": 12,
+   "y": 2,
+   "zoom": 0.05,
+   "secs": 18
+  },
+  "pointer": 6
+ },
+ "layers": [
+  {
+   "id": "paper",
+   "file": "paper.webp",
+   "from": [
+    "a",
+    3
+   ],
+   "full": true,
+   "depth": 0.1,
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "palace",
+   "file": "palace.webp",
+   "from": [
+    "a",
+    2
+   ],
+   "depth": 0.25,
+   "stir": [
+    {
+     "kind": "flow",
+     "rect": [
+      120,
+      -20,
+      240,
+      150
+     ],
+     "feather": 30,
+     "dir": [
+      -0.5,
+      -0.8
+     ],
+     "amp": 18,
+     "secs": 7,
+     "long": 80,
+     "waves": 2
+    },
+    {
+     "kind": "flow",
+     "rect": [
+      430,
+      -20,
+      300,
+      150
+     ],
+     "feather": 30,
+     "dir": [
+      0.5,
+      -0.8
+     ],
+     "amp": 18,
+     "secs": 7,
+     "long": 80,
+     "waves": 2
+    }
+   ],
+   "at": [
+    117,
+    0
+   ]
+  },
+  {
+   "id": "gate",
+   "file": "gate.webp",
+   "from": [
+    "a",
+    1
+   ],
+   "depth": 0.6,
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "men",
+   "file": "men.webp",
+   "from": [
+    "a",
+    0
+   ],
+   "depth": 0.8,
+   "specks": 60,
+   "sway": {
+    "pivot": [
+     380,
+     410
+    ],
+    "y": 1.6,
+    "turn": 0.4,
+    "secs": 1.3
+   },
+   "at": [
+    294,
+    257
+   ]
+  }
+ ]
+}
