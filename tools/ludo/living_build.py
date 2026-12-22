@@ -11,7 +11,7 @@ the layers beside it, cropped to what they hold, with each layer's `at` put back
   - `matte`: a thin layer (smoke) takes the colour that makes the stack at rest the painting;
   - `skirt`: the layer goes on this many pixels below its foot, behind what stands in front;
   - `specks`: islands smaller than this many pixels go;
-  - `also`: other layers of the take that stand on this one, made one with it;
+  - `also`: other layers of the take that stand on this one, made one with it ([take, layer, polygons to leave out]);
   - `under`: this layer is filled from another take's where it is empty;
   - the painting's own pixels are put back wherever a layer shows at rest, except beside a nearer layer's edge (there
     its colour would stay behind as a ghost when that layer moves). So at rest the stack is the painting.
@@ -80,8 +80,10 @@ def build(name):
             a = im[..., 3:]
             oa = a + u[..., 3:] * (1 - a)
             im = np.concatenate([(im[..., :3] * a + u[..., :3] * u[..., 3:] * (1 - a)) / np.maximum(oa, 1e-4), oa], -1)
-        for take2, i2 in l.get("also", []):  ## what stands on this layer and never slides over it: one with it
+        for take2, i2, *less in l.get("also", []):  ## what stands on this layer and never slides over it: one with it
             u = rgba(os.path.join(TAKES, takes, take2, "layer_%02d.webp" % i2))
+            if less:  ## (all but these polygons of it: a flag that moves by itself)
+                u[..., 3] *= 1 - poly((h, w), less[0], 2.0)
             ua = u[..., 3:]
             oa = ua + im[..., 3:] * (1 - ua)
             im = np.concatenate([(u[..., :3] * ua + im[..., :3] * im[..., 3:] * (1 - ua)) / np.maximum(oa, 1e-4), oa], -1)

@@ -123,6 +123,8 @@ func _ready() -> void:
 
 
 func _frame() -> void:
+	if not get_parent() is Control:
+		return ## (taken off its page, and on its way out)
 	var room: Vector2 = (get_parent() as Control).size
 	var w := Vector2(float(spec.get("w", 1)), float(spec.get("h", 1)))
 	var k: float = minf(room.x / w.x, room.y / w.y)

@@ -4,6 +4,7 @@
 ## - at a launch the picture has the screen to itself, then the title comes; a click brings it at once and opens no door;
 ## - it moves (two moments differ), the same moment is the same picture, Gentle moves less;
 ## - the hotseat cover and the Gazette's plate stir where the painting was, in its own place;
+## - How to Play's pages with smoke and candles stir, and a page turned leaves nothing of the last one;
 ## - and what a frame costs, living, film and still, in the log.
 ##   SHOT_DIR=/dir ./scripts/shot.sh v211l
 extends RefCounted
@@ -29,6 +30,7 @@ func run(probe) -> void:
 	await _curtain()
 	await _cost()
 	await _settings()
+	await _howto()
 	await _hotseat()
 	main.queue_free()
 	await p.frames(3)
@@ -156,6 +158,32 @@ func _settings() -> void:
 	await _snap("settings")
 	main.settings_panel.closed.emit()
 	await p.frames(2)
+
+
+func _howto() -> void:
+	## the pages with a stack stir in their own frame; every other page is its painting, with nothing left over it
+	var h: Control = load("res://game/ui/howto_screen.gd").new()
+	h.main = main
+	h.every_page = true
+	main._swap(h)
+	await p.frames(4)
+	var art: TextureRect = h.get("_art")
+	var moving := PackedStringArray()
+	var wrong := PackedStringArray()
+	for i in h.pages.size():
+		h.page = i
+		h._show()
+		await p.frames(2)
+		var id: String = LP.name_for(art.texture.resource_path)
+		var lps: Array = art.get_children().filter(func(c): return c.get_script() == LP)
+		var due: bool = not LP.read(id).is_empty()
+		if lps.size() != (1 if due else 0) or art.self_modulate.a != (0.0 if due else 1.0) or (due and not art.get_global_rect().grow(1.0).encloses(lps[0].get_global_rect())):
+			wrong.append("%s (%d)" % [id, lps.size()])
+		if due:
+			moving.append(id)
+			if moving.size() in [1, 3]:
+				await _snap("howto_%s" % id)
+	p.ok(wrong.is_empty(), "How to Play: %d of %d pages stir in their own frame (%s), the rest are still (wrong: %s)" % [moving.size(), h.pages.size(), ", ".join(moving), ", ".join(wrong)])
 
 
 func _hotseat() -> void:
