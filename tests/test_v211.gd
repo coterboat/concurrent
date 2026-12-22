@@ -2,6 +2,8 @@
 extends RefCounted
 
 const SettingsPanel := "res://game/ui/settings_panel.gd"
+## art hooked before it is made (the art lane, 12-22): each is drawn only when it loads, and the page is whole without it
+const AWAITED := ["res://assets/gazette/paper.webp", "res://assets/gazette/crest.webp"]
 const Credits := preload("res://game/ui/credits_screen.gd")
 
 
@@ -44,7 +46,7 @@ func _assets(ok: Callable) -> void:
 	for f in _files("res://game", ["gd", "json", "tscn"], []) + _files("res://maps", ["json"], []) + _files("res://engine", ["gd"], []):
 		for m in RegEx.create_from_string("res://[\\w/.\\-]+\\.\\w+").search_all(FileAccess.get_file_as_string(f)):
 			named[m.get_string()] = f
-	var missing: Array = named.keys().filter(func(r): return not ResourceLoader.exists(r) and not FileAccess.file_exists(r))
+	var missing: Array = named.keys().filter(func(r): return not AWAITED.has(r) and not ResourceLoader.exists(r) and not FileAccess.file_exists(r))
 	ok.call(named.size() > 150 and missing.is_empty(), "every file the game names is in it (%d named, missing %s)" % [named.size(), str(missing)])
 
 

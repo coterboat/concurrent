@@ -139,7 +139,7 @@ func _process(_d: float) -> void:
 		if not counted.has(str(r["id"])):
 			counted.append(str(r["id"]))
 			if str(r["id"]) == str(session.winner) and rows.size() > 1:
-				_sfx("drumroll", -6.0)
+				_sfx("count_roll", -6.0)
 		if k >= 1.0:
 			_land(r)
 	if t >= length():

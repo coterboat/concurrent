@@ -39,15 +39,21 @@ func _hooks(report: Callable) -> void:
 		and AssetHooks.claim_sfx("claim", false, all) == "claim_staked" and AssetHooks.claim_sfx("broken", true, all) == "claim_broken"
 		and AssetHooks.claim_sfx("short", false, all) == "drum_boom", "hooks: a claim staked or broken, its own sting once installed; the other banners as ever")
 	report.call(AssetHooks.sfx_or("record_open", "", nothing) == "", "hooks: the Service Record opens in silence until its sound is installed")
-	## the pictures: none of the new files is in this tree, so every hook answers today's file
-	report.call(AssetHooks.rank_board("colonel") == "" and AssetHooks.rank_board("marshal") == "", "hooks: the rank boards drawn in code (no painted board installed)")
+	## the pictures: each hook answers the new file where it is in the build (v2.10: provisionally installed, and a batch
+	## can be taken out again), else the one the game had. Asked of names that never exist too, so the old way stays proven
+	report.call(AssetHooks.rank_board("nobody") == "" and AssetHooks.rank_board("colonel") == _there("res://assets/ranks/colonel.webp", ""), "hooks: a rank with no painted board is drawn in code, and a painted one is worn")
 	var cap: Array = AssetHooks.ending("capitals", true)
 	var ord: Array = AssetHooks.ending("orders", false)
 	var dom: Array = AssetHooks.ending("", true)
-	report.call(cap == ["res://assets/art/victory.webp", "res://assets/video/victory_loop.ogv"] and ord == ["res://assets/art/defeat.webp", "res://assets/video/defeat_loop.ogv"]
-		and dom == cap, "hooks: a Capital or Secret Orders ending paints today's victory or defeat (%s / %s)" % [str(cap), str(ord)])
+	report.call(dom == ["res://assets/art/victory.webp", "res://assets/video/victory_loop.ogv"]
+		and cap == [_there("res://assets/art/capitals_victory.webp", str(dom[0])), _there("res://assets/video/capitals_victory_loop.ogv", str(dom[1]))]
+		and ord == [_there("res://assets/art/orders_defeat.webp", "res://assets/art/defeat.webp"), _there("res://assets/video/orders_defeat_loop.ogv", "res://assets/video/defeat_loop.ogv")],
+		"hooks: a Capital or Secret Orders ending paints its own, or the victory's or defeat's without it (%s / %s)" % [str(cap), str(ord)])
+	var won: Array = AssetHooks.ending("orders", true, "domination")
+	report.call(won == AssetHooks.ending("", true, "conquest") and AssetHooks.ending("orders", true, "orders") == AssetHooks.ending("orders", true),
+		"hooks: a war ended outright paints the conquest, whatever it was fought for (%s)" % str(won))
 	report.call(ResourceLoader.exists(str(cap[0])) and ResourceLoader.exists(str(ord[0])), "hooks: ...and those fallbacks are on disk")
-	report.call(AssetHooks.posting_icon({"id": "open_door", "icon": "move"}, "move") == "move" and AssetHooks.posting_icon({}, "flag") == "flag",
+	report.call(AssetHooks.posting_icon({"id": "no_such", "icon": "move"}, "move") == "move" and AssetHooks.posting_icon({}, "flag") == "flag",
 		"hooks: a posting wears today's icon until its own is installed")
 	## the Road's music: nothing changes while it isn't on disk
 	var fake := _FakeAudio.new()
@@ -62,6 +68,10 @@ func _hooks(report: Callable) -> void:
 	fake._current = "plan" ## (a war began from the Road: its music is not taken back)
 	AssetHooks.road_music_out(fake, was2)
 	report.call(fake._current == "plan", "hooks: leaving into a war leaves the war's music alone")
+
+
+func _there(path: String, otherwise: String) -> String:
+	return path if ResourceLoader.exists(path) else otherwise
 
 
 class _FakeAudio:

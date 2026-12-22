@@ -1,0 +1,59 @@
+{
+ "batch": "v210_player",
+ "title": "v2.10 the commander with no face chosen",
+ "items": [
+  {
+   "id": "player_player",
+   "kind": "image",
+   "group": "the commander with no face chosen",
+   "label": "The player's face, none chosen",
+   "text": "On every screen of every war until a face is picked in Setup: today a black cut-out. Still nobody in particular: the face stays hidden.",
+   "prompt": "An anonymous Napoleonic commander facing the viewer in a dark navy greatcoat with a turned-up collar over a crimson coat, gold epaulettes, black bicorne with a gold edge, his whole face hidden in deep shadow under the hat, warm lamplight on his shoulders and hat, head and shoulders bust portrait, painted, crisp edges, rich colour, isolated on plain white background",
+   "target": "assets/portraits/player.png",
+   "file": "takes/player_c.webp",
+   "take_label": "take C",
+   "takes": [
+    {
+     "file": "takes/player_a.webp",
+     "label": "take A"
+    },
+    {
+     "file": "takes/player_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "On every screen of every war until a face is picked in Setup: today a black cut-out. Still nobody in particular: the face stays hidden.",
+    "take_info": {
+     "takes/player_a.webp": "a sliver of his cheek and nose shows; a back turned reads oddly for reactions",
+     "takes/player_b.webp": "the shadow came out as a flat dark hole where a face should be",
+     "takes/player_c.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take over the provisional one at its target; nothing else.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v210_content.py",
+    "--install",
+    "--batch-name",
+    "v210_player"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

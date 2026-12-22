@@ -67,12 +67,12 @@ func show_result() -> void:
 	var art: Control = load("res://game/ui/living_painting.gd").new()
 	art.name = "Backdrop"
 	## (v2.8.8: a Capital war's and a Secret Orders war's own ending once installed: asset_hooks.gd)
-	var ending: Array = AssetHooks.ending(str((s.config as Dictionary).get("victory", "")), good)
+	var ending: Array = AssetHooks.ending(str((s.config as Dictionary).get("victory", "")), good, str((s.outcome() as Dictionary).get("how", "")) if s.has_method("outcome") else "")
 	art.setup(str(ending[0]), str(ending[1]), Color(0.55, 0.55, 0.6))
 	add_child(art)
 	var shade := ColorRect.new()
 	shade.name = "Shade"
-	shade.color = Color(0.01, 0.02, 0.04, 0.55)
+	shade.color = Color(0.01, 0.02, 0.04, 0.36) ## (v2.10: 0.55 left the endings' paintings all but black behind the panels)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)

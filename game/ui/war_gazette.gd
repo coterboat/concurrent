@@ -64,6 +64,8 @@ static func edition(session: Node, an: Dictionary = {}) -> Dictionary:
 		facts["battle_land"] = str(big["land"])
 		(out["columns"] as Array).append({"id": "battle", "head": "The great battle", "body": _battle_said(ctx, big)})
 
+	out["plate"] = _plate(ctx, session, stories, w, big)
+
 	## ---- old scores: the quarrel
 	var feud: Dictionary = quarrel(stories, seats)
 	if not feud.is_empty():
@@ -366,6 +368,25 @@ static func _deeds_all(ctx: Dictionary, stories: Array, rn: int) -> String:
 
 
 # ---------------------------------------------------------------- the great battle
+
+static func _plate(ctx: Dictionary, session: Node, stories: Array, w: String, big: Dictionary) -> Dictionary:
+	## v2.10: {"id", "caption"}: the engraving the paper runs (assets/gazette/plate_<id>.webp), by what the war was: how it
+	## was won when it was won by the crowns or the sealed orders, the capital the winner took, the great battle carried or
+	## thrown back, else a door left open
+	match str((session.outcome() as Dictionary).get("how", "")):
+		"capitals":
+			return {"id": "crowns", "caption": "The crowns are brought in."}
+		"orders":
+			return {"id": "orders", "caption": "A rider with orders under seal."}
+	for pr in stories:
+		for f in pr[1]:
+			if str(f.get("kind", "")) == "capital" and str(f.get("by", "")) == w:
+				return {"id": "capital", "caption": "%s, on the day it fell." % Chronicle._land(ctx, str(f.get("land", ""))).capitalize()}
+	if not big.is_empty():
+		var won: bool = bool(big["won"])
+		return {"id": "storm" if won else "held", "caption": ("The wall at %s, carried." if won else "The line at %s, unbroken.") % Chronicle._land(ctx, str(big["land"]))}
+	return {"id": "walkin", "caption": "A garrison, not at home."}
+
 
 static func great_battle(rounds: Array) -> Dictionary:
 	## {"round", "land", "att", "def", "a", "d", "won", "left", "fell", "back"}: the assault with the most men

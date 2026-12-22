@@ -10,6 +10,7 @@ extends Control
 const Style := preload("res://game/core/style.gd")
 const Gazette := preload("res://game/ui/war_gazette.gd")
 const Chronicle := preload("res://game/ui/chronicle.gd")
+const AssetHooks := preload("res://game/core/asset_hooks.gd")
 
 signal closed
 
@@ -41,7 +42,9 @@ var still := false ## no drop: set before it enters the tree, or read from Setti
 var settled := false ## the paper lies flat and whole
 var type_scale := 1.0 ## the type's size against the page's own (FIT_STEPS, when a war has much to say)
 var fitted := false ## the page has been set in type that fits it
+var plate_on := true ## v2.10: the engraving of the war is run (it gives way when the words need the room)
 var _inner: MarginContainer
+var _music_was := ""
 var _tween: Tween
 
 
@@ -53,6 +56,7 @@ func _ready() -> void:
 		still = true
 	if edition.is_empty():
 		edition = Gazette.edition(session, an)
+	_music_was = AssetHooks.paper_music_in(get_tree().root.get_node_or_null("Audio"))
 	var shade := ColorRect.new()
 	shade.name = "Shade"
 	shade.color = Color(0.01, 0.015, 0.03, 0.82)
@@ -72,6 +76,16 @@ func _ready() -> void:
 	add_child(paper)
 	## (the paper is a sheet of a set size and the page is laid out inside it: a container would grow to the
 	## words' first guess at their height, taken before they know their width)
+	var rag: Texture2D = Style.tex("res://assets/gazette/paper.webp") ## v2.10: the sheet's own rag paper
+	if rag != null:
+		var sheet := TextureRect.new()
+		sheet.name = "Rag"
+		sheet.texture = rag
+		sheet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sheet.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		sheet.set_anchors_and_offsets_preset(PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
+		sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		paper.add_child(sheet)
 	var inner := MarginContainer.new()
 	inner.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	inner.add_theme_constant_override("margin_left", 30)
@@ -98,17 +112,31 @@ func _fit() -> void:
 		if not is_inside_tree():
 			return
 		var page: Control = _inner.get_child(0)
-		var over := false
-		for col in page.find_child("Columns", true, false).get_children():
-			if col is VBoxContainer and (col as Control).get_combined_minimum_size().y > (col as Control).size.y + 0.5:
-				over = true
-		if not over and page.get_combined_minimum_size().y <= paper.size.y - 22.0 + 0.5: ## (the sheet's height less its margins: the margin box itself grows with the words)
+		if not _runs_over(page):
 			break
+		if plate_on:
+			plate_on = false ## (v2.10: the plate gives way to the words before the type does)
+			_inner.remove_child(page)
+			page.queue_free()
+			_inner.add_child(_build())
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+			page = _inner.get_child(0)
+			if not _runs_over(page):
+				break
 		type_scale = step
 		_inner.remove_child(page)
 		page.queue_free()
 		_inner.add_child(_build())
 	fitted = true
+
+
+func _runs_over(page: Control) -> bool:
+	for col in page.find_child("Columns", true, false).get_children():
+		if col is VBoxContainer and (col as Control).get_combined_minimum_size().y > (col as Control).size.y + 0.5:
+			return true
+	return page.get_combined_minimum_size().y > paper.size.y - 22.0 + 0.5 ## (the sheet's height less its margins: the margin box itself grows with the words)
 
 
 func _place() -> void:
@@ -134,8 +162,12 @@ func _drop() -> void:
 	_tween.tween_property(paper, "rotation", 0.0, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween.chain().tween_callback(func():
 		settled = true
-		_sfx("dice_clunk", -9.0))
+		_sfx("press_thump", -7.0))
 	_sfx("card", -8.0)
+
+
+func _exit_tree() -> void:
+	AssetHooks.paper_music_out(get_tree().root.get_node_or_null("Audio"), _music_was)
 
 
 func finish() -> void:
@@ -187,6 +219,18 @@ func _build() -> Control:
 	mast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mast.autowrap_mode = TextServer.AUTOWRAP_OFF
 	v.add_child(mast)
+	var crest: Texture2D = Style.tex("res://assets/gazette/crest.webp") ## v2.10: the paper's device, either side of its name
+	if crest != null:
+		for side in [Control.PRESET_CENTER_LEFT, Control.PRESET_CENTER_RIGHT]:
+			var d := TextureRect.new()
+			d.name = "Crest_%d" % side
+			d.texture = crest
+			d.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			d.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			d.custom_minimum_size = Vector2(92, 52)
+			d.set_anchors_and_offsets_preset(side)
+			d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			mast.add_child(d)
 	v.add_child(_rule(3))
 	var date := _ink(str(edition.get("dateline", "")), 15, "italic")
 	date.name = "Dateline"
@@ -235,6 +279,9 @@ func _build() -> Control:
 	_story(c2, cols.get("feud", {}))
 	_story(c2, cols.get("fortune", {}))
 	_story(c2, cols.get("odds", {}))
+	var plate: Control = _plate() if plate_on else null
+	if plate != null:
+		c2.add_child(plate)
 	row.add_child(_vrule())
 	var c3 := _column(1.0)
 	c3.name = "Right"
@@ -408,6 +455,31 @@ class _Chart extends Control:
 			last_y = y
 			var sr2: Dictionary = e[1]
 			draw_string(Style.font("bold") if str(sr2["pid"]) == winner else f, Vector2(area.end.x + 6.0, y), str(sr2["name"]), HORIZONTAL_ALIGNMENT_LEFT, right - 8.0, 14, sr2["color"])
+
+
+func _plate() -> Control:
+	## v2.10: the engraving of the war (war_gazette.gd `_plate` says which), at the foot of the middle column
+	var pl: Dictionary = edition.get("plate", {})
+	var tex: Texture2D = Style.tex("res://assets/gazette/plate_%s.webp" % str(pl.get("id", ""))) if not pl.is_empty() else null
+	if tex == null:
+		return null
+	var box := VBoxContainer.new()
+	box.name = "Plate"
+	box.add_theme_constant_override("separation", 2)
+	box.add_child(_rule(1))
+	var t := TextureRect.new()
+	t.name = "PlateArt"
+	t.texture = tex
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(0, 172)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(t)
+	var cap := _ink(str(pl["caption"]), 14, "italic", INK_SOFT)
+	cap.name = "PlateCaption"
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(cap)
+	return box
 
 
 func _engraving() -> Control:
