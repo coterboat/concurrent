@@ -30,9 +30,14 @@ case "$cmd" in
 		[ -x "$build" ] || { echo "no build at $build (./scripts/export.sh linux)"; exit 1; }
 		[ -e "$box/pid" ] && kill -0 "$(cat "$box/pid")" 2>/dev/null && { echo "$name is already running"; exit 1; }
 		mkdir -p "$box/shots" "$box/user"
-		n=90; while [ -e "/tmp/.X$n-lock" ] || [ -e "/tmp/.X11-unix/X$n" ]; do n=$((n + 1)); done
-		Xvfb ":$n" -screen 0 1440x900x24 -nolisten tcp >"$box/xvfb.log" 2>&1 &
+		## v2.9.4: the X server picks a free display itself and says which (-displayfd). Two boxes started at the same
+		## moment both found :90 free and shared one game (12-17: two players drove one war without knowing it)
+		rm -f "$box/displayfd"
+		Xvfb -displayfd 3 -screen 0 1440x900x24 -nolisten tcp 3>"$box/displayfd" >"$box/xvfb.log" 2>&1 &
 		echo $! >"$box/xpid"
+		n=""
+		for _ in $(seq 100); do n="$(tr -dc 0-9 <"$box/displayfd" 2>/dev/null)"; [ -n "$n" ] && break; sleep 0.1; done
+		[ -n "$n" ] || { echo "Xvfb never said its display (see $box/xvfb.log)"; exit 1; }
 		echo ":$n" >"$box/display"
 		for _ in $(seq 50); do [ -e "/tmp/.X11-unix/X$n" ] && break; sleep 0.1; done
 		DISPLAY=":$n" XDG_DATA_HOME="$box/user" nohup "$build" >"$box/game.log" 2>&1 &

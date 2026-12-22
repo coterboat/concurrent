@@ -134,6 +134,7 @@ func _ready() -> void:
 		col.add_child(nl)
 
 	_badge()
+	_last_war()
 	## the version and the credit, one line in the bottom-right corner (v2.7: no dedication, Alex: "keep it
 	## like a normal game")
 	var credit := Style.label("%s  ·  A SameTime conquest game  ·  art & sound made with Ludo.ai" % (str(main.VERSION) if main != null else ""), 15, Color(Style.MUTED, 0.8), "italic")
@@ -210,6 +211,33 @@ static func wars_seen_through() -> int:
 			var c: Variant = career.call("read")
 			return int((c as Dictionary).get("wars", 0)) if typeof(c) == TYPE_DICTIONARY else 0
 	return 0
+
+
+var last_war: Label ## v2.10: the last war, in a line over the credit (null when there is none)
+
+
+func _last_war() -> void:
+	## v2.10 (the second session): the pause between wars remembers the last one (game/ui/last_war.gd)
+	var path := "res://game/core/career.gd"
+	if not ResourceLoader.exists(path):
+		return
+	var c: Variant = load(path).call("read")
+	var words: String = load("res://game/ui/last_war.gd").of_career(c) if typeof(c) == TYPE_DICTIONARY else ""
+	if words == "":
+		return
+	last_war = Style.label(words, 17, Style.PARCH, "italic")
+	last_war.name = "LastWar"
+	last_war.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	last_war.set_anchors_preset(PRESET_BOTTOM_RIGHT)
+	last_war.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	last_war.offset_right = -28
+	last_war.offset_left = -28
+	last_war.offset_top = -74
+	last_war.offset_bottom = -46 ## (its own line, above the credit's)
+	last_war.add_theme_constant_override("outline_size", 6)
+	last_war.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	last_war.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(last_war)
 
 
 func _badge() -> void:

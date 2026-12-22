@@ -25,6 +25,7 @@ const MOODS := {
 ## that have their own
 const CLIPS := {"win": "win", "happy": "win", "lose": "lose", "alarm": "lose", "dead": "dead"}
 ## (v2.7: a grudge, a quarrel and the last round's word are threats too)
+const LAST_WORDS := ["eliminated", "victory", "defeat"] ## v2.10: what a fallen face may still say (its fall; the ending)
 const LINE_CLIPS := {"taunt": "taunt", "grudge_capital": "taunt", "grudge_walkin": "taunt", "grudge_region": "taunt",
 	"quarrel": "taunt", "retort": "taunt", "last_round": "taunt", "claim_crowns": "taunt", "claim_orders": "taunt", "claim_breaker": "taunt"}
 
@@ -250,6 +251,10 @@ func react(mood: String, line_key: String = "", hold: float = 2.8, speak: bool =
 	## its turn in the voice queue like a spoken one (Audio.voice's `read`).
 	if _dead and mood != "dead":
 		mood = "dead"
+	if _dead and line_key != "" and line_key not in LAST_WORDS:
+		## v2.10 (the second session, player C: Oren, wiped out in round 1, "Ready or not, here I come!" in round 2's
+		## report): a commander out of the war says nothing more; his face stays down
+		line_key = ""
 	## v2.4: an accepted reaction plays (not on a face already down: that one stays down)
 	var clip: Dictionary = clip_for(who, mood, line_key) if animate and not _dead else {}
 	if not clip.is_empty():

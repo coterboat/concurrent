@@ -2,6 +2,8 @@
 ## floating cards on the map, and the battlefield for the fights that matter.
 extends Control
 
+const TurnBeats := preload("res://game/ui/turn_beats.gd") ## v2.10: the bar's words for a beat
+const RivalWords := preload("res://game/ui/rival_words.gd") ## v2.10: which rival speaks in the report
 const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
@@ -1598,6 +1600,9 @@ func primary_action() -> void:
 			if not theater.visible:
 				cinema.advance()
 		Session.Phase.RECAP:
+			if recap.counting():
+				recap.go_on() ## v2.10: NEXT while the war's last count is still running ends the count; the next press leaves
+				return
 			recap.visible = false
 			session.next_round()
 
@@ -1746,19 +1751,9 @@ func _taunt() -> void:
 	## the advisor's own line), now and then — every round would wear thin
 	if session.rounds_log.is_empty() or randf() > 0.55 or cinema._pre == null:
 		return
-	var marching: Array = []
-	for d in session.rounds_log[-1]:
-		var pid: String = str(d.get("playerId", ""))
-		if session.is_human(pid) or not roster.faces.has(pid):
-			continue
-		var voice: String = str(session.seat(pid).get("portrait", ""))
-		if not Lines.has(voice, "taunt"):
-			continue
-		for pk in d.get("packets", []):
-			var ts: Types.TerritoryState = cinema._pre.get_territory(str(pk.get("to", "")))
-			if ts != null and session.is_human(ts.owner):
-				marching.append(pid)
-				break
+	## (v2.10, the second session: the round's own sheets, and only a commander still in the war: rival_words.gd)
+	var marching: Array = RivalWords.taunters(session, cinema._pre, func(pid: String) -> bool:
+		return roster.faces.has(pid) and Lines.has(str(session.seat(pid).get("portrait", "")), "taunt"))
 	if marching.is_empty():
 		return
 	var who: String = str(marching[randi() % marching.size()])
@@ -1792,7 +1787,7 @@ var _behind_said := -9
 
 
 func _say_beat(b: Dictionary) -> void:
-	bar.set_message("%s — %s" % [b.get("caption", ""), b.get("sub", "")] if str(b.get("sub", "")) != "" else str(b.get("caption", "")))
+	bar.set_message(TurnBeats.bar_words(b)) ## (v2.10: a fight's words before it is fought: turn_beats.gd)
 	bar.refresh()
 
 
@@ -1837,12 +1832,18 @@ func _on_beat(b: Dictionary) -> void:
 				return ## v2.7: a capital for a capital: he says that instead
 			if not session.is_human(by2) and roster.faces.has(by2) and Lines.has(vby, "capital_took"):
 				roster.faces[by2].react("win", "capital_took", 3.2)
-			elif not session.is_human(victim2) and roster.faces.has(victim2) and Lines.has(vvi, "capital_lost"):
+			elif not session.is_human(victim2) and roster.faces.has(victim2) and Lines.has(vvi, "capital_lost") and RivalWords.in_war(session, victim2):
+				## (v2.10: not a commander whose capital was his last land: "New capital. Nobody panic", with none)
 				roster.faces[victim2].react("lose", "capital_lost", 3.2)
 		## v1.13: when the fall plays as a film, the commander speaks after it (the film's own
 		## line used to cut theirs off, its bubble hidden under the film)
 		var filmed := false
-		if session.is_human(by2):
+		if by2 == victim2:
+			## v2.10 (player D): a Capital war's crown taken back by its founder is no fall: no film of one
+			filmed = true
+			if session.is_human(by2):
+				bar.advisor.react("happy", "capital_back", 3.4)
+		elif session.is_human(by2):
 			filmed = _film("capital_taken", "%s capital falls" % Style.owns(session.name_of(victim2), true), "capital_taken", commander_says)
 			if not filmed:
 				bar.advisor.react("happy", "capital_taken", 3.4)
@@ -3022,7 +3023,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER) and recap.visible and session.phase == Session.Phase.RECAP:
 		## (not in its first moment: a Space still being pressed through the battles mustn't skip it unread)
 		if Time.get_ticks_msec() - _recap_at > RECAP_KEY_MS:
-			recap.continue_pressed.emit() ## v1.14: the round report goes on with the key that ran the battles
+			recap.go_on() ## v1.14: the round report goes on with the key that ran the battles (v2.10: a final count still running ends first)
 		get_viewport().set_input_as_handled()
 	elif (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER) and (event.meta_pressed or event.ctrl_pressed):
 		## v1.14: what the dial does (README: "SEAL on the dial (or ⌘↩)"): in the reinforcement step it
