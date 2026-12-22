@@ -43,7 +43,8 @@ func run(probe) -> void:
 		guard += 1
 		await p.frames(1)
 	for t in (sheet["placements"] as Dictionary):
-		s.place(str(t), int(sheet["placements"][t]))
+		for i in int(sheet["placements"][t]):
+			gs.place(str(t), 1)
 	for a in sheet["packets"]:
 		s.set_attack(str(a["from"]), str(a["to"]), int(a["strength"]))
 	p.ok(s.lock() == "", "his round 3 is sealed again, %d attacks" % (sheet["packets"] as Array).size())
