@@ -13,7 +13,7 @@ const Session := preload("res://game/core/session.gd")
 const Style := preload("res://game/core/style.gd")
 const LP := preload("res://game/ui/living_picture.gd")
 const Title := preload("res://game/ui/title_screen.gd")
-const WAR := "res://wars/20261211T125620-1796993922.json" ## won and lost by sealed orders: its Gazette runs a plate
+const WAR := "res://wars/20261209T112957-1796816431.json" ## won on points: its Gazette runs an engraving that stirs
 
 var p
 var main: Control
