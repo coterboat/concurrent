@@ -72,7 +72,7 @@ func show_result() -> void:
 	add_child(art)
 	var shade := ColorRect.new()
 	shade.name = "Shade"
-	shade.color = Color(0.01, 0.02, 0.04, 0.55)
+	shade.color = Color(0.01, 0.02, 0.04, 0.36) ## (v2.10: 0.55 left the endings' paintings all but black behind the panels)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)

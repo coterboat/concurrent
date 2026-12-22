@@ -28,8 +28,11 @@ static func claim_sfx(kind: String, mine: bool, has: Callable) -> String:
 	return today
 
 
-static func rank_board(rank_id: String) -> String:
-	## a rank's painted board, or "" for the board drawn in code
+static func rank_board(rank_id: String, high: float = 999.0) -> String:
+	## a rank's painted board, or "" for the board drawn in code; worn small (v2.10), the short one its device reads on
+	var small: String = RANKS % ("small/" + rank_id)
+	if high < 90.0 and ResourceLoader.exists(small):
+		return small
 	var path: String = RANKS % rank_id
 	return path if ResourceLoader.exists(path) else ""
 

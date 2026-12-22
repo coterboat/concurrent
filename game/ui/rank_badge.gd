@@ -129,7 +129,7 @@ class _Board:
 		var a: float = 0.42 if dim else 1.0
 		## v2.8.8: the rank's painted board once it's installed (assets/ranks/<id>.webp, in review), fitted to the drawn
 		## board's size; until then the board drawn in code
-		var painted: String = AssetHooks.rank_board(id)
+		var painted: String = AssetHooks.rank_board(id, h)
 		if painted != "" and Style.tex(painted) != null:
 			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS ## (384 px art worn at 44: its imports carry mipmaps)
 			var tx: Texture2D = Style.tex(painted)
