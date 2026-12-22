@@ -23,6 +23,7 @@ uniform float relief : hint_range(0.0, 1.0) = 1.0;
 uniform float realism : hint_range(0.0, 1.0) = 1.0;
 uniform float paint : hint_range(0.0, 1.0) = 0.0; // the chart's colours painted onto the lit land (the board in 3D)
 uniform vec3 daylight = vec3(1.0);
+uniform float own_wash : hint_range(0.0, 1.0) = 0.0; // v2.11: whose land it is, over the whole of it (the board; a battlefield has its own colours)
 uniform float snow_line = 120.0;
 // the board's own state, mirrored by LandBoard each frame (map.gdshader's)
 uniform int hover_id = -1;
@@ -291,6 +292,12 @@ void fragment() {
 	float bdist = dl.b * 255.0 / 8.0;
 	if ((flags & F_EMPTY) == 0) {
 		float edge = 1.0 - smoothstep(0.0, 11.0, bdist);
+		// v2.11 ("I should see at a glance who owns each land in every round": Oren's south read red and Quill's Midsea green
+		// whoever held them): on the board the land's own hue steps back and its commander's comes over all of it, its lights
+		// and darks kept, so the hills, woods and fields are still there
+		float lumg = dot(g, vec3(0.299, 0.587, 0.114));
+		vec3 worn = st.rgb * (0.46 + 1.3 * lumg);
+		g = mix(g, mix(desat(g, 0.55), worn, 0.62), own_wash);
 		g = mix(g, st.rgb * 0.95, edge * edge * 0.38 + 0.05);
 	}
 	// the border between two lands: a river down in the lowlands, a dark crest line in the hills
@@ -306,7 +313,7 @@ void fragment() {
 	// under the sea: wet sand going dark
 	float sand = smoothstep(-1.0, 1.5, coast);
 	g = mix(mix(vec3(0.42, 0.40, 0.30), vec3(0.12, 0.16, 0.16), smoothstep(0.0, 25.0, -coast)), g, sand);
-	g *= mix(vec3(1.0), daylight, 0.6);
+	g *= mix(vec3(1.0), daylight, mix(0.6, 0.25, own_wash)); // (the dusk on the board a lighter glaze: red over every flag hid them)
 	// clouds' shadows drifting over the land
 	float cloud = texture(grain_tex, mp / 1400.0 + TIME * vec2(0.0035, 0.0012)).g;
 	g *= 1.0 - smoothstep(0.56, 0.74, cloud) * 0.16 * clouds;

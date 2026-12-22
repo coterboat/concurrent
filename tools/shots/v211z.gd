@@ -1,4 +1,4 @@
-## probe-secs: 400
+## probe-secs: 1800
 ## v2.11, round four of the fresh players (22 Dec): their war for points, staged from its record. Last round's marks keep off
 ## the lands' numbers on the planning map, and the playback has every crown, stops when it is moved, and keeps the clock.
 ##   SHOT_DIR=/dir ./scripts/shot.sh v211z
@@ -18,6 +18,8 @@ const DOOR := "res://wars/20261222T123425-1797943134.json" ## The Open Door, 13 
 
 const WIDE5 := "res://wars/20261222T131327-1797946190.json" ## round 5's Secret orders: a plan's note half behind the score chips in round 4
 
+const LAST6 := "res://wars/20261222T144553-1797951489.json" ## round 6's points war on the Known World: "everything looked red-brown"
+
 var p
 var main: Control
 var gs: Control
@@ -27,6 +29,10 @@ var vp: Viewport
 
 func run(probe) -> void:
 	p = probe
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--only="):
+			only = str(a).trim_prefix("--only=")
 	vp = p.get_viewport()
 	for k in ["music", "sfx", "ambience", "voices"]:
 		Settings.data[k] = 0.0
@@ -38,6 +44,11 @@ func run(probe) -> void:
 	p.get_window().size = Vector2i(1440, 900)
 	Settings.apply()
 	await p.secs(0.5)
+	if only == "land":
+		await _whose_land()
+		s.clear_save()
+		p.log("v211z probe done")
+		return
 	for rounds in [5, 6]:
 		await _marks(rounds)
 	await _card_stays()
@@ -46,6 +57,7 @@ func run(probe) -> void:
 	await _shared()
 	await _chart()
 	await _plan_notes()
+	await _whose_land()
 	s.clear_save()
 	p.log("v211z probe done")
 
@@ -291,6 +303,63 @@ func _plan_notes() -> void:
 				hid.append(t)
 		await _snap("7_plan_round_%d" % (rounds + 1))
 	p.ok(seen > 0 and hid.is_empty(), "the plan's notes stand clear of the score chips (%d notes, behind them: %s)" % [seen, str(hid)])
+
+
+func _whose_land() -> void:
+	## round six: "I should see at a glance who owns each land in every round, as the playback map shows it": the land in
+	## 3D, in its last round's dusk: each land's ground nearer its own commander's hue than any other's
+	Settings.data["map_land"] = true
+	await _planning(LAST6, 5)
+	gs.board.refresh()
+	await p.secs(4.0)
+	for k in 200:
+		if gs.land_board != null and gs.land_board.on:
+			break
+		await p.secs(0.5)
+	await p.secs(3.0)
+	await _snap("8_whose_land")
+	await RenderingServer.frame_post_draw
+	var img: Image = vp.get_texture().get_image()
+	var b: Control = gs.board
+	var wrong: Array = []
+	var seen := 0
+	var r: float = b.token_radius()
+	var scale: float = float(img.get_width()) / vp.get_visible_rect().size.x
+	for id in b.art.order:
+		var o: String = s.world.get_territory(str(id)).owner
+		if not s.world.players.has(o):
+			continue
+		var at: Vector2 = b.get_global_transform() * b.anchor(str(id))
+		## the ground round its token, off the marks: each spot votes for the commander whose hue it is nearest (a house or a
+		## wood is a few spots of many)
+		var votes := {}
+		for ring in [1.7, 2.0, 2.3, 2.6]:
+			for k in 40:
+				var q: Vector2 = (at + Vector2.from_angle(TAU * float(k) / 40.0) * r * float(ring)) * scale
+				if str(b.art.territory_at(b.screen_to_map(b.get_global_transform().affine_inverse() * (q / scale)))) != str(id) or not Rect2(Vector2.ZERO, img.get_size()).has_point(q):
+					continue
+				var c: Color = img.get_pixelv(Vector2i(q))
+				if c.s < 0.25:
+					continue
+				var near := ""
+				var gap := 99.0
+				for pid in s.world.players.keys():
+					var d: float = absf(angle_difference(c.h * TAU, Style.seat_color(str(pid)).h * TAU))
+					if d < gap:
+						gap = d
+						near = str(pid)
+				votes[near] = int(votes.get(near, 0)) + 1
+		if votes.is_empty():
+			continue
+		seen += 1
+		var best := ""
+		for v in votes.keys():
+			if best == "" or int(votes[v]) > int(votes[best]):
+				best = str(v)
+		if best != o:
+			wrong.append("%s (%s's) reads %s" % [id, o, best])
+	p.ok(seen >= 16 and wrong.size() <= 2, "on the land, in the last round's light, a land reads as its commander's (%d of %d don't: %s)" % [wrong.size(), seen, ", ".join(PackedStringArray(wrong))])
+	Settings.data["map_land"] = false
 
 
 func _reel() -> void:

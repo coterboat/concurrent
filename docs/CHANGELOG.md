@@ -220,6 +220,20 @@ disagrees with the newspaper one click away"; `_told_to_the_end`, on that war):
 - *A rival's words from the score strip* no longer cross the battlefield; the Crown's "+7" keeps off Ivorymarch's number; the
   cavalry card's corners are clear (they were white squares on the dark panel).
 
+**Round six, a war for points** (22 Dec, the Known World, 55 min, third of four; "yes, nearly. The one thing stopping me is the 3D
+map: I should see at a glance who owns each land in every round"; probe `v211z` `_whose_land`, on that war's last round):
+- *The land in 3D wears its commanders' colours* over the whole of each land, its hills and woods still there, and the last
+  round's red dusk is a lighter glaze on the board (`ground.gdshader` `own_wash`). A battlefield keeps its own ground.
+- *The last round's plan* throws only when it could win. Nothing in reach that takes first place, he says so, and his plan is for
+  the place you have.
+- *Last round's crosses* leave a road that has a new order on it; a plan's note with no room beside its land is tied to it by a
+  line; "seized one of your cards" says how many.
+
+**Round six, a Capital war** (22 Dec, the Known World, 56 min, won in round 4 on a claim held; "Yes. It looks and reads like a
+released game"; `_crest`):
+- *The capture that won the war* was credited to the wrong rival in the paper and missing from the story: a crown taken twice in a
+  round. Each capture is told, from whoever held it then.
+
 **The 1.0 branch comes in** (`claude/concurrent-notes-1221`, v2.10.1 and v2.10.2 below, 21 Dec): its battlefield and this
 one's had mended the same three faults apart. Kept, element by element, from pictures of the same battles:
 - *the verdict:* this one's dark band, at a height the other measured (over the losses and the tags), and never up in the shout;

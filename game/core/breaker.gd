@@ -13,6 +13,16 @@ const TAKEN := ["capital", "took", "walkin"]
 static func told(story: Array, before: Types.World, map: Types.MapDef) -> Array:
 	var out: Array = []
 	for f in story:
+		if str(f.get("kind", "")) == "capital":
+			## v2.11 (a Capital war won at Crest: Varek had taken it back from Oren that round, and the player took it from Varek.
+			## "The Gazette credits the winning capture to the wrong enemy"): the engine names whoever held it as the round
+			## opened; here, whoever it was taken from
+			var c: Dictionary = (f as Dictionary).duplicate()
+			for t in story:
+				if str(t.get("kind", "")) in ["took", "walkin"] and str(t.get("land", "")) == str(f.get("land", "")) and str(t.get("by", "")) == str(f.get("by", "")):
+					c["from"] = str(t.get("from", ""))
+			out.append(c)
+			continue
 		if str(f.get("kind", "")) != "claim_broken":
 			out.append(f)
 			continue

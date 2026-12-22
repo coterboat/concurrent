@@ -196,6 +196,7 @@ func _mirror() -> void:
 	var g: ShaderMaterial = land.wv.gmat
 	if m == null or g == null:
 		return
+	g.set_shader_parameter("own_wash", 1.0)
 	for k in ["hover_id", "select_id", "pulse", "view_mode", "daylight"]:
 		var v: Variant = m.get_shader_parameter(k)
 		if v != null:
@@ -204,7 +205,7 @@ func _mirror() -> void:
 	var day: Variant = m.get_shader_parameter("daylight")
 	if day is Vector3:
 		var d: Vector3 = day
-		land.wv.sun.light_color = Color(1.0, 0.94, 0.84) * Color(d.x, d.y, d.z)
+		land.wv.sun.light_color = Color(1.0, 0.94, 0.84) * Color(d.x, d.y, d.z).lerp(Color.WHITE, 0.5)
 		land.wv.wmat.set_shader_parameter("daylight", d)
 
 

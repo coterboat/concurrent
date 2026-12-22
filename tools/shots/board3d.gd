@@ -1,3 +1,4 @@
+## probe-secs: 3600 (every map in 3D: more than 15 minutes on a loaded 4-core box with no graphics card)
 ## The board over the land (tools/spike/board3d.gd), each of its four looks, with the facts that
 ## make the case: looking straight down, the board's own UI is exactly where the flat chart has it
 ## (not a pixel moved); tilted, every token still stands on its own land, and a click on it comes

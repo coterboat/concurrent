@@ -4,6 +4,7 @@
 
 | Pair | What changed | Still wrong in the after |
 |---|---|---|
+| `21_whose_land.jpg` | the land in 3D wears its commanders' colours: 19 of 24 lands read as another's before, 1 of 24 now | darker than the flat chart; Peak's orange cliffs still lean to red |
 | `20_attack_card_stays.jpg` | the attack card holds still while its number is changed | it can still cover lands beside the march |
 | `19_chart_names_by_their_lines.jpg` | the ending's chart: each name by the end of its own line ("You" stood on Hask's) | a card's "+6" is still struck through by a line that passes it |
 | `18_marks_off_the_counts.jpg` | last round's crosses and arrows off the troop counts; a region's name inside its own lands | a cross can still cover the garrison's shield beside the count; the names still pass behind tokens |
@@ -93,6 +94,14 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   handover, where 60% of the bar slid. The other (a column called back unasked) was red on it from the start.
 - **The walk's first run failed at the title:** the opening painting takes the first click for itself, and the script clicked in
   that breath. The script waits it out now.
+- **Round five** (Secret orders lost, 3rd of 4; a Capital war for two at one computer lost to Quill; The Open Door won, Bronze; no
+  crash, no secret seen). All three: "yes, nearly". What stopped each: a story that forgot the secret orders; "we" and
+  "Commander" with two people watching; a story that quit at round 4 of 10 and disagreed with the paper. Fixed on their own wars.
+- **Round six** (a war for points, 3rd of 4; a Capital war, won; no crash). The Capital war's player: "Yes. It looks and reads like
+  a released game", but for the paper crediting the winning capture to the wrong rival. The other: "yes, nearly", but for the 3D
+  map's colours, which I had left as a choice since round one; it was the wrong choice. Both fixed.
+- **The export's instance trap** (another lane's: a change to a node inside an instanced scene is dropped from the build): not
+  possible here. The five .tscn files have one node each and instance nothing; everything else is built in code.
 - **Left for a rules version:** the engine's story (`engine/story.gd`) blames the first taker of any land for a broken claim, so a
   rival can bear a grudge against the wrong man. Only the telling is mended here; the grudge itself would change how the
   rivals plan.

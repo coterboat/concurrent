@@ -1783,6 +1783,10 @@ func _draw_ghost(ci: CanvasItem, g: Dictionary) -> void:
 	var end: Vector2 = _draw_arrow(ci, str(g["from"]), str(g["to"]), int(g.get("strength", 1)), str(g.get("owner", "")), "" if surge_died else str(g.get("surgeTo", "")),
 		kind, 0.42 if failed else 0.22, false, 1.0, 0, 0.5 if res == LastRound.CLASH else 1.0)
 	## the marks go over the tokens: at a land's edge its garrison shield would hide them
+	## v2.11 ("last round's red X covers this round's orders"): a road with a new order on it is this round's
+	var road: Array = [str(g["from"]), str(g["to"])]
+	if orders.any(func(o): return road.has(str(o["from"])) and road.has(str(o["to"]))):
+		failed = false
 	if failed and end != Vector2.INF:
 		end = _off_names(end, anchor(str(g["from"])), anchor(str(g["to"])))
 		var back: String = str(g.get("fellTo", "")) if str(g.get("fellTo", "")) != "" else str(g["from"])

@@ -1,3 +1,4 @@
+## probe-secs: 3600 (every map in 3D: more than 15 minutes on a loaded 4-core box with no graphics card)
 ## The diorama spike, photographed at its moments, with the facts it must keep:
 ## every column stands in the land it attacks, on dry ground, nearer its own border than any
 ## other's; the board and the 3D world agree at the handoff.

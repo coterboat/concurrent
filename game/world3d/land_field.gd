@@ -248,6 +248,7 @@ func _tilt(a: Dictionary, b: Dictionary, sa: Dictionary, sb: Dictionary, dur: fl
 		wv.relief = lerpf(float(sa["relief"]), float(sb["relief"]), up_k)
 		wv.realism = lerpf(float(sa["realism"]), float(sb["realism"]), real_k)
 		wv.paint = lerpf(float(sa["paint"]), float(sb["paint"]), real_k)
+		wv.gmat.set_shader_parameter("own_wash", 1.0 - real_k if opening else real_k) ## (v2.11: the commanders' colours lift off the field as it opens)
 		wv.fog_k = lerpf(float(sa["fog"]), float(sb["fog"]), up_k)
 		var r: Dictionary = wv.lerp_rig(a, b, zoom_t, tilt_t)
 		var tg: Vector3 = r["target"]

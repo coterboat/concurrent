@@ -742,6 +742,8 @@ static func _last_throw(s: Node, sheet: Types.Sheet) -> void:
 	## men left idle): as many throws as could win it, the leader's lands first, and a region of his most of all
 	if not behind_at_last(s):
 		return
+	var was: Array = sheet.packets.duplicate()
+	var placed: Dictionary = sheet.placements.duplicate()
 	var gain := 0
 	for raw in sheet.packets:
 		gain += _worth_at_last(s, (raw as Types.Packet).to_id)
@@ -763,9 +765,14 @@ static func _last_throw(s: Node, sheet: Types.Sheet) -> void:
 				best = one
 				best["v"] = v
 		if best.is_empty():
-			return
+			break
 		_send(s, sheet, best)
 		gain += _worth_at_last(s, str(best["to"]))
+	if gain < short:
+		## v2.11 (round six, 8 against 17 at the last: "I followed the final-round plan and dropped a place for nothing"): when
+		## nothing in reach could win it, his ordinary plan stands, and the place he has with it
+		sheet.packets = was
+		sheet.placements = placed
 
 
 static func _lead_at_last(s: Node) -> int:
@@ -778,6 +785,23 @@ static func _lead_at_last(s: Node) -> int:
 		else:
 			best = maxi(best, int(r["score"]))
 	return mine - best
+
+
+static func _gain_at_last(s: Node, sheet: Types.Sheet) -> int:
+	var n := 0
+	for raw in sheet.packets:
+		n += _worth_at_last(s, (raw as Types.Packet).to_id)
+	return n
+
+
+static func _leader_said(s: Node) -> String:
+	var top := ""
+	var best := -1
+	for r in s.standings():
+		if str(r["id"]) != s.planner and int(r["score"]) > best:
+			best = int(r["score"])
+			top = str(r["id"])
+	return Style.who(s.name_of(top))
 
 
 static func _worth_at_last(s: Node, land: String) -> int:
@@ -956,6 +980,8 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 			", and the recruits go there first" if ours.any(func(t): return int(sheet.placements.get(str(t), 0)) > 0) else ". No recruits can reach %s this round" % ("it" if ours.size() == 1 else "them")]])
 	elif sheet.packets.is_empty() and claim.is_empty():
 		lines.append(["shield", "Hold this round. Nothing out there is worth the risk."])
+	elif claim.is_empty() and behind_at_last(s) and _gain_at_last(s, sheet) < -_lead_at_last(s):
+		lines.append(["shield", "It is the last round, and nothing in our reach takes first place from %s. This plan is for the place we have." % _leader_said(s)])
 	elif claim.is_empty() and behind_at_last(s):
 		var why := ""
 		for raw2 in sheet.packets:

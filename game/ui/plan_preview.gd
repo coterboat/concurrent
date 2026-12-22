@@ -154,6 +154,7 @@ static func draw(b: Control, ci: CanvasItem) -> void:
 			cands2.append(Vector2(cands2[i]) + Vector2(0, sz2.y * 0.5 + 4.0))
 			cands2.append(Vector2(cands2[i]) - Vector2(0, sz2.y * 0.5 + 4.0))
 		var box2: Rect2 = _placed(b, cands2, sz2, fo, names + notes, toks, others, keep)
+		_tie(ci, box2, p, r, Color(0.95, 0.78, 0.45, 0.8))
 		ci.draw_rect(box2, Color(0.12, 0.1, 0.08, 0.62))
 		_dashed_box(ci, box2, Color(0.95, 0.78, 0.45, 0.85))
 		for i in lines:
@@ -194,6 +195,7 @@ static func draw(b: Control, ci: CanvasItem) -> void:
 			cands.append(Vector2(cands[i]) + Vector2(sz.x * 0.5 + 8.0, 0))
 			cands.append(Vector2(cands[i]) - Vector2(sz.x * 0.5 + 8.0, 0))
 		var box: Rect2 = _placed(b, cands, sz, fs, names + notes, toks, others, keep)
+		_tie(ci, box, c, r, Color(0.96, 0.9, 0.76, 0.95))
 		ci.draw_rect(box, Color(0.93, 0.87, 0.74, 0.94))
 		ci.draw_rect(box, Color(0.36, 0.26, 0.14), false, 2.0)
 		for i in rows.size():
@@ -201,6 +203,18 @@ static func draw(b: Control, ci: CanvasItem) -> void:
 				Color(0.18, 0.1, 0.05) if i == 0 else Color(0.32, 0.22, 0.12))
 		b.drawn_plan[to] = {"n": int(nt["n"]), "text": txt, "rect": box}
 		notes.append(box)
+
+
+static func _tie(ci: CanvasItem, box: Rect2, land: Vector2, r: float, col: Color) -> void:
+	## v2.11 ("the attack on Crest hangs over Peak"): a note that found no room beside its land is tied to it by a line
+	var from := Vector2(clampf(land.x, box.position.x, box.end.x), clampf(land.y, box.position.y, box.end.y))
+	if from.distance_to(land) < r * 1.7:
+		return
+	var to: Vector2 = land + (from - land).normalized() * r * 0.95
+	ci.draw_line(from, to, Color(0.08, 0.05, 0.03, 0.75), 4.0, true)
+	ci.draw_line(from, to, col, 2.0, true)
+	ci.draw_circle(to, 4.0, Color(0.08, 0.05, 0.03, 0.75))
+	ci.draw_circle(to, 2.8, col)
 
 
 const HEAD := 82.0 ## the roster's foot, over the board

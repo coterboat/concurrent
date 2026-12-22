@@ -25,6 +25,8 @@ const FIRST := "res://wars/20261222T113454-1797940261.json" ## ...round 4's Firs
 const WIDE5 := "res://wars/20261222T131327-1797946190.json" ## ...round 5's Secret orders, nobody's carried out, lost 6 to 17
 const PAIR := "res://wars/20261222T131151-1797945667.json" ## ...round 5's Capital war for two at one computer, lost to Quill, 28 dead in one border clash
 const DOOR2 := "res://wars/20261222T132915-1797946169.json" ## ...round 5's Open Door, won 21 to 15, whose story quit at round 4
+const CREST := "res://wars/20261222T144448-1797950750.json" ## ...round 6's Capital war, won: Crest taken from Varek in round 3, the round he took it back from Oren
+const LAST6 := "res://wars/20261222T144553-1797951489.json" ## ...round 6's points war, 8 to 17 at the last
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
 
@@ -317,6 +319,31 @@ func _told_to_the_end(ok: Callable, tree: Object) -> void:
 	s.free()
 
 
+func _crest(ok: Callable, tree: Object) -> void:
+	## round six: "the Gazette and war story misreporting the capture that won the war"
+	var s: Node = _war(tree, CREST)
+	var told: Array = Chronicle.lines(s).map(func(l): return "R%d %s" % [int(l["round"]), str(l["text"])])
+	for l in told:
+		print("      " + str(l))
+	var paper: String = str(Gazette.edition(s)["columns"].filter(func(c): return str(c["id"]) == "feud"))
+	print("      " + paper)
+	ok.call(told.any(func(l): return str(l).begins_with("R3 Crest, Varek's crown, fell to you")), "the war's story tells the capture that won it")
+	ok.call(not paper.contains("twice"), "and the paper names whom each capital was taken from")
+	s.free()
+
+
+func _no_place_lost(ok: Callable, tree: Object) -> void:
+	## round six: "following the advisor's final-round plan and dropping a place for nothing"
+	var s: Node = _war(tree, LAST6, 5)
+	var sheet = Counsel.draft(s)
+	var say: String = str(Counsel.explain(s, sheet))
+	print("      %s | %s" % [str(sheet.packets.map(func(x): return "%s>%s %d" % [x.from_id, x.to_id, x.strength])), say.right(300)])
+	ok.call(not say.contains("we throw what we have") and say.contains("nothing in our reach takes first place"), "nine behind at the last, he says first place is out of reach and keeps the one there is")
+	Counsel.adopt(s, sheet)
+	ok.call(s.lock() == "", "and the plan seals")
+	s.free()
+
+
 func _ring(ok: Callable, tree: Object) -> void:
 	## round four's points war, 22 Dec: the paper's quarrel (the reel and the map are probe v211z's)
 	var was: String = Session.SAVE_PATH
@@ -332,6 +359,8 @@ func _ring(ok: Callable, tree: Object) -> void:
 	_undone(ok, tree)
 	_pair(ok, tree)
 	_told_to_the_end(ok, tree)
+	_crest(ok, tree)
+	_no_place_lost(ok, tree)
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
 	Session.SAVE_PATH = was

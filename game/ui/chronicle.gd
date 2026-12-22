@@ -48,6 +48,7 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 	var cands: Array = [] ## {"round", "text", "kind", "w", "i"}
 	var fallen := {} ## a capital that fell -> whose it was
 	var retook := {} ## a land told as taken back -> the round (a Capital war's crown is told so once, not twice)
+	var retook_by := {} ## land -> who took it back
 	var leads: Array = []
 	var last_round := 0
 	var first_blow := false
@@ -95,17 +96,21 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 			if (kind == "took" or kind == "walkin") and fallen.has(land) and str(fallen[land]) == by:
 				fallen.erase(land)
 				retook[land] = rn
+				retook_by[land] = by
 				cands.append(_c(rn, "retaken", 9, _pick(ctx, rn, land, [
 					"%s took %s back." % [_who(ctx, by, true), _land(ctx, land)],
 					"%s came back for %s, and got it." % [_who(ctx, by, true), _land(ctx, land)]])))
 				continue
-			if (kind == "took" or kind == "walkin") and retook.has(land) and int(retook[land]) < rn and Story.commander(by):
+			if (kind == "took" or kind == "walkin") and retook.has(land) and (int(retook[land]) < rn or str(retook_by.get(land, "")) != by) and Story.commander(by):
+				if facts.any(func(x): return str(x.get("kind", "")) == "capital" and str(x.get("land", "")) == land and str(x.get("by", "")) == by and x.has("crown")):
+					retook.erase(land)
+					continue ## (its crown is told: once)
 				## v2.11 (a posting won with Harbor taken in round 3, lost in 4 and taken again in 5: the story stopped at "Oren
 				## came back for Harbor, and got it")
-				cands.append(_c(rn, "retaken", 9, "%s took %s again%s." % [_who(ctx, by, true), _land(ctx, land), ", and kept it" if str((session.world.get_territory(land)).owner) == by and str(session.winner) != "" else ""]))
+				cands.append(_c(rn, "retaken", 9, "%s took %s %s%s." % [_who(ctx, by, true), _land(ctx, land), "again" if from == str(retook_by.get(land, "")) and int(retook[land]) < rn else "from %s" % _who(ctx, from), ", and kept it" if str((session.world.get_territory(land)).owner) == by and str(session.winner) != "" else ""]))
 				retook.erase(land)
 				continue
-			if kind == "capital" and f.has("crown") and int(retook.get(land, -1)) == rn:
+			if kind == "capital" and f.has("crown") and int(retook.get(land, -1)) == rn and str(retook_by.get(land, "")) == by:
 				continue ## (a Capital war: the crown taken back is the land taken back, told the once)
 			if kind == "claim":
 				## (claims made in the same round are told in one line, the war's winner's first: the rest skip)
