@@ -1928,10 +1928,16 @@ func _update_odds() -> void:
 		var odds: Array = Combat.scramble_odds(sizes)
 		var parts: Array = []
 		var bits: Array = []
-		for i in _fronts.size():
-			if int(sizes[i]) > 0:
-				parts.append({"pid": _front_pid(i), "p": float(odds[i])})
-				bits.append("%s %d%%" % [session.name_of(_front_pid(i)), int(round(float(odds[i]) * 100.0))])
+		## v2.11 (the last player, on the left, read "Commodore Hask 47% · You 53%" with Hask's colour on the left): in the
+		## order the portraits stand, left to right, and adding up to a hundred
+		var order: Array = range(_fronts.size()).filter(func(i): return int(sizes[i]) > 0)
+		var place := func(i: int) -> int: return 0 if _station(i) == 0 else (2 if _station(i) == 1 else 1)
+		order.sort_custom(func(a1, b1): return place.call(a1) < place.call(b1) if place.call(a1) != place.call(b1) else a1 < b1)
+		var pcts: Array = OddsSaid.shares(order.map(func(i): return float(odds[i])))
+		for k in order.size():
+			var i: int = order[k]
+			parts.append({"pid": _front_pid(i), "p": float(odds[i])})
+			bits.append("%s %d%%" % [session.name_of(_front_pid(i)), int(pcts[k])])
 		var standing := parts.size()
 		if standing <= 1:
 			var wn2: String = session.name_of(str(parts[0]["pid"])) if standing == 1 else "Nobody"

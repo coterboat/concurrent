@@ -689,7 +689,7 @@ func _lines(evs: Array) -> Array:
 				var mine5: bool = s.is_human(str(e["to"])) or s.is_human(str(e["from"]))
 				## v2.11 ("Governor Quill seized your cards": one of the two): how many
 				var nc: int = (e.get("cards", []) as Array).size()
-				var seized: String = "%s seized %s of %s cards." % [s.name_of(str(e["to"])), "one" if nc == 1 else str(nc), Style.owns(s.name_of(str(e["from"])))]
+				var seized: String = "%s seized %s%s cards." % [s.name_of(str(e["to"])), "" if nc == 0 else ("one of " if nc == 1 else "%d of " % nc), Style.owns(s.name_of(str(e["from"])))]
 				## v2.11: once (a commander whose crown and last land both fell in a round was robbed twice running)
 				if not out.any(func(l): return str(l.get("text", "")) == seized):
 					out.append(_l("coins", seized, Style.GOLD, HIS if mine5 else OTHERS))

@@ -382,6 +382,10 @@ func clear_for(spots: Array, pad: float, keep: Array = []) -> int:
 	## shrink away as the camera comes down), as a player moves the scenery aside to fight. (v2.4:
 	## all but `keep`: a fort the fight is at)
 	restore()
+	_fight = spots.duplicate()
+	_fight_pad = pad
+	for land in _dug.keys():
+		_lift_dug(_dug[land], true)
 	for p in pieces:
 		if p["role"] in ["ship", "lane", "bridge"] or not (p["node"] as Node3D).visible or keep.has(p):
 			continue
@@ -395,6 +399,28 @@ func clear_for(spots: Array, pad: float, keep: Array = []) -> int:
 				tw.tween_callback(func(): n.visible = false)
 				break
 	return _cleared.size()
+
+
+var _fight: Array = [] ## where the battle on the table stands (clear_for), [] when there's none
+var _fight_pad := 0.0
+
+
+func _lift_dug(n: Node3D, slowly: bool) -> void:
+	## v2.11 (the last player, storming Keep, Hask's capital: "my attackers stand inside a huge fort while Hask's defenders
+	## are in the open"): the earthwork the board throws up round a dug-in garrison stands where the garrison stood, and a
+	## battle there forms up anew. It goes with the garrison when the fight is on its ground, and comes back with it
+	var at := Vector2(n.position.x, n.position.z)
+	var r: float = float(n.get_meta("r", 60.0))
+	if not _fight.any(func(s): return (s as Vector2).distance_to(at) < r + _fight_pad):
+		return
+	_cleared.append({"kind": "redoubt", "node": n, "at": at, "role": "dug", "r": r})
+	if not slowly:
+		n.scale = Vector3(1.0, 0.001, 1.0) * 0.001
+		n.visible = false
+		return
+	var tw := n.create_tween()
+	tw.tween_property(n, "scale", Vector3(1.0, 0.001, 1.0) * 0.001, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func(): n.visible = not _cleared.any(func(c): return c["node"] == n))
 
 
 func lift(list: Array) -> int:
@@ -412,10 +438,11 @@ func lift(list: Array) -> int:
 
 func restore() -> void:
 	## ...and put back when the battle's done
+	_fight = []
 	for p in _cleared:
+		if not is_instance_valid(p["node"]):
+			continue ## (an earthwork whose garrison has gone since)
 		var n: Node3D = p["node"]
-		if not is_instance_valid(n):
-			continue
 		n.visible = true
 		var tw := n.create_tween()
 		tw.tween_property(n, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -658,6 +685,8 @@ func set_dug(dug: Dictionary) -> void:
 		node.position = Vector3(at.x, _seat(wv.terrain, at, 100.0), at.y)
 		add_child(node)
 		_dug[land] = node
+		if not _fight.is_empty():
+			_lift_dug(node, false)
 
 
 func dug() -> Array:

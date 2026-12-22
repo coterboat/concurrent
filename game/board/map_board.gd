@@ -912,6 +912,7 @@ func _draw_overlay() -> void:
 	var ci := overlay
 	_label_hits.clear()
 	drawn_badges.clear()
+	drawn_over.clear()
 	_badge_keep_off = []
 	_late.clear()
 	drawn_ceilings.clear()
@@ -2021,12 +2022,21 @@ func _draw_arrow(ci: CanvasItem, from_id: String, to_id: String, strength: int, 
 		var m: Vector2 = badge_spot(pts, rad)
 		drawn_badges.append(Rect2(m - Vector2(rad + 2.0, rad + 2.0), Vector2(rad + 2.0, rad + 2.0) * 2.0))
 		_label_hits.append({"pos": m, "from": from_id, "to": to_id}) ## a surge's label opens its card too
-		ci.draw_circle(m, rad + 2.0, dark)
-		ci.draw_circle(m, rad, Color(0.96, 0.92, 0.82, alpha))
-		ci.draw_string(f, m + Vector2(-tw * 0.5, 6), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.1, 0.08, 0.06, alpha))
+		_draw_count(ci, m, rad, tw, txt, alpha)
+		if drawn_bonus.values().any(func(b): return (b as Rect2).intersects(drawn_badges[-1] as Rect2)):
+			## v2.11: an arrow too short to step aside (Firth to Moor): its count again, over the bonus
+			_late.append(_draw_count.bind(m, rad, tw, txt, alpha))
+			drawn_over.append(drawn_badges[-1])
 	return tip ## the head's base: at a land's edge, just outside its token
 
 
+func _draw_count(ci: CanvasItem, m: Vector2, rad: float, tw: float, txt: String, alpha: float) -> void:
+	ci.draw_circle(m, rad + 2.0, Color(0.05, 0.04, 0.03, alpha * 0.9))
+	ci.draw_circle(m, rad, Color(0.96, 0.92, 0.82, alpha))
+	ci.draw_string(Style.font("bold"), m + Vector2(-tw * 0.5, 6), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.1, 0.08, 0.06, alpha))
+
+
+var drawn_over: Array = [] ## v2.11: ...and of each count drawn over a region's bonus
 var drawn_badges: Array = [] ## v2.9.1: the rect of each arrow's count this frame (the probe reads it)
 var _badge_keep_off: Array = [] ## this frame's tokens and names (token_boxes), measured once
 
@@ -2040,6 +2050,8 @@ func badge_spot(pts: PackedVector2Array, rad: float) -> Vector2:
 		return Vector2.ZERO
 	if _badge_keep_off.is_empty():
 		_badge_keep_off = token_boxes(true, true)
+		for b in drawn_bonus.values():
+			_badge_keep_off.append(b) ## v2.11 (a player's arrow with 4 men read "+2": Westreach's bonus lay on its count)
 	var start: int = mini(11, pts.size() - 1)
 	var least := INF
 	var best: Vector2 = pts[start]

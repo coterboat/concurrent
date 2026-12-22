@@ -1624,6 +1624,7 @@ func _attack_into(dest: String) -> int:
 
 func begin_surge_pick(i: int) -> void:
 	surge_pick = i
+	drawer.visible = false ## v2.11: the Review sheet stood over the lands to pick from, and over the card the pick opens
 	edit_order("", "")
 	land_card.show_for("") ## v2.11: the attacker's own card stood under the question
 	var p: Types.Packet = session.sheet().packets[i]

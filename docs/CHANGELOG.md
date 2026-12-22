@@ -234,6 +234,18 @@ released game"; `_crest`):
 - *The capture that won the war* was credited to the wrong rival in the paper and missing from the story: a crown taken twice in a
   round. Each capture is told, from whoever held it then.
 
+**Round seven, a war for points** (22 Dec, the Known World, 66 min, won 18 to 12; no crash; "Yes. It looks and plays like a
+released game. The one thing that would stop me is the ending forgetting Hask's capital"; `tests/test_v211.gd`
+`_every_capital`, probe `v211z` `_last_player`):
+- *Every capital is told.* The story took two things from a round at most, and that round had two capitals and a commander put
+  out: Keep went untold. A capital's fall and a commander's end are always told, and the paper's Notices list every capital taken.
+- *A free-for-all's bar* stands in the order of the portraits (it read "Commodore Hask 47% · You 53%" with you on the left), and
+  its chances add up to a hundred (38 and 63 before).
+- *Surge onward…* pressed on the Review sheet puts the sheet away: it stood over the lands to pick from and the card that opens.
+- *An order's count* keeps off a region's bonus, and is drawn over it where the road is too short ("+2" had covered a 4).
+- *At a dug-in land* the board's earthwork goes when the battle opens: the attackers formed up inside the defenders' bank.
+- "Governor Quill (3) and you (6) storm"; a report of cards taken with none listed no longer says "0 of your cards" (probe `v113`).
+
 **The 1.0 branch comes in** (`claude/concurrent-notes-1221`, v2.10.1 and v2.10.2 below, 21 Dec): its battlefield and this
 one's had mended the same three faults apart. Kept, element by element, from pictures of the same battles:
 - *the verdict:* this one's dark band, at a height the other measured (over the losses and the tags), and never up in the shout;

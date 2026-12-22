@@ -333,7 +333,7 @@ static func _choose(cands: Array, opening: Dictionary, ending: Dictionary, round
 		var best_w := -INF
 		for c in by_weight:
 			var k: String = str(c["kind"])
-			if kept.has(c) or int(kinds.get(k, 0)) >= int(most_of.get(k, 9)) or int(per_round.get(int(c["round"]), 0)) >= (3 if cands.any(func(x): return str(x["kind"]) == "claim" and int(x["round"]) == int(c["round"])) else 2): ## (v2.11: a claim and a commander out left no room for the crown that made the claim)
+			if kept.has(c) or int(kinds.get(k, 0)) >= int(most_of.get(k, 9)) or int(per_round.get(int(c["round"]), 0)) >= (3 if cands.any(func(x): return str(x["kind"]) == "claim" and int(x["round"]) == int(c["round"])) else (4 if k in ["capital", "out"] else 2)): ## (v2.11: a claim and a commander out left no room for the crown that made the claim; and in a war that took two capitals and put a commander out in its last round, the greater capital went untold)
 				continue
 			## the small things are told only to fill a short chronicle
 			if int(c["w"]) < 5 and kept.size() >= LEAST - 2 and (rounds < 8 or int(thirds.get(third.call(c), 0)) > 0):

@@ -46,3 +46,27 @@ static func of(o: Dictionary) -> String:
 
 static func colour(w: String, fallback: Color) -> Color:
 	return COLOURS.get(w, fallback)
+
+
+static func shares(odds: Array) -> Array:
+	## v2.11 ("You 38% · Governor Quill 63%"): chances that make up a whole, in whole numbers that add up to 100: each
+	## rounded down, and what's left given a point at a time to those that lost most by it
+	var total := 0.0
+	for o in odds:
+		total += maxf(0.0, float(o))
+	var out: Array = []
+	if total <= 0.0:
+		for o in odds:
+			out.append(0)
+		return out
+	var lost: Array = []
+	var given := 0
+	for i in odds.size():
+		var x: float = 100.0 * maxf(0.0, float(odds[i])) / total
+		out.append(int(floor(x + 0.000001)))
+		given += int(out[i])
+		lost.append([x - float(out[i]), i])
+	lost.sort_custom(func(a, b): return float(a[0]) > float(b[0]) if absf(float(a[0]) - float(b[0])) > 0.000001 else int(a[1]) < int(b[1]))
+	for k in 100 - given:
+		out[int(lost[k % lost.size()][1])] += 1
+	return out

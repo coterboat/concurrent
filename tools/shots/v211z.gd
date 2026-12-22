@@ -20,6 +20,8 @@ const WIDE5 := "res://wars/20261222T131327-1797946190.json" ## round 5's Secret 
 
 const LAST6 := "res://wars/20261222T144553-1797951489.json" ## round 6's points war on the Known World: "everything looked red-brown"
 
+const LAST7 := "res://wars/20261222T160926-1797955925.json" ## the last player's points war: a free-for-all at Moor, Hask's Keep stormed
+
 var p
 var main: Control
 var gs: Control
@@ -49,6 +51,11 @@ func run(probe) -> void:
 		s.clear_save()
 		p.log("v211z probe done")
 		return
+	if only in ["last", "keep"]:
+		await _last_player(only == "keep")
+		s.clear_save()
+		p.log("v211z probe done")
+		return
 	for rounds in [5, 6]:
 		await _marks(rounds)
 	await _card_stays()
@@ -58,6 +65,7 @@ func run(probe) -> void:
 	await _chart()
 	await _plan_notes()
 	await _whose_land()
+	await _last_player()
 	s.clear_save()
 	p.log("v211z probe done")
 
@@ -402,3 +410,122 @@ func _reel() -> void:
 func _snap(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	vp.get_texture().get_image().save_png(OS.get_environment("SHOT_DIR") + "/v211z_" + name + ".png")
+
+
+func _his_orders(rounds: int, only_on: String = "") -> void:
+	## the last player's war at a round of its own, with the orders they gave in it
+	await _planning(LAST7, rounds)
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAST7))
+	for raw in d["sheets"][rounds]:
+		if str(raw["playerId"]) == "red":
+			if only_on != "":
+				raw["packets"] = (raw["packets"] as Array).filter(func(k): return str(k["to"]) == only_on)
+			load("res://game/core/counsel.gd").adopt(s, load("res://engine/types.gd").Sheet.from_dict(raw))
+	gs.begin_orders()
+	gs.board.refresh()
+	await p.secs(1.0)
+
+
+func _along(th: Control, guard: int) -> void:
+	## on through the report and the battles before the one we came for
+	if guard % 12 != 0:
+		return
+	if th.visible:
+		th.press()
+	elif gs.cinema.visible and not gs.cinema._waiting:
+		gs.cinema.advance()
+
+
+func _at_moor() -> void:
+	Settings.data["map_land"] = false
+	await _his_orders(2)
+	var b: Control = gs.board
+	var on: Array = []
+	for r in b.drawn_badges:
+		for reg in b.drawn_bonus.keys():
+			if (r as Rect2).intersects(b.drawn_bonus[reg] as Rect2) and not ("drawn_over" in b and b.drawn_over.has(r)):
+				on.append(reg)
+	gs._clear_banner()
+	await _snap("9_counts_and_bonuses")
+	p.ok(b.drawn_badges.size() >= 3 and on.is_empty(), "%d arrows' counts on the map, none under a region's bonus (%s)" % [b.drawn_badges.size(), str(on)])
+	## the Review sheet over the lands a surge picks from
+	gs.open_drawer()
+	await p.frames(3)
+	var up: bool = gs.drawer.visible
+	gs.begin_surge_pick(0)
+	await p.frames(3)
+	p.ok(up and not gs.drawer.visible, "Surge onward… puts the Review sheet away: the lands to pick from are clear")
+	gs.surge_pick = -1
+	## the free-for-all at Moor
+	p.steady(true, 0.25)
+	Settings.data["battles"] = "mine"
+	s.lock()
+	var th: Control = gs.theater
+	var bar_said := ""
+	var pids: Array = []
+	var faces: Array = []
+	var guard := 0
+	while guard < 6000 and bar_said == "":
+		guard += 1
+		await p.frames(1)
+		if s.phase == Session.Phase.RECAP:
+			break
+		if th.visible and bool(th._scramble) and str(th._title.text).to_upper().contains("MOOR") and (th._odds_bar.multi as Array).size() == 2:
+			bar_said = str(th._odds_bar.head)
+			pids = (th._odds_bar.multi as Array).map(func(x): return str(x["pid"]))
+			faces = [th._front_pid(th._lead_front()), th._front_pid(th._b_front())]
+			await _snap("9_moor")
+		else:
+			_along(th, guard)
+	p.ok(bar_said != "" and pids == faces, "a free-for-all's bar stands as its portraits do (\"%s\"; bar %s, portraits %s)" % [bar_said, str(pids), str(faces)])
+
+
+func _last_player(keep_only: bool = false) -> void:
+	## round seven, one player's war for points on the Known World
+	if not keep_only:
+		await _at_moor()
+	## Keep, Hask's capital, dug in: on the land in 3D
+	Settings.data["map_land"] = true
+	Settings.data["battle_land"] = true ## (probe.gd turns it off)
+	await _his_orders(5, "keep")
+	await gs.theater._land_field.wait_ready()
+	p.steady(true, 0.25)
+	for k in 600:
+		if gs.land_board.active() and gs.land_board.settled():
+			break
+		await p.frames(1)
+	## (nobody else has the men to march: his is the round's one battle)
+	for id in s.map.order if "order" in s.map else s.world.territories.keys():
+		var t = s.world.get_territory(str(id))
+		if t.owner != "red" and str(id) != "keep":
+			t.armies = 1 if t.garrison < 1 else 0
+	s.changed.emit()
+	await p.frames(6)
+	var works: int = gs.land_board.land.scenery.dug().size()
+	Settings.data["battles"] = "mine"
+	s.lock()
+	var th: Control = gs.theater
+	var walls: Array = ["(no battle at Keep)"]
+	var guard := 0
+	while guard < 6000:
+		guard += 1
+		await p.frames(1)
+		if s.phase == Session.Phase.RECAP:
+			break
+		if th.visible and str(th._title.text).to_upper().contains("KEEP") and th._land_field.dio != null and not (th._land_field.dio.figs as Array).is_empty():
+			await p.secs(4.0)
+			walls = []
+			var sc: Node = th._land_field.land.scenery
+			for f in th._land_field.dio.figs:
+				for l in sc._dug.keys():
+					var n: Node3D = sc._dug[l]
+					if n.visible and Vector2(n.position.x, n.position.z).distance_to(f["home"]) < float(n.get_meta("r", 60.0)) and not walls.has(l):
+						walls.append(l)
+			await _snap("9_keep")
+			break
+		_along(th, guard)
+	p.steady(false)
+	p.ok(works > 0 and walls.is_empty(), "at Keep nobody forms up inside a garrison's earthwork (%d on the map; men in: %s)" % [works, str(walls)])
+	Settings.data["map_land"] = false
+	Settings.data["battles"] = "off"
+	Settings.data["battle_land"] = false

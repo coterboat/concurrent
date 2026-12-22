@@ -4,6 +4,7 @@
 
 | Pair | What changed | Still wrong in the after |
 |---|---|---|
+| `22_nobody_inside_the_wall.jpg` | at a dug-in land the board's earthwork goes when the battle opens (the attackers formed up inside the defenders' bank) | the defenders have no wall to stand behind now, though the rule line still speaks of walls |
 | `21_whose_land.jpg` | the land in 3D wears its commanders' colours: 19 of 24 lands read as another's before, 1 of 24 now | darker than the flat chart; Peak's orange cliffs still lean to red |
 | `20_attack_card_stays.jpg` | the attack card holds still while its number is changed | it can still cover lands beside the march |
 | `19_chart_names_by_their_lines.jpg` | the ending's chart: each name by the end of its own line ("You" stood on Hask's) | a card's "+6" is still struck through by a line that passes it |
@@ -100,6 +101,11 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **Round six** (a war for points, 3rd of 4; a Capital war, won; no crash). The Capital war's player: "Yes. It looks and reads like
   a released game", but for the paper crediting the winning capture to the wrong rival. The other: "yes, nearly", but for the 3D
   map's colours, which I had left as a choice since round one; it was the wrong choice. Both fixed.
+- **Round seven** (a war for points, won 18 to 12; no crash; "Yes. It looks and plays like a released game"). What would have
+  stopped them: the ending never told that they took Hask's capital in the last round (a story took two things from a round at
+  most, and that round had three). Fixed, with the free-for-all's bar, the Review sheet over a surge, a count under a "+2" and the
+  attackers inside a dug-in bank: `v211z` `_last_player`, four facts, all red on 36494a6. Left: "Lone holdout dice" for two
+  men; the plan's third attack when 7 points ahead (it says it is a risk, not that you could hold); region names behind tokens.
 - **The export's instance trap** (another lane's: a change to a node inside an instanced scene is dropped from the build): not
   possible here. The five .tscn files have one node each and instance nothing; everything else is built in code.
 - **Left for a rules version:** the engine's story (`engine/story.gd`) blames the first taker of any land for a broken claim, so a

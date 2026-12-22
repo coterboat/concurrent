@@ -716,10 +716,25 @@ static func _bill(ctx: Dictionary, seats: Array) -> Array:
 	return out
 
 
+static func _capitals_told(ctx: Dictionary, stories: Array) -> Array:
+	## v2.11 (the last player took Keep, Hask's capital, in the last round, and the paper never said so): every capital
+	## that fell where it is taken once and its court flees (in a war for the crowns the paper is about little else), five
+	## at the most
+	var out: Array = []
+	for pr in stories:
+		for f in pr[1]:
+			if str(f.get("kind", "")) == "capital" and not f.has("crown") and str(f.get("by", "")) != "":
+				out.append("%s from %s, by %s (round %d)" % [Chronicle._land(ctx, str(f.get("land", ""))), Chronicle._who(ctx, str(f.get("from", ""))), Chronicle._who(ctx, str(f["by"])), int(pr[0])])
+	return out.slice(maxi(0, out.size() - 5))
+
+
 static func _notices(ctx: Dictionary, stories: Array) -> Array:
 	var out: Array = []
 	var walks := 0
 	var walk_first := {}
+	var caps: Array = _capitals_told(ctx, stories)
+	if not caps.is_empty():
+		out.append("%s taken: %s." % ["Capital" if caps.size() == 1 else "Capitals", "; ".join(caps)])
 	for pr in stories:
 		var rn: int = int(pr[0])
 		for f in pr[1]:

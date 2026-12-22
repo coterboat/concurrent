@@ -361,6 +361,7 @@ func _ring(ok: Callable, tree: Object) -> void:
 	_told_to_the_end(ok, tree)
 	_crest(ok, tree)
 	_no_place_lost(ok, tree)
+	_every_capital(ok, tree)
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
 	Session.SAVE_PATH = was
@@ -387,3 +388,28 @@ func _road(ok: Callable) -> void:
 	ok.call(bad.is_empty(), "and so have its headlines %s" % str(bad))
 	const Over := preload("res://game/tour/tour.gd")
 	ok.call(Over.posting_of({"tour": {"posting": "first_command"}}) == "first_command", "a saved posting is known by its config")
+
+
+func _every_capital(ok: Callable, tree: Object) -> void:
+	## the last player: "I took Hask's capital, Keep, in the last round, and the story of my war never says so"
+	const Odds := preload("res://game/ui/odds_said.gd")
+	var s: Node = _war(tree, "res://wars/20261222T160926-1797955925.json")
+	var told: Array = Chronicle.lines(s).map(func(l): return str(l["text"]))
+	ok.call(told.any(func(t): return str(t).contains("Keep") and str(t).contains("Hask")) and told.any(func(t): return str(t).contains("Lagoon")) and told.any(func(t): return str(t).contains("last of Oren's lands")),
+		"two capitals and a commander out in one round are all in the story (%s)" % str(told))
+	var paper: Dictionary = Gazette.edition(s)
+	var notes: Array = (paper["columns"] as Array).filter(func(c): return str(c["id"]) == "notices")
+	ok.call(notes.size() == 1 and str(notes[0]["body"]).contains("Keep from Hask, by you (round 6)") and str(notes[0]["body"]).contains("The Strait from Quill, by Hask (round 2)"), "and the paper's notices name every capital taken (%s)" % str(notes))
+	s.free()
+	var off: Array = []
+	for a in range(1, 40):
+		for n in [2, 3, 5]:
+			var o: Array = []
+			for k in n:
+				o.append(float((a * (k + 3)) % 17 + 1) / 100.0 * 1.25)
+			var total := 0
+			for x in Odds.shares(o):
+				total += int(x)
+			if total != 100:
+				off.append([o, total])
+	ok.call(off.is_empty() and Odds.shares([0.375, 0.625]) == [38, 62] and Odds.shares([1.0, 0.0]) == [100, 0], "the chances of a free-for-all add up to a hundred (%s; 37.5 and 62.5 are %s)" % [str(off), str(Odds.shares([0.375, 0.625]))])

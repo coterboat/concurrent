@@ -881,7 +881,7 @@ func _melee_names(e: Dictionary) -> Array:
 		(sizes[ap] as Array).append(str(int(f["size"])))
 	var out: Array = []
 	for ap in order:
-		out.append("%s (%s)" % [_name(ap), " + ".join(sizes[ap])])
+		out.append("%s (%s)" % [_name(ap) if out.is_empty() else Style.who(_name(ap)), " + ".join(sizes[ap])]) ## (v2.11: "Governor Quill (3) and You (6) storm")
 	return out
 
 
