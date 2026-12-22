@@ -5,6 +5,7 @@ extends RefCounted
 
 const Types := preload("res://engine/types.gd")
 const Victory := preload("res://engine/victory.gd")
+const Weather := preload("res://engine/weather.gd")
 const Style := preload("res://game/core/style.gd")
 const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
@@ -171,7 +172,66 @@ static func draft(s: Node) -> Types.Sheet:
 	prof["noise"] = 0.0
 	var sheet: Types.Sheet = Ai.plan(s.world, s.map, s.planner, rng, prof)
 	_keep_cards(s, sheet)
+	_last_throw(s, sheet)
 	return sheet
+
+
+static func behind_at_last(s: Node) -> bool:
+	## the last round of a war for points, the planner alive and not ahead: a sheet that only holds loses it
+	if not s.is_last_round() or s.conquest() or str(s.map.victory) != "domination":
+		return false
+	var mine := -1
+	var best := -1
+	for r in s.standings():
+		if str(r["id"]) == s.planner:
+			mine = int(r["score"])
+		else:
+			best = maxi(best, int(r["score"]))
+	return mine >= 0 and mine < best
+
+
+static func _last_throw(s: Node, sheet: Types.Sheet) -> void:
+	## v2.11 (a first-time player, a point behind in the last round, told "Hold this round. Nothing out there is worth the
+	## risk", held, and lost by it): the planner weighs what a column may cost against rounds that aren't coming. Behind at
+	## the last, the advisor sends the one attack most likely to win, everyone who can march in it. The AI seats plan with
+	## Ai.plan directly, so nothing in a war changes but the advice
+	if not sheet.packets.is_empty() or not behind_at_last(s):
+		return
+	var w: Types.World = s.world
+	var best := {}
+	for f in MapLib.player_territory_ids(w, s.planner):
+		var men: int = Income.max_send(w.get_territory(str(f))) + mini(Income.cap_of(w, s.map, str(f)), Income.income_of(w, s.map, s.planner))
+		if men < 1:
+			continue
+		for t in MapLib.neighbors(s.map, str(f)):
+			var ts: Types.TerritoryState = w.get_territory(t)
+			if ts.owner == s.planner or not s.map.is_adjacent(str(f), t) or Weather.closed(s.map, w.round, str(f), t):
+				continue
+			var p: float = Combat.capture_rate(men, maxi(1, ts.held()), s.map.battle, MapLib.defender_bonus(w, s.map, t))
+			if best.is_empty() or p > float(best["p"]):
+				best = {"p": p, "from": str(f), "to": t, "men": men}
+	if best.is_empty() or float(best["p"]) < 0.03:
+		return
+	var from: String = str(best["from"])
+	var put: int = mini(Income.cap_of(w, s.map, from), Income.income_of(w, s.map, s.planner))
+	var have: int = int(sheet.placements.get(from, 0))
+	for k in sheet.placements.keys():
+		if have >= put:
+			break
+		if str(k) == from:
+			continue
+		var take: int = mini(int(sheet.placements[k]), put - have)
+		sheet.placements[k] = int(sheet.placements[k]) - take
+		if int(sheet.placements[k]) <= 0:
+			sheet.placements.erase(k)
+		have += take
+	if have > 0:
+		sheet.placements[from] = have
+	var q := Types.Packet.new()
+	q.from_id = from
+	q.to_id = str(best["to"])
+	q.strength = Income.max_send(w.get_territory(from)) + have
+	sheet.packets.append(q)
 
 
 static func trade_fit(s: Node, sheet: Types.Sheet) -> Dictionary:
@@ -277,6 +337,8 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 		lines.append(["attack", txt])
 	if sheet.packets.is_empty():
 		lines.append(["shield", "Hold this round. Nothing out there is worth the risk."])
+	elif behind_at_last(s):
+		lines.append(["shield", "It is the last round and we are behind on points: holding loses the war, so we throw what we have."])
 	## v2.8.1 (a first-time player, 9 Dec): the advisor's own dispatch said "Quill could bring up to 16 against Reef",
 	## and his plan marched Reef's men off without a word. Where his plan leaves a land for the taking, he says so,
 	## and that it is a risk he would take (the plan is his judgment, the AI's: it isn't changed here)
@@ -441,7 +503,7 @@ static func lesson(s: Node, surge_pick: int) -> Dictionary:
 					return _item("t-r1a", "Every round begins with the reinforcement phase. Click our lands to place the recruits — they can attack this very round. The ≤ badge on an enemy land is the most it could hold after they secretly reinforce.", "neutral", "reinforce", [], 150)
 				return _item("t-r1a2", "All placed. Press ORDERS to move on to the orders phase and choose where to strike.", "pleased", "", [], 150)
 			if s.sheet().packets.is_empty():
-				return _item("t-r1b", "Now attack: with our land selected, click an enemy or empty neighbor, or drag onto it. Every order happens at once — and armies you send LEAVE HOME.", "neutral", "attack_hint", [], 150)
+				return _item("t-r1b", "Now attack: with our land selected, click an enemy or empty neighbour, or drag onto it. Every order happens at once — and armies you send LEAVE HOME.", "neutral", "attack_hint", [], 150)
 			return _item("t-r1c", battle_rule + " Happy? Press SEAL, then watch it unfold — you roll the dice in your own battles.", "pleased", "", [], 150)
 		if r == 2:
 			return _item("t-r2", "Lands we hold dig in: each round a held land gains a dug-in defender (the brass shield beside its number: steel, then gold, as more dig in). They never march, so a dug-in land can send every other soldier and still stay ours. And after every round's battles comes the regroup phase, when we march troops one land toward the front." if s.map.maneuvers else "Lands we hold dig in: each round a held land gains a dug-in defender (the little shield). They never march, so a dug-in land can send every other soldier and still stay ours. From now on we may also make one move: drag onto a land of ours.", "neutral", "dug_in", [], 150)
@@ -454,5 +516,5 @@ static func lesson(s: Node, surge_pick: int) -> Dictionary:
 	elif s.world.round == 1 and ph == Session.Phase.PLANNING and s.plan_step == "reinforce":
 		return _item("r1r", "The reinforcement phase: click our lands to place the recruits, then press ORDERS. Or press 'Advisor's plan' and I will draft the whole sheet for you.", "neutral", "", [], 35)
 	elif s.world.round == 1 and ph == Session.Phase.PLANNING and s.sheet().packets.is_empty():
-		return _item("r1", "The orders phase: select one of our lands, then click an enemy neighbor to attack — or drag onto it.", "neutral", "", [], 35)
+		return _item("r1", "The orders phase: select one of our lands, then click an enemy neighbour to attack — or drag onto it.", "neutral", "", [], 35)
 	return {}

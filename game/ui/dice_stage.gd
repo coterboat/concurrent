@@ -154,7 +154,16 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if _vp != null:
-		draw_texture_rect(_vp.get_texture(), Rect2(Vector2.ZERO, size), false)
+		## v2.11 (two players saw a thrown die's top sliced off in a straight line): the table's little world ends at the top
+		## of this Control, so it fades out over its last pixels there instead of ending
+		var t: Texture2D = _vp.get_texture()
+		var ts: Vector2 = t.get_size()
+		var fade: float = minf(size.y * 0.16, 54.0)
+		var n := 18
+		for i in n:
+			var y: float = fade * i / n
+			draw_texture_rect_region(t, Rect2(0, y, size.x, fade / n), Rect2(0, ts.y * y / size.y, ts.x, ts.y * (fade / n) / size.y), Color(1, 1, 1, float(i) / n))
+		draw_texture_rect_region(t, Rect2(0, fade, size.x, size.y - fade), Rect2(0, ts.y * fade / size.y, ts.x, ts.y * (1.0 - fade / size.y)))
 
 
 # ------------------------------------------------------------------ the table

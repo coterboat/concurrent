@@ -534,7 +534,7 @@ func _last_round() -> void:
 			rev = b
 	s.set_meta("opening_cinema", was_opening)
 	gs.cinema._events = []
-	p.ok(str(rev.get("caption", "")).begins_with("The war's last orders") and str(rev.get("sub", "")) == "The last round. What stands when the smoke clears is the final score.",
+	p.ok(str(rev.get("caption", "")).begins_with("The war's last orders") and str(rev.get("sub", "")).ends_with(" The last round. What stands when the smoke clears is the final score."), ## (v2.10: whose the attacks are, first: TurnBeats.whose)
 		"...and the report's reveal says it: %s / %s" % [str(rev.get("caption", "")), str(rev.get("sub", ""))])
 	await _snap("10_last_round")
 

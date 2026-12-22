@@ -438,7 +438,7 @@ func show_round() -> void:
 		_box.add_child(rule)
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
-	var label := "The war is over" if s.winner != "" else ("Begin the final round" if s.world.round == s.rounds_total() and not s.conquest() else "Next round")
+	var label := "The war is over" if s.winner != "" else ("Begin the final round" if s.world.round == s.rounds_total() and not s.conquest() else ("On to the regroup" if s.map.maneuvers else "Next round"))
 	var b := Style.button(label + "  ▶", func(): go_on(), 320, 24)
 	b.name = "Continue"
 	b.custom_minimum_size = Vector2(320, 60)

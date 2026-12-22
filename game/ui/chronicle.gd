@@ -16,6 +16,7 @@ const Types := preload("res://engine/types.gd")
 const Income := preload("res://engine/income.gd")
 const MapLib := preload("res://engine/map.gd")
 const Victory := preload("res://engine/victory.gd")
+const Story := preload("res://engine/story.gd")
 
 signal closed
 
@@ -217,7 +218,9 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 	for i in leads.size():
 		var ld: Dictionary = leads[i]
 		var by2: String = str(ld["by"])
-		if i == leads.size() - 1 and by2 == winner and winner != "" and int(ld["round"]) < last_round:
+		## (v2.11: not in a war won by its crowns or orders: points settled nothing there, and the paper has it turn on the claim)
+		var by_points: bool = not str(Career.how_won(session).get("how", "")) in ["capitals", "orders"]
+		if i == leads.size() - 1 and by2 == winner and winner != "" and by_points and int(ld["round"]) < last_round:
 			cands.append(_c(int(ld["round"]), "swung", 10, "This was the round it swung: %s went past %s and %s never caught." % [_who(ctx, by2), _who(ctx, str(ld["from"])), _was(ctx, by2)]))
 		else:
 			cands.append(_c(int(ld["round"]), "lead", 5, _pick(ctx, int(ld["round"]), by2, [
@@ -230,7 +233,17 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 			if _top(hist[i]) != winner:
 				led_all = false
 		if led_all:
-			cands.append(_c(1, "led", 7, "%s led from the first round and %s never headed." % [_who(ctx, winner, true), _was(ctx, winner)]))
+			## v2.11 (the playback said it at round 1, before anyone could know): told at the round that proved it
+			cands.append(_c(last_round, "led", 7, "%s led from the first round and %s never headed." % [_who(ctx, winner, true), _was(ctx, winner)]))
+	## v2.11 (a war lost by a point: the last stand, 25 men against 32 with 51 dead, was "The great battle" in the paper and
+	## nowhere in the chronicle): the war's biggest assault, unless a line of its round already tells that land's fight
+	var big: Dictionary = load("res://game/ui/war_gazette.gd").great_battle(rounds)
+	if not big.is_empty() and int(big["fell"]) >= 10:
+		var bl: String = _land(ctx, str(big["land"]))
+		var said_it: bool = cands.any(func(c): return int(c["round"]) == int(big["round"]) and str(c["kind"]) in ["fell_back", "fortune", "upset", "held"] and str(c["text"]).contains(bl))
+		if not said_it:
+			var ends: String = ("%s took it with %d left" % [_who(ctx, str(big["att"])), int(big["left"])]) if bool(big["won"]) else ("%s held it with %d" % [_who(ctx, str(big["def"])) if Story.commander(str(big["def"])) else "the locals", int(big["left"])])
+			cands.append(_c(int(big["round"]), "battle", 8, "The war's great battle, at %s: %d of %s men against %d. %d fell, and %s." % [bl, int(big["a"]), _owns(ctx, str(big["att"])), int(big["d"]), int(big["fell"]), ends]))
 	## the war's own shape, for a quiet war that left few moments: its hardest round, a rival's high-water mark
 	var busiest := 0
 	var busiest_at := 0
@@ -821,7 +834,7 @@ func _ready() -> void:
 	rbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_round_label = Style.label("", 38, Style.CREAM, "display")
 	_of_label = Style.label("", 20, Style.MUTED, "italic")
-	_of_label.size_flags_vertical = Control.SIZE_SHRINK_END
+	_of_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER ## (v2.11: at its foot it hung under the round's own line)
 	rbox.add_child(_round_label)
 	rbox.add_child(_of_label)
 	head.add_child(rbox)

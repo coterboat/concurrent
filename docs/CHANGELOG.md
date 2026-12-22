@@ -28,6 +28,24 @@ round prints no extra, since the final count and the ending tell it. How to Play
 **How to Play and README** say what the code does: an audit against the engine found no wrong rule number and ten wrong
 words (Esc asks first, when the seal stops you, which maps deal which secret orders, the Far Postings, a Marshal's merit).
 
+**Round one of the fresh players** (22 Dec, the exported build; the tutorial, a war for points and a Capital war, each played
+to its ending; no crash; their wars are in `wars/`, and `tests/test_v211.gd` replays them):
+- *The tutorial never said how you win.* Its first words do now, and the four-fifths that ends it early.
+- *The advisor told a player a point behind in the last round to "hold".* Behind on points at the last, his plan sends the
+  one attack most likely to win and says why (`counsel.gd` `_last_throw`; advice only, the AI seats plan as they did).
+- *He warned at the seal against his own plan.* A land his plan names as open isn't asked about again.
+- *The endings contradicted each other.* The Gazette and the chronicle now agree on the round it turned, on whether the
+  dice were news, and on what was taken; the war's biggest battle is always in the chronicle; "one quarry all war" and
+  "beyond doubt" are said only when true; nobody is "never headed" at round 1 of the playback.
+- *Words cut off.* Advice too long for his box goes on to a second page; the log on a narrow bar gets one whole line; a lit
+  switch under the pointer keeps its last letters; the calls' odds fit the PRESS ON button.
+- *Words on top of things.* Panels with little room wear the red corners at half size; the roster's bubbles keep below a
+  banner; "Click a land next to…" goes when you have.
+- *Marks that misled.* A favour still owed is a dull star; in a Capital war a taken crown keeps its crown on the map; no
+  favour is announced for a commander already out; "Now for the spoils" only when two commanders are left to fight.
+- *Paper.* "Fold the paper" and the plan's buttons are dark on the cream; the paper's columns share its stories out.
+- *Setup* says how many rounds each length runs. *Next round* on the report says "On to the regroup", where it goes.
+
 **Tools:** `JOBS=4 ./scripts/test.sh` runs the suite's files in four processes at once (Linux; 45 minutes on this box
 became 4, the same 1,840 facts), and `scripts/check.sh` runs its steps side by side (48 s became 18).
 

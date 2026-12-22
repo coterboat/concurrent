@@ -7,7 +7,19 @@ const AWAITED := ["res://assets/gazette/paper.webp", "res://assets/gazette/crest
 const Credits := preload("res://game/ui/credits_screen.gd")
 
 
-func run(ok: Callable, _tree: Object = null) -> void:
+const Session := preload("res://game/core/session.gd")
+const Counsel := preload("res://game/core/counsel.gd")
+const Gazette := preload("res://game/ui/war_gazette.gd")
+const Chronicle := preload("res://game/ui/chronicle.gd")
+const Tutorial := preload("res://game/core/tutorial.gd")
+const DOM := "res://wars/20261222T045429-1797916190.json" ## round 1's players, 22 Dec: a war for points, lost 5 to 6
+const CAP := "res://wars/20261222T045308-1797915774.json" ## ...a Capital war, won in round 3
+const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
+
+
+func run(ok: Callable, tree: Object = null) -> void:
+	if tree != null:
+		_players(ok, tree)
 	_settings(ok)
 	_assets(ok)
 	_credits(ok)
@@ -61,3 +73,51 @@ func _credits(ok: Callable) -> void:
 func _version(ok: Callable) -> void:
 	var v: String = str(ProjectSettings.get_setting("application/config/version"))
 	ok.call(FileAccess.get_file_as_string("res://PLAYTEST.md").contains("\n## v%s" % v), "PLAYTEST tells this version (v%s)" % v)
+
+
+func _war(tree: Object, path: String, rounds: int = -1) -> Node:
+	## a kept war, whole or as it stood at the orders of round `rounds` + 1
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if rounds >= 0:
+		for k in ["sheets", "maneuvers", "hashes"]:
+			d[k] = (d[k] as Array).slice(0, rounds)
+		d["winner"] = ""
+	var f := FileAccess.open(Session.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	var s: Node = Session.new()
+	s.instant = true
+	tree.root.add_child(s)
+	s.load_save()
+	return s
+
+
+func _players(ok: Callable, tree: Object) -> void:
+	var was: String = Session.SAVE_PATH
+	Session.SAVE_PATH = "user://test_v211_save.json"
+	var s: Node = _war(tree, DOM)
+	var told: Array = Chronicle.lines(s)
+	ok.call(told.any(func(l): return str(l["kind"]) == "battle" and int(l["round"]) == 4 and str(l["text"]).contains("The Gate")), "the war's biggest battle is in its chronicle, at its round")
+	ok.call(not told.any(func(l): return int(l["round"]) == 1 and str(l["text"]).contains("never headed")), "nobody is called never headed at round 1")
+	ok.call(not str(Gazette.edition(s)).contains("beyond doubt"), "a war won by a point was never beyond doubt")
+	s.free()
+	s = _war(tree, CAP)
+	var ed: String = str(Gazette.edition(s))
+	ok.call(not ed.contains("one quarry") and ed.contains("bore hardest on Oren"), "a commander who took two rivals' capitals had more than one quarry")
+	ok.call(not str(Chronicle.lines(s)).contains("the round it swung"), "a war won by its crowns didn't swing on points")
+	s.free()
+	s = _war(tree, TUT)
+	ok.call(str(Gazette.edition(s)).contains("Ridge and Mill, Oren"), "a capital named among the lands closes its commas")
+	s.free()
+	## the last round, a point behind: the advisor sends the one attack left rather than hold and lose
+	s = _war(tree, DOM, 3)
+	ok.call(s.is_last_round() and Counsel.behind_at_last(s), "the last round of that war, the player behind")
+	var sheet = Counsel.draft(s)
+	ok.call(sheet.packets.size() >= 1 and str(Counsel.explain(s, sheet)).contains("holding loses the war"), "behind at the last, the plan throws what it has, and says why (%s)" % str(Counsel.explain(s, sheet)))
+	Counsel.adopt(s, sheet)
+	ok.call(s.lock() == "", "and the plan's sheet seals")
+	s.free()
+	if FileAccess.file_exists(Session.SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
+	Session.SAVE_PATH = was
+	ok.call(FileAccess.get_file_as_string("res://game/core/tutorial.gd").contains("the most land after five rounds wins"), "the tutorial says how the war is won, in its first words")

@@ -25,7 +25,7 @@ func _process(_d: float) -> void:
 
 func _look() -> void:
 	var texts: Array = []
-	_walk(get_tree().root, 1.0, null, null, false, texts)
+	_walk(get_tree().root, 1.0, null, null, null, texts)
 	var view: Rect2 = get_viewport().get_visible_rect()
 	var px: float = get_window().get_final_transform().get_scale().x if get_window() != null else 1.0
 	var now := {}
@@ -49,8 +49,8 @@ func _look() -> void:
 			continue
 		for i in l.size():
 			for j in range(i + 1, l.size()):
-				var x: Rect2 = (l[i]["rect"] as Rect2).intersection(l[j]["rect"])
-				if x.size.x > 4.0 and x.size.y > 0.35 * minf(l[i]["rect"].size.y, l[j]["rect"].size.y):
+				var x: Rect2 = _ink(l[i]["rect"]).intersection(_ink(l[j]["rect"]))
+				if x.size.x > 4.0 and x.size.y > 3.0:
 					var a: String = str(l[i]["text"]).left(34).replace("\n", " / ")
 					var b: String = str(l[j]["text"]).left(34).replace("\n", " / ")
 					now["over %s: \"%s\" and \"%s\"" % [l[i]["where"], a, b]] = "over|%s|%s|%s" % [l[i]["where"], _plain(a), _plain(b)]
@@ -64,18 +64,24 @@ func _look() -> void:
 		_held[now[k]] = true
 
 
+static func _ink(r: Rect2) -> Rect2:
+	## the letters, without the air above and below them in their line
+	var air: float = minf(r.size.y * 0.24, 14.0)
+	return Rect2(r.position + Vector2(0, air), r.size - Vector2(0, 2.0 * air))
+
+
 static func _plain(s: String) -> String:
 	return RegEx.create_from_string("\\d+").sub(s, "#", true)
 
 
-func _walk(n: Node, a: float, host: Node, clip: Variant, scroll: bool, out: Array) -> void:
+func _walk(n: Node, a: float, host: Node, clip: Variant, scroll: Variant, out: Array) -> void:
 	for c in n.get_children():
 		if c is Window:
 			continue ## (a popup, a tooltip: its own window)
 		var al: float = a
 		var h: Node = host
 		var cl: Variant = clip
-		var sc: bool = scroll
+		var sc: Variant = scroll
 		if c is CanvasItem:
 			if not (c as CanvasItem).visible:
 				continue
@@ -90,7 +96,8 @@ func _walk(n: Node, a: float, host: Node, clip: Variant, scroll: bool, out: Arra
 		if c.get_script() != null:
 			h = c
 		if c is ScrollContainer:
-			sc = true
+			var sr: Rect2 = (c as Control).get_global_rect()
+			sc = sr.intersection(sc as Rect2) if sc is Rect2 else sr
 		elif c is Control and (c as Control).clip_contents:
 			cl = (c as Control).get_global_rect()
 		if c is Label or c is Button:
@@ -98,7 +105,7 @@ func _walk(n: Node, a: float, host: Node, clip: Variant, scroll: bool, out: Arra
 		_walk(c, al, h, cl, sc, out)
 
 
-func _text(c: Control, a: float, host: Node, clip: Variant, scroll: bool, out: Array) -> void:
+func _text(c: Control, a: float, host: Node, clip: Variant, scroll: Variant, out: Array) -> void:
 	if str(c.get("text")).strip_edges() == "" or a * c.self_modulate.a < 0.5 or c.size.x < 1.0:
 		return
 	var tr: Transform2D = c.get_global_transform()
@@ -133,9 +140,13 @@ func _text(c: Control, a: float, host: Node, clip: Variant, scroll: bool, out: A
 	var va: int = int(c.get("vertical_alignment")) if c is Label else VERTICAL_ALIGNMENT_CENTER
 	var y: float = (c.size.y - ht) * 0.5 if va == VERTICAL_ALIGNMENT_CENTER else (c.size.y - ht if va == VERTICAL_ALIGNMENT_BOTTOM else 0.0)
 	var r: Rect2 = tr * Rect2(x, y, w, ht)
-	if clip is Rect2 and not scroll and not (clip as Rect2).grow(2.0).encloses(r):
+	if scroll is Rect2:
+		r = r.intersection(scroll as Rect2) ## (what is scrolled out of sight is nowhere)
+		if r.size.y < 4.0:
+			return
+	if clip is Rect2 and not scroll is Rect2 and not (clip as Rect2).grow(2.0).encloses(r):
 		if not (clip as Rect2).intersects(r):
 			return
 		cut = "clipped by its frame"
 	var where: String = host.get_script().resource_path.get_file() if host != null and host.get_script() != null and host.get_script().resource_path != "" else (str(host.name) if host != null else "?")
-	out.append({"rect": r, "text": words, "fs": fs, "host": host.get_instance_id() if host != null else 0, "where": where, "scroll": scroll, "cut": cut})
+	out.append({"rect": r, "text": words, "fs": fs, "host": host.get_instance_id() if host != null else 0, "where": where, "scroll": scroll is Rect2, "cut": cut})

@@ -130,11 +130,11 @@ func _edition(report: Callable, s: Node, tag: String) -> void:
 	var lo := -Gazette.LUCK_SAID
 	for seat in s.seats:
 		var lk: Dictionary = s.luck_of(str(seat["id"]))
-		if int(lk["n"]) > 0 and float(lk["swing"]) >= hi:
-			hi = float(lk["swing"]) + 0.0001
+		if int(lk["n"]) > 0 and snappedf(float(lk["swing"]), 0.1) >= hi:
+			hi = snappedf(float(lk["swing"]), 0.1) + 0.0001
 			best = str(seat["id"])
-		if int(lk["n"]) > 0 and float(lk["swing"]) <= lo:
-			lo = float(lk["swing"]) - 0.0001
+		if int(lk["n"]) > 0 and snappedf(float(lk["swing"]), 0.1) <= lo:
+			lo = snappedf(float(lk["swing"]), 0.1) - 0.0001
 			worst = str(seat["id"])
 	report.call(str(facts["lucky"]) == best and str(facts["unlucky"]) == worst, "%s: Fortune's favourite and Fortune's fool are the ledger's (%s / %s)" % [tag, best if best != "" else "nobody", worst if worst != "" else "nobody"])
 

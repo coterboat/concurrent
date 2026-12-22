@@ -24,7 +24,7 @@ static func moment(invasion: bool, a0: int, d0: int, a_won: bool, fort: int, lef
 			"closing": "Decided, against %d%% odds." % pct(Moments.winner_chance(invasion, a0, d0, a_won, fort))}, true)
 	elif low_winner < BRINK:
 		out.merge({"kind": "brink", "shout": "FROM THE BRINK!", "sfx": "brink", "db": -6.0,
-			"closing": ("Decided by the last man, from %d%%." if left == 1 else "Decided, from %d%% down.") % pct(low_winner)}, true)
+			"closing": ("Decided by the last man, from %d%%." if left == 1 else "Decided. It stood at %d%% at its worst.") % pct(low_winner)}, true)
 	elif left == 1:
 		out.merge({"kind": "last", "shout": "THE LAST MAN STANDING!", "color": Style.GOLD.lightened(0.25), "sfx": "last_man", "db": -6.0}, true)
 	return out

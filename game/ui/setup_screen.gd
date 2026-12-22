@@ -185,10 +185,14 @@ func _ready() -> void:
 	_column = rv
 	_options_head = Style.label("Options", 26, Style.GOLD, "display")
 	rv.add_child(_options_head)
-	rv.add_child(_option_row("Game length", ["Short", "Standard", "Long", "Conquest (no round limit)"], ["short", "standard", "long", "conquest"], length, func(val):
+	var lrow: Control = _option_row("Game length", ["Short", "Standard", "Long", "Conquest (no round limit)"], ["short", "standard", "long", "conquest"], length, func(val):
 		length = val
 		_refresh_rules()
-		_refresh()))
+		_refresh())
+	for c in lrow.get_children():
+		if c is OptionButton:
+			_length_pick = c
+	rv.add_child(lrow)
 	## v1.8: one row for the rules — a preset, or your own mix
 	var rrow := HBoxContainer.new()
 	rrow.add_theme_constant_override("separation", 12)
@@ -469,7 +473,21 @@ func _add_seat(refresh: bool = true) -> void:
 		_refresh()
 
 
+var _length_pick: OptionButton
+
+
+static func rounds_of(m: Types.MapDef, game_length: String) -> int:
+	## the rounds a war of this length runs on this map, as session.gd _apply_length counts them (0: no limit)
+	var k: float = float(load("res://game/core/session.gd").LENGTHS.get(game_length, 1.0))
+	return 0 if k <= 0.0 else maxi(3, int(round(Setup.rounds_for(m) * k)))
+
+
 func _refresh() -> void:
+	if _length_pick != null and _mapdefs.has(map_path):
+		## v2.11 (a first-time player: "the setup never says how many rounds Short is; the map card says 5")
+		var ls := [["short", "Short"], ["standard", "Standard"], ["long", "Long"]]
+		for i in ls.size():
+			_length_pick.set_item_text(i, "%s · %d rounds" % [ls[i][1], rounds_of(_mapdefs[map_path], str(ls[i][0]))])
 	for p in _map_cards.keys():
 		(_map_cards[p] as Button).set_pressed_no_signal(p == map_path)
 	for c in _seat_box.get_children():

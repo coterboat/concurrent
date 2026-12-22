@@ -234,7 +234,7 @@ static func missing_words(w: Types.World, map: Types.MapDef, region: String, pid
 	var bits: Array = []
 	for g in gone:
 		var o: String = str(g[1])
-		var whose: String = "empty" if o == Types.UNOCCUPIED else ("neutral" if o == Income.NEUTRAL_ID else Style.owns(str(name_of.call(o))))
+		var whose: String = "empty" if o == Types.UNOCCUPIED else ("neutral" if o == Income.NEUTRAL_ID else (func(whose_o: String) -> String: return "yours" if whose_o == "your" else whose_o).call(Style.owns(str(name_of.call(o)))))
 		bits.append("%s is %s" % [str(hex_name.call(str(g[0]))), whose])
 	return ", ".join(bits)
 

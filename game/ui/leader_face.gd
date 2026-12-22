@@ -35,6 +35,7 @@ var display_name := ""
 var bubble_side := "right" ## right | left | top | bottom | none
 var clear_of: Array = [] ## v2.8.3 (H8): Controls whose words the bubble must not sit on (a battle's title); it drops below them
 var bubble_gap := 10.0 ## v2.11: from the ring to a bubble beside it (the battlefield's names are wider than their rings)
+var mind_headlines := false ## v2.11: the bubble keeps off the banners up now too (group "headline")
 var show_name := false
 var ring_scale := 1.0
 var animate := true ## idle/talk loops (off for tiny faces if ever needed)
@@ -390,6 +391,7 @@ func _place_key() -> int:
 	for c in clear_of:
 		if c is Label and is_instance_valid(c):
 			k.append((c as Label).text)
+	k.append_array(_headlines())
 	return hash(k)
 
 
@@ -413,8 +415,17 @@ func _place_bubble(side: String) -> void:
 	_bubble.global_position = clear_spot(Rect2(_bubble.global_position, bs), _clear_rects())
 
 
+func _headlines() -> Array:
+	var out: Array = []
+	if mind_headlines and is_inside_tree():
+		for c in get_tree().get_nodes_in_group("headline"):
+			if c is Control and (c as Control).is_visible_in_tree() and (c as Control).modulate.a > 0.2:
+				out.append((c as Control).get_global_rect())
+	return out
+
+
 func _clear_rects() -> Array:
-	var out := []
+	var out: Array = _headlines()
 	for c in clear_of:
 		if c is Control and is_instance_valid(c) and (c as Control).is_visible_in_tree():
 			var r: Rect2 = (c as Control).get_global_rect()
@@ -494,7 +505,7 @@ func _process(delta: float) -> void:
 	elif _veil_hid:
 		_veil_hid = false
 		_bubble.visible = _bubble_timer > 0.0
-	if _bubble.visible and not clear_of.is_empty() and _place_key() != _placed_for:
+	if _bubble.visible and (mind_headlines or not clear_of.is_empty()) and _place_key() != _placed_for:
 		_place_bubble(_placed_side)
 	if _bubble_timer > 0.0:
 		_bubble_timer -= delta

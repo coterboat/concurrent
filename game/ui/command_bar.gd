@@ -305,8 +305,39 @@ func _fit() -> void:
 		while not lines.is_empty() and _words_h(_counsel, _said, COUNSEL_FS) + _under(_foot) > b_room:
 			(lines.pop_front() as Control).visible = false
 	_fit_words(_counsel, _said, COUNSEL_FS, mini(ceili(LEAST_PX / k), COUNSEL_FS), b_room - _under(_foot))
+	if _counsel.text != _said and _counsel.text != "" and _turn_page(_counsel.text.trim_suffix("…").length()):
+		return ## (fits again with its first page)
 	var c_room: float = room - _tally_title.get_combined_minimum_size().y - _under(_tally) - _under(_tally_row) - 2.0
 	_fit_words(_tally_sub, _hint, SUB_FS, mini(ceili(LEAST_PX / k), SUB_FS), c_room)
+
+
+func _turn_page(shown: int) -> bool:
+	## v2.11 (a Capital-war player, their claim standing: "Mind Harbor (Captain Oren could bring 8; it takes only 2 of our…"):
+	## advice too long for his box goes on to a page of its own, broken at a sentence or a pause, not off the end of it
+	if _items.is_empty() or _item_i >= _items.size() or shown < 40:
+		return false
+	var it: Dictionary = _items[_item_i]
+	var at := -1
+	for mark in [". ", ": ", "; ", ", "]:
+		at = _said.left(shown).rfind(mark)
+		if at > shown * 0.45:
+			break
+		at = -1
+	if at < 0:
+		return false
+	var first: Dictionary = it.duplicate()
+	first["text"] = _said.left(at + 1)
+	var rest: Dictionary = it.duplicate()
+	var tail: String = _said.substr(at + 2)
+	rest["text"] = tail.left(1).to_upper() + tail.substr(1)
+	rest["key"] = str(it["key"]) + "_more"
+	rest["voice"] = ""
+	_items = _items.duplicate()
+	_items[_item_i] = first
+	_items.insert(_item_i + 1, rest)
+	_pager.visible = true
+	_show_item()
+	return true
 
 
 func _fit_words(l: Label, text: String, full: int, least: int, h: float) -> void:
@@ -393,7 +424,7 @@ func set_counsel(items: Array, keep: bool = true) -> void:
 	_items = items
 	_item_i = 0
 	for i in _items.size():
-		if str(_items[i]["key"]) == key:
+		if str(_items[i]["key"]) == key.trim_suffix("_more"):
 			_item_i = i
 	_pager.visible = _items.size() > 1
 	if _items.is_empty():
@@ -473,10 +504,16 @@ func refresh() -> void:
 	for c in _log.get_children():
 		c.hide() ## (out of the layout now: the fit below mustn't count it)
 		c.queue_free()
-	var lines: Array = gs.log_lines.slice(maxi(0, gs.log_lines.size() - (2 if planning else 3)))
+	## v2.11 (a player at Large text: "the log lines are cut to '2 soldi…'"): between his plan and the pager on a narrow bar
+	## there is room for one line's words over two, not for two lines' beginnings
+	var narrow: bool = planning and _log.size.x > 1.0 and _log.size.x < 260.0
+	var lines: Array = gs.log_lines.slice(maxi(0, gs.log_lines.size() - (1 if narrow else (2 if planning else 3))))
 	for l in lines:
 		var lab := Style.label("· " + str(l[0]), 14, Color(l[1]).darkened(0.35), "italic")
 		lab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS ## (v2.6: beside his plan on a narrow bar, cut with …)
+		if narrow:
+			lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lab.max_lines_visible = 2
 		## v2.8.7 (a wargame veteran: "Your rivals marched 34 soldiers toward their fronts (the pale arro…"): the
 		## whole line under the pointer, cut or not
 		lab.tooltip_text = str(l[0])
@@ -823,8 +860,18 @@ class _Dial extends Control:
 		draw_string(f, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 0.93, 0.78))
 		if sub != "":
 			var sf := Style.font("italic")
-			var sw: float = sf.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-			draw_string(sf, Vector2(size.x * 0.5 - sw * 0.5, size.y * 0.5 + 22), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.88, 0.75, 0.9))
+			## v2.11 (three players: "NEAR CERTAIN 96%" off both sides of the button): two lines on the brass, word over number
+			var cut: int = sub.rfind(" ")
+			var one: float = sf.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			var rows: Array = [sub] if one <= size.x * 0.72 or cut <= 0 else [sub.left(cut), sub.substr(cut + 1)]
+			for ri in rows.size():
+				var sfs := 15
+				while sfs > 11 and sf.get_string_size(str(rows[ri]), HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x > size.x * (0.74 - 0.12 * ri):
+					sfs -= 1
+				var sw: float = sf.get_string_size(str(rows[ri]), HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x
+				var sp := Vector2(size.x * 0.5 - sw * 0.5, size.y * 0.5 + (22 if rows.size() == 1 else 15 + 14 * ri))
+				draw_string_outline(sf, sp, str(rows[ri]), HORIZONTAL_ALIGNMENT_LEFT, -1, sfs, 4, Color(0.25, 0.03, 0.02, 0.8))
+				draw_string(sf, sp, str(rows[ri]), HORIZONTAL_ALIGNMENT_LEFT, -1, sfs, Color(1, 0.9, 0.78, 0.95))
 
 
 class _CoinButton extends Control:

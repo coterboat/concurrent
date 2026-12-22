@@ -1709,6 +1709,12 @@ func _borders(id: String, pid: String) -> bool:
 func _is_capital(id: String, owner: String) -> bool:
 	if map == null or not map.capitals or world == null or not world.players.has(owner):
 		return false
+	if str(map.victory) == "capitals" and capital_override.is_empty():
+		## v2.11 (a Capital-war player holding three crowns saw one on the map): a taken crown stands where it stood
+		for pid in world.players.keys():
+			if (world.players[pid] as Types.PlayerState).capital == id:
+				return true
+		return false
 	if capital_override.has(owner):
 		return str(capital_override[owner]) == id
 	return (world.players[owner] as Types.PlayerState).capital == id

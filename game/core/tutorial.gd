@@ -155,8 +155,8 @@ static func _round1(s: Node, placing: bool, left: int) -> Dictionary:
 			return _placed()
 		var cap: int = s.place_cap("gate")
 		if s.placed_on("gate") < cap:
-			return _item("t-r1a", "Welcome, Commander. Red is ours, blue is Oren's. Each round starts with fresh recruits for our own lands. A land takes one, plus one for each land of ours beside it: The Gate can take %d. Click The Gate to put them there." % cap, "neutral", "reinforce", ["gate"])
-		return _item("t-r1a3", "The Gate is full. Put the last %s on Harbor or Docks." % Style.plural(left, "recruit"), "neutral", "", ["harbor", "docks"])
+			return _item("t-r1a", "Welcome, Commander. Red is ours, blue is Oren's, and the most land after five rounds wins. Each round starts with recruits. A land takes one, plus one for each land of ours beside it: The Gate can take %d. Click The Gate to put them there." % cap, "neutral", "reinforce", ["gate"])
+		return _item("t-r1a3", "The Gate is full. Put the last %s on Harbor or Docks. (A land is a point, a whole region pays more, and holding 6 of the 7 wins at once.)" % Style.plural(left, "recruit"), "neutral", "", ["harbor", "docks"])
 	if _sent_into(s, "ridge") <= 0 and adopted(s) and not s.sheet().packets.is_empty():
 		## v2.9.1 (round 8, F5: the advisor's plan sent everyone into Quarry, then this said "Strike Ridge" with the
 		## three left, at 28%): once the plan is on the sheet, the words follow it, and the lesson is what to watch
@@ -262,7 +262,9 @@ static func march_item(s: Node) -> Dictionary:
 			lead = "That was the open door: Oren marched out of Ridge and left %s, and our column took it. " % ("only its garrison" if stood == 1 else "only %d men" % stood)
 	var pick: Array = march_pick(s)
 	var how := "Nobody needs to march this time: press MARCH."
-	if not pick.is_empty():
+	if pick.is_empty() and not s.my_moves().is_empty():
+		how = "That is the march worth making: press MARCH." ## v2.11 ("Nobody needs to march" over the two he had just drawn)
+	elif not pick.is_empty():
 		how = "Drag from %s to %s, toward Oren, then press MARCH." % [s.hex_name(str(pick[0])), s.hex_name(str(pick[1]))]
 	return _item("t-march", lead + "After every round's battles comes the regroup: men may march one land, between our own lands. " + how, "pleased" if lead != "" else "neutral", "maneuver", pick)
 
@@ -502,7 +504,13 @@ static func _show(gs: Control, o: Dictionary) -> void:
 		root.queue_free()
 	var mend_b: Button = Style.button(str(said[2]), func():
 		close.call()
+		var were: Array = s.sheet().packets.map(func(raw): return [(raw as Types.Packet).from_id, (raw as Types.Packet).to_id])
 		mend(s, o)
+		for pr in were: ## v2.11 ("Attack ordered: Ridge ➜ Mill with 10" stood in the log all through the battles)
+			if s.packet_index(str(pr[0]), str(pr[1])) < 0:
+				gs.log_line(gs.called_off_line(s.hex_name(str(pr[0])), s.hex_name(str(pr[1]))), Style.PARCH)
+			else:
+				gs.attack_restated(str(pr[0]), str(pr[1]))
 		gs.select(land)
 		var first := ""
 		for raw in s.sheet().packets:

@@ -1938,7 +1938,7 @@ func _update_odds() -> void:
 				edge += "; %s %d more to lose" % [Style.says(deeper, "has"), absi(a - d)]
 		else:
 			var strong: String = who if fa0 > fd0 else (session.name_of(_b_pid) if _b_pid != "neutral" else "The garrison")
-			edge = "%s against %d: %d fire against %d, and %s every tied pip" % [men.call(a), d, maxi(fa0, fd0), mini(fa0, fd0), Style.says(strong, "wins")]
+			edge = "%s against %d: %d fire against %d, so on equal pips %s the volley" % [men.call(a), d, maxi(fa0, fd0), mini(fa0, fd0), Style.who(strong) + (" win" if Style.who(strong) == "you" else " wins")]
 			if fd0 > Combat.LINE:
 				edge += " (the fortress fires a line of %d)" % fd0
 		_bar_odds(p, _a_pid, _b_pid, head, edge)
@@ -2895,7 +2895,7 @@ func _advisor_verdict(a_won: bool, invasion: bool, a0: int, d0: int, left: int, 
 	elif not won and p_ours > 0.75:
 		key = "upset_loss"
 		mood = "alarm"
-	elif won and (left == 1 or brink): ## v2.9.4: and a fight won back from the brink
+	elif won and left == 1: ## (v2.11: a fight won back from the brink with four men isn't "One man left, and the land is ours")
 		key = "close_win" if att_h else "close_hold"
 	elif won and invasion:
 		key = "capture" if att_h else "hold"
@@ -2984,7 +2984,7 @@ func _finish_melee(e: Dictionary, land: String) -> void:
 			if int(_left[i]) > 0 and not bool(_fronts[i].get("fellBack", false)):
 				standing.append(i)
 				_field.cheer(i)
-		_result.text = ("THE DEFENDERS OF %s ARE OVERRUN" % session.hex_name(land)).to_upper() + ("" if standing.size() < 2 else " — NOW FOR THE SPOILS")
+		_result.text = ("THE DEFENDERS OF %s ARE OVERRUN" % session.hex_name(land)).to_upper() + ("" if commanders_of(standing).size() < 2 else " — NOW FOR THE SPOILS")
 		_say_verdict(_result.text, Style.GOLD)
 		Audio.sfx("capture")
 		if Lines.has(_who(_melee_lead_pid()), "win"):
@@ -3023,6 +3023,14 @@ func _finish_melee(e: Dictionary, land: String) -> void:
 	_update_fortune()
 	_auto_t = 2.6
 	_dial.set_label("NEXT" if _bi < _beats.size() - 1 else "DONE", "")
+
+
+func commanders_of(fronts: Array) -> Dictionary:
+	## v2.11 ("NOW FOR THE SPOILS" over two columns of one man's): the commanders behind these fronts
+	var out := {}
+	for i in fronts:
+		out[_front_pid(int(i))] = true
+	return out
 
 
 func _finish_scramble(e: Dictionary, land: String) -> void:

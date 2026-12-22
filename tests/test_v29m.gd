@@ -107,7 +107,7 @@ func _close(report: Callable) -> void:
 	## with 2 left, is the brink; a win at long odds stays an upset; the last man stands; a plain win is "Decided."
 	var BC = load("res://game/ui/battle_close.gd")
 	var brink: Dictionary = BC.moment(true, 13, 3, true, 0, 2, 0.26)
-	report.call(str(brink["kind"]) == "brink" and str(brink["shout"]) == "FROM THE BRINK!" and str(brink["closing"]) == "Decided, from 26% down.",
+	report.call(str(brink["kind"]) == "brink" and str(brink["shout"]) == "FROM THE BRINK!" and str(brink["closing"]) == "Decided. It stood at 26% at its worst.",
 		"Sunreach: favoured, down to 26%%, won: the brink (%s, \"%s\")" % [str(brink["shout"]), str(brink["closing"])])
 	var last_brink: Dictionary = BC.moment(true, 13, 3, true, 0, 1, 0.12)
 	report.call(str(last_brink["closing"]) == "Decided by the last man, from 12%.", "and by the last man (\"%s\")" % str(last_brink["closing"]))
