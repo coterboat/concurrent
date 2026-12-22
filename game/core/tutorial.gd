@@ -158,8 +158,8 @@ static func _round1(s: Node, placing: bool, left: int) -> Dictionary:
 			return _placed()
 		var cap: int = s.place_cap("gate")
 		if s.placed_on("gate") < cap:
-			return _item("t-r1a", "Welcome, Commander. Red is ours, blue is Oren's. The most points after five rounds wins: one for each land, and more for a whole region. Put Oren out of the war and it is won at once. Each round starts with recruits. A land takes one, plus one for each land of ours beside it: The Gate can take %d. Click The Gate to put them there." % cap, "neutral", "reinforce", ["gate"])
-		return _item("t-r1a3", "The Gate is full. Put the last %s on Harbor or Docks. (A land is a point, a whole region pays more, and holding 6 of the 7 wins at once.)" % Style.plural(left, "recruit"), "neutral", "", ["harbor", "docks"])
+			return _item("t-r1a", "Welcome, Commander. Red is ours, blue is Oren's. The most points after five rounds wins, and each land is a point. Every round starts with recruits. The Gate can take %d: click it to put them there." % cap, "neutral", "reinforce", ["gate"])
+		return _item("t-r1a3", "The Gate is full: a land takes one recruit a round, plus one for each land of ours beside it. Put the last %s on Harbor or Docks." % ("one" if left == 1 else str(left)), "neutral", "", ["harbor", "docks"])
 	if _sent_into(s, "ridge") <= 0 and adopted(s) and not s.sheet().packets.is_empty():
 		## v2.9.1 (round 8, F5: the advisor's plan sent everyone into Quarry, then this said "Strike Ridge" with the
 		## three left, at 28%): once the plan is on the sheet, the words follow it, and the lesson is what to watch
@@ -167,7 +167,7 @@ static func _round1(s: Node, placing: bool, left: int) -> Dictionary:
 	if _sent_into(s, "ridge") <= 0:
 		return _item("t-r1b", "Now the heart of the game: every order happens at once. Oren has his eye on Beacon, where the locals hold out. When his men march on it, Ridge is left with one. Strike Ridge: click The Gate, then Ridge.", "neutral", "attack_hint", ["ridge", "beacon"])
 	var keeps: int = s.projected_world().get_territory("gate").held()
-	return _item("t-r1c", "Every man you send leaves home: The Gate keeps %d. Only Quarry's locals stand beside it, and they never march. Press SEAL: every order happens at once." % keeps, "pleased", "", ["gate"])
+	return _item("t-r1c", "Every man you send leaves home: The Gate keeps %d. That will do here: if Oren's men in Ridge march on it, our column meets them on the road, and Quarry's locals never march. Press SEAL." % keeps, "pleased", "", ["gate"])
 
 
 static func _round2(s: Node, placing: bool, left: int) -> Dictionary:
@@ -191,12 +191,28 @@ static func _round2(s: Node, placing: bool, left: int) -> Dictionary:
 			## v2.9.1 (F5: "the advisor said Hold this round; the tutorial said Strike Mill... at 17%"): the plan is taken
 			return _item("t-r2p", "The advisor's plan is on your sheet: %s. Ridge keeps all %d, and Mill can wait. Press SEAL." % [sheet_said(s), s.projected_world().get_territory("ridge").held()], "pleased", "", ["ridge"])
 		if cap_o == "mill" and w.get_territory("mill").owner == OREN:
-			return _item("t-r2b", "Mill, under the crown, is Oren's capital, and it borders Ridge. Strike it if you like: click Ridge, then Mill.", "neutral", "", ["mill", "ridge"])
+			## v2.11 (a newcomer told "strike it if you like", who did, was stopped at the seal for it, sealed, and lost Ridge):
+			## the price is said with the offer
+			var spare: int = mill_spare(s)
+			return _item("t-r2b", "Mill, under the crown, is Oren's capital, beside Ridge. " + (("You can strike it: click Ridge, then Mill, and send no more than %d, so that Ridge stands against Beacon." % spare) if spare > 0
+				else "Taking it needs nearly every man in Ridge, and Oren could walk in from Beacon behind them. Hold this round: press SEAL. (Or dare it: click Ridge, then Mill.)"), "neutral", "", ["mill", "ridge"])
 		return {}
 	for o in open_lands(s):
 		if str(o["land"]) == "ridge":
 			return _item("t-r2d", "Press SEAL when you're ready.", "neutral", "", [])
 	return _item("t-r2c", "Ridge keeps %d, enough to make Oren's attack a long shot. Press SEAL." % s.projected_world().get_territory("ridge").held(), "pleased", "", ["ridge"])
+
+
+static func mill_spare(s: Node) -> int:
+	## how many of Ridge's men could strike Mill with a fair chance and leave Ridge safe from Beacon (0: not enough)
+	var home: int = s.projected_world().get_territory("ridge").held()
+	var th: Dictionary = BoardFacts.threat_on(s.world, s.map, ME, "ridge", {"mill": true})
+	var keep := 1
+	while not th.is_empty() and keep < home and Combat.capture_rate(int(th["max"]), keep, s.map.battle, MapLib.defender_bonus(s.world, s.map, "ridge")) > SAFE:
+		keep += 1
+	var room: int = mini(home - keep, s.max_send("ridge"))
+	var d: int = maxi(1, s.world.get_territory("mill").held())
+	return room if room >= 2 and Combat.capture_rate(room, d, s.map.battle, MapLib.defender_bonus(s.world, s.map, "mill")) >= 0.5 else 0
 
 
 static func adopted(s: Node) -> bool:
@@ -268,7 +284,7 @@ static func march_item(s: Node) -> Dictionary:
 	if pick.is_empty() and not s.my_moves().is_empty():
 		how = "That is the march worth making: press MARCH." ## v2.11 ("Nobody needs to march" over the two he had just drawn)
 	elif not pick.is_empty():
-		how = "Drag from %s to %s, toward Oren, then press MARCH." % [s.hex_name(str(pick[0])), s.hex_name(str(pick[1]))]
+		how = ("Good. One more could follow: drag from %s to %s, or press MARCH." if not s.my_moves().is_empty() else "Drag from %s to %s, toward Oren, then press MARCH.") % [s.hex_name(str(pick[0])), s.hex_name(str(pick[1]))]
 	return _item("t-march", lead + "After every round's battles comes the regroup: men may march one land, between our own lands. " + how, "pleased" if lead != "" else "neutral", "maneuver", pick)
 
 

@@ -592,7 +592,7 @@ func refresh() -> void:
 				parts.append("1 move")
 			_tally_title.text = "FINAL ORDERS" if s.is_last_round() and not s.conquest() else "ORDERS PHASE · ROUND %d" % s.world.round
 			_tally.text = ", ".join(parts) if not parts.is_empty() else "Holding everything"
-			var sub := "%d of %d troops placed" % [s.placed_total(), s.income_total()]
+			var sub := "%d of %d recruits placed" % [s.placed_total(), s.income_total()]
 			if s.map.cards and s.hand().size() > 0:
 				sub += " · " + Style.cards_said(s.hand().size(), s.sheet().cash_set.size())
 				if not s.sheet().cash_set.is_empty():

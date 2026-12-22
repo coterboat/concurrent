@@ -834,7 +834,10 @@ func _update_counsel() -> void:
 	if not les.is_empty():
 		items.append(les)
 	if bool(Settings.get_value("tips", true)) or bool(session.config.get("tutorial", false)):
-		items.append_array(Counsel.advice(session))
+		## v2.11 (a newcomer: "while page 1 says strike Ridge, page 2 says take Quarry. It isn't clear whether both are wanted"):
+		## in the tutorial's first two rounds the lesson is the only page
+		if les.is_empty() or not Tutorial.staged(session) or session.world.round > 2:
+			items.append_array(Counsel.advice(session))
 	if placing:
 		## the reinforcement phase: where to put the men (threats and regions first), not whom to hit
 		items = items.filter(func(it): return not str(it.get("key", "")).begins_with("soft_"))

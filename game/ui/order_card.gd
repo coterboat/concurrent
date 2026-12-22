@@ -537,6 +537,8 @@ func piles(go: int, stay: int, colour: Color, open: bool) -> Control:
 		var l := Style.label("%d %s" % [int(pr[0]), str(pr[1])], 15, pr[3], "bold")
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		## (never clipped: the smaller pile is at least as wide as its words, the larger takes the rest)
+		## (v2.11: "1 STAY" was cut by its own rim: the words' width is asked for)
+		pc.custom_minimum_size.x = Style.font("bold").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 14.0
 		pc.add_child(l)
 		pc.visible = int(pr[0]) > 0
 		h.add_child(pc)

@@ -991,6 +991,7 @@ func _draw_overlay() -> void:
 		var font := Style.font("display")
 		var sz: int = int(f["size"])
 		var w: float = font.get_string_size(str(f["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		p.y = maxf(p.y, float(sz) + 4.0) ## (v2.11: over a land at the map's head the words rose out of the picture)
 		ci.draw_string_outline(font, p - Vector2(w * 0.5, 0), str(f["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 6, Color(0, 0, 0, col.a * 0.85))
 		ci.draw_string(font, p - Vector2(w * 0.5, 0), str(f["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
 		drawn_fx.append([str(f["text"]), Rect2(p - Vector2(w * 0.5, sz * 0.8), Vector2(w, sz)), map_to_screen(f["map"]), 46.0 * t]) ## (the last: how far it has risen)

@@ -182,7 +182,7 @@ func _head() -> Control:
 	var name: String = str(record.get("name", ""))
 	var shown: String = name if name != "" else "Commander"
 	if name.strip_edges().to_lower() == "you":
-		shown = "Your war record" ## (v2.11: "Colonel (you)", under the rank's own Colonel)
+		shown = "Commander" ## (v2.11: "Colonel (you)", under the rank's own Colonel)
 	elif wars >= 1 and name != "":
 		shown = Career.worn(name, r)
 	var nm := Style.label(shown, 36, Style.CREAM, "display")

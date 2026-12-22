@@ -153,6 +153,16 @@ wrong at the key moment"; `_reckoning`):
 - *The great battle* counts one commander's columns from two lands as one assault. A lone defender stormed from three sides
   loses one man, not three "−1"s.
 
+**Round four, the tutorial** (22 Dec, 63 min, won in round 3, Gold; "yes, it looks like a finished game"; what stops them is
+the advisor, who "says too much at once and contradicts himself"; `tests/test_v27f.gd`):
+- *He offered an attack on Mill, then stopped the player at the seal for it*, and Ridge fell. The offer now comes with its price:
+  how many can go and leave Ridge safe, or that none can, and to hold.
+- *One lesson at a time.* In the first two rounds the lesson is the only page; the welcome is three sentences, and the rule of
+  room comes when The Gate is full. "Only Quarry's locals stand beside it" (Ridge does too) says what is true.
+- *"These walls add a defender"* over five men who fired as five: walls let a sixth defender fire.
+- *Small things cut or unseen:* "1 STAY", the service record's heading, "+2 A ROUND" at the map's head, a switch that is off;
+  recruits are recruits on both steps; "Reading the map" is two pages, each at a size to read.
+
 **Round four, a war for points** (22 Dec, 68 min, third of four; "what holds me back is the crowded planning map"; probe
 `v211z`, five of its facts red on the code before):
 - *Last round's marks sat on the troop counts.* They keep off every land's number, by the land the column fell at.

@@ -1894,7 +1894,7 @@ static func plain_rule(melee: bool, scramble: bool, volleys: bool, walls: bool) 
 		return "One throw each: the higher total wins."
 	## v2.8.2 (a second first-time player never learned what "33 vs 35" on the rail were): the rule names them
 	## v2.11: short enough to stand between the portraits at 19 (it ran 1130 px, under both)
-	return "The higher total kills a man: the die × 5 + the men firing (the numbers on the rail)." + (" These walls add a defender." if walls else "")
+	return "The higher total kills a man: the die × 5 + the men firing (the numbers on the rail)." + (" Walls let a sixth defender fire." if walls else "")
 
 
 func _bar_odds(np: float, a: String, b: String, head: String, edge: String) -> void:

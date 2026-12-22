@@ -42,7 +42,7 @@ func _ready() -> void:
 	v.add_child(_slider("Sound effects", "sfx"))
 	v.add_child(_slider("Campfire ambience", "ambience"))
 	v.add_child(_slider("Voices", "voices"))
-	v.add_child(_choice("Commander voices", "commander_voices", ["New", "The first recordings"], ["new", "classic"]))
+	v.add_child(_choice("Commander voices", "commander_voices", ["The new recordings", "The first recordings"], ["new", "classic"]))
 	v.add_child(_choice("Battle scenes", "battles", ["Show my battles", "Show every battle", "Map only"], ["mine", "all", "off"]))
 	v.add_child(_toggles("The land in 3D", [["The map", "map_land"], ["Battles", "battle_land"]])) ## v2.0 (L in a game)
 	v.add_child(_toggle("Roll the dice yourself in your battles", "roll_yourself"))
@@ -131,15 +131,22 @@ func _toggles(title: String, pairs: Array) -> Control:
 			t.tooltip_text = str(pr[2])
 		t.button_pressed = bool(Settings.get_value(str(pr[1]), true))
 		var key: String = str(pr[1])
+		_seen_when_off(t)
 		t.toggled.connect(func(on): Settings.set_value(key, on))
 		h.add_child(t)
 	return h
+
+
+static func _seen_when_off(t: CheckButton) -> void:
+	## v2.11 ("the Fullscreen switch is almost invisible when off"): the engine's own switch, off, is near black on our blue
+	t.add_theme_color_override("button_unchecked_color", Color(2.6, 2.6, 2.6))
 
 
 func _toggle(title: String, key: String) -> Control:
 	var h := _row(title)
 	var t := CheckButton.new()
 	t.button_pressed = bool(Settings.get_value(key, false))
+	_seen_when_off(t)
 	t.toggled.connect(func(on): Settings.set_value(key, on))
 	h.add_child(t)
 	return h
