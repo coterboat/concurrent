@@ -110,9 +110,13 @@ func _plate() -> void:
 		var body: Label = h.get("_body")
 		p.ok(at_map >= 0 and h.body_height() <= room + 1.0 and note.get_global_rect().end.y < 900.0 and h.get("_nav").get_global_rect().end.y <= 900.0,
 			"L1: Reading the map, under the posting's note, fits 1440×900 (%.0f in %.0f, at %d px)" % [h.body_height(), room, body.get_theme_font_size("font_size")])
-		p.ok(body.text.contains("A gold +N square: recruits you are placing there") and body.text.contains("the small one on the shield is the garrison") and body.text.contains("+N BY A REGION'S NAME"),
-			"marks: Reading the map names the token's marks and the region's +N")
 		await _snap("v28l_rules")
+		h.page = at_map + 1 ## (v2.11: its token half is the page after)
+		h.call("_show")
+		await p.frames(4)
+		body = h.get("_body")
+		p.ok(body.text.contains("A gold +N square: recruits you are placing there") and body.text.contains("the small one on the shield is the garrison") and body.text.contains("+N BY A REGION'S NAME"),
+			"marks: Reading a token names the token's marks and the region's +N")
 		h.call("_close")
 		await p.frames(6)
 	## any other war: the plate says nothing of postings and lets the pointer through, as before

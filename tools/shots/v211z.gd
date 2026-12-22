@@ -188,6 +188,16 @@ func _shared() -> void:
 				saw[me] = true
 				slid = maxf(slid, absf(float(bar.shown) - float(bar.value)))
 		if saw.size() == 2:
+			## (each has seen their own by now: from the second time on, the bar slid from the one's mark to the other's)
+			var was: String = s.planner
+			for who in ["red", "blue", "red", "blue"]:
+				s.planner = who
+				gs.objective._fill_orders(s)
+				slid = maxf(slid, absf(float(gs.objective._bar.shown) - float(gs.objective._bar.value)))
+				for k2 in 4:
+					await p.frames(1)
+					slid = maxf(slid, absf(float(gs.objective._bar.shown) - float(gs.objective._bar.value)))
+			s.planner = was
 			await _snap("5_finns_card")
 		for sh in sheets:
 			if str(sh["playerId"]) == me:
