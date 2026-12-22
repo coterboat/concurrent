@@ -18,6 +18,7 @@ extends HBoxContainer
 
 const Style := preload("res://game/core/style.gd")
 const Career := preload("res://game/core/career.gd")
+const AssetHooks := preload("res://game/core/asset_hooks.gd")
 
 signal pressed
 
@@ -126,6 +127,15 @@ class _Board:
 		var w: float = size.x
 		var h: float = size.y
 		var a: float = 0.42 if dim else 1.0
+		## v2.8.8: the rank's painted board once it's installed (assets/ranks/<id>.webp, in review), fitted to the drawn
+		## board's size; until then the board drawn in code
+		var painted: String = AssetHooks.rank_board(id)
+		if painted != "" and Style.tex(painted) != null:
+			var tx: Texture2D = Style.tex(painted)
+			var k: float = minf(w / tx.get_width(), h / tx.get_height())
+			var sz := Vector2(tx.get_width(), tx.get_height()) * k
+			draw_texture_rect(tx, Rect2((Vector2(w, h) - sz) * 0.5, sz), false, Color(1, 1, 1, a))
+			return
 		var generals: bool = id == "general" or id == "marshal"
 		var cloth: Color = BULLION if generals else NAVY
 		## the board: a strap with a rounded top where the button sits, square at the shoulder's seam

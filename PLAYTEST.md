@@ -66,6 +66,76 @@ shown: fine" is as useful as a bug.
 - **One probe at a time on a machine.** A second `probes.sh` waits its turn, across every checkout of
   the clone.
 
+## v2.9.2: a second-evening player's full war on v2.9.1 (this push)
+
+Words and the screen only; no rule changed, every kept war replays as it was.
+
+- **Landings:** a battle on a coast, attacked from over the water, puts your army under your portrait like any other.
+  **Poke:** an assault from a ship onto a land with sea on two sides: whose colour stands where?
+- **The round report:** every line is there; when they don't fit, the list scrolls and says how many more are below.
+  **Poke:** a big round (eight or more fights) at Large text: can you read every line, inside the window?
+- **Numbers that must add up:** a fight's "9 against 6" says the reserves the officers called up and from where; a
+  column's "came through" counts them; a land's line puts the fresh man after the battle; two sets traded in one round
+  both pay that round's price, and the report says so. The strip's "up to 15" and the plan's "up to 9" are said
+  together where they differ; a land that would fall even with its column home is named in the plan.
+  **Poke:** any number in the report you can't square with the map or another line.
+- **The seal:** after Go back, the second SEAL goes through and says "Sealed as warned". A double click on ORDERS
+  can't seal the round. **Poke:** double-click the dial as fast as you can on a slow machine.
+- **Small:** no "throw it again" on the last round's favour; "owed" is explained where it is said and on the Fortune
+  button; a brass plate never covers the line over the dice; "WALK-IN?" rises above the token; a commander's bubble
+  goes when his face does.
+
+## v2.9.1: a first-time player's tutorial evening, and a second evening's full war
+
+Words and the screen only; no rule changed, every kept war replays as it was.
+
+- **Title:** Settings and Quit stand at the foot of the title, the same place before and after the tutorial is won.
+  The tutorial's button says "Loading the war…" at once. **Poke:** does any click on the title land on a button you
+  didn't aim at?
+- **The battlefield:** your men stand on your side under your portrait, attacking or defending. The brass plates sit
+  above the dial. After Fortune the old dice, plates and "Decided." go, and the fallen stand up. **Poke:** a battle
+  where Oren attacks you: whose colour stands where?
+- **Words that must be true:** "walk-in" only for a land nobody stood in; the report names the road a column came by,
+  each of your columns' fate, what a held assault cost, and any Fortune spent. "Up to N" names every land it counts.
+  The land card says when men march out. The "If it turns" line says what the reserves are and what stays.
+  **Poke:** read the round report against the battles you watched: does any number disagree?
+- **The open land:** the tutorial stops you every turn a sheet leaves a land open (round 5's Ridge 3 against 8), the
+  plan rings it with "Ridge keeps 3 · Oren could bring up to 8?", and the tutorial's words follow the advisor's plan
+  once you take it. **Poke:** does the tutorial ever tell you to do something the plan on your sheet contradicts?
+- **Things covering things:** the order card stands off its target; the plan's notes stand off the land names; the
+  plan closes a land's popup first. A drag let go over the sea says so. **Poke:** at Large text, anything covered?
+- **The plan that empties a land** (round 9): take the advisor's plan when it sends a land's men down the road to the
+  rival's land beside it. Its card says "It leaves Cairn with 2 dug in, and Quill could bring up to 6", the map rings
+  Cairn, and the seal stops for it, as it would for a sheet you wrote. **Poke:** does the plan ever leave a land open
+  without a word?
+- **Cards whose men can't stand** (round 9): trade a set when your lands are full. The plan's card says "15 troops: 6
+  of them fit on our lands, 9 would go home"; the advisor keeps the cards unless it is the last round; sealing a set you
+  traded asks first ("Keep the cards" or "Seal anyway"); the final reckoning says "15 of 24 recruits placed, 9 went
+  home". **Poke:** is there a round where the plan still trades for men who go home without saying so?
+- **Counting your men** (round 9): the advisor says a land's men as the token draws them ("2 and 2 dug in"); the round
+  report gives a line per land of yours that changed ("Wold: 7, +4 recruits, +1 fresh to the garrison: now 12").
+  **Poke:** pick a land and check the line against what you saw on the map before and after.
+- **The dice table** (round 9): a "−1" stays over every die that lost a man until the throw is taken up; each brass
+  plate names its terms under the totals ("6×5+4 men · 1×5+4 men+1 wall"). **Poke:** can you rebuild every total?
+- **The ending** (round 9): it covers the map from its first frame; the standings wear the rank you were promoted to;
+  the chart's names never print on each other; no "Next income" on the final reckoning. Title buttons and the sword
+  plate beside a threatened land say what they are on hover. **Poke:** the "If it turns" list on an attack card (under
+  More): does it open on a click, on the words and on the arrow?
+
+## v2.9: open doors, and the plan that explains itself
+
+Screen only; no rule changed, every kept war replays as it was.
+
+- **Open doors:** order an attack and empty the land behind it. A faint dashed arrow comes in from the rival who could
+  walk in, "up to N?" at its head; keep more men home and it goes. The attack card shows the column as "GO" and
+  "STAY" piles, the STAY edge red while the land is open. At most three doors at once. Settings, "On the map", Open
+  doors turns them off. **Poke:** does a door ever look like a promise rather than a possibility? On the Ring or a big
+  map, are three doors enough, or too many? Does a door ever show for a land no rival borders?
+- **The advisor's plan:** press Advisor's plan. Its attacks are drawn on the map, numbered, each with one reason
+  (a capital, a region it completes, "nobody holds it", or the numbers), and the lands it leaves open are ringed. The
+  dialog sits on the side away from the plan. Close it and the map is as it was; Use this plan puts it on the sheet.
+  **Poke:** is every reason true when you check it against the map? Does a note ever sit under the dialog or over a
+  token you need to read, at Large text?
 ## v2.9g: The Gazette (branch claude/concurrent-gazette-1210)
 
 <!-- v2.9g gazette: begin (its own section, so it merges beside v2.8.8 and v2.9) -->
@@ -118,6 +188,11 @@ Presentation only: no rule changed (rules 25), and every kept war replays as it 
   and Score; a film never outlasts its sound by more than 2.5 s. **Poke:** one card in hand, press Pick the best set;
   click a land six times at the regroup; press Auto-roll in the first battle; hover a region's +3 and its dots; win a
   war on a slow machine and listen to the ending.
+
+- **Polish from the pitch book (10 Dec, v2.8.8):** drag an order and the lands it can land on glow while the rest dim;
+  in a battle's call, PRESS ON shows its odds on the dial, Reserves theirs and Fall back the men it saves. **Poke:**
+  drag from a land to one it doesn't border and let go (no order, and the toast names its borders); drag in the
+  regroup from a port; take a battle to a call with reserves at home and read the three buttons at Large text.
 
 - **A by-hand veteran (9 Dec, round 7, v2.8.7):** a land's tip and card say its men once ("11 armies + 3 in the
   garrison = 14 in all"); the token's disc keeps counting who can march after you order them out (a dim 0, the shield

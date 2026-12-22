@@ -2,6 +2,223 @@
 
 The bible says amendments come with a dated entry and the test or band that justified them. Everything below has both.
 
+## v2.9.2 — 10 Dec 2026: round 10 (a second-evening player's full war on aae5367)
+
+Words and the screen only: no rule changed, new games are still rules 25, every kept war replays as it was. The war is
+kept (`wars/20261210T094427-1796896595.json`); `tests/test_v29d.gd` (10) replays it to the rounds the player asked about,
+and probe `v29b`'s new part `kept10` opens it as a Continue at both text sizes. Every number the player could not square
+was worked from the replay first: in each, the game's number was right and the words left something out, except one
+that was the report's own arithmetic (F3, round 5). None is a game bug.
+
+| | Reproduced | What changed | Proof | Planted fault |
+|---|---|---|---|---|
+| F1 | "Assault on Reef: you attack from Steppe": your army stood on the right, under Oren's portrait, his on the left. The landing's sea spots pulled the frame's centre out to sea, so the field's left-or-right test (against that centre) came out wrong | `LandField.spots_for` ranks the two sides by where the two armies stand (`_army_at`), not by the frame's centre | `v29b` kept10 F1: round 2's Reef battle at both sizes (your army at x 751, his at 1000); "F1 every ground": every land of the map staged as a battle, assault and landing, each army on its portrait's side (94 battles) | the test against the centre: round 1's Reef red at both sizes ("You's army (left portrait) at x 689, Captain Oren's (right) at x 439"), and "every ground" red on 10 and more grounds (Wold from Shoal, Throne from The Strait, Steppe from Reef…) |
+| F2 | The round report ended "…and 15 more" and nothing opened them (the sets Quill traded in round 5 were among them: F5) | Every line is in the report, in a scroll that holds what fits in 1440×900 at either text size, with "N more lines below: scroll for them" under it while any are | `v29b` kept10 F2 at both sizes (25 lines; 12 and 16 below the fold at 1440×900 and Large) | the list cut at 11 as before: "the round's report holds all 25 lines" red at both sizes (12 in its list) |
+| F3 | Round 4 "took Oasis 9 against 6" beside "Cape to Oasis, 8 sent"; round 5 "took Keep 11 against 8" beside "9 sent: 7 fell, 2 came through"; round 6 "held Keep 6 against 9" beside "4, +2 recruits, +1 fresh, 5 fell: now 2" | The replay: the officers called up reserves from home (1 from Cape, then 2), and the fresh man joins after the battles. The words say so ("9 against 6 (8 marched, and 1 reserve called up from Cape)", "9 sent and 2 reserves called up: 7 fell, 4 came through", "5 fell, then +1 fresh to the garrison"). "2 came through" was wrong: the line took the reserves away from a count that held them | `test_v29d` F3 (rounds 4, 5, 6) | `recap.gd` as at aae5367: all three red ("9 against 6" with no reserve, "2 came through", the fresh man before the fall) |
+| F4 | Round 2: the strip said Oren "could bring up to 15 against Reef", the plan and the seal 9. The 15 counted Lagoon, the land Reef's column marched on; the 9 (`walk_ins`) leaves it out. Round 8: Cape fell to Quill's 14 against its 3, unflagged: not a walk-in, since with its 8 home it would still have fallen (11 against 14 and more) | The strip says both, each for what it is (`Counsel.threat_said`: "could bring up to 9 against Reef from Sound; counting Lagoon too, the land our column marches on, up to 15"). The plan names a land it marches out of that could fall either way (`Counsel.at_risk_either`: "Cape could fall whether its column goes or not…"). Round 5's Sound was never marched out of (red's only column was Pass to Keep) and its 15 against 13 is under the advisor's threat bar: not a plan omission. And in every round of the war the plan names every land `walk_ins` says it leaves open | `test_v29d` F4 (round 2's sentence, round 8's Cape line, all eight rounds' plans) | `threat_said` giving one number: "the strip's 15 and the plan's 9…" red; `at_risk_either` finding nothing: "Cape … the plan says it could fall either way" red |
+| F5 | Quill's +8 in round 6 after "4, 6, 8" on the cards screen and the player's own +4 in round 5 | The replay: Quill traded in round 5 too, at that round's price (4), and both sets counted, so the next was 8. The report says so after the round's last trade ("Two sets were turned in this round, each at this round's price; the next is worth +8"), and the cards screen's rule says sets in one round pay that round's price | `test_v29d` F5 (both 4s in round 5, the line once, Quill's 8 in round 6) | `recap.gd` as at aae5367: the line red |
+| F6 | After Go back, the second SEAL went straight to the battles | Said as it goes: "Sealed as warned: Keep still left open." on the log (`SealWarning.seen_said`; the word over the land, added here, was taken out in round 11: F9) | `v29b` plan, "after Go back the second seal goes through and says so" at both sizes | the line not said: red at both sizes (the log's last line was the order) |
+| F7 | The last round's reckoning: "✦3 in hand: after an exchange that goes badly, throw it again" | On the war's last round: "✦3 in hand, but the war ends with this round: there is no battle left to throw again" (`Moments.favour_said`) | `test_v29d` F7 | — |
+| F8 | "24 beats 21" over the skip hint (shot 080); "WALK-IN?" over Keep's token (shot 144); Settings' open Battle scenes list over the rows below (shot 102) | A plate hangs above the hint over the strip while it is up (`BattleTheater.foot_top`); the rising words start above the token and its chips (`MapBoard`, `drawn_fx` for the probe). Shot 102 is the dropdown's own list, open: unchanged | `v28h` "F8 (v2.9.2): the plate stands clear of the line over the strip"; `v29b` "the seal's WALK-IN? rises clear of …'s token" (from where it starts, against the token and its crest) at both sizes | the plate's foot without the hint: "the plate stands clear…" red (1 over it); the words starting 34 px up as before: "WALK-IN? rises clear" red at both sizes |
+| F9 | "…Governor Quill is owed for it": what it would cost was never said | Said where it is said: "half what that exchange was worth goes on their Fortune ledger, toward a favour of their own. It costs you nothing more than the favour." The Fortune button's tooltip says it before the choice (rules 22 and later) | read on the screen only: not probed (no staged Fortune call with an owed side) | — |
+| ✕ | "The red circled ✕ marks are never explained" | They are the fate marks (a column thrown back), with a tooltip under the pointer since v2.8.1 (`v28p` F9) and a line in How to Play's "While you plan". That line now calls the cross a ✕, as he saw it; the page was also trimmed by a line (`v28l` L1 found "Reading the map" 21 px past the foot under a posting's note) | `v28p` F9 (unchanged) | — |
+
+**Also in this version, on the director's rulings of round 9:**
+- `scripts/probes.sh`: a probe may declare its own budget in its first 40 lines (`## probe-secs: N`); the longer of that
+  and `PROBE_SECS` wins. `v23` declares 5400 (it was still in round 5 at 2700 s on a loaded four-core box, its own stall
+  check quiet). Proved: `v201` with `PROBE_SECS=20` was killed at 20 s; with a declared 600 it ran to the end (228 s).
+- The ORDERS→SEAL double click: the dial takes one press in 600 ms (`command_bar.gd` `_Dial.SEAL_GUARD_MS`). `v29b`'s
+  "a double click on the dial … does not seal" sends the two clicks as real mouse events in one frame: red before the
+  guard (the round sealed, phase CINEMA), green after, at both sizes. `v26` waits 0.7 s before its own seal click.
+- Speech bubbles over fly-overs: a commander's bubble hides while his face is hidden or faded out
+  (`LeaderFace.face_shown`), and comes back with it. `v29b` battle, "a commander's words go when the battle's faces
+  fade, and come back with them", at both sizes; red with `face_shown` always true ("faded true").
+- The Road's postings no longer say "left empty" where the tally counts any land its owner marched out of: "is left
+  thin", "Walk into three lands marched out of", "walked into lands marched out of".
+- `v23`'s round-1 fact expected round 8's old words ("That was a walk-in"); it takes either name now.
+
+**Round 11 (a cautious player on e57270a, `docs/playtests/1210-round11.md`): words and the screen, fixed so far:**
+- **The report's list was 3 lines tall from round 2 on** (shot 072, "13 more lines below"; the scrollbar dragged
+  back to the top). Mine, from round 10's F2: the panel queued the last round's lines for deletion, and the new
+  list measured a box that still held them. They are taken out at once; "N more lines below" keeps its place
+  (showing and hiding it moved the box under a drag); the wheel moves about two lines a notch. `v29b` kept10: "the
+  report shown again on the same panel keeps its list as tall".
+- **The figures at the dice table's ends wore the model's own coat** (the foot red, the horse blue) on a plinth in
+  the side's colour: two players in a row read the coat as the side. Each figure is cast in its side's colour.
+  `v29b` battle "pieces".
+- **"With the 5 reserves thrown in: likely, 93%" after "Fall back if it turns"**: under that order, or To the last
+  man, the officers never call reserves (`Combat._judge`); the line is shown only under the orders that can.
+  `v29b` plan "reserves".
+- **The skip hint over the plates again** (shot 083): round 10's fix lifted a plate hung while the hint was up; here
+  the hint came up after the plates. Plates on the rail are lifted while it is up (`BattleTheater._lift_plates`).
+  `v28h` "plates already on the rail stand clear when the line comes up after them".
+- **Reserves called up under "Officer's judgment", which the player never chose:** the card's line under the order
+  now says it is the order every new column starts with ("Officer's judgment, the order every new column starts
+  with: Calls the reserves when they'd swing it…"). Which order is the default stays the owner's. `v29b` plan "reserves".
+- "You and Captain Oren tie — they throw again" said "they" of the player: "— BOTH THROW AGAIN" (ALL for three).
+- "Round 2: You took 1, lost 0" with 3 men fallen: it counts lands, and says so ("took 1 land, lost 0 lands").
+- Settings: "Enemy ceilings (≤)" lost its "≤)" under the pointer and said nothing on hover: "Enemy ceilings", and
+  both map switches say what they draw.
+- **"You held Shoal against Captain Oren's two columns at once, 11 against 11"** (round 6, shot 117) and Shoal stood at
+  3 + 1 next round: a melee held never said what it cost. It does now, as an assault held has since round 9 ("; you
+  lost 7"; the columns of yours that went in and didn't fall back, when you were the one storming). `test_v29e` F3, on
+  round 6 of the kept war (`wars/20261210T124851-1796907404.json`).
+- **"Won the scramble for Haven" never said what a scramble is** (round 5, shot 099): the line says it ("…: its
+  defenders fell, and the columns left standing turned on each other", or "it stood empty, and both marched on it at
+  once"). `test_v29e` F8.
+- **The plan's "94% against the 2 there" at Haven** (round 5) while Oren's men stood beside it: where a third
+  commander's men stand beside the land, the plan's line says what the chance hangs on ("…: 94% if he doesn't
+  reinforce, and if nobody else marches on it"). `test_v29e` F8 (Haven, and no land without a third neighbour).
+- **The order card under Officer's judgment** says, on the card at rest, that his officers may send men beyond the
+  slider: "If it turns, your officers may call up the 1 still in Crest, beyond the slider (the order is under More)",
+  shown when the order calls reserves, the land keeps some and the target is held. (Until 77cf563 the words were only
+  under More, which round 11's player never needed to press: the director's window found it.) `v29b` plan "reserves":
+  at rest, More folded, the line under Officer's judgment and not under To the last man or Fall back, the card inside
+  the screen at both sizes; seen red with the line switched off.
+- **The recruit cap was said only when he hit it** (round 6, shot 103): the plan's recruits line marks a land it fills
+  ("1 on Shoal (all it can take)") and gives the rule once. `test_v29e` F6.
+- **"STALEMATE?" over the report's first frame** (round 2, shot 071): round 10's "SEALED AS WARNED", risen over the
+  land at the seal, rose on into the muster frame and read as a result before any battle. The log alone says it now
+  (F6 above), and the report starts with no word left rising from the planning (`Cinema.play`). `v29b` plan "no word
+  rises over the land into the report". The "CAPTURED" in the same shot is not explained by this; not reproduced.
+- The Rules dialog's Weather row read "Fair skies" beside a help that described storms (shot 011); the Charge row the
+  same. Both helps begin "When on, …". Not run windowed (the dialog's fit at 1440×900 is unchecked here).
+- **The Fortune line over a battle ran off both edges** (shot 111): round 10's words for "owed" were the whole
+  tooltip's, and told the one owed "it costs you nothing more". Over the battle it says "— you are owed for it: half
+  its worth, toward a favour of your own"; the Fortune button's tooltip keeps the whole of it. `v22`'s fact "in a
+  line that fits between the faces" covers it (not run windowed here).
+- **"Fortune for me was never offered"** (finding 11): in round 1 the engine did offer it, on the exchange that ended
+  Peak's defence (shot 058), and his sheet answered it "let it stand": the offer came up on the same big dial he had
+  been pressing to go on, which then read LET IT STAND. The rule worked as written (`test_v29e` F11); in round 6 no
+  exchange went badly enough by the rule (it ended the fight, or cost two more men than the foe's). See question 4.
+
+**Reds found after e57270a, settled against aae5367 and 9383f9a (where this run began):**
+- **The full suite could not compile its runner** since v2.9.1: `test_v29c` preloaded the seal's stops, which name the
+  `Audio` and `Settings` autoloads (CLAUDE.md's gotcha; `test_one.gd` and `check.sh` compile it fine, the full
+  runner doesn't). What the stops find and say is peeled into `game/ui/seal_said.gd`; the stops keep thin wrappers.
+- **`test_v28v`, three facts, red since v2.9.1** (green at 9383f9a): two expected the report's lines before round
+  9's rulings (a land taken names the road; a held assault says what it cost), now expected as ruled; the storm's
+  fact had a board where a land changed hands with no event, which round 9's per-land lines read as taken; the
+  board is consistent now.
+- **`test_v27r` "three wars told: six to ten lines each", red since v2.9.1** (round 8's F3: a walk-in where men stood
+  is told as taken, in the land's own line; a short war on the Knife fell to 5 lines). A chronicle short of six now
+  takes the moments the two-a-round limit turned away (`Chronicle._choose`): 6 lines.
+- **`v27w`, two facts, changed by rulings:** the column that could come is a door since round 8 (not a preview
+  arrow), and the stop judges the advisor's sheet since round 9 (A). Both facts are rewritten to the rules as ruled.
+- **`v27w`'s SCRIPT ERROR** ("'adjacent' on Nil", `game_screen.gd` `order_card_spot`): the order card was placed by
+  a second copy of its ends (`_order_focus`), set only by `edit_order`; a card opened another way was placed by
+  `["", ""]`. It is placed by its own ends now, and never for a land the map doesn't have.
+- **`v28l` L1: "Reading the map" under a posting's note was 21 px past the foot at 1440×900** (525 in 504). The page
+  is shorter by more than a line (the roster a bullet, not a paragraph; the 3D bullet trimmed).
+- **The title said "v2.8"** (`main.gd`'s own literal). It reads `application/config/version` now (2.9.2; an export
+  carries it, and `*.md` is left out of exports), and `test_v29d` fails when that isn't the CHANGELOG's newest heading.
+
+**For the owner (questions, not built):**
+1. **The Road's "walk into" tally** (`session.gd` `_tally`) counts any land its owner marched out of, a garrison left
+   in it or not. The postings now say exactly that. a) Keep it: the words are true, nothing else moves. b) A tally of
+   the Road's own that counts only a land left with nobody (as the career's Latchkey does since round 8): a change to
+   `session.gd`'s tally, so the Road's medals already won would not be re-judged.
+2. **The advisor said "Hold" while Quill could bring 32 against Oasis** (round 10, rounds 6 and 7). The strip said it
+   plainly ("could bring up to 32 against Oasis. We will have 10 and 2 dug in there"), the plan put 2 more there, and
+   Quill took it 20 against 14. a) Leave the advisor as he is: he warned, and a careful commander doesn't stack
+   everything on one land. b) Make him defend harder: when a land's threat is more than twice what it holds, his
+   recruits go there first. That is the advisor's head (`Counsel.draft`), not a rule, but it changes the plan every
+   player is offered, so it is yours.
+3. **The seal's stop stays quiet for a land you did not march out of** (round 11). Round 2, Pass: 6 against "Quill
+   could bring up to 13" in the bar (shots 067, 070), no stop, Quill attacked (held 6 v 8). Round 5, Wold: 9 + 3 dug in
+   against the bar's "Quill could bring up to 16 against Wold" (shot 096), no stop, Wold fell 14 v 12 (099, 100). Round
+   7, Shoal: 4 + 1 against 17, lost 7 v 5 (120, 122). The stop and the plan's "leaves open" are the walk-in rule: a land
+   your orders thin. A land merely outnumbered is said in the strip, not stopped on. With the Oasis case above, the
+   card CONC-ADVISE-1210. a) Keep it: the stop is about the doors your orders open. b) Stop (or name in the plan) any
+   land of yours that could fall this round, marched out of or not.
+4. **Fortune offered on the dial he was pressing to go on** (round 11, round 1 at Peak, shot 058): the offer's
+   button sat beside a dial that read LET IT STAND, and his routine click let it stand. a) Leave it. b) Hold the dial
+   a moment (as the seal's guard does) when Fortune is offered, so a click meant for "go on" can't answer it.
+
+## v2.9.1 — 10 Dec 2026: round 8 (a first-time player on v2.9) and round 9 (a second evening's full war)
+
+Words and the screen only, on the director's rulings: no rule changed, new games are still rules 25, every kept war
+replays as it was. Probe `v29b` (79 facts: round 8's 57 and round 9's 22, at 1440×900 and at Large text), `tests/test_v29b.gd` (26),
+`tests/test_v29c.gd` (16, round 9). Each planted fault was put in, run and taken out again; the last column says what it turned red.
+
+| | Reproduced | Ruling | What changed | Proof | Planted fault |
+|---|---|---|---|---|---|
+| F1 | After his first war the Tutorial button joined the title's grid, every small button moved one place, and Quit stood where Settings had (`title_screen.gd`): his click on "Settings" closed the game | Settings and Quit keep one place on every title; Quit never stands where another button was; no confirm | Settings and Quit stand in a foot row of their own, bottom left, the column centred above it | `v29b` F1: same rects before and after the tutorial is won, no other button over them, both text sizes | Settings and Quit 70 px lower once the tutorial is won: "F1 …same place before and after" red at both sizes, and "no other button … stands where" red at Large (3 overlaps) |
+| F2 | The rig had two equal camera yaws and took the first; a defender standing at the land's heart was then on the left under his enemy's portrait | Each figure in its own commander's colour, on its own side | `land_field.gd` `spots_for` notes where the left-hand (first) army stands; `_battle_rig` ranks a yaw that puts it on the screen's right ten times worse | `v29b` F2: attacking and defending, the army under the left portrait stands left, each army in its seat colour | the rig's yaw rank weighed 1× instead of 10×: "F2 … attacking" and "F2 … defending" red at both sizes (left army at x 857, defender at 571) |
+| F3 | `engine/story.gd`'s "walkin" is any land its owner marched out of; Oren's garrison stays, so Ridge had 1 man and the story said "left nobody behind" | The words are true | The chronicle (`chronicle.gd`), the moments (`moments.gd`) and the career's story call it a walk-in only when nobody stood there; the report names the road fought on ("marching from …"); the tutorial says "That was the open door: Oren marched out of Ridge and left only its garrison" | `test_v29b` (story, chronicle, report words); `test_v27f`, `test_v27v` updated | the chronicle's walk-in check off: its `test_v29b` line red |
+| F4 | Three causes: the tutorial's stop came once a tutorial; it judged "open" by its own test (one neighbour, capture over 25%); the war's warning stands aside in a tutorial war | One definition of "left open" for the rings, the doors and the warning; a ringed land says how many against how many; the advisor's plan unchanged | `BoardFacts.walk_ins` (`could_take`) is the one definition; `Tutorial.open_lands` is built from it and stops every turn, each land once a turn; the ringed land's note: "Ridge keeps 3 · Oren could bring up to 8?" | `test_v29b` (open lands, the stop in round 5's shape); `v29b` marks | `open_lands` skipping a land left with 2 or more: two `test_v29b` lines red |
+| F5 | With the plan adopted the tutorial still said "Strike Ridge" / "Strike Mill" against it; "Nobody needs to this time" | The tutorial follows the sheet once the plan is taken | `Counsel.adopt` marks the round; `t-r1p`, `t-r2p` say what the sheet does; "Nobody needs to march this time" | `test_v29b` F5 | `adopted` always false: its `test_v29b` line red |
+| F6 | The badge counts who stay, the card counts who stay plus who go; "up to 3 from Beacon" was one land of the ⚔6; "5 of 8, 4 of 8" | Badge and card name one quantity or say which; the battles add up | The land card says "N march out this round: the token and its shield count the M who stay"; "up to N" names every land it sums ("from Beacon and Mill") and says when the ⚔ also counts the land the column marches on; the ending's line under the standings says how the battles add up (`Career.battles_said`) | `test_v29b` (card words, battles) | `battles_said` empty: its `test_v29b` line red |
+| F7 | "If it turns: Officer's judgment" never said it could throw in the reserves from home | Say from where, and what that land keeps | The card's StanceLine says it under the If-it-turns row for bold, judgment and charge | `test_v29b` (stance words) | `stance_said` giving the help line only: its `test_v29b` line red |
+| F8 | Plates hung from the rail over the dial; the order card stood at the order's midpoint; plan notes at a fixed offset; captions and the card's Fortune tip unwrapped; the plan opened over a land's card | Nothing covers what it shouldn't, at 1440×900 and Large | `BattleTheater.plate_spot` lifts a plate clear of the dial and its chips; `order_card_spot` scores places by what they cover (target, source, neighbours); plan notes and ring notes take the first clear spot (else the least covered); captions wrap in their column; `Style.tip_lines`; `open_plan` closes a land's card first | `v29b` F8 (each at both sizes) | the card at its target: "6 attack cards opened, none over the land it targets" red; `open_plan` not deselecting: "Cairn's card was up…" red; `_placed` taking the first candidate: "the plan's 3 notes … stand off every land's name" red at Large; the plates at their old place: "every brass plate … stands clear" red (plate bottom 832, foot 797); captions unwrapped: "the Fortune captions … inside their own box" red; `Style.tip_lines` returning its text: "lines of at most 88 characters (longest 256)" red |
+| F9 | The Fortune branch set the counts and left the dice, plates and "Decided." up; the fallen stayed down | After Fortune the table clears and the fallen stand | `_show_call` (Fortune) clears the dice, resets the rule under the bar, and `set_count(…, revive)` stands the fallen up (3D and 2D) | `v29b` F9 | the Fortune branch not clearing the dice: "the old dice's plates and words are off the table (1 before, 1 after)" red; `set_count` without revive: "the fallen stand again … 3 before, 3 after" red. Not caught: the "Decided." reset alone (its fact stayed green: the bar did not say "Decided." at that moment in this staging) |
+| F10 | The report listed captures only; "Walk-in" over a 1-man fight; Fortune never named | Every order's losses; one defender is not a walk-in; a favour spent is named | The report's "Your columns:" line, "; you lost N" on held lands, `fortune_said` | `test_v29b` (report words), `test_v28b` updated | `held_cost` empty: its `test_v29b` line red |
+| F11 | (each in the probe) | Loading at once; the counter and the stale caption; the Score figure; the chart; the sea; the slider; the drag onto an enemy land left as it is | "Loading the war…" drawn before the war is built, its clicks caught; "4 of 5 so far" while battles wait; the bar names each fight the battlefield opens (`on_beat`); the Score tip quotes this map's regions; the chart's lines at whole steps; "That was the sea…"; the slider's card waits for the hand to let go | `v29b` F11; `test_v29b` (score, chart) | "Loading" not drawn first: a SCRIPT ERROR in the probe (red under `probes.sh`, though not by its own fact); no `drag_lost`: "an order from Cairn let go over the sea says so" red; the slider's card not waiting: "a real drag … leaves the order at 12 (about 4)" red; no "so far": its fact red; the chart at fractional steps: "lines at whole steps" and "each commander's first point" red; all at both sizes. Not caught: the bar not naming each fight (`on_beat` not called) |
+| marks | Shot 114's arrow was the tutorial's preview order, and the seal's warning drew one too; plan notes said "LIKELY 86%" | Every "could" dashed, faint, no roundel, "up to N?"; chances, not promises | Both draw a door (`board.doors`); the plan says "86% if he doesn't reinforce" | `v29b` marks; `test_v29b` (plan words) | the seal's warning drawing the preview order: "the seal stops on Cairn; … no order of his is drawn (1)" red at both sizes; `chance_said` "LIKELY": its `test_v29b` line red; the plan note's promise word: its line red |
+
+### Round 9: a second-evening player's full war on cd2284b (kept: `wars/20261210T051608-1796880634.json`)
+
+Words and the screen, and one change to what the warnings count as open (A). No rule changed. `tests/test_v29c.gd`
+replays the kept war to its rounds 4, 5, 6 and 8; probe `v29b` opens the same war at rounds 4 and 8 as a Continue;
+`v28j` carries the ending's.
+
+| | Reproduced | Ruling | What changed | Proof | Planted fault |
+|---|---|---|---|---|---|
+| A | Round 4 replayed: the advisor's plan sent Cairn's 2 down the Wold road and left 2 dug in. `walk_ins` left Wold out of Cairn's threat (the owner's v2.4 rule: only a neighbour you aren't marching on), and Quill's 5 there was Cairn's only neighbour, so no line, no ring, no stop. Quill's column beat Cairn's 2 on the road and walked in. The stop also passed over the advisor's own columns (`SealWarning._advised`) | The card names it and rings it; the stop judges the sheet whoever wrote it | `BoardFacts.walk_ins`: a land it marches on counts after all where that land could beat the column from here on the road and then what stays (`road_open`); the stop no longer filters the advisor's columns (`SealWarning.to_say`) | `test_v29c` A (the plan says "It leaves Cairn with 2 dug in, and Governor Quill could bring up to 6"; Cairn ringed; the stop's lands include it); `v29b` A (the card, the ring, the stop on screen) | `road_open` never set: three `test_v29c` A lines red ("It leaves Shoal…" and no Cairn; the rings `["shoal"]`; the stop's lands `["shoal"]`); the stop filtering Cairn: `v29b` "sealing the advisor's plan stops, and names Cairn" red ("Shoal is the walk-in"), and the marks fact with it at both sizes |
+| B | Round 8: the plan traded for 15 with room for 6; round 5 for 8 with room for 3 | The card says what fits and what goes home; a stop at the seal after the tutorial's and the walk-in's; the advisor keeps the cards unless it is the last round; the reckoning says placed and gone home | `Counsel.trade_fit` and `_keep_cards` (the advisor's plan only: `Counsel.draft` is called from the plan dialog alone; the AI seats call `Ai.plan` in `session.gd` and `engine/autoplay.gd`, untouched); `game/ui/seal_recruits.gd`, the third stop in `_seal`; `Recap.cashed_said` | `test_v29c` B (round 8's line, round 5 keeps the cards, the seal's words, "15 of 24 recruits placed, 9 went home"); `v29b` B (the card and the stop on screen) | `_keep_cards` off with `trade_fit` saying nobody goes home: three `test_v29c` B lines red (round 5's plan traded `[moon@oasis, moon@steppe, moon@reef]`; "home": 0); `cashed_said` off: the report's trade line red ("You traded a card set for +15 armies."). (The first version of these checks read 6, 9 and 5 out of `trade_fit` itself and stayed green: they now state the war's numbers) |
+| C | "We will have 4 there" while Shoal's token read 2 and its shield 2; no report line adds up a land's men | The advisor says it as the token does; the report gives a line per land of his that changed | `Counsel.held_said` ("2 and 2 dug in", "the 1 who stays") in the threat line and "It leaves…"; `Recap.men_said`: before, recruits, fresh to the garrison, marched out, came back, fell, now, from the round's events | `test_v29c` C (round 6: "Shoal: 4, 4 fell: lost to Captain Oren."; every line adds up) | `held_said` from the token's total: "a land's men said as the token draws them" and "the advisor's threat lines say the shield apart" red; the fell term without the fresh man: "every land's line adds up" red ("Cairn: … 1 joined") |
+| D | The "−1" faded in 0.8 s and the three duels of a throw are settled 0.24 s apart: the first was gone by the third. The plate showed totals only | A mark over every lost die; every term named | The mark stays until the dice are taken up (`loss_marks`); the plate's second line "6×5+4 men · 1×5+4 men+1 wall" (`BattleTheater.terms_said`) | `v29b` D at both sizes (it caught a bug of mine first: two marks of one name, the second renamed and uncounted) | the mark fading as before: "every die that lost a man keeps its −1" red (2 lost, 0 marks); the plate's terms cut to the first: "every plate names each term" red; both at both sizes |
+| E | Not reproduced on this head: a real click on the words, and on the arrow, opens the list (the stance row is under More; the probe opens More with a real click) | One option is not a dropdown | Nothing to change: every table offers four or five standing orders. The fact stands guard | `v29b` E at both sizes | — |
+| F | The fade was the whole ending's; the chart's name moved off a marker onto the name above; the standings wore the rank before; "Next income" on the final reckoning | One fact each | The painting and its shade from the first frame, the tally fading in (`content`); names kept off names too, a stack past the foot moves up whole; `GameOver.rank_shown`; the column only while a round is to come | `v28j` (first frame, medal under a real pointer, the rank, names apart) | the fade on the whole ending: "the ending's first frame covers the war" red (drawn at 0.24); `rank_shown` giving the old rank: "the standings wear the rank he was promoted to" red |
+| G | The plan's note and an arrow's count sat on Vale's token; the title buttons and the sword plate had no words (the fate marks did: `v28p` F9) | One rule for where a mark may sit; tooltips | `MapBoard.badge_spot` puts an arrow's count where `plan_preview._placed` puts a note: off names, then tokens, then other notes and counts, trying further out and around the land marched on, else where it covers least; the notes on two lines; `TitleScreen.button_tip`; the sword plate in `mark_at` (`LandTip.threat_words`) | `v29b` G (titles, the plan's marks, the sword plate under a real pointer) | the small buttons without tips: "every button on the title says on hover…" red (How to Play, Service Record, Settings, Quit); the plate left out of `mark_at`: "the pointer on Cairn's sword plate…" red; `_placed` not weighing tokens: "the plan's notes, its ringed lands' notes and the arrows' counts … stand off every land's token" red; all at both sizes |
+
+**A director's call, the owner's to overturn (A):** under the owner's v2.4 rule a land you were marching on never
+counted as a threat to the land you marched from, so a sheet could send Cairn's men at Wold and leave Cairn with no
+warning at all. Now that land counts when it could beat the column you send down that road and then beat what stays
+behind. Words and warnings only: no outcome changes. To put the v2.4 rule back, delete the loop `for tgt in (struck[land]
+as Dictionary).keys():` in `BoardFacts.walk_ins` (`game/core/board_facts.gd`, lines 131 to 145) and the words
+`or road_open.has(str(land))` on line 155; every warning, ring and door follows that one function, and
+`test_v29c`'s three A lines are the ones that go red. E was not
+reproduced. The fate marks already had tips (v2.8.1); the sword plate is the new one. The career's Latchkey
+follows round 8's definition (a land left with nobody), so `v28j`'s staged war lost it (its fact now expects five
+medals).
+
+**Found in round 8, not changed:** the ORDERS→SEAL double click on one spot of the dial does not skip the
+stops (`_seal` runs them), but it can seal before the player has read his orders: there is no debounce (a question,
+not built). Speech bubbles over fly-overs and the score panel (F11) are not done. The Road's "walk into"
+medals still count `session.gd`'s tally (`_tally`: any land its owner marched out of, a garrison or not); the words
+and the career's Latchkey now don't. Left as it is (`session.gd` isn't tidied): one posting says "a land he marched
+out of", which is true, but two say "lands left empty" (`tour.gd`, the second posting's silver and gold), which a
+garrison makes untrue. A question for the director: the words, or a tally of the Road's own.
+
+## v2.9 — 10 Dec 2026: the doors you leave open, and the plan that explains itself
+
+The screen only (the owner's yes to pitches 1 and 4, 10 Dec: "no notes, these are all good"). No rule changed, new
+games are still rules 25, every kept war replays as it was. Probe `v29` (22 facts), `tests/test_v29.gd` (17).
+
+- **Open doors, live** (pitch 1; the newcomers' worst losses were walk-ins, round 3's H1: "I could not see how to
+  defend and attack at once"). While orders are written, each land the sheet leaves for the taking shows a faint
+  dashed arrow from the rival land that could bring the most against it, "up to N?" at its head. It changes as the
+  sheet does: send fewer, keep more, and the door shuts. The lands are the seal's walk-in warning's
+  (`BoardFacts.walk_ins` on the world as it will stand, which `Counsel.left_open` already asks of the plan), so what
+  the seal would warn of is on the map before the seal. Public information only: what a rival could march from his
+  lands beside it, never what he ordered (the probe writes a rival's sheet against the land and the map doesn't
+  move). A possible walk-in, not a certain one: alpha 0.34 against an order's 1.0, dashed, a question mark. At most
+  three, the worst first (a capital, the road home, the widest gap), so a big map isn't covered. The attack's card
+  shows the column as two piles, "11 GO" and "1 STAY", the STAY edge crimson while that land is a door. Settings,
+  "On the map": **Open doors**, on by default (it is what every newcomer round said they lacked; the tutorial brings
+  it with the sword plates' lesson). Peeled: `game/board/open_doors.gd`.
+- **The plan explains itself** (pitch 4; newcomer round 1's F2 and round 2's G3: "As a newcomer I trust the
+  advisor, so contradictory advice teaches the wrong thing"). The advisor's plan is
+  drawn on the map while its dialog is open, each attack numbered with one reason beside it ("Varek's capital ·
+  LIKELY 71%", "completes the Spine · EVEN 52%", "nobody holds it", "6 against 2 · LIKELY 80%"), and the lands it
+  would leave open ringed. The dialog numbers its attacks the same way with the reason under each, docks on the side
+  away from the plan, and dims the map only faintly. A preview: nothing is on the sheet until Use this plan, and
+  closing it puts the map back as it was. Peeled: `game/ui/plan_preview.gd`.
+- **Proved by planted faults:** the doors ignoring the setting, the cap of three lifted, and the plan's reasons not
+  sliding clear of the dialog each turned their own `v29` fact red ("Settings, Open doors off: none drawn", "4 doors
+  drawn (at most 3)", "clear of the dialog (1 of 2)").
+- **Not changed:** the round report's flow (the Gazette's seam in `_on_phase` is untouched).
 ## v2.9g — 10 Dec 2026: The Gazette (a cloud run's lane, branch claude/concurrent-gazette-1210)
 
 <!-- v2.9g gazette: begin (its own section, so it merges beside v2.8.8 and v2.9) -->
@@ -142,6 +359,39 @@ Order entry and the screen only: no rule changed, new games are still rules 25, 
   Tests are in `tools/ludo/test_voice.py` (run by `test_ludo.py`, so by `check.sh`). The shipped lines' audit is
   `docs/v28/voice-audit-1209.md`: 110 of 229 flagged, 58 still loud at the end, 4 with differing words. Nobody has
   listened to them yet.
+- **Polish from the pitch book (v2.8.8)** (the owner read the pitches, 10 Dec: "no notes, these are all good"; probe
+  `v28q`, `tests/test_v28q.gd`). The screen and the words; no rule changed, new games are still rules 25, every kept war
+  replays as it was.
+  - *Borders light up as you drag* (pitch 2; the first player's F4, "showing the valid targets while dragging would be
+    better", answered in v2.8.1 with words only): while an order is dragged, the lands it can be dropped on glow and
+    the rest dim, on the chart and on the land (the same state flags the selection's targets use). The lit lands come
+    from the rules the drop obeys (`game_screen.gd` `drag_reach`: a land's borders; in the regroup your own lands by
+    its own roads, ports across the sea; a surge, the lands beyond the one attacked), so the map never offers a drop
+    the screen refuses for want of a border. A drop on a dim land makes no order and still says why (the lands it does
+    border). Let go, the map is as it was.
+  - *Every call shows its odds* (pitch 3; round 7's M7: "the attack box said LIKELY 87% ... and I lost 11 against 9"):
+    on the call plate PRESS ON carries its odds on the dial in the order card's form ("LIKELY 62%"), Reserves theirs
+    ("⚑ Reserves +3 from Docks · 81%"; its tip and the plate's line say what home keeps), and Fall back the men it
+    brings home ("↩ Fall back to Pass · saves 5"). One number a button. Peeled: `game/ui/call_words.gd`.
+  - *Hooks for the v2.8 assets in review* (the assets lane's batches on `claude/concurrent-assets-1210`: nothing is
+    installed until the owner's verdict): the rank boards, a Capital or Secret Orders war's own ending, the
+    promotion, a medal pinned, a claim staked and broken, the seal warning, a posting's seal broken, the Service
+    Record opening, each posting's own icon, and the Road's music. Each asks for its file and, while it is absent,
+    does what the game does today (`game/core/asset_hooks.gd`; `tests/test_v28q.gd` holds every fallback with no file
+    on disk, and the Road's music giving back what played before).
+  - *Tools:* `tools/ludo/ludo.py`'s default video model was "griffin", which Ludo retired: "griffin-hd".
+    `scripts/repo_size.sh` counted uncommitted bytes with BSD `stat -f %z`, which fails on Linux; `wc -c` works on both.
+  - *Three probes red on the build box, red on ff83fa4 too* (so the box, not v2.8.7; settled 10 Dec, load ~6 on 4 shared
+    cores): `v23` plays its whole war in a 40000-frame loop and was killed at 1500 s after round 4's report, still
+    moving, on this tree and on ff83fa4 alike; `v24m`'s seating facts (6) and its deployment banner fail the same seven
+    ways on both (the seats run on the wall clock while the film's skip waits); `v27s`'s "the fade is over in 5 frames"
+    fails on both. (Later on 10 Dec, three of them were made to state the same facts on a slow box: the probe holds the
+    wall clock of what it is reading — v28p's banner born a minute ahead and its leaving read as it leaves the tree;
+    v24m's film, each rival's card and the deployment's banner held through every frame while their facts are read;
+    v27s's fade counted at a 60th of the game's time a frame — and each went red again on its planted fault: the banner
+    not sent by pointer or click, the rivals' order reversed and no deployment banner, the fade cut in a frame. `v23`
+    is only slow: it needs more than 1500 s here.) One `v23` fact was ours: it still expected v2.8.2's
+    old words ("The higher throw wins the volley") and now reads the game's ("The higher total wins the volley").
 - **A by-hand wargame veteran's evening (v2.8.7)** (round 7 on ff83fa4: a new profile who placed and ordered every
   man himself, never the plan or Auto-place; Posting I to the end, Posting III to round 6; `docs/playtests/1209-ledger.md`,
   "Round 7"; probe `v28n`, `tests/test_v28n.gd`). Words and the screen; no rule changed, new games are still rules 25,

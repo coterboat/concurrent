@@ -9,13 +9,36 @@ const COURT_SAID := "; the court fled to %s, the new capital."
 const SCORE_RULE := "Score: a point for each land you hold, and a region's bonus for each region you hold whole, counted the same way every round. Armies don't count."
 const SCORE_SAID := "Score: a point for every land you hold, and a region's bonus on top for every region you hold whole (+3 for a whole +3 region). Armies don't count: it is how much of the map is yours."
 
+
+static func chart_grid(max_v: int) -> Array:
+	## v2.9.1 (round 8, F11: the lands chart began "between gridlines, ~3.4 for me, ~2.6 for Oren" when we had 3 and
+	## 2): [step, top], the chart's lines at whole steps and its top on one, so every line's label is its own height
+	## (the labels were max/4 rounded: 7 lands put "2" on the 1.75 line)
+	var step: int = maxi(1, ceili(float(maxi(1, max_v)) / 4.0))
+	return [step, step * ceili(float(maxi(1, max_v)) / float(step))]
+
+
+static func score_said(map: Types.MapDef) -> String:
+	## v2.9.1 (round 8, F11: "+3 for a whole +3 region" on a map whose regions pay 2): the rule, with this map's figure
+	if map == null or map.region_bonus.is_empty():
+		return SCORE_SAID
+	var vals: Array = []
+	for v in map.region_bonus.values():
+		if not vals.has(int(v)):
+			vals.append(int(v))
+	vals.sort()
+	var eg: String = ("every region here pays +%d whole" % int(vals[0])) if vals.size() == 1 else ("a whole region here pays +%d to +%d" % [int(vals[0]), int(vals[-1])])
+	return "Score: a point for every land you hold, and a region's bonus on top for every region you hold whole (%s). Armies don't count: it is how much of the map is yours." % eg
+
 const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
+const Cards := preload("res://engine/cards.gd")
 const Moments := preload("res://game/ui/moments.gd")
 const Banter := preload("res://game/core/banter.gd")
 const Session := preload("res://game/core/session.gd")
 const Victory := preload("res://engine/victory.gd")
 const Weather := preload("res://engine/weather.gd")
+const Income := preload("res://engine/income.gd")
 
 signal continue_pressed
 
@@ -360,6 +383,9 @@ func lines_of_round() -> Array:
 
 func show_round() -> void:
 	for c in _box.get_children():
+		## (v2.9.2, round 11: taken out now, not at the frame's end: the list's fit measures the box, and round 1's
+		## lines, still in it, left round 2's list 3 lines tall)
+		_box.remove_child(c)
 		c.queue_free()
 	var s = session
 	var n: int = s.world.round - 1
@@ -370,16 +396,27 @@ func show_round() -> void:
 	var lines: Array = lines_of_round()
 	if lines.all(func(l): return l.has("weather")): ## (v2.8: the weather alone is still a quiet round)
 		lines.append(_l("scroll", "A quiet round. Nobody lost an inch.", Style.MUTED, OTHERS))
+	## v2.9.2 (round 10, F2: "…and 15 more", and nothing opened them; the wheel did nothing): every line, in a list
+	## the wheel scrolls once it is taller than the screen leaves room for, and a line under it while more wait below
 	var list := VBoxContainer.new()
+	list.name = "Lines"
 	list.add_theme_constant_override("separation", 4)
-	for l in lines.slice(0, MOST):
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for l in lines:
 		list.add_child(_line(l))
-	if lines.size() > MOST:
-		list.add_child(Style.label("…and %d more." % (lines.size() - MOST), 16, Style.MUTED, "italic"))
 	var q: Dictionary = quote(s, _since)
 	if not q.is_empty():
 		list.add_child(_line(q))
-	_box.add_child(list)
+	var sc := ScrollContainer.new()
+	sc.name = "LinesScroll"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.scroll_vertical_custom_step = 56.0 ## (round 11: "the wheel moves one line per ~5 notches"; about two lines a notch)
+	sc.add_child(list)
+	_box.add_child(sc)
+	var more := Style.label(" ", 15, Style.MUTED, "italic")
+	more.name = "MoreBelow" ## (always in its place, empty when nothing waits: showing and hiding it moved the box under a drag)
+	_box.add_child(_center(more))
+	_fit_lines.call_deferred(sc, list, more, s.winner != "" or s.rounds_log.size() == 1)
 	_box.add_child(HSeparator.new())
 	_box.add_child(_standings())
 	if s.rounds_log.size() == 1 and s.winner == "":
@@ -400,6 +437,28 @@ func show_round() -> void:
 	visible = true
 	_panel.modulate.a = 0.0
 	create_tween().tween_property(_panel, "modulate:a", 1.0, 0.25)
+
+
+func _fit_lines(sc: ScrollContainer, list: Control, more: Label, tall_foot: bool) -> void:
+	## the list as tall as its lines, but no taller than the screen leaves once the title, the standings and the
+	## button have their room; past that it scrolls, and says how many lines wait below
+	if not is_instance_valid(sc):
+		return
+	var room: float = get_viewport_rect().size.y - (_box.get_combined_minimum_size().y - sc.get_combined_minimum_size().y) - 110.0
+	var want: float = list.get_combined_minimum_size().y
+	sc.custom_minimum_size = Vector2(0, clampf(minf(want, room), 120.0, want))
+	var said := func():
+		if not is_instance_valid(sc) or not is_instance_valid(more):
+			return
+		var below := 0
+		var bottom: float = sc.scroll_vertical + sc.size.y
+		for c in list.get_children():
+			if (c as Control).position.y + (c as Control).size.y > bottom + 1.0:
+				below += 1
+		more.text = ("%s below: scroll for %s" % [Style.plural(below, "more line"), "it" if below == 1 else "them"]) if below > 0 else " "
+	sc.get_v_scroll_bar().value_changed.connect(func(_v): said.call())
+	await get_tree().process_frame
+	said.call()
 
 
 func _center(c: Control) -> Control:
@@ -436,6 +495,7 @@ func _lines(evs: Array) -> Array:
 	var s = session
 	var out: Array = []
 	var vacated := {}
+	var away := {} ## land -> [its columns' Vacated events]
 	var won_at := {} ## land -> [the fights that took it this round: an assault won, a melee stormed, spoils] (their numbers)
 	var took := {} ## pid -> [hex names]: lands taken that need no line of their own
 	var bad: Color = Style.CRIMSON.lightened(0.35)
@@ -454,13 +514,24 @@ func _lines(evs: Array) -> Array:
 		match k:
 			Types.EVENT_VACATED:
 				vacated[str(e["from"])] = str(e["playerId"])
+				if not away.has(str(e["from"])):
+					away[str(e["from"])] = []
+				(away[str(e["from"])] as Array).append(e)
 			Types.EVENT_OCCUPIED:
 				var hex: String = str(e["terrId"])
 				var who: String = str(e["playerId"])
 				var prev: String = str(e.get("previousOwner", ""))
 				var mine0: bool = s.is_human(who) or s.is_human(prev)
 				var nums: String = taken_said(s, won_at.get(hex, []), who, prev) if Moments._real(prev) and prev != who and mine0 else ""
-				if vacated.has(hex) and vacated[hex] != who:
+				## v2.9.1 (round 8, F3 and F10): a walk-in is a land taken with nobody there to fight for it. Ridge with 3
+				## standing (its garrison among them) was told as "Walk-in: Oren took Ridge while you were away"; a fight
+				## is told as a fight, with its numbers, the land the column came from, and where his men had gone
+				var stood: int = stood_at(won_at.get(hex, []), prev)
+				if vacated.has(hex) and vacated[hex] != who and stood > 0 and Moments._real(prev) and prev != who:
+					var gone: String = away_said(s, away.get(hex, []), prev)
+					out.append(_l("attack", "%s took %s from %s%s%s%s." % [s.name_of(who), s.hex_name(hex), Style.who(s.name_of(prev)), nums, came_from(s, won_at.get(hex, []), who), gone],
+						Style.GOOD if s.is_human(who) else bad, HIS))
+				elif vacated.has(hex) and vacated[hex] != who:
 					var victim: String = str(vacated[hex])
 					if s.is_human(who):
 						out.append(_l("flag", "Walk-in! %s into %s while %s away." % [Style.says(s.name_of(who), "marched"), s.hex_name(hex), Style.says(Style.who(s.name_of(victim)), "was")], Style.GOLD, TRIUMPH, true))
@@ -471,7 +542,7 @@ func _lines(evs: Array) -> Array:
 				elif nums != "" or (Moments._real(prev) and prev != who and s.is_human(prev)):
 					## v2.7: his gain reads as a gain whatever his seat's colour (a red seat's was the loss colour), and a
 					## land taken in a melee or a scramble for spoils says its numbers too
-					out.append(_l("attack", "%s took %s from %s%s." % [s.name_of(who), s.hex_name(hex), Style.who(s.name_of(prev)), nums],
+					out.append(_l("attack", "%s took %s from %s%s%s." % [s.name_of(who), s.hex_name(hex), Style.who(s.name_of(prev)), nums, came_from(s, won_at.get(hex, []), who)],
 						Style.GOOD if s.is_human(who) else bad, HIS))
 				else:
 					if not took.has(who):
@@ -501,8 +572,8 @@ func _lines(evs: Array) -> Array:
 					if not ch.is_empty():
 						var c: Dictionary = e["charge"]
 						broke = ", and broke %s bayonet charge: %d men left against %d" % [Style.owns(s.name_of(att)), int(c.get("a", 0)), int(c.get("d", 0))]
-					var held := _l("shield", "%s held %s against %s, %d against %d%s%s." % [s.name_of(def), s.hex_name(str(e["to"])), Style.who(s.name_of(att)),
-						int(e.get("defenderSize", 0)), int(e.get("attackerSize", 0)) + int(e.get("reservesAdded", 0)), fell, broke],
+					var held := _l("shield", "%s held %s against %s, %d against %d%s%s%s." % [s.name_of(def), s.hex_name(str(e["to"])), Style.who(s.name_of(att)),
+						int(e.get("defenderSize", 0)), int(e.get("attackerSize", 0)) + int(e.get("reservesAdded", 0)), fell, broke, held_cost(s, e)],
 						Style.GOOD if s.is_human(def) else (bad if s.is_human(att) else Style.PARCH), HIS if mine else OTHERS)
 					if not ch.is_empty():
 						held["charge"] = false
@@ -532,7 +603,9 @@ func _lines(evs: Array) -> Array:
 					if foes.size() == 1 and fronts > 1:
 						var one: String = str(e.get("fronts", [{}])[0].get("attackerId", ""))
 						against = "%s %s columns at once" % [Style.owns(s.name_of(one)), ["two", "three", "four", "five", "six"][fronts - 2] if fronts <= 6 else str(fronts)]
-					out.append(_l("shield", "%s held %s against %s, %d against %s." % [s.name_of(dp), s.hex_name(str(e.get("to", ""))), against, int(e.get("defenderSize", 0)), _join(ns)],
+					## v2.9.3 (round 11, F3: "held Shoal against Captain Oren's two columns at once, 11 against 11" and Shoal
+					## stood at 3 + 1 next round): a melee held says what it cost, as an assault held does
+					out.append(_l("shield", "%s held %s against %s, %d against %s%s." % [s.name_of(dp), s.hex_name(str(e.get("to", ""))), against, int(e.get("defenderSize", 0)), _join(ns), melee_cost(s, e)],
 						Style.GOOD if s.is_human(dp) else (bad if mine2 else Style.PARCH), HIS if mine2 else OTHERS))
 					out[-1]["tip"] = KIND_SAID["melee"]
 			Types.EVENT_SCRAMBLE:
@@ -542,7 +615,8 @@ func _lines(evs: Array) -> Array:
 					mine3 = mine3 or s.is_human(str(f.get("playerId", "")))
 					if str(f.get("playerId", "")) != str(e.get("winnerId", "")):
 						rivals.append(Style.who(s.name_of(str(f.get("playerId", "")))))
-				out.append(_l("attack", "%s won the scramble for %s against %s." % [s.name_of(str(e.get("winnerId", ""))), s.hex_name(str(e.get("to", ""))), _join(rivals)],
+				## v2.9.3 (round 11, F8: "scramble" was never explained): the line says what one is, where the word is
+				out.append(_l("attack", scramble_said(s, e, _join(rivals), rivals.size()),
 					Style.GOOD if s.is_human(str(e.get("winnerId", ""))) else (bad if mine3 else Style.PARCH), HIS if mine3 else OTHERS))
 				out[-1]["tip"] = KIND_SAID["scramble"]
 			Types.EVENT_CAPITAL_TAKEN:
@@ -572,7 +646,7 @@ func _lines(evs: Array) -> Array:
 				var gone: String = str(e["playerId"])
 				out.append(_l("skull", "%s been eliminated." % Style.says(s.name_of(gone), "has"), Style.CRIMSON.lightened(0.3), HIS if s.is_human(gone) else MOMENT))
 			Types.EVENT_SET_CASHED:
-				out.append(_l("coins", "%s traded a card set for +%d armies." % [s.name_of(str(e["playerId"])), int(e["value"])], Style.GOLD, HIS if s.is_human(str(e["playerId"])) else OTHERS))
+				out.append(_l("coins", cashed_said(s, e, evs), Style.GOLD, HIS if s.is_human(str(e["playerId"])) else OTHERS))
 			Types.EVENT_CARDS_CAPTURED:
 				var mine5: bool = s.is_human(str(e["to"])) or s.is_human(str(e["from"]))
 				out.append(_l("coins", "%s seized %s cards." % [s.name_of(str(e["to"])), Style.owns(s.name_of(str(e["from"])))], Style.GOLD, HIS if mine5 else OTHERS))
@@ -583,6 +657,288 @@ func _lines(evs: Array) -> Array:
 	for who in took.keys():
 		var names: Array = took[who]
 		out.insert(0, _l("flag", "%s captured %s." % [s.name_of(who), _join(names)], Style.GOOD if s.is_human(str(who)) else Style.PARCH, HIS if s.is_human(str(who)) else OTHERS))
+	## v2.9.1 (round 8, F10): every column he sent, and what it cost; and Fortune's favour wherever it was spent
+	for seat in s.seats:
+		var pid: String = str(seat["id"])
+		if not s.is_human(pid):
+			continue
+		var cols: String = columns_said(s, evs, pid)
+		if cols != "":
+			var cl := _l("attack", cols, Style.PARCH, HIS)
+			cl["tip"] = "Every column you sent this round: how many went, and how many of them are still standing."
+			out.append(cl)
+	for line in fortune_said(s, evs):
+		out.append(_l("coins", str(line[0]), Style.GOLD if bool(line[1]) else Style.PARCH, HIS if bool(line[1]) else OTHERS))
+	## v2.9.1 (round 9, C: "I could account for every point of score; I could not account for every man"): his men,
+	## land by land, where any changed
+	for seat in s.seats:
+		var pid2: String = str(seat["id"])
+		if not s.is_human(pid2) or s.pre_world == null:
+			continue
+		for ml in men_said(s, s.pre_world, s.world, evs, pid2):
+			var ll := _l("shield", str(ml), Style.PARCH, HIS)
+			ll["tip"] = "Your men on this land: before the round, the recruits placed, the columns that marched out and came back, those who fell, and how many stand there now (the token and its shield together)."
+			out.append(ll)
+	return out
+
+
+static func men_said(s: Node, before: Types.World, after: Types.World, evs: Array, pid: String) -> Array:
+	## one line per land of his whose men changed this round: "Wold: 6, +4 recruits, 8 marched out, 2 fell: now 0".
+	## Every term from the round's events and the two worlds; `fell` is what is left over (men lost defending it, or
+	## lost with it), so the line always adds up
+	var lands := {}
+	for id in before.territories.keys():
+		if before.get_territory(str(id)).owner == pid:
+			lands[str(id)] = true
+	for id in after.territories.keys():
+		if after.get_territory(str(id)).owner == pid:
+			lands[str(id)] = true
+	var recruits := {}
+	var out_of := {}
+	var back := {}
+	var came := {}
+	var fresh := {} ## a fresh man to the garrison, free, each round a land is kept (Entrenched; not the first man of a
+	## land's own field army digging in, where first_digs_in moves one from the token to the shield)
+	for e in evs:
+		if str(e.get("kind", "")) == Types.EVENT_ENTRENCHED and not (bool(s.map.first_digs_in) and int(e.get("garrison", 0)) == 1):
+			fresh[str(e["terrId"])] = int(fresh.get(str(e["terrId"]), 0)) + 1
+		for fd in e.get("fronts", []):
+			if str(fd.get("attackerId", "")) == pid and bool(fd.get("fellBack", false)):
+				var rf2: String = str(fd.get("refuge", fd.get("from", "")))
+				back[rf2] = int(back.get(rf2, 0)) + int(fd.get("left", 0))
+		match str(e.get("kind", "")):
+			Types.EVENT_PLACED:
+				if str(e.get("playerId", "")) == pid:
+					recruits[str(e["terrId"])] = int(recruits.get(str(e["terrId"]), 0)) + int(e.get("added", 0))
+			Types.EVENT_VACATED, Types.EVENT_SURGE:
+				if str(e.get("playerId", "")) == pid:
+					out_of[str(e["from"])] = int(out_of.get(str(e["from"]), 0)) + int(e.get("strength", 0))
+			Types.EVENT_INVASION:
+				if str(e.get("attackerId", "")) == pid and bool(e.get("fellBack", false)):
+					var rf: String = str(e.get("refuge", e.get("from", "")))
+					back[rf] = int(back.get(rf, 0)) + int(e.get("attackerLeft", 0))
+			Types.EVENT_OCCUPIED:
+				if str(e.get("playerId", "")) == pid:
+					came[str(e["terrId"])] = int(came.get(str(e["terrId"]), 0)) + int(e.get("armies", 0))
+	var ids: Array = lands.keys()
+	ids.sort()
+	var out: Array = []
+	for id in ids:
+		var b: Types.TerritoryState = before.get_territory(id)
+		var a: Types.TerritoryState = after.get_territory(id)
+		var n0: int = b.held() if b.owner == pid else 0
+		var n1: int = a.held() if a.owner == pid else 0
+		var r: int = int(recruits.get(id, 0))
+		var o: int = int(out_of.get(id, 0))
+		var k: int = int(back.get(id, 0))
+		var c: int = int(came.get(id, 0))
+		var f: int = int(fresh.get(id, 0)) if a.owner == pid else 0
+		if n0 == n1 and r == 0 and o == 0 and c == 0:
+			continue
+		var fell: int = n0 + r + c + k + f - o - n1
+		var bits: Array = []
+		if b.owner == pid:
+			bits.append("%d" % n0)
+		else:
+			bits.append("taken with %d" % c)
+		if r > 0:
+			bits.append("+%d recruit%s" % [r, "" if r == 1 else "s"])
+		if o > 0:
+			bits.append("%d marched out" % o)
+		if k > 0:
+			bits.append("%d came back" % k)
+		if fell > 0:
+			bits.append("%d fell" % fell)
+		elif fell < 0:
+			bits.append("%d joined" % -fell)
+		## (v2.9.2, round 10, F3: "held Keep 6 against 9" beside "4, +2 recruits, +1 fresh to the garrison, 5 fell", which
+		## reads as 7 who fought: the fresh man comes after the battles, so he is said after them)
+		if f > 0:
+			bits.append("then +%d fresh to the garrison" % f)
+		var now: String = ("now %d" % n1) if a.owner == pid else "lost to %s" % s.name_of(a.owner) if a.owner != Types.UNOCCUPIED else "left empty"
+		out.append("%s: %s: %s." % [s.hex_name(id), ", ".join(PackedStringArray(bits)), now])
+	return out
+
+
+static func stood_at(fights: Array, prev: String) -> int:
+	## how many of `prev`'s men stood in the land when it was taken this round (its garrison counts: the shield
+	## defends): 0 when it fell with nobody there
+	var most := 0
+	for e in fights:
+		match str(e.get("kind", "")):
+			Types.EVENT_INVASION, Types.EVENT_MELEE:
+				if str(e.get("defenderId", "")) == prev:
+					most = maxi(most, int(e.get("defenderSize", 0)))
+	return most
+
+
+static func came_from(s: Node, fights: Array, who: String) -> String:
+	## " from Mill": the land the column that took it marched from (an assault's; a melee names its fronts' own)
+	for i in range(fights.size() - 1, -1, -1):
+		var e: Dictionary = fights[i]
+		if str(e.get("kind", "")) == Types.EVENT_INVASION and str(e.get("attackerId", "")) == who and str(e.get("from", "")) != "":
+			return ", marching from %s" % s.hex_name(str(e["from"]))
+	return ""
+
+
+static func away_said(s: Node, cols: Array, pid: String) -> String:
+	## ", while 5 of yours marched on Beacon": where the men who could have held it had gone
+	var n := 0
+	var to: Array = []
+	for e in cols:
+		if str(e.get("playerId", "")) != pid:
+			continue
+		n += int(e.get("strength", 0))
+		var nm: String = s.hex_name(str(e.get("to", "")))
+		if not to.has(nm):
+			to.append(nm)
+	if n <= 0:
+		return ""
+	var them: String = str(to[0]) if to.size() == 1 else ", ".join(to.slice(0, to.size() - 1)) + " and " + str(to[-1])
+	return ", while %d of %s men marched on %s" % [n, Style.owns(Style.who(s.name_of(pid))), them]
+
+
+static func cashed_said(s: Node, e: Dictionary, evs: Array) -> String:
+	## v2.9.1 (round 9, B: "You traded a card set for +15 armies" over a round where 9 of 24 went home): the set's
+	## worth, and for a commander at the table what was placed and what went home (the round's Placed events against
+	## his income, which is his lands' before the round, the set on top)
+	var pid: String = str(e["playerId"])
+	var out: String = "%s traded a card set for +%d armies." % [s.name_of(pid), int(e["value"])]
+	## v2.9.2 (round 10, F5: "4, 6, 8", then the player's +4 and Quill's +8 a round later): sets turned in the same
+	## round all pay that round's price, and each still counts for the next; said where it happened
+	var same: Array = evs.filter(func(x): return str(x.get("kind", "")) == Types.EVENT_SET_CASHED)
+	var also: String = ""
+	if same.size() > 1:
+		also = " %s sets were turned in this round, each at this round's price; the next is worth +%d." % [
+			["", "", "Two", "Three", "Four"][mini(same.size(), 4)] if same.size() <= 4 else str(same.size()), Cards.set_value(s.world.sets_cashed) if s.world != null else 0]
+		if pid != str(same[same.size() - 1].get("playerId", "")):
+			also = "" ## (said once, after the round's last trade)
+	if not s.is_human(pid) or s.pre_world == null:
+		return out + also
+	var placed := 0
+	for x in evs:
+		if str(x.get("kind", "")) == Types.EVENT_PLACED and str(x.get("playerId", "")) == pid:
+			placed += int(x.get("added", 0))
+	var income: int = Income.income_of(s.pre_world, s.map, pid) + int(e["value"])
+	var home: int = income - placed
+	if home > 0 and placed > 0:
+		out = "%s traded a card set for +%d armies: %d of %d recruits placed, %d went home with no room on %s lands." % [
+			s.name_of(pid), int(e["value"]), placed, income, home, Style.owns(Style.who(s.name_of(pid)))]
+	return out + also
+
+
+static func held_cost(s: Node, e: Dictionary) -> String:
+	## "; you lost 6": what an assault that was thrown back cost the side at the table
+	var att: String = str(e.get("attackerId", ""))
+	var def: String = str(e.get("defenderId", ""))
+	if s.is_human(att):
+		var sent: int = int(e.get("attackerSize", 0)) + int(e.get("reservesAdded", 0))
+		var back: int = int(e.get("attackerLeft", 0)) if bool(e.get("fellBack", false)) else 0
+		return "; %s %d" % [Style.says(Style.who(s.name_of(att)), "lost"), sent - back] if sent - back > 0 else ""
+	if s.is_human(def):
+		var lost: int = int(e.get("defenderSize", 0)) - int(e.get("winnerRemaining", 0))
+		return "; %s %d" % [Style.says(Style.who(s.name_of(def)), "lost"), lost] if lost > 0 else "; %s nobody" % Style.says(Style.who(s.name_of(def)), "lost")
+	return ""
+
+
+static func scramble_said(s: Node, e: Dictionary, rivals: String, n: int) -> String:
+	## v2.9.3 (round 11, F8: "scramble" was never explained): the line says what one was, where the word is
+	var how: String = ("its defenders fell, and the columns left standing turned on each other" if str(e.get("after", "")).contains("melee")
+		else "it stood empty, and %s marched on it at once" % ("both" if n == 1 else "all"))
+	return "%s won the scramble for %s against %s: %s." % [s.name_of(str(e.get("winnerId", ""))), s.hex_name(str(e.get("to", ""))), rivals, how]
+
+
+static func melee_cost(s: Node, e: Dictionary) -> String:
+	## v2.9.3: "; you lost 8": what a melee that was held cost the side at the table (the defender's men, or the
+	## columns of his that went in and didn't fall back)
+	var dp: String = str(e.get("defenderId", ""))
+	if s.is_human(dp):
+		var lost: int = int(e.get("defenderSize", 0)) - int(e.get("defenderLeft", 0))
+		return "; %s %d" % [Style.says(Style.who(s.name_of(dp)), "lost"), lost] if lost > 0 else "; %s nobody" % Style.says(Style.who(s.name_of(dp)), "lost")
+	var who := ""
+	var lost2 := 0
+	for f in e.get("fronts", []):
+		var ap: String = str(f.get("attackerId", ""))
+		if not s.is_human(ap):
+			continue
+		who = ap
+		var sent: int = int(f.get("size", 0)) + int(f.get("reservesAdded", 0))
+		lost2 += sent - (int(f.get("left", 0)) if bool(f.get("fellBack", false)) else 0)
+	if who != "" and lost2 > 0:
+		return "; %s %d" % [Style.says(Style.who(s.name_of(who)), "lost"), lost2]
+	return ""
+
+
+static func columns_said(s: Node, evs: Array, pid: String) -> String:
+	## "Your columns: The Gate to Quarry, 6 sent, 6 came through. Docks to Quarry, 2 sent, both fell." Each column
+	## the sheet sent, followed through the round: a clash on the road, then the walls; a melee's own front
+	var cols: Array = []
+	for e in evs:
+		if str(e.get("kind", "")) == Types.EVENT_VACATED and str(e.get("playerId", "")) == pid:
+			cols.append({"from": str(e["from"]), "to": str(e["to"]), "sent": int(e.get("strength", 0)), "left": int(e.get("strength", 0)), "called": 0, "seen": false})
+	if cols.is_empty():
+		return ""
+	for e in evs:
+		var k: String = str(e.get("kind", ""))
+		for c in cols:
+			var from: String = c["from"]
+			var to: String = c["to"]
+			match k:
+				Types.EVENT_CLASH:
+					if (str(e["hexA"]) == from and str(e["hexB"]) == to and str(e["playerA"]) == pid) or (str(e["hexB"]) == from and str(e["hexA"]) == to and str(e["playerB"]) == pid):
+						c["left"] = int(e.get("winnerRemaining", 0)) if str(e["winnerId"]) == pid else 0
+						c["seen"] = true
+				Types.EVENT_INVASION:
+					if str(e.get("attackerId", "")) == pid and str(e.get("from", "")) == from and str(e.get("to", "")) == to:
+						## (v2.9.2, round 10, F3: "Pass to Keep, 9 sent: 7 fell, 2 came through" when 2 reserves had joined and
+						## 4 came through: the reserves called up are said, and who came through counts them)
+						c["called"] = int(e.get("reservesAdded", 0))
+						if bool(e["attackerWon"]):
+							c["left"] = int(e.get("winnerRemaining", 0))
+						else:
+							c["left"] = int(e.get("attackerLeft", 0)) if bool(e.get("fellBack", false)) else 0
+						c["seen"] = true
+				Types.EVENT_MELEE, Types.EVENT_SCRAMBLE:
+					if str(e.get("to", "")) == to:
+						for f in e.get("fronts", []):
+							if str(f.get("attackerId", f.get("playerId", ""))) == pid and str(f.get("from", "")) == from:
+								c["left"] = int(f.get("left", 0))
+								c["seen"] = true
+	var said: Array = []
+	for c in cols:
+		var sent: int = int(c["sent"]) + int(c["called"])
+		var left: int = clampi(int(c["left"]), 0, sent)
+		var fate: String
+		if left == sent:
+			fate = "all %d came through" % sent if sent > 2 else ("both came through" if sent == 2 else "he came through")
+		elif left == 0:
+			fate = "all %d fell" % sent if sent > 2 else ("both fell" if sent == 2 else "he fell")
+		else:
+			fate = "%d fell, %d came through" % [sent - left, left]
+		var how: String = ("%d sent" % int(c["sent"])) if int(c["called"]) == 0 else ("%d sent and %d reserve%s called up" % [int(c["sent"]), int(c["called"]), "" if int(c["called"]) == 1 else "s"])
+		said.append("%s to %s, %s: %s" % [s.hex_name(str(c["from"])), s.hex_name(str(c["to"])), how, fate])
+	return "%s columns: " % Style.owns(s.name_of(pid), true) + "; ".join(said) + "."
+
+
+static func fortune_said(s: Node, evs: Array) -> Array:
+	## [[line, his]]: every exchange thrown again on Fortune's favour this round, named with the land
+	var out: Array = []
+	for e in evs:
+		## (the attacker's calls, the defender's, and each front's of a melee: whoever spent it)
+		var calls: Array = []
+		for key in ["calls", "defCalls"]:
+			if typeof(e.get(key, [])) == TYPE_ARRAY:
+				calls.append_array(e.get(key, []))
+		if typeof(e.get("fronts", [])) == TYPE_ARRAY:
+			for f in e.get("fronts", []):
+				if typeof(f) == TYPE_DICTIONARY and typeof(f.get("calls", [])) == TYPE_ARRAY:
+					calls.append_array(f.get("calls", []))
+		for c in calls:
+			if str((c as Dictionary).get("call", "")) != "F":
+				continue
+			var by: String = str(c.get("by", ""))
+			var land: String = s.hex_name(str(e.get("to", e.get("terrId", ""))))
+			out.append(["%s on Fortune's favour at %s: an exchange thrown again." % [Style.says(s.name_of(by), "called"), land], s.is_human(by)])
 	return out
 
 
@@ -602,7 +958,17 @@ static func taken_said(s: Node, fights: Array, who: String, prev: String) -> Str
 		match str(e.get("kind", "")):
 			Types.EVENT_INVASION:
 				if str(e.get("attackerId", "")) == who and str(e.get("defenderId", "")) == prev:
-					return ", %d against %d" % [int(e.get("attackerSize", 0)) + int(e.get("reservesAdded", 0)), int(e.get("defenderSize", 0))]
+					## (v2.9.2, round 10, F3: "took Oasis 9 against 6" beside "Cape to Oasis, 8 sent": the ninth was a reserve
+					## the officers called up from Cape; said where it came from)
+					var called: int = int(e.get("reservesAdded", 0))
+					var whence: String = ""
+					if called > 0:
+						var fr: Array = []
+						for rv in e.get("reserves", []):
+							if not fr.has(s.hex_name(str(rv.get("from", "")))):
+								fr.append(s.hex_name(str(rv.get("from", ""))))
+						whence = " (%d marched, and %s called up from %s)" % [int(e.get("attackerSize", 0)), Style.plural(called, "reserve"), " and ".join(PackedStringArray(fr)) if not fr.is_empty() else s.hex_name(str(e.get("from", "")))]
+					return ", %d against %d%s" % [int(e.get("attackerSize", 0)) + called, int(e.get("defenderSize", 0)), whence]
 			Types.EVENT_SPOILS:
 				var a: String = str(e.get("playerA", ""))
 				var b: String = str(e.get("playerB", ""))
@@ -642,10 +1008,16 @@ func _join(names: Array) -> String:
 func _standings() -> Control:
 	var s = session
 	var g := GridContainer.new()
-	g.columns = 6
+	g.name = "Standings"
+	## v2.9.1 (round 9, F: "Next income" on the final reckoning, with no round to come): the column only while
+	## there is a next round
+	var heads: Array = ["Commander", "Score", "Change", "Lands", "Armies"]
+	if s.winner == "":
+		heads.append("Next income")
+	g.columns = heads.size()
 	g.add_theme_constant_override("h_separation", 22)
 	g.add_theme_constant_override("v_separation", 4)
-	for h in ["Commander", "Score", "Change", "Lands", "Armies", "Next income"]:
+	for h in heads:
 		var hl: Label = Style.label(h, 16, Style.GOLD, "bold")
 		if h == "Score":
 			## v2.8.2 (a first-time player, 9 Dec, round 2: "how is Score counted?")
@@ -654,7 +1026,7 @@ func _standings() -> Control:
 			hl.mouse_filter = Control.MOUSE_FILTER_STOP
 			## v2.8.5 (K7, a second-evening player): the engine's tooltip opened under the pointer, across the table's
 			## first row, the leader's. The rule now opens above the table, clear of every row
-			hl.set_meta("said", SCORE_SAID)
+			hl.set_meta("said", score_said(s.map))
 			hl.mouse_entered.connect(func(): _score_note(hl, true))
 			hl.mouse_exited.connect(func(): _score_note(hl, false))
 		g.add_child(hl)
@@ -667,7 +1039,8 @@ func _standings() -> Control:
 		g.add_child(Style.label(("+%d" % d) if d > 0 else ("%d" % d if d < 0 else "–"), 18, Style.GOOD if d > 0 else (Style.CRIMSON.lightened(0.3) if d < 0 else Style.MUTED), "bold"))
 		g.add_child(Style.label("%d" % r["lands"], 18, Style.CREAM))
 		g.add_child(Style.label("%d" % r["armies"], 18, Style.CREAM))
-		g.add_child(Style.label("%d" % r["income"] if r["alive"] else "–", 18, Style.CREAM))
+		if s.winner == "":
+			g.add_child(Style.label("%d" % r["income"] if r["alive"] else "–", 18, Style.CREAM))
 	return g
 
 
@@ -685,7 +1058,7 @@ func _score_note(head: Control, on: bool) -> void:
 		score_note.top_level = true
 		score_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		score_note.add_theme_stylebox_override("panel", Style.flat(Color(Style.INK, 0.96), Style.GOLD, 1, 6, 10))
-		var l := Style.label(SCORE_SAID, 16, Style.CREAM)
+		var l := Style.label(score_said(session.map) if session != null else SCORE_SAID, 16, Style.CREAM)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(460, 0)
 		score_note.add_child(l)

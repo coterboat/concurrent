@@ -122,7 +122,14 @@ func _designed_war(report: Callable, tree: SceneTree) -> void:
 	report.call(s.world.get_territory("ridge").owner == "red" and walked and s.world.get_territory("harbor").owner == "red",
 		"round 1: he walks into Ridge while Oren is away, and his capital stands (the story: %s)" % str((s.history[1] as Dictionary).get("story", [])))
 	s.next_round()
-	report.call(s.phase == Session.Phase.MANEUVER and str(Tutorial.march_item(s).get("text", "")).begins_with("That was a walk-in"), "the regroup names the walk-in: \"%s\"" % str(Tutorial.march_item(s).get("text", "")))
+	## v2.9.1 (round 8, F3): Oren's garrison stays in Ridge when he marches, so it is a fight, told as the open door
+	var stood_r := 0
+	for e in s.events:
+		if str(e.get("kind", "")) == Types.EVENT_INVASION and str(e.get("to", "")) == "ridge":
+			stood_r = int(e.get("defenderSize", 0))
+	var lead_t: String = str(Tutorial.march_item(s).get("text", ""))
+	report.call(s.phase == Session.Phase.MANEUVER and (lead_t.begins_with("That was the open door") if stood_r > 0 else lead_t.begins_with("That was a walk-in")) and (stood_r == 0 or not "walk-in" in lead_t),
+		"the regroup names the open door, a walk-in only when nobody stood (%d stood): \"%s\"" % [stood_r, lead_t])
 	s.lock()
 	## round 2: the danger
 	report.call(s.world.round == 2 and _key(s) == "t-r2a" and _text(s).contains("Ridge can take 2"), "round 2 begins with Ridge's room and what faces it: \"%s\"" % _text(s))

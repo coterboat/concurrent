@@ -59,7 +59,7 @@ static func advice(s: Node) -> Array:
 			var rank: int = 70 + mini(20, int(th["max"]) - have)
 			if _in_held_region(w, map, pid, t):
 				rank += 10
-			out.append(_item("threat_" + t, "%s could bring up to %d against %s. We will have %d there." % [s.name_of(th["owner"]), th["max"], s.hex_name(t), have], "alarmed", "", [t, th["from"]], rank))
+			out.append(_item("threat_" + t, threat_said(s, w, t, th) + " We will have %s there." % held_said(proj.get_territory(t)), "alarmed", "", [t, th["from"]], rank))
 	## 3. vacate warnings from the sheet itself
 	for wtxt in s.warnings():
 		if wtxt.contains("walk right in"):
@@ -124,6 +124,26 @@ static func _item(key: String, text: String, mood: String, voice: String, focus:
 	return {"key": key, "text": text, "mood": mood, "voice": voice, "focus": focus, "rank": rank}
 
 
+static func threat_said(s: Node, w: Types.World, t: String, th: Dictionary) -> String:
+	## v2.9.2 (round 10, F4: the strip said "Oren could bring up to 15 against Reef" while the plan and the seal said 9,
+	## on one screen): the strip's number counts every land beside it, the lands this sheet's columns march on among
+	## them; the plan's and the seal's leave those out (BoardFacts.walk_ins). Where the two differ, both are said, each
+	## for what it is
+	var who: String = s.name_of(str(th["owner"]))
+	var struck := {}
+	for raw in s.sheet().packets:
+		if (raw as Types.Packet).from_id == t:
+			struck[(raw as Types.Packet).to_id] = true
+	var ex: Dictionary = BoardFacts.threat_on(w, s.map, s.planner, t, struck) if not struck.is_empty() else th
+	var on: String = BoardFacts.froms_said(struck.keys().filter(func(k): return str(w.get_territory(str(k)).owner) == str(th["owner"])), s.hex_name)
+	if struck.is_empty() or on == "" or (not ex.is_empty() and int(ex["max"]) >= int(th["max"])):
+		return "%s could bring up to %d against %s." % [who, int(th["max"]), s.hex_name(t)]
+	if ex.is_empty() or str(ex["owner"]) != str(th["owner"]):
+		return "%s could bring up to %d against %s, all of it from %s, the land our column marches on." % [who, int(th["max"]), s.hex_name(t), on]
+	return "%s could bring up to %d against %s from %s; counting %s too, the land our column marches on, up to %d." % [
+		who, int(ex["max"]), s.hex_name(t), BoardFacts.froms_said(ex.get("froms", [str(ex["from"])]), s.hex_name), on, int(th["max"])]
+
+
 static func _threat(w: Types.World, map: Types.MapDef, pid: String, t: String) -> Dictionary:
 	## The biggest single-owner punch that could land on t (v1.13: in BoardFacts, which the map uses too)
 	return BoardFacts.threat_on(w, map, pid, t)
@@ -149,21 +169,75 @@ static func draft(s: Node) -> Types.Sheet:
 	var prof: Dictionary = Ai.profile_for("veteran")
 	prof["caution"] = 0.38
 	prof["noise"] = 0.0
-	return Ai.plan(s.world, s.map, s.planner, rng, prof)
+	var sheet: Types.Sheet = Ai.plan(s.world, s.map, s.planner, rng, prof)
+	_keep_cards(s, sheet)
+	return sheet
+
+
+static func trade_fit(s: Node, sheet: Types.Sheet) -> Dictionary:
+	## {trade, base, room, home, fit_of_trade}: a sheet's traded set against the room on the planner's lands ({} when
+	## it trades none). `home`: the recruits that would have nowhere to stand and go home at the seal
+	if s == null or s.world == null or sheet == null or sheet.cash_set.is_empty():
+		return {}
+	var w: Types.World = s._post_regroup()
+	var base: int = Income.income_of(w, s.map, s.planner)
+	var trade: int = s.set_value_now()
+	var room := 0
+	for t in MapLib.player_territory_ids(s.world, s.planner):
+		room += Income.cap_of(w, s.map, t)
+	var home: int = maxi(0, base + trade - room)
+	return {"trade": trade, "base": base, "room": room, "home": home, "fit_of_trade": maxi(0, trade - home)}
+
+
+static func _keep_cards(s: Node, sheet: Types.Sheet) -> void:
+	## v2.9.1 (round 9, B: his plan traded a set for 15 in the last round and 9 went home; for 8 in round 5 and 5 did):
+	## the advisor keeps the cards when the recruits they buy would go home, and trades them anyway only in the last
+	## round, where the cards are worth nothing after it, and only if some of the set still fits (explain says so).
+	## The AI seats plan with Ai.plan directly (session.gd); this is the advisor's sheet only, so their play is as it was
+	var g: Dictionary = trade_fit(s, sheet)
+	if g.is_empty() or int(g["home"]) <= 0:
+		return
+	if s.is_last_round() and int(g["fit_of_trade"]) > 0:
+		return
+	sheet.cash_set = PackedStringArray()
+	var allowed: int = mini(int(g["base"]), int(g["room"]))
+	var total := 0
+	for k in sheet.placements.keys():
+		total += int(sheet.placements[k])
+	while total > allowed and not sheet.placements.is_empty():
+		## a recruit off the land given most (the plan's shape kept), the first in name order among equals
+		var keys: Array = sheet.placements.keys()
+		keys.sort_custom(func(a, b): return int(sheet.placements[a]) > int(sheet.placements[b]) if int(sheet.placements[a]) != int(sheet.placements[b]) else str(a) < str(b))
+		var k0: String = str(keys[0])
+		sheet.placements[k0] = int(sheet.placements[k0]) - 1
+		if int(sheet.placements[k0]) <= 0:
+			sheet.placements.erase(k0)
+		total -= 1
 
 
 static func explain(s: Node, sheet: Types.Sheet) -> Array:
 	## Human sentences for each line of a drafted sheet.
 	var lines: Array = []
 	if sheet.cash_set.size() > 0:
-		lines.append(["coins", "Trade in a card set for %d troops." % s.set_value_now()])
+		## v2.9.1 (round 9, B): what will not fit is said on the card ("15 placed · 9 can't fit" came only after)
+		var g: Dictionary = trade_fit(s, sheet)
+		if not g.is_empty() and int(g["home"]) > 0:
+			lines.append(["coins", "Trade in a card set for %d troops: %d of them fit on our lands, %d would go home.%s" % [int(g["trade"]), int(g["fit_of_trade"]), int(g["home"]),
+				" It is the last round, and the cards are worth nothing after it." if s.is_last_round() else ""]])
+		else:
+			lines.append(["coins", "Trade in a card set for %d troops." % s.set_value_now()])
 	if not sheet.placements.is_empty():
 		var parts: Array = []
 		var keys: Array = sheet.placements.keys()
 		keys.sort_custom(func(a, b): return int(sheet.placements[a]) > int(sheet.placements[b]))
+		var any_full := false
 		for k in keys:
-			parts.append("%d on %s" % [int(sheet.placements[k]), s.hex_name(str(k))])
-		lines.append(["reinforce", "Recruits: " + ", ".join(parts) + "."])
+			## v2.9.3 (round 11, F6: "Shoal took only 1", and the reason came only when he hit the cap): a land the plan
+			## fills says so, the rule beside it
+			var full: bool = int(sheet.placements[k]) >= s.place_cap(str(k)) and s.place_cap(str(k)) > 0
+			any_full = any_full or full
+			parts.append("%d on %s%s" % [int(sheet.placements[k]), s.hex_name(str(k)), " (all it can take)" if full else ""])
+		lines.append(["reinforce", "Recruits: " + ", ".join(parts) + "." + (" A land can take 1 recruit a round, plus 1 for each land of ours beside it." if any_full else "")])
 	if sheet.regroup != null:
 		lines.append(["move", "Move %d from %s to %s, toward the front." % [sheet.regroup.strength, s.hex_name(sheet.regroup.from_id), s.hex_name(sheet.regroup.to_id)]])
 	var by_target := {}
@@ -206,9 +280,12 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 	## v2.8.1 (a first-time player, 9 Dec): the advisor's own dispatch said "Quill could bring up to 16 against Reef",
 	## and his plan marched Reef's men off without a word. Where his plan leaves a land for the taking, he says so,
 	## and that it is a risk he would take (the plan is his judgment, the AI's: it isn't changed here)
+	for o in at_risk_either(s, sheet):
+		lines.append(["shield", "%s could fall whether its column goes or not: %s could bring up to %d against it, more than the %d it would have with them home. It keeps %s." % [
+			s.hex_name(str(o["land"])), s.name_of(str(o["by"])), int(o["max"]), int(o["left"]) + int(o["marched"]), str(o.get("said", str(o["left"])))]])
 	for o in left_open(s, sheet):
-		lines.append(["shield", "It leaves %s with %d, and %s could bring up to %d against it. A risk I would take; keep more there if you won't." % [
-			s.hex_name(str(o["land"])), int(o["left"]), s.name_of(str(o["by"])), int(o["max"])]])
+		lines.append(["shield", "It leaves %s with %s, and %s could bring up to %d against it. A risk I would take; keep more there if you won't." % [
+			s.hex_name(str(o["land"])), str(o.get("said", str(o["left"]))), s.name_of(str(o["by"])), int(o["max"])]])
 	return lines
 
 
@@ -227,7 +304,78 @@ static func left_open(s: Node, sheet: Types.Sheet) -> Array:
 		var ts: Types.TerritoryState = w.get_territory(p.from_id)
 		if ts != null and ts.owner == s.planner:
 			ts.armies = maxi(0 if ts.garrison >= 1 else 1, ts.armies - p.strength)
-	return BoardFacts.walk_ins(w, s.map, s.planner, sheet)
+	var found: Array = BoardFacts.walk_ins(w, s.map, s.planner, sheet)
+	for o in found:
+		o["said"] = held_said(w.get_territory(str(o["land"])))
+	return found
+
+
+static func _projected(s: Node, sheet: Types.Sheet) -> Types.World:
+	## the world as it would stand were the sheet sealed: its recruits placed, its columns gone (left_open's)
+	var w: Types.World = s.world.clone()
+	for k in sheet.placements.keys():
+		var t: Types.TerritoryState = w.get_territory(str(k))
+		if t != null:
+			t.armies += int(sheet.placements[k])
+	for raw in sheet.packets:
+		var p: Types.Packet = raw
+		var ts: Types.TerritoryState = w.get_territory(p.from_id)
+		if ts != null and ts.owner == s.planner:
+			ts.armies = maxi(0 if ts.garrison >= 1 else 1, ts.armies - p.strength)
+	return w
+
+
+static func at_risk_either(s: Node, sheet: Types.Sheet) -> Array:
+	## v2.9.2 (round 10: Cape fell in round 8, unflagged, to Quill's 14 against the 3 its column left): a land the sheet
+	## marches out of that could fall even were its column home isn't a walk-in (the column didn't open it), but the
+	## plan says so all the same: what it keeps, and what it would have with them home
+	var found: Array = []
+	if s.world == null or sheet == null or sheet.packets.is_empty():
+		return found
+	var w: Types.World = _projected(s, sheet)
+	var named := {}
+	for o in left_open(s, sheet):
+		named[str(o["land"])] = true
+	var struck := {}
+	var marched := {}
+	for raw in sheet.packets:
+		var p: Types.Packet = raw
+		if not struck.has(p.from_id):
+			struck[p.from_id] = {}
+		struck[p.from_id][p.to_id] = true
+		marched[p.from_id] = int(marched.get(p.from_id, 0)) + p.strength
+	var keys: Array = marched.keys()
+	keys.sort()
+	for land in keys:
+		var ts: Types.TerritoryState = w.get_territory(str(land))
+		if named.has(str(land)) or ts == null or ts.owner != s.planner:
+			continue
+		var th: Dictionary = BoardFacts.threat_on(w, s.map, s.planner, str(land), struck[land])
+		var left: int = ts.armies + ts.garrison
+		if th.is_empty() or not BoardFacts.could_take(int(th["max"]), left + int(marched[land])):
+			continue
+		found.append({"land": str(land), "left": left, "marched": int(marched[land]), "by": str(th["owner"]), "from": str(th["from"]),
+			"froms": th.get("froms", [str(th["from"])]), "max": int(th["max"]), "said": held_said(ts)})
+	return found
+
+
+static func held_said(ts: Types.TerritoryState) -> String:
+	## v2.9.1 (round 9, C: "the advisor said 4 there; the token said 2 and a shield of 2"): a land's men said as its
+	## token draws them (Income.home_split): who can march, then who stays home on the shield
+	if ts == null or ts.owner == Types.UNOCCUPIED:
+		return "nobody"
+	var sp: Array = Income.home_split(ts)
+	var march: int = int(sp[0])
+	var home: int = int(sp[1])
+	var stays: String = ("%d dug in" % home) if ts.garrison >= 1 else "the 1 who stays"
+	if home <= 0:
+		return "%d" % march
+	if march <= 0:
+		return stays
+	return "%d and %s" % [march, stays]
+
+
+const ADOPTED := "counsel_adopted" ## the round the advisor's plan was last put on the sheet (a session meta)
 
 
 static func adopt(s: Node, sheet: Types.Sheet) -> void:
@@ -253,6 +401,7 @@ static func adopt(s: Node, sheet: Types.Sheet) -> void:
 		r.strength = sheet.regroup.strength
 		mine.regroup = r
 	s.drafts[s.planner] = mine
+	s.set_meta(ADOPTED, int(s.world.round)) ## v2.9.1 (round 8, F5): the tutorial's words follow the plan once it's taken
 	s.clamp_packets()
 	s.changed.emit()
 

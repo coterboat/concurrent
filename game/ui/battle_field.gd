@@ -241,9 +241,20 @@ func _form(ai: int, snap_y: bool) -> void:
 			f["state"] = "march"
 
 
-func set_count(ai: int, n: int) -> void:
+func set_count(ai: int, n: int, revive: bool = false) -> void:
 	## casualties (or reserves): topple what's gone, bring up what's new
+	## v2.9.1 (round 8, F9): `revive`, an exchange Fortune threw away: its fallen stand again where they lay
 	n = maxi(0, n)
+	if revive and n > int(armies[ai]["n"]):
+		var back: int = n - int(armies[ai]["n"])
+		for f in figs:
+			if back <= 0:
+				break
+			if int(f["army"]) == ai and not f["alive"] and str(f["state"]) in ["fall", "dead"] and str(f["type"]) == "inf":
+				f["alive"] = true
+				f["state"] = "idle"
+				f["t"] = 0.0
+				back -= 1
 	var growing: bool = n > int(armies[ai]["n"])
 	armies[ai]["n"] = n
 	var want: Dictionary = pieces(n)

@@ -827,11 +827,13 @@ func _seal() -> void:
 	var lit0: Button = ConfirmDialog.lit_answer(card)
 	p.ok(lit0 != null and lit0 == _button(card, "Go back"), "the seal: its safe answer is lit, Go back, so Enter takes it (Dad's readme: \"Enter: answer a question with the lit choice\")")
 	var ring: bool = gs.board.battle.has(land) and gs.board.dimmed.size() >= s.map.territory_ids().size() - 2 and not gs.board.dimmed.has(land)
+	## (v2.9.1, round 8: the column that could come is drawn as an open door, faint and dashed, "up to N?", not as an
+	## order of his: board.doors, not a preview arrow)
 	var arrow := false
-	for o in gs.board.orders:
-		if bool(o.get("preview", false)) and str(o["to"]) == land and str(o["owner"]) == str(first["by"]):
+	for o in gs.board.doors:
+		if str(o.get("land", "")) == land and str(o.get("by", "")) == str(first["by"]):
 			arrow = true
-	p.ok(ring and arrow, "the seal: on the map, %s ringed, the rest standing back, and %s column drawn coming in" % [s.hex_name(land), Style_owns(s.name_of(str(first["by"])))])
+	p.ok(ring and arrow, "the seal: on the map, %s ringed, the rest standing back, and %s column that could come drawn as a door" % [s.hex_name(land), Style_owns(s.name_of(str(first["by"])))])
 	for sc in SCREENS:
 		await _on(sc)
 		gs.place_popover(_card_of(card), land)
@@ -930,8 +932,9 @@ func _seal() -> void:
 	await _click(_button(gs._modal, "Seal anyway"))
 	await _until(func(): return s.phase != Session.Phase.PLANNING, 300)
 	p.ok(s.phase != Session.Phase.PLANNING and int((gs.get_meta(SealWarning.ANYWAY, {}) as Dictionary).get("red", 0)) == 1, "the seal: Seal anyway seals it, the walk-in and all (phase %d)" % s.phase)
-	## the advisor's own plan: his columns are his call, and his dispatches already say so (seed 278: his round-1
-	## plan leaves Firth with one man, as most of his plans leave something; 277's left nothing)
+	## the advisor's own plan (seed 278: his round-1 plan leaves Firth with one man). v2.9.1 (round 9, A: a
+	## second-evening player took the plan, sealed, and lost Cairn with no word): the stop judges the sheet, whoever
+	## wrote it. It used to stand aside for his columns as "his call"
 	await _war(278, 0)
 	await _until(func(): return s.phase == Session.Phase.PLANNING and s.is_human(s.planner), 600)
 	Counsel.adopt(s, Counsel.draft(s))
@@ -943,8 +946,8 @@ func _seal() -> void:
 	await _snap("v27w_seal_his_plan")
 	await _click(gs.bar.get("_dial"))
 	await p.frames(8)
-	p.ok(not his.is_empty() and s.phase != Session.Phase.PLANNING and (gs._modal == null or not (gs._modal as Node).has_meta("walkin")),
-		"the seal: the advisor's plan, adopted, seals at once though it leaves %s open: his call, in his dispatches already" % ", ".join(_lands_of(his).map(func(t): return s.hex_name(str(t)))))
+	p.ok(not his.is_empty() and s.phase == Session.Phase.PLANNING and gs._modal != null and is_instance_valid(gs._modal) and (gs._modal as Node).has_meta("walkin"),
+		"the seal: the advisor's plan, adopted, stops like any sheet that leaves %s open (phase %d)" % [", ".join(_lands_of(his).map(func(t): return s.hex_name(str(t)))), s.phase])
 	## and a commander who has sealed anyway twice this war is told in the dispatches, and the seal goes
 	await _war(276, 0)
 	await _until(func(): return s.phase == Session.Phase.PLANNING and s.is_human(s.planner), 600)

@@ -7,19 +7,19 @@
 ## and says who could take it with how many. "Seal anyway" seals; "Go back" (or Esc) returns to the sheet. "Go back"
 ## is lit, so Enter takes it (confirm.gd answers).
 ## Said once: a sheet that leaves the same lands open seals the second time. A land not yet named is named.
-## Never for the advisor's own columns: a land his plan strips too (as many sent, or more) is his call, and his
-## dispatches already say it (Counsel.advice, "vacate"); stopping the seal over his own plan would argue with
-## him. And a commander who has sealed anyway twice in a war knows the walk-in when he leaves one: from then on
+## v2.9.1 (round 9): the advisor's own columns too. It once stood aside for a land his plan stripped ("his call"), and
+## a second-evening player took his plan, sealed, and lost Cairn to a walk-in with no word. And a commander who has sealed anyway twice in a war knows the walk-in when he leaves one: from then on
 ## the land is named in the dispatches as the seal goes, and the seal doesn't wait.
 extends RefCounted
 
 const Style := preload("res://game/core/style.gd")
+const AssetHooks := preload("res://game/core/asset_hooks.gd") ## v2.8.8: the hooks for assets in review
 const Session := preload("res://game/core/session.gd")
 const BoardFacts := preload("res://game/core/board_facts.gd")
-const Counsel := preload("res://game/core/counsel.gd")
 const Types := preload("res://engine/types.gd")
 const ConfirmDialog := preload("res://game/ui/confirm.gd")
 const OddsSaid := preload("res://game/ui/odds_said.gd")
+const SealSaid := preload("res://game/ui/seal_said.gd") ## v2.9.2: the finding, where a test can read it
 
 const SAID := "walkin_said" ## on the game screen: the round, the commander and the lands already named
 const ANYWAY := "walkin_anyway" ## on the game screen: {commander: times they sealed anyway}
@@ -27,28 +27,21 @@ const QUIET_AFTER := 2
 
 
 static func found(s: Node) -> Array:
-	## the lands the sheet being written leaves for the taking, worst first (BoardFacts.walk_ins)
-	if s == null or s.world == null or s.phase != Session.Phase.PLANNING:
-		return []
-	return BoardFacts.walk_ins(s.projected_world(), s.map, s.planner, s.sheet())
+	return SealSaid.found(s)
 
 
 static func stop(gs: Control) -> bool:
 	## true: the seal waits while the walk-in is shown. False: nothing to say, or it has been said
 	var s: Node = gs.session
 	var open: Array = found(s)
-	if open.is_empty():
-		return false
-	var advised: Dictionary = _advised(s)
-	open = open.filter(func(o): return not _his(advised, s.sheet(), str(o["land"])))
-	if open.is_empty():
-		return false
-	var turn: String = "%d|%s" % [s.world.round, s.planner]
 	var said: Dictionary = gs.get_meta(SAID, {})
-	if str(said.get("turn", "")) != turn:
-		said = {"turn": turn, "lands": {}}
-	var fresh: Array = open.filter(func(o): return not (said["lands"] as Dictionary).has(o["land"]))
+	var fresh: Array = to_say(s, open, said)
 	if fresh.is_empty():
+		if not open.is_empty():
+			## v2.9.2 (round 10, F6: after "Go back" the second SEAL went straight to the battles, and nothing said
+			## the warning had been seen): sealed as warned, said on the log as the seal goes. (Round 11, F9: the word
+			## that rose over the land rose into the report's first frame and read as a result: the log alone says it)
+			gs.log_line(seen_said(s, open), Style.WARN)
 		return false
 	for o in open:
 		said["lands"][o["land"]] = true
@@ -61,34 +54,13 @@ static func stop(gs: Control) -> bool:
 	return true
 
 
-static func _advised(s: Node) -> Dictionary:
-	## the advisor's own columns this round, as his plan has them: {land: {target: men}}
-	var out := {}
-	var d: Types.Sheet = Counsel.draft(s)
-	for raw in d.packets:
-		var p: Types.Packet = raw
-		if not out.has(p.from_id):
-			out[p.from_id] = {}
-		out[p.from_id][p.to_id] = int(out[p.from_id].get(p.to_id, 0)) + p.strength
-	return out
+static func seen_said(s: Node, open: Array) -> String:
+	## the seal going through on lands the warning has already named this turn
+	return "Sealed as warned: %s still left open." % _list(open.map(func(o): return s.hex_name(str(o["land"]))))
 
 
-static func _his(advised: Dictionary, sheet: Types.Sheet, land: String) -> bool:
-	## the sheet's columns out of this land are the advisor's: the same targets, no more men to any
-	if not advised.has(land):
-		return false
-	var mine := {}
-	for raw in sheet.packets:
-		var p: Types.Packet = raw
-		if p.from_id == land:
-			mine[p.to_id] = int(mine.get(p.to_id, 0)) + p.strength
-	var his: Dictionary = advised[land]
-	if mine.size() != his.size():
-		return false
-	for t in mine.keys():
-		if not his.has(t) or int(mine[t]) > int(his[t]):
-			return false
-	return true
+static func to_say(s: Node, open: Array, said: Dictionary) -> Array:
+	return SealSaid.to_say(s, open, said)
 
 
 static func sealed_anyway(gs: Control) -> void:
@@ -107,11 +79,12 @@ static func words(s: Node, o: Dictionary) -> String:
 	var left: int = int(o["left"])
 	var land: String = s.hex_name(str(o["land"]))
 	var who: String = s.name_of(str(o["by"]))
+	var froms: String = BoardFacts.froms_said(o.get("froms", [str(o["from"])]), s.hex_name) ## v2.9.1 (F6): every land the "up to" is summed over
 	var out: String
 	if left <= 1:
-		out = "Your orders leave 1 man in %s. %s could bring up to %d from %s and stroll in." % [land, who, int(o["max"]), s.hex_name(str(o["from"]))]
+		out = "Your orders leave 1 man in %s. %s could bring up to %d from %s and stroll in." % [land, who, int(o["max"]), froms]
 	else:
-		out = "Your orders leave %d men in %s. %s could bring up to %d from %s: too few to hold it." % [left, land, who, int(o["max"]), s.hex_name(str(o["from"]))]
+		out = "Your orders leave %d men in %s. %s could bring up to %d from %s: too few to hold it." % [left, land, who, int(o["max"]), froms]
 	if bool(o["capital"]):
 		out += " It is our capital."
 	var cut: Array = o["cut"]
@@ -168,15 +141,17 @@ static func _show(gs: Control, fresh: Array, open: Array) -> void:
 			board.dimmed[str(t)] = true
 	board.battle = {land: true}
 	board.selected = ""
-	board.orders = board.orders.duplicate()
-	board.orders.append({"from": from, "to": land, "strength": int(o["max"]), "owner": str(o["by"]), "kind": "attack", "born": board.now(), "preview": true})
+	## v2.9.1 (round 8, the promise marks): the neighbour's column that COULD come was drawn as an order (a solid
+	## arrow in his colour with a roundel "3"), and read as one he had given. Every "could" on the map has one look,
+	## the open doors' (open_doors.gd): faint, dashed, no roundel, "up to 3?"
+	board.doors = [{"land": land, "from": from, "by": str(o["by"]), "max": int(o["max"]), "left": int(o.get("left", 0))}]
 	board.focus_on([land, from])
 	board.refresh()
 	board.pulse_token(land, 1.6)
 	board.float_text(land, "WALK-IN?", Style.CRIMSON.lightened(0.3), 2.6, 30)
 	gs.land_card.show_for("")
 	gs.order_card.visible = false
-	Audio.sfx("walkin", -9.0) ## (the report's own sting, under its breath)
+	Audio.sfx(AssetHooks.sfx_or("seal_warning", "walkin", Audio.has_sfx), -9.0) ## (the report's own sting, under its breath)
 	gs._say_once("vacate_warn", "alarm", "vacate")
 	## the card, beside the land
 	var root := Control.new()

@@ -333,6 +333,7 @@ const PLAYLISTS := {
 	"defeat": ["defeat", "lament"],
 	"besieged": ["besieged"],
 	"endgame": ["endgame", "battle_3"],
+	"road": ["road"], ## v2.8.8: the Road and the Service Record (in review; asset_hooks.gd asks has_music first)
 }
 const XFADE := 6.0 ## seconds of overlap between takes
 var _take := "" ## file playing now

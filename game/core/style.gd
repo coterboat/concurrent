@@ -372,3 +372,19 @@ static func shape_points(shape: String, c: Vector2, r: float) -> PackedVector2Ar
 				var a := i * TAU / 24.0
 				pts.append(c + Vector2(cos(a), sin(a)) * r)
 	return pts
+
+
+static func tip_lines(text: String, most: int = 88) -> String:
+	## v2.9.1 (round 8, F8: the Fortune tip ran off the right edge): a tooltip's words broken into lines of at most
+	## `most` characters (Godot's own tooltip never wraps: a long line is as wide as it is long)
+	var out: Array = []
+	for para in text.split("\n"):
+		var line := ""
+		for word in para.split(" ", false):
+			if line != "" and line.length() + 1 + word.length() > most:
+				out.append(line)
+				line = word
+			else:
+				line = word if line == "" else line + " " + word
+		out.append(line)
+	return "\n".join(PackedStringArray(out))

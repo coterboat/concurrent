@@ -7,6 +7,7 @@
 extends Control
 
 const Style := preload("res://game/core/style.gd")
+const AssetHooks := preload("res://game/core/asset_hooks.gd") ## v2.8.8: the hooks for assets in review
 const Tour := preload("res://game/tour/tour.gd")
 const Medal := preload("res://game/ui/tour_medal.gd")
 
@@ -406,7 +407,7 @@ class Station extends Control:
 		draw_set_transform(c + Vector2(0, r * 0.92), 0.0, Vector2(1.0, 0.28))
 		draw_circle(Vector2.ZERO, r * 0.9, Color(0.2, 0.12, 0.05, 0.22))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		var tex: Texture2D = Style.icon(str(p.get("icon", "flag")))
+		var tex: Texture2D = Style.icon(AssetHooks.posting_icon(p, str(p.get("icon", "flag")))) ## (v2.8.8: its own once installed)
 		if tex != null:
 			var ts: Vector2 = tex.get_size()
 			var k: float = 2.0 * r / maxf(ts.x, ts.y)

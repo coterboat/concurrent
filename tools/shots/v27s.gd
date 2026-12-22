@@ -219,14 +219,20 @@ func _arrive() -> void:
 	await _snap("v27s_arrive_mid")
 	p.ok(main.current.fade_in == false and main.current.modulate.a == 1.0 and main._veil != null and main._veil != veil,
 		"the title arrives whole under the setup screen's picture (it comes up out of the dark only at a launch)")
+	## (the run of 10 Dec) counted with the game's time held to a 60th a frame: the picture takes its age a frame at a
+	## time (at most a tenth of a second each), so on a box drawing 20 frames a second its 0.28 s went in 5 frames and
+	## "at least 8" was a count of this box's speed, not of the fade. Held to a 60th, a fade that is there at all takes
+	## ARRIVE_SECS * 60 frames on any box, and one cut in a frame (or none) still takes one or two
+	p.steady(true)
 	var t0: int = Time.get_ticks_msec()
 	var frames := 0
 	while main._veil != null and is_instance_valid(main._veil) and frames < 240:
 		frames += 1
 		await p.frames(1)
 	var took: float = (Time.get_ticks_msec() - t0) / 1000.0
-	p.ok(frames < 240 and frames >= 8 and main.get_children().filter(func(c): return c is TextureRect).is_empty(),
-		"the fade is over in %d frames (%.2f s here; %.2f s of the game's time), and the picture is gone" % [frames, took, main.ARRIVE_SECS])
+	p.steady(false)
+	p.ok(frames < 240 and frames >= int(main.ARRIVE_SECS * 60.0 * 0.5) and main.get_children().filter(func(c): return c is TextureRect).is_empty(),
+		"the fade is over in %d frames at a 60th of the game's time each (%.2f s here; %.2f s of the game's time), and the picture is gone" % [frames, took, main.ARRIVE_SECS])
 	## into a war: longer, toward the map
 	main.start_game(_war("res://maps/knife7.json", 2))
 	var gs: Control = main.current

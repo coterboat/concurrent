@@ -80,8 +80,8 @@ func _standing(report: Callable, tree: SceneTree) -> void:
 	(s.stats as Dictionary)["red"] = {"walkins": 2, "walked": 1}
 	st = Tour.standing(s)
 	report.call(str(st[0]["now"][0]) == "settled when the war ends", "L1: the win, settled at the end: %s" % str(st[0]["now"]))
-	report.call(str(st[1]["now"][0]) == "walked into empty lands: 2 of 3", "L1: silver now: %s" % str(st[1]["now"]))
-	report.call(str(st[2]["now"][0]) == "walked into empty lands: 2 of 5" and str(st[2]["now"][1]) == "walked in on: 1 of 1 allowed", "L1: gold now: %s" % str(st[2]["now"]))
+	report.call(str(st[1]["now"][0]) == "walked into lands marched out of: 2 of 3", "L1: silver now: %s" % str(st[1]["now"]))
+	report.call(str(st[2]["now"][0]) == "walked into lands marched out of: 2 of 5" and str(st[2]["now"][1]) == "walked in on: 1 of 1 allowed", "L1: gold now: %s" % str(st[2]["now"]))
 	## every yes or no is _holds: a region condition says what the ending would
 	var reg: String = str(s.map.region_bonus.keys()[0])
 	var said: String = Tour.term_now(["region", reg], s)
@@ -90,7 +90,7 @@ func _standing(report: Callable, tree: SceneTree) -> void:
 	report.call(words.begins_with("Posting II, The Open Door: Punish the walk-in.") and words.contains("GOLD: Make it five") and words.contains("now: walked in on: 1 of 1 allowed"),
 		"L1: the words for the plate and the Rules")
 	var brief: String = Tour.standing_brief(s)
-	report.call(brief.begins_with("Posting II, The Open Door: Punish the walk-in.\nBronze: Win the war (now: settled when the war ends).") and brief.contains("Gold: Make it five, and never be walked in on more than once (now: walked into empty lands: 2 of 5; walked in on: 1 of 1 allowed)")
+	report.call(brief.begins_with("Posting II, The Open Door: Punish the walk-in.\nBronze: Win the war (now: settled when the war ends).") and brief.contains("Gold: Make it five, and never be walked in on more than once (now: walked into lands marched out of: 2 of 5; walked in on: 1 of 1 allowed)")
 		and brief.count("\n") == 1, "L1: the Rules' head, in two lines: \"%s\"" % brief.replace("\n", " | "))
 	var PP: Script = load("res://game/ui/posting_plate.gd")
 	report.call(str(PP.head(s)) == "POSTING II · THE OPEN DOOR" and str(PP.task(s)).begins_with("Punish the walk-in"), "L1: the plate's head: \"%s\"" % PP.head(s))

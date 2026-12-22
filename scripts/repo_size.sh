@@ -8,7 +8,7 @@ cd "$ROOT" || exit 1
 mb() { awk '{printf "%.0f MB", $1 / 1048576}'; }
 pack=$(git count-objects -v | awk '/^size-pack/ {p=$2} /^size:/ {l=$2} END {print (p + l) * 1024}')
 tree=$(git ls-tree -r -l HEAD | awk '{s += $4} END {print s}')
-work=$( (git diff --name-only HEAD; git ls-files --others --exclude-standard) | sort -u | while read -r f; do [ -f "$f" ] && stat -f %z "$f"; done | awk '{s += $1} END {print s + 0}')
+work=$( (git diff --name-only HEAD; git ls-files --others --exclude-standard) | sort -u | while read -r f; do [ -f "$f" ] && wc -c < "$f"; done | awk '{s += $1} END {print s + 0}')
 echo "history (a full clone):     $(echo "$pack" | mb)"
 echo "current files (HEAD):       $(echo "$tree" | mb)"
 echo "changed + new, uncommitted: $(echo "$work" | mb)"

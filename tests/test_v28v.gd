@@ -46,9 +46,10 @@ func _charge_report(report: Callable, tree: SceneTree) -> void:
 		by[str(l["text"])] = l
 	var mine: Dictionary = by.get("Dad charged with the bayonet at %s, 6 men left against 3, and carried it." % s.hex_name("vale"), {})
 	## v2.8.1: a charge that broke is one line with the land held, not a second line with other numbers beside it
-	var theirs: Dictionary = by.get("Dad held %s against Grand Marshal Varek, 5 against 6, and broke Grand Marshal Varek's bayonet charge: 4 men left against 5." % s.hex_name("throne"), {})
+	## (v2.9.1, round 9's rulings: a held assault says what it cost, and a land taken the road it was taken by)
+	var theirs: Dictionary = by.get("Dad held %s against Grand Marshal Varek, 5 against 6, and broke Grand Marshal Varek's bayonet charge: 4 men left against 5; Dad lost 2." % s.hex_name("throne"), {})
 	var others: Dictionary = by.get("Commodore Hask charged with the bayonet at %s, 5 men left against 3, and carried it." % s.hex_name("strait"), {})
-	var took: int = texts.find("Dad took %s from Grand Marshal Varek, 8 against 4." % s.hex_name("vale"))
+	var took: int = texts.find("Dad took %s from Grand Marshal Varek, 8 against 4, marching from %s." % [s.hex_name("vale"), s.hex_name("keep")])
 	report.call(not mine.is_empty() and (mine["color"] as Color).is_equal_approx(Style.GOOD) and int(mine["rank"]) == Recap.HIS and took > texts.find(mine["text"]),
 		"Dad's charge that carried: who, how many against how many, carried; a gain, his line, just before the land taken (%s)" % str(texts))
 	report.call(not theirs.is_empty() and (theirs["color"] as Color).is_equal_approx(Style.GOOD) and int(theirs["rank"]) == Recap.HIS,
@@ -236,11 +237,13 @@ func _report(report: Callable, tree: SceneTree) -> void:
 
 	## ...and where he holds no end of a closed crossing, the sky is a moment of the round, no more
 	s.pre_world.set_hex("throne", "blue", 5)
+	s.world.set_hex("throne", "blue", 5) ## (v2.9.2: before and after alike: a land can't change hands with no event, and since round 9 (C) the report reads each land of his that changed)
 	s.events = [_sky("midsea", Weather.STORM)]
 	lines = rc.lines_of_round()
 	report.call(lines.size() == 1 and str(lines[0]["text"]) == "Storm over Midsea: its crossings by sea were closed." and int(lines[0]["rank"]) == Recap.MOMENT,
 		"a storm that touched nothing of his is the round's moment, no more (%s)" % str(lines.map(func(l): return str(l["text"]))))
 	s.pre_world.set_hex("throne", "red", 5)
+	s.world.set_hex("throne", "red", 5)
 
 	## mud in the Crownlands: his columns into Vale came six at most from each land
 	s.events = [_sky("crownlands", Weather.MUD),

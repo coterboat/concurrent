@@ -25,6 +25,7 @@ const Cutscene := preload("res://game/ui/cutscene.gd")
 const GazettePage := preload("res://game/ui/gazette_page.gd") ## v2.9g
 const Intro := preload("res://game/ui/intro.gd")
 const PlanDialog := preload("res://game/ui/plan_dialog.gd")
+const OpenDoors := preload("res://game/board/open_doors.gd") ## v2.9 (pitch 1)
 const HowTo := preload("res://game/ui/howto_screen.gd")
 const CardsDialog := preload("res://game/ui/cards_dialog.gd")
 const LeaderFace := preload("res://game/ui/leader_face.gd")
@@ -38,6 +39,7 @@ const Land := preload("res://game/world3d/land.gd")
 const LandBoard := preload("res://game/world3d/land_board.gd")
 const WarWatch := preload("res://game/ui/war_watch.gd") ## v2.7 (the war lane): a beaten commander's way on
 const SealWarning := preload("res://game/ui/seal_warning.gd") ## v2.7: the walk-in, said once before the seal
+const SealRecruits := preload("res://game/ui/seal_recruits.gd") ## v2.9.1 (round 9, B): a traded set whose recruits would go home
 const PostingPlate := preload("res://game/ui/posting_plate.gd") ## v2.8.6 (L1): the posting, its task and medals, on the round's plate
 const ObjectivePlate := preload("res://game/ui/objective_plate.gd") ## v2.7: your sealed order, or the crowns
 const WeatherPlate := preload("res://game/ui/weather_plate.gd") ## v2.8 (the war lane): the forecast, and the region wearing it
@@ -133,6 +135,10 @@ func _ready() -> void:
 	add_child(board)
 	board.territory_clicked.connect(_on_click)
 	board.drag_order.connect(_on_drag)
+	board.drag_lost.connect(_on_drag_lost)
+	board.drag_began.connect(func(from_id: String):
+		board.drag_reach = drag_reach(from_id)
+		board.refresh())
 	board.empty_clicked.connect(func(): select(""))
 	board.territory_hovered.connect(_on_hover)
 	board.mark_hovered.connect(_on_mark_hover)
@@ -204,6 +210,7 @@ func _ready() -> void:
 	cinema.theater = theater
 	cinema.theater_hook = _theater_wants
 	cinema.beat_hook = _on_beat
+	cinema.said_hook = _say_beat
 	recap = Recap.new()
 	recap.session = session
 	recap.visible = false
@@ -644,6 +651,20 @@ func _refresh() -> void:
 		board.orders = _my_arrows()
 		board.targets = _targets()
 		board.battle = {}
+		## v2.9 (pitch 1): the doors this sheet leaves open, as it stands now (open_doors.gd)
+		board.doors = OpenDoors.of(session, bool(Settings.get_value("open_doors", true)))
+		board.plan_notes = []
+		board.plan_open = []
+		if not _plan_view.is_empty():
+			## v2.9 (pitch 4): the advisor's plan is up: the map shows it, not the sheet, until it is adopted or not
+			board.orders = _plan_view["arrows"]
+			board.plan_notes = _plan_view["notes"]
+			board.plan_open = _plan_view.get("open_notes", [])
+			board.plan_clear = _plan_view.get("clear_of")
+			board.plan_bar = bar ## v2.9.1 (round 9): and the bar over the board's foot (a note had gone under it)
+			board.doors = []
+			for t in _plan_view["open"]:
+				board.battle[str(t)] = true
 		BoardMarks.apply(self) ## v2.7 (first): a land wears the marks that matter now (board_marks.gd)
 		board.refresh()
 		land_card.show_for(selected if not order_card.visible else "")
@@ -653,6 +674,9 @@ func _refresh() -> void:
 			drawer.refresh()
 		_update_counsel()
 	elif ph != Session.Phase.CINEMA:
+		board.doors = []
+		board.plan_notes = []
+		board.plan_open = []
 		land_card.show_for("")
 		order_card.visible = false
 		## v2.8.6 (round 6, L5): the last round's "select another of our lands and make it the capital: this round only"
@@ -845,9 +869,30 @@ func plan_adopted() -> void:
 func open_plan() -> void:
 	if session.phase != Session.Phase.PLANNING:
 		return
+	## v2.9.1 (round 8, F8: "the Beacon popup that opened by accident stayed on top of the advisor's dialog"): the
+	## plan is the question now; a land's card or an order's goes before it opens
+	if selected != "" or order_card.visible:
+		select("")
 	var d: Control = PlanDialog.new()
 	d.session = session
 	add_child(d)
+	d.tree_exiting.connect(func(): show_plan({}))
+
+
+var _plan_view: Dictionary = {} ## v2.9 (pitch 4): PlanPreview.of while the advisor's plan is up ({} when it isn't)
+
+
+func show_plan(view: Dictionary) -> void:
+	## v2.9 (pitch 4): the plan dialog draws its plan on the map while it is up, and takes it away when it goes
+	_plan_view = view
+	if not view.is_empty():
+		var lands: Array = []
+		for a in view["arrows"]:
+			lands.append(str(a["from"]))
+			lands.append(str(a["to"]))
+		board.focus_on(lands)
+	if is_inside_tree() and not is_queued_for_deletion():
+		_refresh()
 
 
 # ================================================================ map input
@@ -1054,6 +1099,37 @@ func _no_room_note() -> void:
 var _no_room_said := ""
 
 
+func drag_reach(from_id: String) -> Dictionary:
+	## v2.8.8 (pitch 2): the lands an order dragged from from_id can be dropped on, by the rules `_on_drag` sends it
+	## by (who holds what, which lands border which, the regroup's own roads). They glow while it is dragged, the rest
+	## dim, and a drop on a dim land makes no order (it says why). A drop on a lit one may still be refused, in words (a storm on that
+	## border, nobody left who can march). Empty: nothing to say, and the drag works as before
+	var t := {}
+	if session.world == null or _seating_now():
+		return t
+	var mine: bool = session.world.get_territory(from_id) != null and session.world.get_territory(from_id).owner == session.planner
+	if session.phase == Session.Phase.MANEUVER:
+		if mine:
+			for n in MapLib.supply_links(session.world, session.map, from_id): ## (session.marches_to: ports cross the sea)
+				if session.world.get_territory(n).owner == session.planner:
+					t[n] = true
+		return t
+	if session.phase != Session.Phase.PLANNING:
+		return t
+	if not mine:
+		var idx: int = _attack_into(from_id)
+		if idx >= 0:
+			var pk: Types.Packet = session.sheet().packets[idx]
+			for n in MapLib.neighbors(session.map, from_id):
+				if n != pk.from_id and session.world.get_territory(n).owner != session.planner:
+					t[n] = true
+		return t
+	for n in MapLib.neighbors(session.map, from_id):
+		if session.world.get_territory(n).owner != session.planner or not session.map.maneuvers:
+			t[n] = true
+	return t
+
+
 func _on_drag(from_id: String, to_id: String) -> void:
 	_clear_banner()
 	if _seating_now():
@@ -1101,6 +1177,18 @@ func _on_drag(from_id: String, to_id: String) -> void:
 		order_attack(from_id, to_id)
 
 
+func _on_drag_lost(from_id: String) -> void:
+	## v2.9.1 (round 8, F11: "a drag that ends in the sea does nothing and gives no feedback")
+	if _seating_now() or not (session.phase in [Session.Phase.PLANNING, Session.Phase.MANEUVER]):
+		return
+	_toast(drag_lost_said(session.hex_name(from_id), session.phase == Session.Phase.MANEUVER))
+	Audio.sfx("error")
+
+
+static func drag_lost_said(from_name: String, regroup: bool) -> String:
+	return ("That was the sea. To march from %s, let go over one of our lands beside it." if regroup else "That was the sea. To order from %s, let go over a land beside it.") % from_name
+
+
 func _on_hover(id: String) -> void:
 	if id == "" or session.world == null:
 		_hover_tip.visible = false
@@ -1122,6 +1210,9 @@ func _on_mark_hover(fate: String, at: Vector2) -> void:
 	var words: String = LastRound.mark_words(fate)
 	if fate.begins_with(board.REGION_MARK):
 		words = LandTip.region_words(session, board.world, fate.trim_prefix(board.REGION_MARK))
+	elif fate.begins_with(board.THREAT_MARK):
+		var tid: String = fate.trim_prefix(board.THREAT_MARK)
+		words = LandTip.threat_words(session.hex_name(tid), int(board.drawn_threats.get(tid, 0)))
 	LandTip.show(_hover_tip, _hover_label, words, at,
 		Rect2(4, TOP, size.x - 8, size.y - BAR - TOP - 4), board.fate_mark_size() + 12.0)
 
@@ -1217,15 +1308,48 @@ func place_popover(ctrl: Control, land: String) -> void:
 
 
 func place_order_card(ctrl: Control, a: String, b: String) -> void:
-	if board.art == null:
+	if board.art == null or session.map.get_territory(a) == null or session.map.get_territory(b) == null:
 		return
-	var m: Vector2 = (board.anchor(a) + board.anchor(b)) * 0.5
-	var p := m + Vector2(30, 24)
-	if p.x + ctrl.size.x > size.x - 8:
-		p.x = m.x - 30 - ctrl.size.x
-	p.x = clampf(p.x, 8, size.x - ctrl.size.x - 8)
-	p.y = clampf(p.y, TOP + 8, size.y - BAR - ctrl.size.y - 8)
-	ctrl.position = p
+	## v2.9.1 (round 8, F8: "order cards open on top of the land they target", Quarry and Mill): the card stands
+	## where it covers neither end of its order (each token with its name), the target above all, then the fewest
+	## of their neighbours; beside the march first, as before
+	ctrl.position = order_card_spot(ctrl.size, a, b)
+
+
+func order_card_spot(sz: Vector2, a: String, b: String) -> Vector2:
+	var pa: Vector2 = board.anchor(a)
+	var pb: Vector2 = board.anchor(b)
+	var m: Vector2 = (pa + pb) * 0.5
+	var r: float = board.token_radius()
+	var ends: Array = [Rect2(pb - Vector2(r * 1.6, r * 1.4), Vector2(r * 3.2, r * 3.4)), Rect2(pa - Vector2(r * 1.6, r * 1.4), Vector2(r * 3.2, r * 3.4))]
+	var low: float = size.y - BAR - sz.y - 12
+	var candidates: Array = [m + Vector2(30, 24), m + Vector2(-30 - sz.x, 24), m + Vector2(30, -24 - sz.y), m + Vector2(-30 - sz.x, -24 - sz.y),
+		pb + Vector2(r * 1.8, -sz.y * 0.4), pb + Vector2(-r * 1.8 - sz.x, -sz.y * 0.4), pb + Vector2(-sz.x * 0.5, r * 2.2), pb + Vector2(-sz.x * 0.5, -r * 1.6 - sz.y),
+		Vector2(size.x - sz.x - 72, low), Vector2(12, low), Vector2(size.x - sz.x - 72, TOP + 8), Vector2(12, TOP + 8)]
+	var near: Array = []
+	for t in [a, b]:
+		for n in session.map.get_territory(t).adjacent:
+			if str(n) != a and str(n) != b:
+				near.append(board.anchor(str(n)))
+	var best: Vector2 = candidates[0]
+	var best_cost := 1e9
+	for i in candidates.size():
+		var p: Vector2 = candidates[i]
+		p.x = clampf(p.x, 8, size.x - sz.x - 8)
+		p.y = clampf(p.y, TOP + 8, size.y - BAR - sz.y - 8)
+		var rect := Rect2(p, sz)
+		var cost := float(i) * 0.02
+		if rect.intersects(ends[0]):
+			cost += 10.0
+		if rect.intersects(ends[1]):
+			cost += 4.0
+		for q in near:
+			if rect.grow(12).has_point(q):
+				cost += 0.5
+		if cost < best_cost:
+			best_cost = cost
+			best = p
+	return best
 
 
 func _process(_d: float) -> void:
@@ -1239,7 +1363,9 @@ func _process(_d: float) -> void:
 	if land_card.visible and land_card.land != "":
 		place_popover(land_card, land_card.land)
 	if order_card.visible:
-		place_order_card(order_card, _order_focus[0], _order_focus[1])
+		## v2.9.2: by the card's own ends. `_order_focus` is set only by edit_order, so a card opened any other way
+		## (v27w opens it with show_for) was placed by ["", ""], and order_card_spot read the map's land "" (Nil)
+		place_order_card(order_card, order_card.from_id, order_card.to_id)
 
 
 # ================================================================ orders
@@ -1474,6 +1600,8 @@ func _seal() -> void:
 	## (the director, at the merge: the tutorial has its own stop above, so the war's doesn't ask a second time there)
 	if not bool(session.config.get("tutorial", false)) and SealWarning.stop(self):
 		return ## v2.7: the walk-in this sheet leaves, shown once before it's sealed (seal_warning.gd)
+	if SealRecruits.stop(self):
+		return ## v2.9.1: a traded set whose recruits would go home, asked once a turn (seal_recruits.gd)
 	var err: String = session.lock()
 	if err != "":
 		_toast(err)
@@ -1633,11 +1761,15 @@ var _was_leading := false
 var _behind_said := -9
 
 
+func _say_beat(b: Dictionary) -> void:
+	bar.set_message("%s — %s" % [b.get("caption", ""), b.get("sub", "")] if str(b.get("sub", "")) != "" else str(b.get("caption", "")))
+	bar.refresh()
+
+
 func _on_beat(b: Dictionary) -> void:
 	if not b.has("stage"):
 		_clear_banner() ## v2.0.2: a stage's banner gives way to the stage's first moment
-	bar.set_message("%s — %s" % [b.get("caption", ""), b.get("sub", "")] if str(b.get("sub", "")) != "" else str(b.get("caption", "")))
-	bar.refresh()
+	_say_beat(b)
 	talk.on_beat(b)
 	if bool(b.get("reveal", false)):
 		## v2.7: a rival with a grudge (or a quarrel, or the last round's word) speaks in place of a taunt
@@ -1883,7 +2015,8 @@ func _draft_after(k: int) -> void:
 		var tied: Array = []
 		for r in throws[k + 1]:
 			tied.append(session.name_of(str(r["pid"])))
-		_draft_title.text = "%s TIE — THEY THROW AGAIN" % " AND ".join(tied).to_upper()
+		## (v2.9.2, round 11: "You and Captain Oren tie — they throw again" said "they" of the player)
+		_draft_title.text = "%s TIE — %s THROW AGAIN" % [" AND ".join(tied).to_upper(), "BOTH" if tied.size() == 2 else "ALL"]
 		get_tree().create_timer(0.5 if draft_fast else 1.8).timeout.connect(func(): _draft_throw(k + 1))
 	else:
 		get_tree().create_timer(0.4 if draft_fast else 1.3).timeout.connect(func(): _draft_order())
@@ -2580,7 +2713,8 @@ func _log_round() -> void:
 	for pid in session.living_humans():
 		var t: int = int(took.get(pid, 0))
 		var l: int = int(lost.get(pid, 0))
-		log_line("Round %d: %s took %d, lost %d." % [n, session.name_of(pid), t, l], Style.GOOD if t >= l else Style.WARN)
+		## (v2.9.2, round 11: "You took 1, lost 0" read as men, with 3 men fallen: it counts lands)
+		log_line("Round %d: %s took %s, lost %s." % [n, session.name_of(pid), Style.plural(t, "land"), Style.plural(l, "land")], Style.GOOD if t >= l else Style.WARN)
 
 
 func _game_over_voice(won: bool, any_human: bool) -> void:

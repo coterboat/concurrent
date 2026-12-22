@@ -105,7 +105,18 @@ func rebuild() -> void:
 	var line2: String = LandTip.men_words(int(sp2[0]), int(sp2[1]))
 	if placed > 0:
 		line2 += "  (%d of them just placed)" % placed
+	## v2.9.1 (round 8, F6: the token read 3 and the card "9 armies + 1 in the garrison"): the token counts who will
+	## still be here once the columns march; the card says how many of these are marching out
+	var going := 0
+	if planning:
+		for raw in s.sheet().packets:
+			if (raw as Types.Packet).from_id == land:
+				going += (raw as Types.Packet).strength
 	_box.add_child(Style.label(line2, 17, Style.CREAM, "bold"))
+	if going > 0:
+		var gl := Style.label("%d march out this round: the token and its shield count the %d who stay" % [going, int(sp2[0]) + int(sp2[1]) - going], 14, Style.PARCH, "italic")
+		gl.name = "GoingLine"
+		_box.add_child(gl)
 	if planning and s.plan_step == "orders":
 		## the recruits are placed; the card is about the orders now
 		pass
@@ -232,7 +243,9 @@ func _strike_row(from_id: String, to_id: String, from_view: bool) -> Control:
 	if from_view:
 		lbl = "from %s" % s.hex_name(from_id)
 	else:
-		lbl = "%s  %s" % [s.hex_name(to_id), "–" if ns.owner == Types.UNOCCUPIED else str(d["now"])]
+		## v2.9.1 (round 8, F6: "Ridge 4" beside a token of 3): the number here is everyone who would defend it,
+		## its shield's men too, and says so
+		lbl = "%s  %s" % [s.hex_name(to_id), "–" if ns.owner == Types.UNOCCUPIED else "%d defend" % int(d["now"])]
 	var l := Style.label(lbl, 16, Style.CREAM)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.clip_text = true

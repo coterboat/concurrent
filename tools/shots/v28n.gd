@@ -116,7 +116,7 @@ func _m1() -> void:
 	await p.frames(8)
 	home = gs.order_card.get("_home_line")
 	var after8: String = str(gs.board.drawn_numbers.get(land, "?"))
-	p.ok(home != null and home.text.contains("%s keeps 6 at home: 3 who could march + 3 in the garrison" % nm) and after8 == "3",
+	p.ok(home != null and home.text.contains("%s keeps 3 who could march + 3 in the garrison: 6 at home" % nm) and after8 == "3",
 		"M1: 8 of 11 sent: \"%s\", and the disc reads the 3 who could still march (\"%s\")" % [home.text if home != null else "NONE", after8])
 	## a land with nobody dug in keeps its one man back, in the old words
 	var bare := ""
