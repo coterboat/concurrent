@@ -1,0 +1,82 @@
+{
+ "about": "v2.10, written 22 Dec 2026 by the art and sound lane, waiting for Alex: spoken lines the new moments could carry. None is recorded and none is in game/data/lines.json, so the game asks for none of them. Record the advisor's in his own clone and each rival's in the voice they have (VoiceStudio on the Mac, or their cast in tools/elevenlabs/cast.json), never in a Ludo voice. `speak` is direction for the voice; `text` is the subtitle.",
+ "lines": [
+  {
+   "who": "advisor",
+   "id": "brink",
+   "when": "a fight won from under 30% (battle_close.gd `brink`; today close_win)",
+   "text": "From the brink, Commander. I had written that one off.",
+   "speak": "From the brink, Commander... I had written that one *off*."
+  },
+  {
+   "who": "advisor",
+   "id": "brink_v2",
+   "when": "the same, with two or fewer left standing",
+   "text": "Two men held it. Remember their names.",
+   "speak": "Two men... held it. Remember their names."
+  },
+  {
+   "who": "advisor",
+   "id": "victory_close",
+   "when": "the war won by a point or two (today the same victory line as a rout)",
+   "text": "We have it, Commander. By a whisker. But we have it.",
+   "speak": "We have it, Commander... By a *whisker*... But we have it."
+  },
+  {
+   "who": "advisor",
+   "id": "lead_lost",
+   "when": "a rival takes the lead (round_beats.gd `lead_beat`)",
+   "text": "We are second now. I do not care for the view.",
+   "speak": "We are second now... I do not care for the *view*."
+  },
+  {
+   "who": "advisor",
+   "id": "gamble_held",
+   "when": "nobody walked into the land we left bare (turn_beats.gd `gamble`)",
+   "text": "Nobody came. Let us not make a habit of it.",
+   "speak": "Nobody came... Let us not make a *habit* of it."
+  },
+  {
+   "who": "oren",
+   "id": "herald_them",
+   "when": "a great battle heralded against him (round_beats.gd `herald`)",
+   "text": "Oh. That is rather a lot of them.",
+   "speak": "[a nervous laugh] Oh... That is rather a *lot* of them."
+  },
+  {
+   "who": "varek",
+   "id": "herald_them",
+   "when": "the same",
+   "text": "Let them come. I have the hill.",
+   "speak": "Let them come... I have the *hill*."
+  },
+  {
+   "who": "ysolde",
+   "id": "herald_them",
+   "when": "the same",
+   "text": "So many of them. It will make a longer list.",
+   "speak": "So many of them... It will make a longer *list*."
+  },
+  {
+   "who": "quill",
+   "id": "herald_them",
+   "when": "the same",
+   "text": "Do you know what a regiment costs? You are about to.",
+   "speak": "Do you know what a regiment *costs*? You are about to."
+  },
+  {
+   "who": "hask",
+   "id": "herald_them",
+   "when": "the same",
+   "text": "Ha! At last, a proper fight. Run out the guns!",
+   "speak": "Ha! At last, a *proper* fight. Run out the guns!"
+  },
+  {
+   "who": "imre",
+   "id": "herald_them",
+   "when": "the same",
+   "text": "Exactly where I would have struck. Pity that I knew.",
+   "speak": "Exactly where I would have struck... Pity that I *knew*."
+  }
+ ]
+}

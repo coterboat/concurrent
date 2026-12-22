@@ -477,7 +477,7 @@ def main(argv):
         for b in batches:
             picks(b)
     elif "--import" in argv:
-        for b in batches:
+        for b in ([x for x in argv if x.startswith("v210_")] or list(BATCHES) + ["v210_player_moves"]):  ## (his moves are v210_faces.py's)
             V.do_import(b)
     elif "--install" in argv:
         V.install(argv[argv.index("--batch-name") + 1], "--dry-run" in argv)

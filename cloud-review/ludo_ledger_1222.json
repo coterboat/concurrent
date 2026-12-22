@@ -1335,6 +1335,50 @@
   "v": 1,
   "video_url": "https://storage.googleapis.com/ludo-assets/api/a17ae97a50b982f913b60e1e253137cf.mp4"
  },
+ "v210_player_idle~t3": {
+  "credits": 3,
+  "endpoint": "/assets/sprite/animate",
+  "file": "review/v210_player_moves/raw/.takes/player_idle.t3.webp",
+  "id": "v210_player_idle~t3",
+  "job": "2db0d4a3-3687-413d-90cb-32dc99996e77",
+  "params": {
+   "crop": false,
+   "duration": 2,
+   "final_image": "data:image/png;base64,iVBORw0KGgoAAAANSU...(base64)",
+   "frame_size": -9,
+   "frames": 16,
+   "image_type": "portrait",
+   "initial_image": "data:image/png;base64,iVBORw0KGgoAAAANSU...(base64)",
+   "loop": false,
+   "model": "forge",
+   "motion_prompt": "breathes slowly through his nose, his lips gently closed and still from beginning to end, his shoulders rising and falling a little, his head nearly still. His eyes stay hidden in the shadow under the hat's brim from beginning to end."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/2f02bdd7ff020c8893ae2d3351b3f81b.webp",
+  "v": 1,
+  "video_url": "https://storage.googleapis.com/ludo-assets/api/1b2f327e39640ac0acfdd0ac1d536f98.mp4"
+ },
+ "v210_player_idle~t4": {
+  "credits": 3,
+  "endpoint": "/assets/sprite/animate",
+  "file": "review/v210_player_moves/raw/.takes/player_idle.t4.webp",
+  "id": "v210_player_idle~t4",
+  "job": "50cf272b-f5c5-4172-a006-45040d83e079",
+  "params": {
+   "crop": false,
+   "duration": 2,
+   "final_image": "data:image/png;base64,iVBORw0KGgoAAAANSU...(base64)",
+   "frame_size": -9,
+   "frames": 16,
+   "image_type": "portrait",
+   "initial_image": "data:image/png;base64,iVBORw0KGgoAAAANSU...(base64)",
+   "loop": false,
+   "model": "forge",
+   "motion_prompt": "breathes slowly through his nose, his lips gently closed and still from beginning to end, his shoulders rising and falling a little, his head nearly still. His eyes stay hidden in the shadow under the hat's brim from beginning to end."
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/5d258fe65e9fc772746afe158dc2427c.webp",
+  "v": 1,
+  "video_url": "https://storage.googleapis.com/ludo-assets/api/b782a06e4a0da2cab50b4a1bd9db9a34.mp4"
+ },
  "v210_player_lose": {
   "audio_url": "https://storage.googleapis.com/ludo-assets/api/4aaffa745b5cb064d0352854b3d9db20.mp3",
   "credits": 9,
@@ -1847,6 +1891,36 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-0894d85a0d0fe6c6e849045c7bb619f5.mp3",
   "v": 1
  },
+ "v210_sfx_last_man_c": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/last_man_c.mp3",
+  "id": "v210_sfx_last_man_c",
+  "job": "2c9befbf-3900-4e7b-b128-7f6481e702a6",
+  "params": {
+   "augment_prompt": true,
+   "description": "a lone wooden fife plays a slow sad three note phrase, high and clear, over soft wind, alone on an empty battlefield, solemn",
+   "duration": 3,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-419522b03737f21d0b771c8d71702119.mp3",
+  "v": 1
+ },
+ "v210_sfx_last_man_d": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/last_man_d.mp3",
+  "id": "v210_sfx_last_man_d",
+  "job": "443f6978-1aa0-438a-b35b-712ef6b9e14d",
+  "params": {
+   "augment_prompt": true,
+   "description": "a lone wooden fife plays a slow sad three note phrase, high and clear, over soft wind, alone on an empty battlefield, solemn",
+   "duration": 3,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-4679cdd48202eb0794b11b08cb2b5a45.mp3",
+  "v": 1
+ },
  "v210_sfx_lead_lost_a": {
   "credits": 1,
   "endpoint": "/audio/sound-effect",
@@ -1937,6 +2011,36 @@
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-9513561569754f9021569d88840a9a2d.mp3",
   "v": 1
  },
+ "v210_sfx_medal_pin_a": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/medal_pin_a.mp3",
+  "id": "v210_sfx_medal_pin_a",
+  "job": "fafabbb7-7053-450e-9f4a-7e3e41c17ce8",
+  "params": {
+   "augment_prompt": true,
+   "description": "two small metal medals clink together brightly and a brass clasp snaps shut, close, dry, quiet room",
+   "duration": 1.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-4a1947a300a3b06deb14d71f35e8ca9d.mp3",
+  "v": 1
+ },
+ "v210_sfx_medal_pin_b": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/medal_pin_b.mp3",
+  "id": "v210_sfx_medal_pin_b",
+  "job": "68831b03-9e52-4e34-95bb-0f1ebaecaf33",
+  "params": {
+   "augment_prompt": true,
+   "description": "two small metal medals clink together brightly and a brass clasp snaps shut, close, dry, quiet room",
+   "duration": 1.5,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-78d3db3f4cd9689b2d60664d4a130627.mp3",
+  "v": 1
+ },
  "v210_sfx_press_thump_a": {
   "credits": 1,
   "endpoint": "/audio/sound-effect",
@@ -1965,6 +2069,36 @@
    "loop": false
   },
   "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-4cd4a70150d2053646a40ff7d26b2de9.mp3",
+  "v": 1
+ },
+ "v210_sfx_press_thump_c": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/press_thump_c.mp3",
+  "id": "v210_sfx_press_thump_c",
+  "job": "9b278942-c82a-4b00-b1c7-443406695ced",
+  "params": {
+   "augment_prompt": true,
+   "description": "a folded newspaper slapped down hard on a wooden desk, a crisp papery smack and a short rustle of the pages settling, close, dry",
+   "duration": 1.2,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-1b84120b740c0b41611efae72af8ba06.mp3",
+  "v": 1
+ },
+ "v210_sfx_press_thump_d": {
+  "credits": 1,
+  "endpoint": "/audio/sound-effect",
+  "file": "review/v210_sfx/raw/press_thump_d.mp3",
+  "id": "v210_sfx_press_thump_d",
+  "job": "a8ae6a3a-40bd-4c1b-b6a2-7f3daa66a184",
+  "params": {
+   "augment_prompt": true,
+   "description": "a folded newspaper slapped down hard on a wooden desk, a crisp papery smack and a short rustle of the pages settling, close, dry",
+   "duration": 1.2,
+   "loop": false
+  },
+  "url": "https://storage.googleapis.com/ludo-assets/api/68f97e86657c680226e7a504-12586a0b6b28608d9b7a53e98cd23d31.mp3",
   "v": 1
  },
  "v210_sfx_region_broken_a": {

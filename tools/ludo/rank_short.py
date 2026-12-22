@@ -2,12 +2,12 @@
 """v2.10: a rank's painted board as it is worn small (the roster, the bar, the ending: 44 px high). The painted boards are
 three times as tall as wide, and the badge's place is 0.56 as wide as it is high, so at that size a board was 15 px across and
 its device a few pixels. This takes the plain cloth out from between the button and the device, eases the edges back
-together, and lifts the light: assets/ranks/<id>.webp -> assets/ranks/small/<id>.webp. Needs numpy, scipy and Pillow.
+together, lifts the light and rims it in gold: assets/ranks/<id>.webp -> assets/ranks/small/<id>.webp. Needs numpy, scipy and Pillow.
     python3 tools/ludo/rank_short.py
 """
 import os
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy.ndimage import uniform_filter1d
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'ranks', '')
 ks=['ensign','lieutenant','captain','major','colonel','brigadier','general','marshal']
@@ -32,9 +32,12 @@ for i,k in enumerate(ks):
         src=L[y]+(xs-L2[y])*(Rr[y]-L[y])/max(1,R2[y]-L2[y])
         for c_ in range(4): out[y,:,c_]=np.interp(src,xs,s[y,:,c_],left=0,right=0)
     s=out
-    # brighter, so it reads at 44 px on the bar's dark wood
-    s[...,:3]=np.clip(s[...,:3]*1.3+8,0,255)
-    s=Image.fromarray(s.astype('uint8'))
-    s=s.resize((112,200),Image.LANCZOS)
+    # brighter, trimmed to fill its place, and rimmed in the drawn board's gold, so its edge stands off the dark at 44 px
+    s[...,:3]=255*np.clip(s[...,:3]/255*1.15,0,1)**0.72
+    s=Image.fromarray(s.astype('uint8')); s=s.crop(s.getchannel('A').point(lambda v: 255 if v>120 else 0).getbbox())
+    s=s.resize((100,188),Image.LANCZOS)
+    o=Image.new('RGBA',(112,200),(0,0,0,0)); o.paste(s,(6,6))
+    rim=o.getchannel('A').point(lambda v: 255 if v>120 else 0).filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(0.8))
+    g=Image.new('RGBA',o.size,(238,196,104,255)); g.putalpha(rim); g.alpha_composite(o)
     os.makedirs(R + 'small', exist_ok=True)
-    s.save(R + 'small/%s.webp' % k,'WEBP',quality=92,method=6)
+    g.save(R + 'small/%s.webp' % k,'WEBP',quality=94,method=6)

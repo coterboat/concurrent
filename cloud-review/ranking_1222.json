@@ -51,10 +51,12 @@
   "player_win": "a",
   "player_lose": "b",
   "player_dead": "a",
-  "press_thump": "b",
+  "press_thump": "c",
   "pass_cover": "a",
   "paper": "c",
-  "last_man": "b"
+  "last_man": "c",
+  "medal_pin": "b",
+  "player_idle": "c"
  },
  "flags": {
   "player_b": "the shadow came out as a flat dark hole where a face should be",
@@ -92,6 +94,12 @@
   "conquest_defeat_b": "no film",
   "pass_cover_a": "the right-hand sentry's weapon is neither a musket nor a sabre",
   "pass_cover_b": "the lamplight under the curtain looks like fire",
-  "player_idle_b": "his lips part, as if to speak"
+  "player_idle_b": "his lips part, as if to speak",
+  "last_man_b": "no fife in it",
+  "press_thump_b": "a short low thump",
+  "player_idle_d": "his lips part",
+  "medal_pin_a": "a click, then most of a second of nothing before the clink",
+  "medal_pin_b": "the clink at once, the clasp a second after",
+  "player_idle_c": "the stillest mouth of the four; the hat turns a little"
  }
 }
