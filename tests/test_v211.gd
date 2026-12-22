@@ -15,6 +15,8 @@ const CAP := "res://wars/20261222T045308-1797915774.json" ## ...a Capital war, w
 const SEC := "res://wars/20261222T055656-1797919331.json" ## ...Secret orders, lost to Hask's claim in round 4
 const WIDE := "res://wars/20261222T072515-1797924489.json" ## round 3's players: Secret orders, 14 lands wanted, 8 at the end
 const EMPTY := "res://wars/20261222T072449-1797924510.json" ## ...First Command, lost in round 4, Docks taken as Oren marched out
+const MELEE := "res://wars/20261222T084359-1797929864.json" ## ...a war for points, four commanders, third of them
+const CROWNS := "res://wars/20261222T084731-1797929439.json" ## ...a Capital war, won in round 4
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
 
@@ -141,7 +143,7 @@ func _players(ok: Callable, tree: Object) -> void:
 		if bool(o["reach"]):
 			ok.call(words.contains("your order, The Wide Realm") and (not hits.is_empty() or words.contains("builds up for the next")), "round %d: the advisor's plan serves the sealed order, or says it can't this round (%d attacks for it)" % [s.world.round, hits.size()])
 		else:
-			ok.call(words.contains("is out of reach") and words.contains("plays for the points"), "round %d: the order past reach, the plan says it plays for points" % s.world.round)
+			ok.call(words.contains("out of reach in the") and words.contains("plays for the points"), "round %d: the order past reach, the plan says it plays for points" % s.world.round)
 		if rounds == 2:
 			ok.call(not hits.is_empty(), "at round 3, 8 of 14 lands, it no longer only holds")
 		if s.is_last_round():
@@ -151,6 +153,27 @@ func _players(ok: Callable, tree: Object) -> void:
 		Counsel.adopt(s, sheet)
 		ok.call(s.lock() == "", "round %d: the plan seals" % (rounds + 1))
 		s.free()
+	for rounds in [1, 2, 3]:
+		s = _war(tree, CROWNS, rounds)
+		var goal: Dictionary = Counsel.own_order(s)
+		sheet = Counsel.draft(s)
+		var say: String = str(Counsel.explain(s, sheet))
+		print("      crowns, round %d: %s, %s" % [s.world.round, str(goal), say])
+		if rounds == 3:
+			var mine: Array = Counsel.own_claim_lands(s)
+			ok.call(goal.is_empty() and mine.size() >= 3 and not sheet.packets.any(func(x): return mine.has(x.from_id)) and say.contains("Our claim wins the war if it stands"), "his claim made, no column leaves a crown it stands on (%s)" % str(mine))
+			ok.call(mine.all(func(t): return int(sheet.placements.get(t, 0)) > 0), "and each crown takes recruits (%s)" % str(sheet.placements))
+		else:
+			ok.call(say.contains("the crowns (") and (not Counsel.serving(s, sheet, goal).is_empty() or say.contains("builds up for the next")), "round %d of the Capital war: the plan goes for a crown, or says it can't this round" % s.world.round)
+			if rounds == 2:
+				ok.call(not Counsel.serving(s, sheet, goal).is_empty(), "one crown from the war, it goes for one (%s)" % str(Counsel.serving(s, sheet, goal)))
+		Counsel.adopt(s, sheet)
+		ok.call(s.lock() == "", "crowns, round %d: the plan seals" % (rounds + 1))
+		s.free()
+	s = _war(tree, MELEE)
+	var paper: String = str(Gazette.edition(s))
+	ok.call(paper.contains("held Moor against") and not paper.contains("at Moor against the odds, and took it"), "a land held against the odds is not told as one taken")
+	s.free()
 	s = _war(tree, EMPTY)
 	ok.call(int(s.stats["red"]["walkins"]) == 1 and str(load("res://game/tour/tour.gd").posting("first_command")["terms"][2]["text"]).contains("in the round he marches out"), "Docks, taken as Oren marched out of it, counts for the gold, and the gold says so")
 	s.free()

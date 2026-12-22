@@ -172,6 +172,11 @@ func play(p_session: Node, p_board: Control) -> void:
 	## the next report began with them. Nothing of the last report shows until this one's first moment
 	_banner.visible = false
 	_card.visible = false
+	## v2.11 (a Capital-war player, 22 Dec: "CAPTURED" and "+3 A ROUND" over the map as round 3's recruits mustered): a fight
+	## whose dice were still rolling as the last report was skipped came to rest in this one. It said its own result, and set
+	## the map to as many of THIS round's events as it had stood at in the last one's: the round's outcome, before it was told
+	_rolling = 0.0
+	_fight = {}
 	visible = true
 	_active = true
 	board.interactive = false

@@ -285,10 +285,17 @@ static func context(s: Node) -> Dictionary:
 		"need": need}
 
 
+const PLATES := {"capital": "capital", "claim": "crowns", "claim_orders": "orders", "held": "held", "upset": "held", "walkin": "walkin", "storm": "storm"}
+
 static func art_path(kind: String) -> String:
 	## the accepted engraving for this kind, or "" (the page draws its engraved-rule plate instead)
 	for ext in [".webp", ".png"]:
 		var p: String = ART_DIR + kind + ext
 		if ResourceLoader.exists(p) or FileAccess.file_exists(p):
 			return p
+	## v2.11 (two players: a box with the land's name in it "looks like missing art"): the war's own paper has engravings of
+	## these; the kinds it has none for keep the drawn plate
+	var plate: String = str(PLATES.get(kind, ""))
+	if plate != "" and ResourceLoader.exists("res://assets/gazette/plate_%s.webp" % plate):
+		return "res://assets/gazette/plate_%s.webp" % plate
 	return ""

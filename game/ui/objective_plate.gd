@@ -210,11 +210,11 @@ func _on_phase(ph: int) -> void:
 func _when(s: Node) -> String:
 	## "this round" while it's being written; at the round's report, the round that's coming ("next round", as the
 	## report itself says it)
-	return "next round" if s.phase == Session.Phase.RECAP else "this round"
+	return "next round" if s.phase in [Session.Phase.RECAP, Session.Phase.MANEUVER] else "this round"
 
 
 func _round_end(s: Node) -> String:
-	return "the next round's end" if s.phase == Session.Phase.RECAP else "this round's end"
+	return "the next round's end" if s.phase in [Session.Phase.RECAP, Session.Phase.MANEUVER] else "this round's end"
 
 
 func _reporting(s: Node) -> bool:
@@ -317,7 +317,7 @@ func _fill_claims(s: Node) -> void:
 		_cbox.add_child(t)
 		_cbox.add_child(_wrap(str(o.get("text", "")), 15, Style.CREAM, ""))
 		_cbox.add_child(_wrap("Break it %s: " % _when(s) + Facts.breaks(s, str(pid), o).substr(0, 1).to_lower() + Facts.breaks(s, str(pid), o).substr(1), 15, Style.CRIMSON.lightened(0.45), "bold"))
-		_cbox.add_child(_quiet("Unbroken, the war ends with %s." % ("the next round" if s.phase == Session.Phase.RECAP else "this round")))
+		_cbox.add_child(_quiet("Unbroken, the war ends with %s." % ("the next round" if s.phase in [Session.Phase.RECAP, Session.Phase.MANEUVER] else "this round")))
 	claim_panel.tooltip_text = "A claim is made when an order is done as a round ends, and the table is told it. Held through the next round's end, it wins the war."
 	if not claim_panel.mouse_entered.is_connected(_claim_look):
 		claim_panel.mouse_entered.connect(_claim_look)
@@ -580,7 +580,7 @@ func _fill_crowns(s: Node) -> void:
 	if not claim.is_empty() and str(s.winner) != "":
 		_box.add_child(_quiet("Held through the round's end: the war is %s." % ("ours" if ours else s.name_of(str(s.winner)) + "'s")))
 	elif not claim.is_empty():
-		_box.add_child(_quiet(("The war ends with %s, unless one is taken back" % ("the next round" if s.phase == Session.Phase.RECAP else "this round")) if not ours else "Hold them through %s and the war is ours" % _round_end(s)))
+		_box.add_child(_quiet(("The war ends with %s, unless one is taken back" % ("the next round" if s.phase in [Session.Phase.RECAP, Session.Phase.MANEUVER] else "this round")) if not ours else "Hold them through %s and the war is ours" % _round_end(s)))
 	elif not short.is_empty():
 		_box.add_child(_quiet("%d of the %d crowns win the war" % [n, cr.size()]))
 	_rows = VBoxContainer.new()
@@ -924,6 +924,10 @@ func with_counsel(items: Array) -> Array:
 						"mood": "alarmed", "voice": "", "focus": [], "rank": 88})
 	if add.is_empty():
 		return items
+	if s.phase == Session.Phase.MANEUVER:
+		## v2.11: the regroup belongs to the round just fought: the one that decides is the next
+		for it in add:
+			it["text"] = str(it["text"]).replace("this round's end", "the next round's end").replace(" this round,", " next round,")
 	var out: Array = items.filter(func(it): return str(it.get("key", "")) != "idle")
 	out.append_array(add)
 	out.sort_custom(func(a, b): return int(a.get("rank", 0)) > int(b.get("rank", 0)))

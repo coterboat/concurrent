@@ -6,6 +6,7 @@
 ## under it), and its last ten seconds tick. It stood only in the review drawer, which is closed until asked for.
 extends Control
 
+const Counsel := preload("res://game/core/counsel.gd")
 const Style := preload("res://game/core/style.gd")
 const Types := preload("res://engine/types.gd")
 const Cards := preload("res://engine/cards.gd")
@@ -649,6 +650,11 @@ func refresh() -> void:
 			_hint = "Drag between your lands. One land per soldier."
 			_tally_row.add_child(_chip("Advisor's marches", func():
 				s.advise_moves()
+				## v2.11 (a Capital-war player, his claim just made: these marches took every free man out of Throne, one of its crowns)
+				var claim: Array = Counsel.own_claim_lands(s)
+				if not claim.is_empty():
+					s.moves[s.planner] = (s.moves.get(s.planner, []) as Array).filter(func(m): return not claim.has(str(m["from"])))
+					s.changed.emit()
 				Audio.sfx("maneuver", -4.0), Style.CREAM))
 			_tally_row.add_child(_chip("Clear", func(): s.clear_moves(), Style.MUTED))
 			_dial.set_label("MARCH", "done")

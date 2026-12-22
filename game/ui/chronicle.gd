@@ -304,7 +304,7 @@ static func _choose(cands: Array, opening: Dictionary, ending: Dictionary) -> Ar
 		if kept.size() >= MOST - 2:
 			break
 		var k: String = str(c["kind"])
-		if int(kinds.get(k, 0)) >= int(most_of.get(k, 9)) or int(per_round.get(int(c["round"]), 0)) >= 2:
+		if int(kinds.get(k, 0)) >= int(most_of.get(k, 9)) or int(per_round.get(int(c["round"]), 0)) >= (3 if cands.any(func(x): return str(x["kind"]) == "claim" and int(x["round"]) == int(c["round"])) else 2): ## (v2.11: a claim and a commander out left no room for the crown that made the claim)
 			continue
 		## the small things are told only to fill a short chronicle
 		if int(c["w"]) < 5 and kept.size() >= LEAST - 2:
@@ -420,6 +420,11 @@ static func _upset(ctx: Dictionary, f: Dictionary) -> String:
 	var by: String = str(f.get("by", ""))
 	var from: String = str(f.get("from", ""))
 	var land: String = _land(ctx, str(f.get("land", "")))
+	if str(f.get("kind", "")) == "held":
+		## v2.11 ("Oren threw five men at Moor against the odds, and took it": he had held it, against Quill's five): `by` is
+		## the defender here, and n the men who came for him
+		return "%s held %s against %s %s, when the odds were all the other way." % [_who(ctx, by, true), land, _owns(ctx, from), _num(int(f.get("n", 0)))] if int(f.get("n", 0)) > 0 and (not f.has("a") or not f.has("d")) \
+			else ("%s held %s against the odds." % [_who(ctx, by, true), land] if not f.has("a") or not f.has("d") else "%s of %s men came for %s. %s of %s sent them back." % [_num(int(f["a"])).capitalize(), _owns(ctx, from), land, _num(int(f["d"])).capitalize(), _theirs(ctx, by)])
 	if not f.has("a") or not f.has("d"):
 		var men: int = int(f.get("n", 0))
 		if men > 0:
@@ -917,7 +922,7 @@ func _build_ledger() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	panel.add_child(v)
-	v.add_child(Style.label("The table", 20, Style.GOLD, "display"))
+	v.add_child(Style.label("Lands held", 20, Style.GOLD, "display")) ## (v2.11: "The table", over numbers that were not the score)
 	for seat in session.seats:
 		var pid: String = str(seat["id"])
 		var col: Color = Style.seat_color(pid)

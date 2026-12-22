@@ -116,8 +116,8 @@ static func final_item(s: Node, pid: String) -> Dictionary:
 	var order: Dictionary = own_order(s)
 	if by == "" and not order.is_empty():
 		## v2.11 (22 Dec: the last round of a war of orders spoken of as a war for points): an order done as it ends wins
-		return _item("final", "Final round. %s If nobody carries an order out, the points decide: a point a land and a region's bonus." % (
-			"Carry out your order, %s, as it ends and the war is ours." % str(order["title"]) if bool(order["reach"]) else "Your order, %s, is out of reach now (%d of %d)." % [str(order["title"]), int(order["done"]), int(order["of"])]), "alarmed", "", [], 90)
+		return _item("final", "Final round. %s %s, the points decide: a point a land and a region's bonus." % [
+			("Hold %d crowns as it ends and the war is ours: we have %d." % [int(order["of"]), int(order["done"])] if bool(order.get("crowns", false)) else "Carry out your order, %s, as it ends and the war is ours." % str(order["title"])) if bool(order["reach"]) else "%s is out of reach now (%d of %d)." % ["The win by crowns" if bool(order.get("crowns", false)) else "Your order, %s," % str(order["title"]), int(order["done"]), int(order["of"])], "If nobody holds that many" if bool(order.get("crowns", false)) else "If nobody carries an order out"], "alarmed", "", [], 90)
 	if by == "":
 		return _item("final", "Final round. What you hold when this resolves is your final score, a point a land and a region's bonus: strike where you can take it, and keep enough at home to hold what you have.", "alarmed", "final", [], 90)
 	var lands: Array = (s.orders_of(by).get("lands", []) as Array) if Victory.orders_war(s.map) else []
@@ -179,6 +179,7 @@ static func draft(s: Node) -> Types.Sheet:
 	_keep_cards(s, sheet)
 	_break_claim(s, sheet)
 	_serve_order(s, sheet)
+	_guard_claim(s, sheet)
 	_last_throw(s, sheet)
 	return sheet
 
@@ -261,15 +262,92 @@ static func own_order(s: Node) -> Dictionary:
 	## the planner's sealed order while it is still to carry out: {"title", "done", "of", "go": lands (or steps) still to take,
 	## "rounds": left with this one, "lands": [the lands not his that serve it] ([]: any land does), "reach": it can still be
 	## done, three steps a round at the very most}. {} in any other war, or with the order done
+	## v2.11 (a Capital-war player, 22 Dec: one crown from the war, Moor held by two men, and a plan for an island): and in a
+	## Capital war the crowns, until his own claim stands
 	var w: Types.World = s.world
+	if Victory.capital_war(s.map):
+		return _crowns_to_take(s)
 	if not Victory.orders_war(s.map) or Victory.order_of(w, s.planner).is_empty() or Victory.complete(w, s.map, s.planner):
 		return {}
 	var p: Dictionary = Victory.progress(w, s.map, s.planner)
 	var go: int = int(p["of"]) - int(p["done"])
 	var left: int = maxi(1, s.rounds_total() - w.round + 1)
 	var any: bool = str(Victory.order_of(w, s.planner).get("kind", "")) == "lands"
-	return {"title": Victory.title(Victory.order_of(w, s.planner)), "done": int(p["done"]), "of": int(p["of"]), "go": go, "rounds": left,
+	return {"title": Victory.title(Victory.order_of(w, s.planner)), "said": "your order, %s" % Victory.title(Victory.order_of(w, s.planner)), "done": int(p["done"]), "of": int(p["of"]), "go": go, "rounds": left,
 		"lands": [] if any else Victory.wanted(w, s.map, s.planner).keys(), "any": any, "reach": s.conquest() or go <= left * 3}
+
+
+static func _crowns_to_take(s: Node) -> Dictionary:
+	var w: Types.World = s.world
+	var need: int = Victory.crowns_needed(w)
+	var held: int = Victory.crowns_held(w, s.planner)
+	if need <= 0 or held >= need or Victory.claimant(w) == s.planner:
+		return {}
+	var lands: Array = []
+	for t in Victory.crown_holders(w).keys():
+		if str(Victory.crown_holders(w)[t]) != s.planner:
+			lands.append(str(t))
+	var left: int = maxi(1, s.rounds_total() - w.round + 1)
+	return {"title": "the crowns", "said": "the crowns", "done": held, "of": need, "go": need - held, "rounds": left, "lands": lands, "any": false,
+		"crowns": true, "reach": s.conquest() or need - held <= left * 2}
+
+
+static func _toward_crown(s: Node, crowns: Array, used: Array) -> Dictionary:
+	## the crown that is not beside us: the likeliest attack on a land between, {"from", "to", "p", "crown"}, to surge on into it
+	if not s.map.surges:
+		return {}
+	var via := {}
+	for c in crowns:
+		for n in MapLib.neighbors(s.map, str(c)):
+			if s.map.is_adjacent(n, str(c)) and s.world.get_territory(n).owner != s.planner and not Weather.closed(s.map, s.world.round, n, str(c)) and not Weather.no_surge(s.map, s.world.round, str(c)):
+				via[n] = str(c)
+	if via.is_empty():
+		return {}
+	var best: Dictionary = best_throw(s, via.keys(), used)
+	if not best.is_empty():
+		best["crown"] = via[str(best["to"])]
+	return best
+
+
+static func _guard_claim(s: Node, sheet: Types.Sheet) -> void:
+	## v2.11 (the same player, his claim made: the plan's recruits went to nine lands and not to Throne, a crown of the three):
+	## his own claim standing, it is all the war there is. No column leaves a land it stands on, and those lands take their
+	## recruits first
+	var hold: Array = own_claim_lands(s)
+	if hold.is_empty():
+		return
+	sheet.packets = sheet.packets.filter(func(raw): return not hold.has((raw as Types.Packet).from_id))
+	var men: int = Income.income_of(s.world, s.map, s.planner) + (int(s.set_value_now()) if not sheet.cash_set.is_empty() else 0)
+	hold.sort_custom(func(a, b): return s.world.get_territory(str(a)).held() < s.world.get_territory(str(b)).held())
+	var place := {}
+	for t in hold:
+		var n: int = mini(Income.cap_of(s.world, s.map, str(t)), men)
+		if n > 0:
+			place[str(t)] = n
+			men -= n
+	for t in sheet.placements:
+		if men <= 0:
+			break
+		if not hold.has(str(t)):
+			var n2: int = mini(int(sheet.placements[t]), men)
+			place[str(t)] = n2
+			men -= n2
+	## (a column that counted on recruits gone to the claim goes with the men it has)
+	for raw in sheet.packets:
+		var pk: Types.Packet = raw
+		pk.strength = mini(pk.strength, Income.max_send(s.world.get_territory(pk.from_id)) + int(place.get(pk.from_id, 0)))
+	sheet.packets = sheet.packets.filter(func(raw): return (raw as Types.Packet).strength > 0)
+	sheet.placements = place
+
+
+static func own_claim_lands(s: Node) -> Array:
+	## the lands the planner's own claim stands on ([] when none does, or when it is a count of any lands)
+	var w: Types.World = s.world
+	if Victory.capital_war(s.map) and Victory.claimant(w) == s.planner:
+		return Victory.crown_holders(w).keys().filter(func(t): return str(Victory.crown_holders(w)[t]) == s.planner)
+	if Victory.orders_war(s.map) and Victory.claimants(w).has(s.planner):
+		return Victory.lands_of(w, s.map, s.planner).filter(func(t): return w.get_territory(str(t)) != null and w.get_territory(str(t)).owner == s.planner)
+	return []
 
 
 static func serving(s: Node, sheet: Types.Sheet, order: Dictionary) -> Array:
@@ -308,9 +386,13 @@ static func _serve_order(s: Node, sheet: Types.Sheet) -> void:
 		if targets.is_empty():
 			return
 		var best: Dictionary = best_throw(s, targets, used)
+		if (best.is_empty() or float(best["p"]) < least) and bool(o.get("crowns", false)):
+			best = _toward_crown(s, targets, used)
 		if best.is_empty() or float(best["p"]) < least:
 			return
 		_send(s, sheet, best)
+		if str(best.get("crown", "")) != "":
+			(sheet.packets[-1] as Types.Packet).surge_to = str(best["crown"])
 
 
 static func best_throw(s: Node, targets: Array, used: Array = []) -> Dictionary:
@@ -504,14 +586,18 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 	if not order.is_empty():
 		## v2.11: what the plan does for the card in his hand, or that it does nothing for it
 		var hit2: Array = serving(s, sheet, order)
-		var far: String = "%s (%d of %d)" % [str(order["title"]), int(order["done"]), int(order["of"])]
+		var far: String = "%s (%d of %d)" % [str(order["said"]), int(order["done"]), int(order["of"])]
+		var crowns: bool = bool(order.get("crowns", false))
 		if not bool(order["reach"]):
-			lines.append(["seal", "Your order, %s, is out of reach in the %s left: this plan plays for the points, which decide the war if nobody carries an order out." % [far, "one round" if int(order["rounds"]) == 1 else "%d rounds" % int(order["rounds"])]])
+			lines.append(["seal", "%s: out of reach in the %s left. This plan plays for the points, which decide the war if nobody %s." % [far.left(1).to_upper() + far.substr(1), "one round" if int(order["rounds"]) == 1 else "%d rounds" % int(order["rounds"]), "wins by the crowns" if crowns else "carries an order out"]])
 		elif hit2.is_empty():
-			lines.append(["seal", "No attack for your order, %s, has better than an even chance this round, so this plan builds up for the next." % far if int(order["rounds"]) > 1 else "No attack for your order, %s, has a fair chance, and this is the last round." % far])
+			lines.append(["seal", "No attack for %s has better than an even chance this round, so this plan builds up for the next." % far if int(order["rounds"]) > 1 else "No attack for %s has a fair chance, and this is the last round." % far])
 		else:
-			lines.append(["seal", "%s for your order, %s." % ["The attack on %s is" % s.hex_name(str(hit2[0])) if hit2.size() == 1 else "The attacks on %s are" % " and ".join(PackedStringArray(hit2.map(func(t): return s.hex_name(str(t))))), far]])
-	if sheet.packets.is_empty() and claim.is_empty():
+			lines.append(["crown" if crowns else "seal", "%s for %s." % ["The attack on %s is" % s.hex_name(str(hit2[0])) if hit2.size() == 1 else "The attacks on %s are" % " and ".join(PackedStringArray(hit2.map(func(t): return s.hex_name(str(t))))), far]])
+	var ours: Array = own_claim_lands(s)
+	if not ours.is_empty():
+		lines.append(["shield", "Our claim wins the war if it stands as this round ends: nobody marches out of %s, and the recruits go there first." % _and_names(ours.map(func(t): return s.hex_name(str(t))))])
+	elif sheet.packets.is_empty() and claim.is_empty():
 		lines.append(["shield", "Hold this round. Nothing out there is worth the risk."])
 	elif claim.is_empty() and behind_at_last(s):
 		lines.append(["shield", "It is the last round and we are behind on points: holding loses the war, so we throw what we have."])
@@ -525,6 +611,10 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 		lines.append(["shield", "It leaves %s with %s, and %s could bring up to %d against it. A risk I would take; keep more there if you won't." % [
 			s.hex_name(str(o["land"])), str(o.get("said", str(o["left"]))), s.name_of(str(o["by"])), int(o["max"])]])
 	return lines
+
+
+static func _and_names(names: Array) -> String:
+	return str(names[0]) if names.size() == 1 else ", ".join(PackedStringArray(names.slice(0, -1))) + " and " + str(names[-1])
 
 
 static func left_open(s: Node, sheet: Types.Sheet) -> Array:

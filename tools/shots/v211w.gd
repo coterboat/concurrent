@@ -115,6 +115,11 @@ func _captions() -> void:
 	p.ok(worst < 3.0 and not hid and tall < 175.0, "a caption stands in the middle, off the plate, whatever came before it (px off it: %s; %.0f px tall at most)" % [", ".join(said), tall])
 	c.beat_hook = hook
 	c._banner.visible = false
+	## a fight of the last report, its dice still rolling as it was skipped: it must not come to rest in the next one
+	c._fight = {"upto": 999, "caption": "Assault on Quarry", "sub": "", "invasion": true, "event": {"kind": "Invasion", "attackerWon": true}, "a": "red", "b": "blue", "a_size": 5, "b_size": 2,
+		"a_die": 5, "b_die": 2, "a_won": true, "left": 3, "resolves": "quarry", "focus": ["docks", "quarry"], "delay": 1.0, "fight": true}
+	c._rolling = 0.4
+	var told := {"captured": 0}
 	s.auto_deploy()
 	s.lock()
 	var seen := 0
@@ -126,6 +131,8 @@ func _captions() -> void:
 		guard += 1
 		await p.frames(1)
 		var b: Control = gs.cinema._banner
+		if gs.board.fx.any(func(x): return str(x.get("text", "")) == "Captured"):
+			told["captured"] += 1
 		if s.phase == Session.Phase.CINEMA and b.is_visible_in_tree() and b.size.x > 10.0:
 			seen += 1
 			off = maxf(off, absf(b.get_global_rect().get_center().x - gs.get_global_rect().get_center().x))
@@ -134,6 +141,7 @@ func _captions() -> void:
 			if seen == 12 and not shot:
 				shot = true
 				await _snap("2_caption")
+	p.ok(int(told["captured"]) == 0 and c._rolling <= 0.0, "nothing of the last report comes to rest in this one (\"Captured\" on the map for %d frames of a round nobody attacked in)" % int(told["captured"]))
 	p.ok(seen > 5 and off < 3.0 and over == 0, "every caption of the report stands in the middle, off the round's plate (%d frames, %.1f px at most from it, %d on the plate)" % [seen, off, over])
 
 

@@ -1024,6 +1024,13 @@ func _place(f: Dictionary) -> void:
 				if shrink <= 0.0:
 					node.visible = false
 		"lift":
+			if not f["alive"] and f.has("fall_axis"):
+				## v2.11: the fallen are lifted off as they lie (officers, colours and horsemen stood up to go)
+				if str(f["pose"]) == "inf_fallen":
+					var d4: Vector3 = (f["fall_axis"] as Vector3).cross(Vector3.UP)
+					basis = Basis(Vector3.UP, atan2(d4.x, d4.z) + float(f["fall_spin"]))
+				else:
+					basis = Basis(f["fall_axis"], PI * 0.5) * Basis(Vector3.UP, float(f["fall_spin"])) * basis
 			if t > 0.0:
 				var k3: float = clampf(t / 0.45, 0.0, 1.0)
 				lift = FIG * 2.5 * k3 * k3

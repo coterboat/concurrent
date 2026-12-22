@@ -64,7 +64,7 @@ static func reason(s: Node, to: String, by_from: Dictionary) -> Array:
 	## where a third commander's men stand beside it, the dialog's line says what the chance hangs on
 	var also: String = ", and if nobody else marches on it" if d > 0 and rival_beside(s, to, owner) else ""
 	if real and MapLib.capital_of(s.world, s.map, owner) == to:
-		return ["%s's capital · %s" % [_short(s.name_of(owner)), odds], "%s is %s's capital: take it and his court flees. %d against the %d there: %s%s." % [nm, s.name_of(owner), n, d, odds, also]]
+		return ["%s's capital · %s" % [_short(s.name_of(owner)), odds], ("%s is %s's capital: take it and " + ("its crown is ours, where it stands" if str(s.map.victory) == "capitals" else "his court flees") + ". %d against the %d there: %s%s.") % [nm, s.name_of(owner), n, d, odds, also]]
 	var region: String = s.map.get_territory(to).region
 	if region != "" and s.map.region_bonus.has(region):
 		var rest := 0

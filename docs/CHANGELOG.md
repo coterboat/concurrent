@@ -117,6 +117,20 @@ to its ending; no crash; their wars are in `wars/`, and `tests/test_v211.gd` rep
 - *The ending:* "Merit this war" counts the posting's medal; a commander's last land has no court fleeing from it; "10 fell in
   all". *Settings* in plain words ("New / The first recordings", "Enemy limits").
 
+**Round three, a Capital war and a war for points** (22 Dec; won in round 4 by the crowns; third of four on points):
+- *The round's result was on the map before it was told* (both players: "CAPTURED" and "+4 A ROUND" as the recruits mustered).
+  A fight whose dice were still rolling when the last report was skipped came to rest in the next one and set the map to that
+  many of the new round's events. A report starts with no fight of another's (`cinema.gd` `play`).
+- *The advisor plays a Capital war.* One crown from victory he proposed an island; now his plan goes for a crown, through the
+  land between if it must (Wold, and surge on into Moor: what the player did against his advice), and with the claim made no
+  column or march of his leaves a crown and the recruits go to them first. "Its crown is ours, where it stands": he had said the
+  court would flee.
+- *A melee's bar* said "You take Cape. Decided" with the victors still to fight each other for it (Quill took it).
+- *The war's paper* told a land held against the odds as one taken. *The paper after a round* prints the engravings the game has.
+- *The final count's rows* stand in its order once it is told. *A column beaten off* in a storm comes home; it said "came
+  through". *The fallen* are lifted off the table as they lie. *The regroup* says "the next round's end", as the report does.
+  *The map played back* says its numbers are lands held.
+
 **The 1.0 branch comes in** (`claude/concurrent-notes-1221`, v2.10.1 and v2.10.2 below, 21 Dec): its battlefield and this
 one's had mended the same three faults apart. Kept, element by element, from pictures of the same battles:
 - *the verdict:* this one's dark band, at a height the other measured (over the losses and the tags), and never up in the shout;

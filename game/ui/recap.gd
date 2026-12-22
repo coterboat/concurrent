@@ -957,6 +957,7 @@ static func columns_said(s: Node, evs: Array, pid: String) -> String:
 							var ids: Array = f.get("fromIds", [f.get("from", "")])
 							if str(f.get("from", "")) == from and ids.size() <= 1:
 								c["left"] = int(f.get("left", 0))
+								c["back"] = bool(f.get("fellBack", false)) ## (v2.11: "2 came through" at Crest, which held: they had come home)
 								c["seen"] = true
 							elif ids.has(from):
 								## v2.9.3 (the second Capital-war player: "Throne to Keep, all 3 fell; Vale to Keep, 1 fell, 1 came
@@ -968,6 +969,7 @@ static func columns_said(s: Node, evs: Array, pid: String) -> String:
 										if str(c2["to"]) == to and str(c2["from"]) == str(id2):
 											var keep: int = mini(int(c2["left"]), pool)
 											c2["left"] = keep
+											c2["back"] = bool(f.get("fellBack", false))
 											c2["seen"] = true
 											pool -= keep
 	var said: Array = []

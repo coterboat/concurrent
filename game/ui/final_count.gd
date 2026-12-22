@@ -166,6 +166,16 @@ func _say_verdict() -> void:
 			_land(r)
 		if not counted.has(str(r["id"])):
 			counted.append(str(r["id"]))
+	## v2.11 ("I'm on 9, listed above Hask on 10"): the count told, the rows stand in its order
+	var grid: GridContainer = (rows[0]["name"] as Label).get_parent() if not rows.is_empty() else null
+	if grid != null:
+		var at := 3
+		for st in session.standings():
+			for r in rows:
+				if str(r["id"]) == str(st["id"]):
+					for k in ["name", "score", "change"]:
+						grid.move_child(r[k], at)
+						at += 1
 	verdict.modulate.a = 1.0
 	_plate.add_theme_stylebox_override("panel", Style.flat(Color(Style.INK, 0.55), Style.GOLD, 1, 6, 8))
 	for r in rows:

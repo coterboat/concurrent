@@ -1957,6 +1957,13 @@ func _update_odds() -> void:
 		var what: String = ("%s %s" % [Style.says(wn, "takes"), land0]) if _event_kind() == Types.EVENT_INVASION or _melee else ("%s the field" % Style.says(wn, "wins"))
 		if not taken and (_event_kind() == Types.EVENT_INVASION or _melee):
 			what = "%s %s" % [Style.says(wn, "holds"), land0]
+		if taken and _melee:
+			## v2.11 ("You take Cape. Decided", and Quill took it in the scramble that followed): two commanders' columns
+			## standing over the fallen garrison have decided nothing yet
+			var up: Array = range(_fronts.size()).filter(func(i): return int(_left[i]) > 0 and not _fled(i))
+			if commanders_of(up).size() >= 2:
+				_bar_odds(1.0, _melee_lead_pid(), _b_pid, "The defenders of %s are overrun" % land0, "Whose it is, the attackers fight out next.")
+				return
 		_bar_odds(1.0 if taken else 0.0, _melee_lead_pid() if _melee else _a_pid, _b_pid, what, "Decided.")
 		return
 	var ties: bool = _event_kind() == Types.EVENT_INVASION or _melee
