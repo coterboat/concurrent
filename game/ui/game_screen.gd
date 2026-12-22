@@ -260,7 +260,7 @@ func _ready() -> void:
 	forecast.attach(self)
 	session.changed.connect(_refresh)
 	session.phase_changed.connect(_on_phase)
-	Audio.ambience(true)
+	Audio.tent("")
 
 
 func _build_plate() -> void:
@@ -2651,7 +2651,7 @@ func _start_intro() -> void:
 	var after := func():
 		if is_queued_for_deletion():
 			return
-		Audio.ambience(true)
+		Audio.tent("")
 		Audio.music("plan")
 		if session.phase == Session.Phase.DRAFT:
 			_seats_due = true
@@ -2861,6 +2861,13 @@ func hand_off_clear() -> void:
 	bg.stretch_mode = TextureRect.STRETCH_TILE
 	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	bg.modulate = Color(0.4, 0.37, 0.35)
+	var tent: Texture2D = Style.tex("res://assets/art/pass_cover.webp") ## v2.10: painted; the bare table without it
+	if tent != null:
+		bg.texture = tent
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg.modulate = Color(0.72, 0.7, 0.7)
+	bg.name = "PassCover"
 	_cover.add_child(bg)
 	var c := CenterContainer.new()
 	c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)

@@ -596,11 +596,15 @@ func distant(volume_db: float = -20.0) -> void:
 	_far.play()
 
 
+var tent_now := "ambience_tent" ## the bed the war's tent has (a battle gives it back)
+
+
 func tent(kind: String) -> void:
 	## v2.10: the planning's tent in the round's weather ("storm", "snow", "mud"; "" or a bed not in the build: the dry tent)
 	var want: String = "ambience_%s" % str({"storm": "rain", "snow": "snow", "mud": "mud"}.get(kind, "tent"))
 	if want != "ambience_tent" and _stream(MUSIC_DIR + want, true) == null:
 		want = "ambience_tent"
+	tent_now = want
 	ambience(true, want)
 
 

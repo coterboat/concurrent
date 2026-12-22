@@ -1,0 +1,236 @@
+{
+ "batch": "v210_howto",
+ "title": "v2.10 How to Play: nine pages get their own picture",
+ "items": [
+  {
+   "id": "howto_round",
+   "kind": "image",
+   "group": "How to Play",
+   "label": "How to Play: The round",
+   "text": "The page \"The round\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+   "prompt": "A Napoleonic campaign headquarters tent at dawn seen from behind three generals in crimson, navy and green coats who stand around one map table, each holding out his own sealed letter over the map at the same moment, a brass hourglass in the middle of the table",
+   "target": "assets/art/howto_round.webp",
+   "file": "takes/round_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/round_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "The page \"The round\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+    "take_info": {
+     "takes/round_a.webp": "Claude's pick, provisionally in the game",
+     "takes/round_b.webp": "handsome, but the armies march away from the town, not at it"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "howto_muster",
+   "kind": "image",
+   "group": "How to Play",
+   "label": "How to Play: Recruits",
+   "text": "The page \"Recruits\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+   "prompt": "A sergeant in a crimson coat drills a long line of new recruits with muskets on a village green, half of them still in farm clothes, a crimson flag on the church tower, morning light",
+   "target": "assets/art/howto_muster.webp",
+   "file": "takes/muster_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/muster_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "The page \"Recruits\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+    "take_info": {
+     "takes/muster_a.webp": "modern haircuts, and the drummer's cap is a century late",
+     "takes/muster_b.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "howto_press",
+   "kind": "image",
+   "group": "How to Play",
+   "label": "How to Play: Press, reserves, or fall back",
+   "text": "The page \"Press, reserves, or fall back\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+   "prompt": "A general in a crimson coat on a white horse on a smoky ridge, one arm raised with the palm open as he decides, a bugler beside him with the bugle half lifted to his lips looking up at him, a reserve column in crimson standing ready behind them, the battle line in smoke below",
+   "target": "assets/art/howto_press.webp",
+   "file": "takes/press_a.webp",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "The page \"Press, reserves, or fall back\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+    "take_info": {
+     "takes/press_a.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "howto_regroup",
+   "kind": "image",
+   "group": "How to Play",
+   "label": "How to Play: The regroup phase",
+   "text": "The page \"The regroup phase\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+   "prompt": "At dusk after a battle a crimson-coated regiment marches over a stone bridge back into a friendly walled town, lanterns lit at the gate, tired men, the smoke of the field far behind them",
+   "target": "assets/art/howto_regroup.webp",
+   "file": "takes/regroup_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/regroup_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "The page \"The regroup phase\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+    "take_info": {
+     "takes/regroup_a.webp": "the gun in the corner is no gun that was ever made",
+     "takes/regroup_b.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "howto_capital_war",
+   "kind": "image",
+   "group": "How to Play",
+   "label": "How to Play: Capital war",
+   "text": "The page \"Capital war\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+   "prompt": "Two rival capitals face each other across a wide river valley at sunset, a gold crown shining on the palace dome of each, a crimson army marching out of the near one toward the far one, seen from above",
+   "target": "assets/art/howto_capital_war.webp",
+   "file": "takes/capital_war_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/capital_war_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "The page \"Capital war\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+    "take_info": {
+     "takes/capital_war_a.webp": "the sleeve is a modern naval officer's",
+     "takes/capital_war_b.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "howto_secret_orders",
+   "kind": "image",
+   "group": "How to Play",
+   "label": "How to Play: Secret orders",
+   "text": "The page \"Secret orders\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+   "prompt": "At night in a candlelit tent an officer in a crimson coat holds a freshly opened letter close to a candle flame, the broken red wax seal in his other hand, a map with three places ringed in red under his elbow, his face lit from below",
+   "target": "assets/art/howto_secret_orders.webp",
+   "file": "takes/secret_orders_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/secret_orders_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "The page \"Secret orders\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+    "take_info": {
+     "takes/secret_orders_a.webp": "Claude's pick, provisionally in the game",
+     "takes/secret_orders_b.webp": ""
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "howto_reading",
+   "kind": "image",
+   "group": "How to Play",
+   "label": "How to Play: Reading the map",
+   "text": "The page \"Reading the map\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+   "prompt": "Close view over the shoulder of a crimson-coated officer who bends over a large hand-painted campaign map with a brass magnifying glass, the glass enlarging a small fort, a mountain pass and a harbour, small wooden army markers in red and blue on the map, warm lamplight",
+   "target": "assets/art/howto_reading.webp",
+   "file": "takes/reading_a.webp",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "The page \"Reading the map\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+    "take_info": {
+     "takes/reading_a.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "howto_road",
+   "kind": "image",
+   "group": "How to Play",
+   "label": "How to Play: The Marshal's Road",
+   "text": "The page \"The Marshal's Road\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+   "prompt": "A young officer in a crimson coat stands at a crossroads signpost with a rolled letter in his hand, a long road ahead climbing past ten small forts on ten hills to a citadel in golden light",
+   "target": "assets/art/howto_road.webp",
+   "file": "takes/road_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/road_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "The page \"The Marshal's Road\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+    "take_info": {
+     "takes/road_a.webp": "invented lettering on the milestones and a scribbled signature at the lower right",
+     "takes/road_b.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "howto_record",
+   "kind": "image",
+   "group": "How to Play",
+   "label": "How to Play: The service record",
+   "text": "The page \"The service record\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+   "prompt": "An open wooden campaign chest on a table by a window: a leather service ledger lying open, a row of medals with ribbons pinned to crimson velvet, a pair of gold epaulettes and a cocked hat, warm afternoon light",
+   "target": "assets/art/howto_record.webp",
+   "file": "takes/record_a.webp",
+   "take_label": "take A",
+   "takes": [],
+   "meta": {
+    "context": "The page \"The service record\" in How to Play wore another page's picture (game/ui/howto_screen.gd).",
+    "take_info": {
+     "takes/record_a.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take over the provisional one at its target; nothing else.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v210_content.py",
+    "--install",
+    "--batch-name",
+    "v210_howto"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

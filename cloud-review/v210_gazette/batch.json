@@ -1,0 +1,239 @@
+{
+ "batch": "v210_gazette",
+ "title": "v2.10 the Gazette's engraved plates, crest and paper",
+ "items": [
+  {
+   "id": "gazette_plate_storm",
+   "kind": "image",
+   "group": "the Gazette's engraved plates, crest and paper",
+   "label": "The Gazette's plate: an assault that carried the land",
+   "text": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+   "prompt": "Napoleonic infantry storm over a broken stone wall with bayonets fixed, an officer with a raised sabre and a flag at the front, the defenders falling back into smoke. Black ink wood engraving from an 1810s newspaper, dense cross-hatching, black lines on plain cream paper, the scene filling the whole frame edge to edge, monochrome",
+   "target": "assets/gazette/plate_storm.webp",
+   "file": "takes/plate_storm_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/plate_storm_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+    "take_info": {
+     "takes/plate_storm_a.webp": "",
+     "takes/plate_storm_b.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "gazette_plate_held",
+   "kind": "image",
+   "group": "the Gazette's engraved plates, crest and paper",
+   "label": "The Gazette's plate: an assault thrown back",
+   "text": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+   "prompt": "A thin line of Napoleonic infantry behind an earthwork fires a volley into a charging column that breaks and falls back down the slope, smoke over the field. Black ink wood engraving from an 1810s newspaper, dense cross-hatching, black lines on plain cream paper, the scene filling the whole frame edge to edge, monochrome",
+   "target": "assets/gazette/plate_held.webp",
+   "file": "takes/plate_held_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/plate_held_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+    "take_info": {
+     "takes/plate_held_a.webp": "the column is coming on, not falling back",
+     "takes/plate_held_b.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "gazette_plate_capital",
+   "kind": "image",
+   "group": "the Gazette's engraved plates, crest and paper",
+   "label": "The Gazette's plate: a capital taken",
+   "text": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+   "prompt": "Grenadiers march through the shattered gate of a burning capital city toward a domed palace, a flag being hauled down from the dome. Black ink wood engraving from an 1810s newspaper, dense cross-hatching, black lines on plain cream paper, the scene filling the whole frame edge to edge, monochrome",
+   "target": "assets/gazette/plate_capital.webp",
+   "file": "takes/plate_capital_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/plate_capital_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+    "take_info": {
+     "takes/plate_capital_a.webp": "Claude's pick, provisionally in the game",
+     "takes/plate_capital_b.webp": ""
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "gazette_plate_crowns",
+   "kind": "image",
+   "group": "the Gazette's engraved plates, crest and paper",
+   "label": "The Gazette's plate: a Capital war",
+   "text": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+   "prompt": "A marshal on horseback before a cathedral receives a royal crown on a cushion from kneeling city elders, ranks of soldiers with standards behind. Black ink wood engraving from an 1810s newspaper, dense cross-hatching, black lines on plain cream paper, the scene filling the whole frame edge to edge, monochrome",
+   "target": "assets/gazette/plate_crowns.webp",
+   "file": "takes/plate_crowns_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/plate_crowns_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+    "take_info": {
+     "takes/plate_crowns_a.webp": "the rider wears a First World War cap and greatcoat",
+     "takes/plate_crowns_b.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "gazette_plate_orders",
+   "kind": "image",
+   "group": "the Gazette's engraved plates, crest and paper",
+   "label": "The Gazette's plate: a Secret-orders war",
+   "text": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+   "prompt": "A cloaked dispatch rider gallops through a stormy night past a milestone, one hand holding a sealed letter to his chest. Black ink wood engraving from an 1810s newspaper, dense cross-hatching, black lines on plain cream paper, the scene filling the whole frame edge to edge, monochrome",
+   "target": "assets/gazette/plate_orders.webp",
+   "file": "takes/plate_orders_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/plate_orders_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+    "take_info": {
+     "takes/plate_orders_a.webp": "Claude's pick, provisionally in the game",
+     "takes/plate_orders_b.webp": ""
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "gazette_plate_walkin",
+   "kind": "image",
+   "group": "the Gazette's engraved plates, crest and paper",
+   "label": "The Gazette's plate: a walk-in",
+   "text": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+   "prompt": "A small company of soldiers strolls unopposed through the wide open gate of an empty fort, an officer raising his hat, a cat asleep on the wall. Black ink wood engraving from an 1810s newspaper, dense cross-hatching, black lines on plain cream paper, the scene filling the whole frame edge to edge, monochrome",
+   "target": "assets/gazette/plate_walkin.webp",
+   "file": "takes/plate_walkin_b.webp",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/plate_walkin_a.webp",
+     "label": "take A"
+    }
+   ],
+   "meta": {
+    "context": "Printed over The Great Battle's column on the Gazette's front page (game/ui/war_gazette_page.gd `_plate`), by what the war was.",
+    "take_info": {
+     "takes/plate_walkin_a.webp": "the cat is as big as a man",
+     "takes/plate_walkin_b.webp": "Claude's pick, provisionally in the game"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "gazette_crest",
+   "kind": "image",
+   "group": "the Gazette's engraved plates, crest and paper",
+   "label": "The Gazette's masthead device",
+   "text": "Between the masthead's words.",
+   "prompt": "A small heraldic newspaper emblem: a crowned globe with two sabres crossed behind it, black ink woodcut, solid black lines, isolated on plain white background",
+   "target": "assets/gazette/crest.webp",
+   "file": "takes/crest_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/crest_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "Between the masthead's words.",
+    "take_info": {
+     "takes/crest_a.webp": "Claude's pick, provisionally in the game",
+     "takes/crest_b.webp": ""
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "gazette_paper",
+   "kind": "image",
+   "group": "the Gazette's engraved plates, crest and paper",
+   "label": "The Gazette's paper",
+   "text": "The sheet itself was a flat colour.",
+   "prompt": "One single large blank sheet of old unprinted newspaper lying perfectly flat, photographed straight from above and filling the whole frame, even warm grey-cream tone, very fine paper grain, one faint horizontal crease across the middle, edges only slightly darker, soft even light",
+   "target": "assets/gazette/paper.webp",
+   "file": "takes/paper_c.webp",
+   "take_label": "take C",
+   "takes": [
+    {
+     "file": "takes/paper_a.webp",
+     "label": "take A"
+    },
+    {
+     "file": "takes/paper_b.webp",
+     "label": "take B"
+    },
+    {
+     "file": "takes/paper_d.webp",
+     "label": "take D"
+    }
+   ],
+   "meta": {
+    "context": "The sheet itself was a flat colour.",
+    "take_info": {
+     "takes/paper_a.webp": "a grid of folds, blotched",
+     "takes/paper_b.webp": "a grid of folds, blotched",
+     "takes/paper_c.webp": "Claude's pick, provisionally in the game",
+     "takes/paper_d.webp": ""
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take over the provisional one at its target; nothing else.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v210_content.py",
+    "--install",
+    "--batch-name",
+    "v210_gazette"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "_total": {
+  "characters": 47859,
+  "note": "the account's count before the first track and a few minutes after the last (16,747 to 64,606); the counter lags, and other lanes share the plan, so this is the most it can have been"
+ },
+ "tracks": {
+  "claim": {
+   "seconds": 100,
+   "prompt": "A tense Napoleonic orchestral piece for the last hour before a decision: a ticking pizzicato string pulse, soft relentless snare drum, low brass swelling and holding back, a lone fife with a fragment of an old soldiers' march, building but never resolving, instrumental, loopable"
+  },
+  "besieged_2": {
+   "seconds": 110,
+   "prompt": "A besieged city at night: slow heavy drums like far cannon, dark low strings, a solitary oboe playing an old soldiers' lament from around 1800, distant bugle calls, dread and defiance, orchestral, instrumental, loopable"
+  },
+  "endgame_2": {
+   "seconds": 110,
+   "prompt": "The last assault of a Napoleonic war: driving snare drums and timpani, urgent galloping strings, bold brass calls answering fifes that play a quickstep march from around 1800, relentless and heroic, orchestral, instrumental, loopable"
+  },
+  "gazette": {
+   "seconds": 90,
+   "prompt": "A calm after the war: a small period salon ensemble, fortepiano, flute, violin and cello, plays a slow graceful minuet variation on a soldiers' march from around 1800, warm, a little wistful, candlelit, instrumental, loopable"
+  },
+  "_total": {
+   "characters": null
+  }
+ }
+}

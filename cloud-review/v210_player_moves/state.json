@@ -1,0 +1,92 @@
+{
+ "player_idle_a": {
+  "grid": "4x4, 15 frames of 256x262 at 8 fps, loops",
+  "likeness": {
+   "start": 7.3,
+   "end": 7.5
+  },
+  "max_step": 14.04,
+  "check": "SUMMARY player_idle.webp frame=878x900  median_step 4.71  max_step 14.04  seam(last->first) 3.50  seam(prev->first) 3.19  max_drift 1.4px"
+ },
+ "player_win_a": {
+  "grid": "6x6, 35 frames of 256x262 at 12.522 fps, plays once",
+  "likeness": {
+   "start": 5.3,
+   "end": 5.4
+  },
+  "max_step": 14.78,
+  "check": "SUMMARY player_win.webp frame=878x900  median_step 3.94  max_step 14.78  seam(last->first) 2.83  seam(prev->first) 2.83  max_drift 9.4px"
+ },
+ "player_lose_a": {
+  "grid": "6x6, 35 frames of 256x262 at 12.522 fps, plays once",
+  "likeness": {
+   "start": 5.2,
+   "end": 5.5
+  },
+  "max_step": 10.49,
+  "check": "SUMMARY player_lose.webp frame=878x900  median_step 3.95  max_step 10.49  seam(last->first) 3.65  seam(prev->first) 3.92  max_drift 7.3px"
+ },
+ "player_dead_a": {
+  "grid": "6x6, 36 frames of 256x262 at 12.896 fps, plays once, holds its last frame",
+  "likeness": {
+   "start": 5.6,
+   "end": 21.5
+  },
+  "max_step": 17.59,
+  "check": "SUMMARY player_dead.webp frame=878x900  median_step 3.18  max_step 17.59  seam(last->first) 33.98  seam(prev->first) 34.05  max_drift 5.9px"
+ },
+ "player_win_b": {
+  "grid": "6x6, 35 frames of 256x262 at 12.169 fps, plays once",
+  "likeness": {
+   "start": 5.2,
+   "end": 5.3
+  },
+  "max_step": 10.16,
+  "check": "SUMMARY player_win.t2.webp frame=878x900  median_step 3.81  max_step 10.16  seam(last->first) 2.91  seam(prev->first) 2.91  max_drift 9.3px"
+ },
+ "player_idle_b": {
+  "grid": "4x4, 15 frames of 256x262 at 8 fps, loops",
+  "likeness": {
+   "start": 6.8,
+   "end": 8.7
+  },
+  "max_step": 8.53,
+  "check": "SUMMARY player_idle.t2.webp frame=878x900  median_step 4.31  max_step 8.53  seam(last->first) 8.60  seam(prev->first) 8.44  max_drift 5.5px"
+ },
+ "player_lose_b": {
+  "grid": "6x6, 35 frames of 256x262 at 12.169 fps, plays once",
+  "likeness": {
+   "start": 5.3,
+   "end": 5.2
+  },
+  "max_step": 8.13,
+  "check": "SUMMARY player_lose.t2.webp frame=878x900  median_step 4.26  max_step 8.13  seam(last->first) 3.31  seam(prev->first) 3.31  max_drift 8.8px"
+ },
+ "player_dead_b": {
+  "grid": "6x6, 36 frames of 256x262 at 12.706 fps, plays once, holds its last frame",
+  "likeness": {
+   "start": 5.3,
+   "end": 22.7
+  },
+  "max_step": 18.08,
+  "check": "SUMMARY player_dead.t2.webp frame=878x900  median_step 3.39  max_step 18.08  seam(last->first) 40.06  seam(prev->first) 40.09  max_drift 22.6px"
+ },
+ "player_idle_c": {
+  "grid": "4x4, 15 frames of 256x262 at 8 fps, loops",
+  "likeness": {
+   "start": 7.2,
+   "end": 8.2
+  },
+  "max_step": 5.77,
+  "check": "SUMMARY player_idle.t3.webp frame=878x900  median_step 3.38  max_step 5.77  seam(last->first) 4.87  seam(prev->first) 4.43  max_drift 2.6px"
+ },
+ "player_idle_d": {
+  "grid": "4x4, 15 frames of 256x262 at 8 fps, loops",
+  "likeness": {
+   "start": 7.1,
+   "end": 7.7
+  },
+  "max_step": 9.39,
+  "check": "SUMMARY player_idle.t4.webp frame=878x900  median_step 5.22  max_step 9.39  seam(last->first) 4.97  seam(prev->first) 4.82  max_drift 4.7px"
+ }
+}

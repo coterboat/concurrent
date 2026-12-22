@@ -64,7 +64,7 @@ func _ready() -> void:
 		bg.texture = Style.tex(chest)
 		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		bg.modulate = Color(0.3, 0.28, 0.27)
+		bg.modulate = Color(0.44, 0.41, 0.39)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	var shade := ColorRect.new()

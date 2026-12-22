@@ -1,0 +1,54 @@
+{
+ "batch": "v210_cover",
+ "title": "v2.10 the cover between two commanders at one computer",
+ "items": [
+  {
+   "id": "cover_pass_cover",
+   "kind": "image",
+   "group": "the cover between two commanders at one computer",
+   "label": "The computer passed on (hotseat)",
+   "text": "The cover between two commanders' turns was bare wood (game/ui/game_screen.gd).",
+   "prompt": "A closed campaign tent at night seen from outside, its canvas flaps laced shut, warm lamplight glowing through the canvas, a grenadier in a tall bearskin and crimson coat standing guard on each side with his back turned to the tent, facing us, stars and quiet camp fires beyond, wide empty dark space in the middle",
+   "target": "assets/art/pass_cover.webp",
+   "file": "takes/pass_cover_a.webp",
+   "take_label": "take A",
+   "takes": [
+    {
+     "file": "takes/pass_cover_b.webp",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "The cover between two commanders' turns was bare wood (game/ui/game_screen.gd).",
+    "take_info": {
+     "takes/pass_cover_a.webp": "Claude's pick, provisionally in the game; the right-hand sentry's weapon is neither a musket nor a sabre",
+     "takes/pass_cover_b.webp": "the lamplight under the curtain looks like fire"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take over the provisional one at its target; nothing else.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v210_content.py",
+    "--install",
+    "--batch-name",
+    "v210_cover"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,119 @@
+{
+ "batch": "v210_beds",
+ "title": "v2.10 the tent in the weather",
+ "items": [
+  {
+   "id": "beds_ambience_rain",
+   "kind": "audio",
+   "group": "the tent in the weather",
+   "label": "The tent in a storm",
+   "text": "The planning's bed is the same dry tent in every weather (Audio.ambience).",
+   "prompt": "steady heavy rain drumming on the canvas roof of a large tent, gusts of wind, low thunder rolling far away, no voices",
+   "target": "assets/audio/music/ambience_rain.ogg",
+   "file": "takes/ambience_rain_c.ogg",
+   "take_label": "take C: ElevenLabs, 20 s",
+   "takes": [
+    {
+     "file": "takes/ambience_rain_a.ogg",
+     "label": "take A"
+    },
+    {
+     "file": "takes/ambience_rain_b.ogg",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "The planning's bed is the same dry tent in every weather (Audio.ambience).",
+    "take_info": {
+     "takes/ambience_rain_a.ogg": "9.0 s, -30.1 LUFS, peak -16.7 dB; one thunder swell in ten seconds: heard as a loop",
+     "takes/ambience_rain_b.ogg": "9.0 s, -30.1 LUFS, peak -16.1 dB",
+     "takes/ambience_rain_c.ogg": "Claude's pick, provisionally in the game; 19.0 s, -30.2 LUFS, peak -14.6 dB"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "beds_ambience_snow",
+   "kind": "audio",
+   "group": "the tent in the weather",
+   "label": "The tent in snow",
+   "text": "The planning's bed is the same dry tent in every weather (Audio.ambience).",
+   "prompt": "cold winter wind moaning softly around a canvas tent in deep snow, the canvas creaking, a small brazier crackling close by, no voices",
+   "target": "assets/audio/music/ambience_snow.ogg",
+   "file": "takes/ambience_snow_b.ogg",
+   "take_label": "take B",
+   "takes": [
+    {
+     "file": "takes/ambience_snow_a.ogg",
+     "label": "take A"
+    },
+    {
+     "file": "takes/ambience_snow_c.ogg",
+     "label": "take C: ElevenLabs, 20 s"
+    }
+   ],
+   "meta": {
+    "context": "The planning's bed is the same dry tent in every weather (Audio.ambience).",
+    "take_info": {
+     "takes/ambience_snow_a.ogg": "9.0 s, -30.1 LUFS, peak -13.5 dB",
+     "takes/ambience_snow_b.ogg": "Claude's pick, provisionally in the game; 9.0 s, -30.1 LUFS, peak -9.0 dB",
+     "takes/ambience_snow_c.ogg": "19.0 s, -30.0 LUFS, peak -3.8 dB; nearly all of it under 250 Hz: a laptop's speakers will hardly play it"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  },
+  {
+   "id": "beds_ambience_mud",
+   "kind": "audio",
+   "group": "the tent in the weather",
+   "label": "The tent in mud",
+   "text": "The planning's bed is the same dry tent in every weather (Audio.ambience).",
+   "prompt": "light drizzle on a canvas tent, water dripping into puddles, a distant cart wheel sucking through mud, horses shifting, no voices",
+   "target": "assets/audio/music/ambience_mud.ogg",
+   "file": "takes/ambience_mud_c.ogg",
+   "take_label": "take C: ElevenLabs, 20 s",
+   "takes": [
+    {
+     "file": "takes/ambience_mud_a.ogg",
+     "label": "take A"
+    },
+    {
+     "file": "takes/ambience_mud_b.ogg",
+     "label": "take B"
+    }
+   ],
+   "meta": {
+    "context": "The planning's bed is the same dry tent in every weather (Audio.ambience).",
+    "take_info": {
+     "takes/ambience_mud_a.ogg": "9.0 s, -30.2 LUFS, peak -5.7 dB",
+     "takes/ambience_mud_b.ogg": "9.0 s, -30.2 LUFS, peak -4.5 dB",
+     "takes/ambience_mud_c.ogg": "Claude's pick, provisionally in the game; 19.0 s, -30.6 LUFS, peak -2.9 dB"
+    },
+    "lane": "cloud run 1222, art and sound"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "install",
+   "kind": "install",
+   "label": "Install accepted",
+   "help": "Copies each accepted take over the provisional one at its target; nothing else.",
+   "cmd": [
+    "python3",
+    "tools/ludo/v210_content.py",
+    "--install",
+    "--batch-name",
+    "v210_beds"
+   ],
+   "options": [
+    {
+     "flag": "--dry-run",
+     "label": "Dry run",
+     "type": "bool",
+     "default": false
+    }
+   ]
+  }
+ ]
+}

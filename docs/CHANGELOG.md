@@ -55,6 +55,28 @@ No rule changed and nothing in `engine/` or in `session.gd`'s rules: new games a
 replays as it was. Words, picture and pacing only, from what the war already keeps. The run's log, what its three
 fresh players said, the pictures and what was never verified are in `docs/v29/cloud-run-1217-moments.md`.
 
+**Art and sound (cloud run 12-22, `docs/v210/cloud-run-1222-art.md`): every moment has its own.**
+- Everything here is a provisional install: the lane's own picks, one commit a batch, each waiting in the Review Table with
+  its other takes. Any of those commits can be reverted by itself, and its moment looks and sounds as it did before.
+- **The commander with no face chosen** is a painted officer, his eyes lost in the shadow of his hat, where every screen had
+  a black cut-out. He moves as the other faces do.
+- **The rank boards** are painted; worn at badge size they use a shortened board, so the device reads at 44 px.
+- **A turning point on the map wears an emblem** (a region broken, the lead, a rival level, the gamble held, a great battle,
+  a claim), and each has its own sound (`Audio.BORROWED` names what each borrowed until now); so do the brink, the odds
+  beaten, the last man, the final count's roll and the Gazette's landing.
+- **A claim to the war has its own music** in the planning, and the tent is heard in the round's weather (`Audio.tent`).
+- **An ending is painted by the way the war was won**: a Capital war, Secret orders, and (new) a war won outright, each won
+  and lost. The dark over the painting is lighter (0.55 to 0.36): the paintings were all but black.
+- **The Gazette** is printed on rag paper with a crest and an engraving of the war it tells (`war_gazette.gd` `_plate`: the
+  crowns, the orders, a capital on the day it fell, the great battle carried or thrown back, a door left open). The plate
+  gives way before the type shrinks.
+- **The Road**: an emblem for each posting, ink country on its two sheets, the painted baton and a frontier fort at its ends.
+- **How to Play**: the nine pages that wore another page's picture have their own, and each stands on its picture, dimmed,
+  where the screen was flat black. **The cover between two commanders at one computer** is a guarded tent, not bare wood.
+- **The film of a commander wiped out** flies nobody's colours (it flew one side's green whoever had fallen).
+- Evidence: probe `v210a` (each picture where a player meets it, green with a batch in or out), `tests/test_v210.gd` (the
+  plate by the war), `tests/test_v28q.gd` (every hook with its file and without).
+
 **The Gazette: the war's front page, on the ending.**
 - The ending had the chronicle (the war in six to ten lines, in order) and the map played back. It had no telling of
   what a table argues about afterwards. "Read the Gazette" now sits beside "Watch it played back" under the chronicle

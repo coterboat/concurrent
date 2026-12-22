@@ -594,7 +594,7 @@ func abort() -> void:
 	_face_a.hush()
 	_face_b.hush()
 	_advisor.hush()
-	Audio.ambience(true, "ambience_tent")
+	Audio.ambience(true, Audio.tent_now)
 	Audio.music(Audio.battle_music())
 
 
@@ -603,7 +603,7 @@ func _close(skip_rest: bool) -> void:
 	feel.settle()
 	_wipe_words()
 	_call_plate.visible = false
-	Audio.ambience(true, "ambience_tent")
+	Audio.ambience(true, Audio.tent_now)
 	Audio.music(Audio.battle_music())
 	if _on_land:
 		## v2.0: the words go, the pieces come off the table, and the land sinks back into the map

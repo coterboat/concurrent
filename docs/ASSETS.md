@@ -235,6 +235,12 @@ terrain's share of the ground; rock from the side on cliffs, sand on the beaches
 | `endgame` | the last two rounds, or someone within 85% of a conquest |
 | `victory` + `march_song` | the victory screen |
 | `defeat` + `lament` | the defeat screen |
+| `road` | the Marshal's Road and the service record |
+| `claim` | the planning while a claim to the war stands (v2.10) |
+| `gazette` | the Gazette, while it is read (v2.10) |
+
+The tent's bed goes with the round's weather (`Audio.tent`): `ambience_rain`, `ambience_snow`, `ambience_mud`, else
+`ambience_tent`.
 
 `Audio.has_music(mood)` checks for a take before switching, so a mood whose files haven't
 been generated yet is simply skipped.

@@ -45,6 +45,7 @@ func run(probe) -> void:
 	await _road()
 	await _record()
 	await _war_table()
+	await _hotseat()
 	main.queue_free()
 	await p.frames(3)
 	await _endings()
@@ -192,6 +193,24 @@ func _war_table() -> void:
 		await _snap("beat_" + e)
 
 
+func _hotseat() -> void:
+	main.start_game({"map": "res://maps/knife7.json", "seed": 5, "length": "standard", "timer": 0, "deal": "random", "tutorial": false,
+		"seats": [{"id": "red", "name": "Anna", "kind": "human", "ai": "", "portrait": "player"}, {"id": "blue", "name": "Ben", "kind": "human", "ai": "", "portrait": "you_corsair"}]})
+	await p.frames(20)
+	var s: Node = main.session
+	var gs: Control = main.current
+	for k in 200:
+		if s.phase == Session.Phase.PASS:
+			break
+		if gs._seating_now():
+			gs._seat_skip()
+		await p.frames(4)
+	var bd: TextureRect = gs._cover.find_child("PassCover", true, false)
+	p.ok(s.phase == Session.Phase.PASS and gs._cover.visible and bd != null and bd.texture != null and bd.get_global_rect().size.x >= 1430.0,
+		"two at one computer: the cover hides the whole table (%s)" % (bd.texture.resource_path.get_file() if bd != null and bd.texture != null else "none"))
+	await _snap("hotseat")
+
+
 func _endings() -> void:
 	var go: Control = load("res://game/ui/game_over.gd").new()
 	p.get_tree().root.add_child(go)
@@ -218,6 +237,11 @@ func _endings() -> void:
 		var page: Control = go.open_gazette()
 		page.finish()
 		await p.frames(12)
+		for side_crest in ["CrestLeft", "CrestRight"]:
+			var cr: Control = page.find_child(side_crest, true, false)
+			if cr != null:
+				p.ok(page.paper.get_global_rect().encloses(cr.get_global_rect()) and cr.get_global_rect().end.y <= (page.find_child("Dateline", true, false) as Control).get_global_rect().position.y,
+					"its %s stands on the paper, over the rule" % side_crest)
 		var pl: Dictionary = page.edition.get("plate", {})
 		var art: TextureRect = page.find_child("PlateArt", true, false)
 		if _there("res://assets/gazette/plate_%s.webp" % str(pl.get("id", "none"))):
