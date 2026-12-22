@@ -24,7 +24,9 @@ fresh players said, the pictures and what was never verified are in `docs/v29/cl
   crowns, the orders, a capital on the day it fell, the great battle carried or thrown back, a door left open). The plate
   gives way before the type shrinks.
 - **The Road**: an emblem for each posting, ink country on its two sheets, the painted baton and a frontier fort at its ends.
-- **How to Play**: the nine pages that wore another page's picture have their own.
+- **How to Play**: the nine pages that wore another page's picture have their own, and each stands on its picture, dimmed,
+  where the screen was flat black. **The cover between two commanders at one computer** is a guarded tent, not bare wood.
+- **The film of a commander wiped out** flies nobody's colours (it flew one side's green whoever had fallen).
 - Evidence: probe `v210a` (each picture where a player meets it, green with a batch in or out), `tests/test_v210.gd` (the
   plate by the war), `tests/test_v28q.gd` (every hook with its file and without).
 

@@ -131,6 +131,7 @@ func _road_after() -> void:
 	await p.secs(2.6) ## (and on to the one that waits)
 	p.ok(road_screen.selected == "open_door" and st["open_door"].inviting, "The Open Door is next, inviting (%s)" % road_screen.selected)
 	await _snap("v28t_road_after_tutorial_1440")
+	road_screen._touched = true ## (as a click is: else the ceremony turns to the next posting in its own time, over this page)
 	road_screen.choose("first_command")
 	await p.frames(4)
 	p.ok(_says("earned in the tutorial"), "First Command's page says where its medal was earned")
@@ -153,6 +154,7 @@ func _credited() -> void:
 	var st: Dictionary = road_screen.road.stations
 	p.ok(road_screen.news.text.contains("for the tutorial you won") and st["first_command"].medal == "bronze" and not st["company_ledger"].sealed(),
 		"a tutorial won before tonight: First Command's bronze the first time the Road opens, the next postings open ('%s')" % road_screen.news.text)
+	road_screen._touched = true ## (as a click is: else the ceremony turns to the next posting in its own time, over this page)
 	road_screen.choose("first_command")
 	await p.frames(4)
 	p.ok(_says("earned in the tutorial") and _says("Fight the posting itself"), "its page says the bronze came from the tutorial, and silver and gold wait in the posting")

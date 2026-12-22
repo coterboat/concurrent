@@ -104,7 +104,10 @@ func _war(s: Node, tag: String, first: bool) -> void:
 			var paper: Control = pg.paper
 			p.ok(not pg.settled and absf(paper.rotation) > 0.005 and paper.scale.x > 1.0, "the paper comes down turned (%.1f° and %.0f%% its size, four frames in)" % [rad_to_deg(paper.rotation), paper.scale.x * 100.0])
 			await _snap("%s_%s_1_dropping" % [tag, sc[2]])
-			await p.frames(14)
+			for k in 90: ## (until it lies there: the first paper of a run loads its picture and its music on the way down)
+				if pg.settled:
+					break
+				await p.frames(1)
 			p.ok(pg.settled and is_zero_approx(paper.rotation) and paper.scale.is_equal_approx(Vector2.ONE) and is_equal_approx(paper.modulate.a, 1.0), "...and settles flat on the table")
 			await p.steady(false)
 			pg.close()
