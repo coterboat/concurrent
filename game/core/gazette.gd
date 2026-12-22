@@ -260,8 +260,11 @@ static func front_page(s: Node, table: Callable = Callable()) -> Dictionary:
 	var facts: Array = snap.get("story", [])
 	var storms: Array = storms_of(s.map, s.pre_world, s.events)
 	var moved := 0
-	for e in s.events:
-		if str(e.get("kind", "")) == Types.EVENT_OCCUPIED and str(e.get("previousOwner", "")) != "" and str(e.get("previousOwner", "")) != str(e.get("playerId", "")):
+	## (v2.11: every land under another commander's flag than when the round opened. "No other land changed hands", of a round
+	## Eve took The Gate in as well: a land nobody had claimed wasn't counted)
+	for t in s.map.territory_ids():
+		var now: String = s.world.get_territory(str(t)).owner
+		if s.pre_world != null and Story.commander(now) and now != s.pre_world.get_territory(str(t)).owner:
 			moved += 1
 	var ctx: Dictionary = context(s)
 	if table.is_valid():

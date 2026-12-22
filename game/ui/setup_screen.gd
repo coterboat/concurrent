@@ -579,8 +579,12 @@ func _seat_row(i: int) -> Control:
 		if idx == 0:
 			s["kind"] = "human"
 			s["ai"] = ""
-			if not FACES.has(str(s.get("portrait", ""))):
-				s["portrait"] = "player"
+			## v2.11 ("Eve and Finn have the same portrait everywhere"): a second player at the table sits down with a face of
+			## their own (a click still chooses another)
+			var worn: Array = seats.filter(func(x): return not is_same(x, s) and str(x.get("kind", "")) == "human").map(func(x): return str(x.get("portrait", "player")))
+			if not FACES.has(str(s.get("portrait", ""))) or worn.has(str(s["portrait"])):
+				var free: Array = FACES.filter(func(f): return not worn.has(f))
+				s["portrait"] = str(free[0]) if not free.is_empty() else "player"
 			s["name"] = "Player %d" % (i + 1) if i > 0 else "You"
 		else:
 			var a: String = AI_ORDER[idx - 1]

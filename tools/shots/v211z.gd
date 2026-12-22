@@ -12,6 +12,8 @@ const RING := "res://wars/20261222T095924-1797933846.json" ## The Ring, third of
 const CROWNS2 := "res://wars/20261222T095954-1797934245.json" ## a Capital war: Wind Gate on Fenmoor with 13, and seven presses that missed
 const RECKON := "res://wars/20261222T100246-1797934490.json" ## Secret orders, The Reckoning: won in round 4 on a claim held
 
+const TWO := "res://wars/20261222T113527-1797940156.json" ## Eve and Finn at one computer, Secret orders, Finn's last assault on Ridge
+
 var p
 var main: Control
 var gs: Control
@@ -37,6 +39,7 @@ func run(probe) -> void:
 	await _card_stays()
 	await _no_giving_away()
 	await _reel()
+	await _shared()
 	s.clear_save()
 	p.log("v211z probe done")
 
@@ -155,6 +158,69 @@ func _no_giving_away() -> void:
 	await _snap("4_order_card")
 	s.winner = was
 	p.ok(s.phase == Session.Phase.CINEMA and not w.contains("the war is yours.") or w.contains("Held through the round's end, the war is yours"), "while the round is being told, the order card does not give the ending away (\"%s\")" % w)
+
+
+func _shared() -> void:
+	## round four's shared computer, Eve and Finn, Secret orders: Finn's second column asked for, and no sight of Eve's progress
+	Settings.data["battles"] = "mine"
+	main.visible = true
+	_save(TWO, 2)
+	main.continue_game()
+	await p.frames(10)
+	s = main.session
+	gs = main.current
+	var guard := 0
+	var saw := {}
+	var slid := 0.0
+	var sheets: Array = JSON.parse_string(FileAccess.get_file_as_string(TWO))["sheets"][2]
+	while s.phase in [Session.Phase.PASS, Session.Phase.PLANNING] and guard < 600:
+		guard += 1
+		await p.frames(1)
+		if s.phase == Session.Phase.PASS:
+			s.seated()
+			continue
+		var me: String = s.planner
+		## the first frames of a card in other hands
+		for k in 3:
+			await p.frames(1)
+			var bar: Control = gs.objective._bar
+			if bar != null and is_instance_valid(bar) and bar.is_visible_in_tree():
+				saw[me] = true
+				slid = maxf(slid, absf(float(bar.shown) - float(bar.value)))
+		if saw.size() == 2:
+			await _snap("5_finns_card")
+		for sh in sheets:
+			if str(sh["playerId"]) == me:
+				for t in sh["placements"]:
+					s.add_place(str(t), int(sh["placements"][t]))
+				for pk in sh["packets"]:
+					s.set_attack(str(pk["from"]), str(pk["to"]), int(pk["strength"]))
+		s.lock()
+		await p.frames(3)
+	p.ok(saw.size() == 2 and slid < 0.001, "a sealed order's bar starts at its own commander's mark (%d commanders; %.2f of the bar slid)" % [saw.size(), slid])
+	var th: Control = gs.cinema.theater
+	var asked := {}
+	var officers := 0
+	guard = 0
+	while not (s.phase in [Session.Phase.RECAP, Session.Phase.GAME_OVER, Session.Phase.MANEUVER]) and guard < 6000:
+		guard += 1
+		await p.frames(1)
+		if th._state == "ready" and th.manual:
+			th._set_manual(false)
+		if th._state == "call" and not s.pending.is_empty():
+			var pd: Dictionary = s.pending
+			var key: String = str(pd["key"])
+			if bool(pd.get("fortune", false)):
+				th._answer("n")
+			else:
+				asked[key] = int(asked.get(key, 0)) + 1
+				th._answer("p")
+	for e in s.events:
+		if str(e.get("kind", "")) == "Melee" and str(e.get("to", "")) == "ridge":
+			for f in e["fronts"]:
+				officers += (f.get("calls", []) as Array).filter(func(c): return str(c.get("call", "")) == "f").size()
+	p.ok(asked.size() > 0 and officers == 0, "every column's call is its commander's while a column of his stands (asked: %s; called back by his officers: %d)" % [str(asked), officers])
+	Settings.data["battles"] = "off"
 
 
 func _reel() -> void:

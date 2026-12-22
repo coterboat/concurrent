@@ -490,7 +490,7 @@ func refresh() -> void:
 	_tally.tooltip_text = ""
 	var focus_pid: String = s.planner if planning or ph == Session.Phase.MANEUVER else ""
 	var shared: bool = s.living_humans().size() > 1
-	if focus_pid == "" and shared and ph == Session.Phase.DRAFT and s.drafting() and s.is_human(s.draft_turn()):
+	if focus_pid == "" and shared and ph == Session.Phase.DRAFT and str(gs._draft_state) == "picking" and s.drafting() and s.is_human(s.draft_turn()):
 		focus_pid = s.draft_turn() ## v2.11: two at one computer: the bar's face is whoever is claiming
 	if focus_pid != "":
 		var seat: Dictionary = s.seat(focus_pid)

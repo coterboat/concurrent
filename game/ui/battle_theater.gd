@@ -2357,10 +2357,10 @@ func _ask() -> void:
 		_auto_t = 0.7
 		_call_plate.visible = false ## (v2.7: a pause that asks him nothing shows no plate)
 		_dial.set_label("…", "")
-	_counsel(a, d, res, refuge)
+	_counsel(a, d, res, refuge, pr)
 
 
-func _counsel(a: int, d: int, res: int, refuge: String) -> void:
+func _counsel(a: int, d: int, res: int, refuge: String, pr: float = 1.0) -> void:
 	## The chief of staff reads the opening exchange once per battle.
 	var att: String = str(session.pending.get("attacker", _a_pid))
 	if _advised or not _advisor.visible or not session.is_human(att):
@@ -2373,9 +2373,9 @@ func _counsel(a: int, d: int, res: int, refuge: String) -> void:
 	var lost_d: int = start_d - (int(session.pending.get("dTotal", d)) if _melee else d)
 	if refuge == "" and lost_a >= lost_d:
 		_advisor.react("alarm", "cut_off", 3.0)
-	elif lost_a >= 2 and lost_d == 0 or lost_a - lost_d >= 2:
+	elif lost_a >= 2 and lost_d == 0 or lost_a - lost_d >= 2 or (lost_a > 0 and pr < 0.2): ## (v2.11: "Their line is buckling" beside "2% to take it")
 		_advisor.react("alarm", "opening_bad", 3.4)
-	elif lost_d >= 3 or lost_d - lost_a >= 2:
+	elif (lost_d >= 3 or lost_d - lost_a >= 2) and pr >= 0.4:
 		_advisor.react("happy", "opening_good", 3.0)
 
 
@@ -2417,7 +2417,9 @@ func _answer(call: String) -> void:
 		return
 	if call == Combat.CALL_STAND:
 		## v1.8: Fortune declined: the exchange stands (and if it ended the battle, so be it)
-		if bool(p.get("ended", false)) or _all_down():
+		## (v2.11, two at one computer, 22 Dec: "Finn's last column retreated without asking him", in the battle that lost him the
+		## war: in a melee "ended" is that column's end, not the battle's. The field closed, and the officers called the rest)
+		if (bool(p.get("ended", false)) and not _melee) or _all_down():
 			_finish_engagement()
 			return
 		var rest2: Array = _calls_at(at)

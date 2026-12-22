@@ -68,6 +68,7 @@ var _dirty := true
 var _sig := ""
 var _csig := ""
 var _seen := {} ## viewer -> the order they last saw opened (kind|title|was)
+var _bar_of := "" ## v2.11: whose progress the bar shows
 var _done_seen := {} ## viewer -> how far along they last saw it
 var _frozen := {} ## the orders and claims as the battles began (the report mustn't run ahead of itself)
 var _warned := {} ## "viewer|rival" -> the round the advisor said the rival was close
@@ -253,7 +254,12 @@ func _fill_orders(s: Node) -> void:
 	_title.text = str(o.get("title", ""))
 	var of: int = int(o.get("of", 0))
 	var done: int = int(o.get("done", 0))
-	_bar.set_to(float(done) / float(maxi(of, 1)), of, not _done_seen.has(v))
+	## v2.11 (two at one computer, 22 Dec: "Finn's card says 2 of 5, but the bar is still at about 3.4, shrinking from Eve's 4":
+	## her secret progress, on his card): a card in other hands starts at its own commander's mark and moves from nobody else's
+	_bar.set_to(float(done) / float(maxi(of, 1)), of, _bar_of != v or not _done_seen.has(v))
+	if _bar_of != v:
+		_bar.flash = 0.0
+	_bar_of = v
 	_words.text = ("Done, and the table knows it. Hold it through %s and the war is yours." % _round_end(s) if claimed else Facts.progress_words(s, o))
 	if _reporting(s):
 		## v2.11 (the same player: "still stands", under the report of the capital taken): the plate waits for the round to be

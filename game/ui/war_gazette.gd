@@ -639,7 +639,7 @@ static func _luck_said(ctx: Dictionary, luck: Dictionary) -> Array:
 	if lucky != "":
 		out.append("The dice loved %s: %s better than the odds, over %s." % [Chronicle._who(ctx, lucky), _worth(float(luck["lucky_swing"])), Style.plural(int(luck["lucky_n"]), "fight")])
 	if unlucky != "":
-		out.append("They robbed %s: %s worse than the odds, over %s." % [Chronicle._who(ctx, unlucky), _worth(-float(luck["unlucky_swing"])), Style.plural(int(luck["unlucky_n"]), "fight")])
+		out.append(("They robbed" if lucky != "" else "The dice robbed") + " %s: %s worse than the odds, over %s." % [Chronicle._who(ctx, unlucky), _worth(-float(luck["unlucky_swing"])), Style.plural(int(luck["unlucky_n"]), "fight")])
 	var w: String = str((ctx["s"] as Node).winner)
 	if w != "" and w == unlucky:
 		out.append("%s won it anyway." % Chronicle._who(ctx, w, true))

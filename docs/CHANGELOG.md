@@ -163,6 +163,17 @@ the advisor, who "says too much at once and contradicts himself"; `tests/test_v2
 - *Small things cut or unseen:* "1 STAY", the service record's heading, "+2 A ROUND" at the map's head, a switch that is off;
   recruits are recruits on both steps; "Reading the map" is two pages, each at a size to read.
 
+**Round four, a shared computer** (22 Dec, 68 min, Secret orders on the Isthmus, Eve won in round 3; "yes for looks and drama,
+but not yet for two-player Secret Orders"; probe `v211z` `_shared`, on their war):
+- *The sealed order's bar slid from the last player's progress to the next one's*: her secret, on his card. It starts at its
+  own commander's mark.
+- *Finn's last column was called back without asking him.* In a melee, Fortune declined for a column just lost closed the
+  field as if the battle were over, and the officers called the rest (`battle_theater.gd` `_answer`). He is asked now.
+- *Two players sat down with one face.* The second takes one of their own; a click still chooses.
+- *Words for the wrong moment:* the plate named a claimant before the dice were thrown; "the other commanders are writing
+  theirs" after the regroup's marches; "their line is buckling" at 2%; "They robbed Finn" with nobody before "they".
+- *The round's paper* said "no other land changed hands" when a land nobody had claimed did.
+
 **Round four, a war for points** (22 Dec, 68 min, third of four; "what holds me back is the crowded planning map"; probe
 `v211z`, five of its facts red on the code before):
 - *Last round's marks sat on the troop counts.* They keep off every land's number, by the land the column fell at.

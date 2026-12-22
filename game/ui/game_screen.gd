@@ -458,6 +458,9 @@ func _lift_veil() -> void:
 
 # ================================================================ phases
 
+var _after_marches := false ## v2.11: the sheets just sealed were the regroup's marches
+
+
 func _on_phase(ph: int) -> void:
 	## v2.3: a war being left (main._swap) lives to the frame's end and hears the next war start: it
 	## must not take it up (it loaded the new map and began building that land too: a crash at exit)
@@ -467,6 +470,8 @@ func _on_phase(ph: int) -> void:
 		board.load_map(session.map)
 		_loaded_map = session.map.id
 		_prepare_land()
+	if ph != Session.Phase.RESOLVING:
+		_after_marches = ph == Session.Phase.MANEUVER
 	_cover.visible = false
 	recap.visible = false
 	## v2.8.1 (a first-time player, 9 Dec): a toast about the orders ("Marsh does not border Wold") stayed up over
@@ -778,7 +783,7 @@ func _refresh_plate() -> void:
 		Session.Phase.GAME_OVER:
 			_plate_phase.text = "The war is over"
 		Session.Phase.RESOLVING:
-			_plate_phase.text = "Orders sealed"
+			_plate_phase.text = "The marches are done" if _after_marches else "Orders sealed"
 		_:
 			_plate_phase.text = ""
 
@@ -2880,6 +2885,8 @@ func _drop_fallen() -> void:
 func sealed_said() -> String:
 	## what the round waits for once the last at the table has sealed: a rival's pen, or nothing (v2.11: it said "the
 	## other commanders are writing theirs" to two players whose last rival had fallen)
+	if _after_marches:
+		return "The next round opens…" ## (v2.11: "The other commanders are writing theirs", of a round nobody had begun)
 	for st in session.seats:
 		if str(st["kind"]) != "human" and session.world.players.has(st["id"]) and session.world.players[st["id"]].alive:
 			return "The other commanders are writing theirs…"
@@ -2991,7 +2998,7 @@ func _show_sealing() -> void:
 	seal.custom_minimum_size = Vector2(150, 150)
 	seal.pivot_offset = Vector2(75, 75)
 	v.add_child(seal)
-	var t := Style.label("Orders sealed", 44, Style.CREAM, "display")
+	var t := Style.label("The marches are done" if _after_marches else "Orders sealed", 44, Style.CREAM, "display")
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	var sub := Style.label(sealed_said(), 20, Style.PARCH, "italic")
