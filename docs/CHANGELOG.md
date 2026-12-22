@@ -174,6 +174,18 @@ but not yet for two-player Secret Orders"; probe `v211z` `_shared`, on their war
   theirs" after the regroup's marches; "their line is buckling" at 2%; "They robbed Finn" with nobody before "they".
 - *The round's paper* said "no other land changed hands" when a land nobody had claimed did.
 
+**Round four, the Marshal's Road** (22 Dec, 85 min: First Command won, Gold; The Open Door lost, 13 to 21; "yes for posting I;
+posting II, not yet: the advisor ignores the posting's task"; `tests/test_v211.gd` `_door`, on that war):
+- *He said "Hold" three rounds running in the posting about taking the lands they march out of.* His plan goes for what the
+  posting's medals still ask when an attack for it is a fair one, names it, and says when nothing is (`counsel.gd`
+  `posting_task`, `_serve_task`). Which lands may be marched out of is read off the board, never off a rival's orders.
+- *His last plan could not win*: two attacks for 5 points, 6 behind. At the last he throws all that has a chance until it could,
+  the leader's lands and a whole region of his first, and says what that breaks.
+- *The chart's names stood on each other's lines.* They have a margin of their own, level with their lines' ends.
+- *The story stopped short* (Harbor lost, and not that it was taken again) and told one lead twice.
+- *A medal not won* says how near it was ("1 of 3"). "ONE MAN LEFT" waits for the exchange to end. A rival's gain from a rival is
+  not in the red of our losses. The paper no longer has you call back men your officers did.
+
 **Round four, a war for points** (22 Dec, 68 min, third of four; "what holds me back is the crowded planning map"; probe
 `v211z`, five of its facts red on the code before):
 - *Last round's marks sat on the troop counts.* They keep off every land's number, by the land the column fell at.

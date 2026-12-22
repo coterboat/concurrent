@@ -1255,15 +1255,6 @@ func _update_counts() -> void:
 	_tier_b.tooltip_text = tier_said(nb) if nb > 0 else ""
 	if _fort_a != null:
 		_update_fortune()
-	## v1.13: a side down to its last man against three or more, mid-fight: the drum rolls
-	## (v2.10, the first session's player: "ONE MAN LEFT arrives after the count reads 0 and Decided": a man left in the
-	## battle's last exchange who falls in it is not a last stand; the verdict has the word. BattleClose.doomed)
-	if not _last_stand and _exchange >= 1 and not _melee and not _scramble and ((na == 1 and nb >= 3) or (nb == 1 and na >= 3)) \
-			and not BattleClose.doomed(na, nb, _ri >= _rolls.size(), bool((_beats[_bi] as Dictionary).get("a_won", false)) if _bi >= 0 and _bi < _beats.size() else false):
-		_last_stand = true
-		_shout_text("ONE MAN LEFT", Style.PARCH)
-		Audio.sfx("drumroll", -6.0)
-		feel.rolled() ## v2.8: the next throw's drum doesn't stack on this one
 	## v1.9: the painted pieces on the table: what each side's men are worth (v1.10: in a melee
 	## and a free-for-all too, the lead army against the one across the field)
 	if DiceStage.has_pieces() and not _pieces_final:
@@ -2131,6 +2122,8 @@ func _after_exchange() -> void:
 		get_tree().create_timer(1.1).timeout.connect(func(): _finish_engagement())
 		return
 	_exchange += 1
+	if not _scramble:
+		_one_man_left()
 	_roll_remark()
 	_field.reload(0)
 	_field.reload(_def())
@@ -2154,6 +2147,22 @@ func _after_exchange() -> void:
 	_state = "ready"
 	_auto_t = 0.35
 	_dial.set_label("ROLL", "%d vs %d" % [_a_left, _b_left])
+
+
+func _one_man_left() -> void:
+	## v1.13: a side down to its last man against three or more, mid-fight: the drum rolls
+	## (v2.10, the first session's player: "ONE MAN LEFT arrives after the count reads 0 and Decided": a man left in the
+	## battle's last exchange who falls in it is not a last stand; the verdict has the word. BattleClose.doomed)
+	## v2.11 (a posting's player: the shout filled the field while his count read 0): said when the exchange is over, not at
+	## each of its throws
+	var na: int = int(_left[0])
+	var nb: int = int(_left[_def()])
+	if not _last_stand and _exchange >= 1 and not _melee and not _scramble and ((na == 1 and nb >= 3) or (nb == 1 and na >= 3)) \
+			and not BattleClose.doomed(na, nb, _ri >= _rolls.size(), bool((_beats[_bi] as Dictionary).get("a_won", false)) if _bi >= 0 and _bi < _beats.size() else false):
+		_last_stand = true
+		_shout_text("ONE MAN LEFT", Style.PARCH)
+		Audio.sfx("drumroll", -6.0)
+		feel.rolled() ## v2.8: the next throw's drum doesn't stack on this one
 
 
 func _all_down() -> bool:

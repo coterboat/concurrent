@@ -69,6 +69,13 @@ func _run() -> void:
 	change_scene_to_file("res://game/main.tscn")
 	await _frames(40)
 	main = current_scene
+	## (v2.11: at a launch the title's painting has the screen for a breath, and the first click only brings the title: wait it
+	## out, as a player reading it would)
+	var opened: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - opened < 6000 or is_instance_valid(main.current.get("_curtain")):
+		await process_frame
+		if Time.get_ticks_msec() - opened > 60000:
+			break
 	s = main.session
 	if _step == 1:
 		await _first()

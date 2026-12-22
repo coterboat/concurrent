@@ -477,7 +477,7 @@ static func _battle_said(ctx: Dictionary, b: Dictionary) -> Array:
 	if bool(b["won"]):
 		out.append("%s, and %s took it with %s." % [fell, Chronicle._who(ctx, att), "one man standing" if int(b["left"]) == 1 else "%d left" % int(b["left"])])
 	elif bool(b["back"]):
-		out.append("%s before %s called the men back. %s held." % [fell, Chronicle._who(ctx, att), land])
+		out.append("%s before the men were called back. %s held." % [fell, land])
 	else:
 		out.append("%s, and the assault was thrown back. %s held it with %d." % [fell, Chronicle._who(ctx, def, true), int(b["left"])])
 	return out

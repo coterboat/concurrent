@@ -559,7 +559,7 @@ func _lines(evs: Array) -> Array:
 				if vacated.has(hex) and vacated[hex] != who and stood > 0 and Moments._real(prev) and prev != who:
 					var gone: String = away_said(s, away.get(hex, []), prev)
 					out.append(_l("attack", "%s took %s from %s%s%s%s." % [s.name_of(who), s.hex_name(hex), Style.who(s.name_of(prev)), nums, came_from(s, won_at.get(hex, []), who), gone],
-						Style.GOOD if s.is_human(who) else bad, HIS))
+						Style.GOOD if s.is_human(who) else (bad if s.is_human(prev) else Style.PARCH), HIS if mine0 else OTHERS)) ## (v2.11: Hask's gain from Oren read in the red of a loss of ours)
 				elif vacated.has(hex) and vacated[hex] != who:
 					var victim: String = str(vacated[hex])
 					if s.is_human(who):

@@ -98,6 +98,12 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 					"%s took %s back." % [_who(ctx, by, true), _land(ctx, land)],
 					"%s came back for %s, and got it." % [_who(ctx, by, true), _land(ctx, land)]])))
 				continue
+			if (kind == "took" or kind == "walkin") and retook.has(land) and int(retook[land]) < rn and Story.commander(by):
+				## v2.11 (a posting won with Harbor taken in round 3, lost in 4 and taken again in 5: the story stopped at "Oren
+				## came back for Harbor, and got it")
+				cands.append(_c(rn, "retaken", 9, "%s took %s again%s." % [_who(ctx, by, true), _land(ctx, land), ", and kept it" if str((session.world.get_territory(land)).owner) == by and str(session.winner) != "" else ""]))
+				retook.erase(land)
+				continue
 			if kind == "capital" and f.has("crown") and int(retook.get(land, -1)) == rn:
 				continue ## (a Capital war: the crown taken back is the land taken back, told the once)
 			if kind == "claim":
@@ -237,7 +243,7 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 		for i in range(1, hist.size()):
 			if _top(hist[i]) != winner:
 				led_all = false
-		if led_all:
+		if led_all and not cands.any(func(x): return str(x["kind"]) == "swung" and int(x["round"]) == 1): ## (v2.11: "never caught" at round 1 and "never headed" at the last: one thing, said twice)
 			## v2.11 (the playback said it at round 1, before anyone could know): told at the round that proved it
 			cands.append(_c(last_round, "led", 7, "%s led from the first round and %s never headed." % [_who(ctx, winner, true), _was(ctx, winner)]))
 	## v2.11 (a war lost by a point: the last stand, 25 men against 32 with 51 dead, was "The great battle" in the paper and

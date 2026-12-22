@@ -1123,7 +1123,7 @@ static func term_said(tm: Dictionary) -> String:
 	## medal's own deed done, and one before it not, is said as that: done, and which it waits on
 	var met: bool = bool(tm.get("met", false))
 	var done: bool = bool(tm.get("done", met)) and not met
-	return "%s  %s: %s%s" % ["✔" if met else ("–" if done else "✘"), str(tm.get("medal", "")).capitalize(), str(tm.get("text", "")), " Done, but it needs the medal before it." if done else ""]
+	return "%s  %s: %s%s" % ["✔" if met else ("–" if done else "✘"), str(tm.get("medal", "")).capitalize(), str(tm.get("text", "")), " Done, but it needs the medal before it." if done else ("  (%s)" % str(tm["so_far"]) if not met and str(tm.get("so_far", "")) != "" else "")]
 
 
 func _road_medal(delay: float) -> Control:
@@ -1420,6 +1420,12 @@ class _Chart extends Control:
 			return
 		var pad := Vector2(40, 16)
 		var area := Rect2(pad, size - pad * 2)
+		## v2.11 (a posting's player: "You" on Hask's blue line and "Commodore Hask" on the red one, pushed there by a card
+		## marker): the names have a margin of their own, past the lines' ends, each level with its line
+		var gutter := 0.0
+		for seat0 in session.seats:
+			gutter = maxf(gutter, Style.font("bold").get_string_size(str(seat0["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x)
+		area.size.x -= maxf(0.0, gutter + 14.0 - pad.x) + (26.0 if session.cash_log.any(func(c0): return int(c0["round"]) == int(h[-1]["round"])) else 0.0)
 		var max_v := 1
 		for snap in h:
 			var series: Dictionary = snap.get(mode, snap["terr"])
@@ -1450,7 +1456,7 @@ class _Chart extends Control:
 			draw_polyline(pts, col, 3.5, true)
 			for p in pts:
 				draw_circle(p, 4.0, col)
-			ends.append({"y": pts[pts.size() - 1].y - 10.0, "x": pts[pts.size() - 1].x, "name": str(seat["name"]), "col": col, "from_y": (pts[pts.size() - 2].y if pts.size() > 1 else pts[pts.size() - 1].y) - 10.0})
+			ends.append({"y": pts[pts.size() - 1].y, "x": pts[pts.size() - 1].x, "name": str(seat["name"]), "col": col})
 
 		for i in h.size():
 			var x2: float = area.position.x + area.size.x * float(i) / float(h.size() - 1)
@@ -1504,7 +1510,7 @@ class _Chart extends Control:
 				draw_texture_rect(crown, Rect2(at2 - Vector2(10, 10), Vector2(20, 20)), false, Style.seat_color(lost).lightened(0.55))
 			else:
 				draw_string(Style.font("bold"), at2 + Vector2(-6, 6), "♛", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Style.GOLD)
-		## v1.10: the names (drawn last, over any marker) at the lines' ends, stacked so two never sit on each other
+		## v1.10: the names, stacked so two never sit on each other; v2.11: past the lines' ends, in the lines' own order
 		ends.sort_custom(func(x, y): return float(x["y"]) < float(y["y"]))
 		for k in range(1, ends.size()):
 			if float(ends[k]["y"]) - float(ends[k - 1]["y"]) < 17.0:
@@ -1519,19 +1525,12 @@ class _Chart extends Control:
 		var nf := Style.font("bold")
 		for en in ends:
 			var nw: float = nf.get_string_size(str(en["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-			## v2.9.3 (the release-candidate run's Secret-orders player: "the Governor Quill and Captain Oren labels sit near the
-			## 8 line, while their lines end at 5 and 6"): a name ended 8 px short of its line's last point, and a card mark
-			## there starts 9 px short of it, so the two touched by a pixel and the names climbed off their lines. They end 12
-			## px short now
-			var at_n := Vector2(minf(float(en["x"]) - nw - 12.0, size.x - nw - 4.0), clampf(float(en["y"]), area.position.y + 12.0, area.end.y - 2.0))
-			## (and off the names already written: a name moved off a marker had landed on the name above it)
-			## v2.11 ("Anna's name is struck through by her own line"): where her line comes down to its end from above, the name
-			## goes under it, not across it
-			var room_under: bool = not ends.any(func(x): return x != en and float(x["y"]) >= float(en["y"]) and float(x["y"]) - float(en["y"]) < 44.0)
-			if room_under and float(en.get("from_y", en["y"])) < float(en["y"]) - 6.0:
-				at_n.y = minf(at_n.y + 20.0, area.end.y - 2.0)
-			var box: Rect2 = clear_of(Rect2(at_n - Vector2(0, 13), Vector2(nw, 17)), mark_rects + name_rects, 0.0, size.y)
-			at_n = box.position + Vector2(0, 13)
+			var box := Rect2(Vector2(float(en["x"]) + 9.0, float(en["y"]) - 8.5), Vector2(nw, 17))
+			for m in mark_rects:
+				if (m as Rect2).intersects(box):
+					box.position.x = maxf(box.position.x, (m as Rect2).end.x + 3.0)
+			box.position.x = minf(box.position.x, size.x - nw - 2.0)
+			var at_n: Vector2 = box.position + Vector2(0, 13)
 			name_rects.append(box)
 			## v2.11 (a player: "graph lines run through the names"): the name on a little ground of its own, over the lines
 			draw_rect(Rect2(at_n + Vector2(-3, -13), Vector2(nw + 6, 17)), Color(0.035, 0.05, 0.085, 0.88))

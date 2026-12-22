@@ -20,6 +20,8 @@ const CROWNS := "res://wars/20261222T084731-1797929439.json" ## ...a Capital war
 const RING := "res://wars/20261222T095924-1797933846.json" ## round 4's: The Ring for points, third of four, Hask out in round 6
 const CROWNS2 := "res://wars/20261222T095954-1797934245.json" ## ...round 4's Capital war, two crowns to one at the last round, never a claim
 const RECKON := "res://wars/20261222T100246-1797934490.json" ## ...round 4's Secret orders, The Reckoning: claimed, broken by Oren, claimed again, won
+const DOOR := "res://wars/20261222T123425-1797943134.json" ## ...round 4's posting II, The Open Door, lost 13 to 21 on his plans
+const FIRST := "res://wars/20261222T113454-1797940261.json" ## ...round 4's First Command, won 7 to 2, Harbor taken, lost and taken again
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
 
@@ -233,6 +235,39 @@ func _reckoning(ok: Callable, tree: Object) -> void:
 	s.free()
 
 
+func _door(ok: Callable, tree: Object) -> void:
+	## round four's posting: "Hold this round" while its task was the lands they march out of
+	var s: Node = _war(tree, FIRST)
+	var told: String = str(Chronicle.lines(s).map(func(l): return l["text"]))
+	ok.call(told.contains("You took Harbor again") and not (told.contains("never caught") and told.contains("never headed")), "a land taken, lost and taken again is told to its end, and one lead once (%s)" % told)
+	s.free()
+	s = _war(tree, DOOR)
+	var road: Dictionary = load("res://game/tour/tour.gd").posting("open_door")
+	ok.call(load("res://game/tour/tour.gd")._so_far(road["terms"][1], s) == "1 of 3", "a medal not won says how near he came")
+	s.free()
+	var held := 0
+	for rounds in range(1, 10):
+		s = _war(tree, DOOR, rounds)
+		var sheet = Counsel.draft(s)
+		var say: String = str(Counsel.explain(s, sheet))
+		var task: Dictionary = Counsel.posting_task(s)
+		print("      door, round %d: %s\n        %s" % [s.world.round, str(sheet.packets.map(func(x): return "%s>%s %d" % [x.from_id, x.to_id, x.strength])), say.right(420)])
+		ok.call(task.is_empty() or say.contains("for the posting"), "round %d: the plan says what it does for the posting (%s)" % [s.world.round, str(task.get("lands", []))])
+		held += 1 if sheet.packets.is_empty() else 0
+		if s.is_last_round():
+			var gain := 0
+			for x in sheet.packets:
+				gain += Counsel._worth_at_last(s, x.to_id)
+			for t in ["silvermarch", "goldmarch", "ivorymarch"]:
+				print("        %s %d: %s" % [t, s.world.get_territory(t).held(), str(Counsel.best_throw(s, [t]))])
+			ok.call(sheet.packets.size() >= 2 and gain >= -Counsel._lead_at_last(s), "the last round's plan throws all that has a chance (%d behind, %d to gain, %d attacks; he sent two)" % [-Counsel._lead_at_last(s), gain, sheet.packets.size()])
+		Counsel.adopt(s, sheet)
+		var err: String = s.lock()
+		ok.call(err == "", "door, round %d: the plan seals %s" % [rounds + 1, err])
+		s.free()
+	ok.call(held <= 2, "he says hold in %d of nine rounds (it was three running, and the task never named)" % held)
+
+
 func _ring(ok: Callable, tree: Object) -> void:
 	## round four's points war, 22 Dec: the paper's quarrel (the reel and the map are probe v211z's)
 	var was: String = Session.SAVE_PATH
@@ -244,6 +279,7 @@ func _ring(ok: Callable, tree: Object) -> void:
 	s.free()
 	_crowns(ok, tree)
 	_reckoning(ok, tree)
+	_door(ok, tree)
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))
 	Session.SAVE_PATH = was

@@ -804,6 +804,16 @@ static func _land_name(s: Node, id: String) -> String:
 	return str(td.display_name) if td != null and str(td.display_name) != "" else id
 
 
+static func _so_far(term: Dictionary, s: Node) -> String:
+	## v2.11 (three crosses, and nothing of how near he came): "1 of 3", for what a medal counts
+	for c in term.get("all", []):
+		if str(c[0]) in ["walkins", "capitals", "lands"] and not _holds(c, s):
+			var m: RegExMatch = RegEx.create_from_string("\\d+ of \\d+").search(term_now(c, s))
+			if m != null:
+				return m.get_string()
+	return ""
+
+
 static func term_now(c: Array, s: Node) -> String:
 	## one condition as it stands this round, in words
 	var st: Dictionary = s.stats.get(YOU, {})
@@ -1092,7 +1102,7 @@ static func war_ended(session: Node) -> Dictionary:
 	var terms: Array = []
 	for term in p["terms"]:
 		terms.append({"medal": str(term["medal"]), "text": str(term["text"]), "met": bool((j["met"] as Dictionary).get(str(term["medal"]), false)),
-			"done": bool((j["own"] as Dictionary).get(str(term["medal"]), false))})
+			"done": bool((j["own"] as Dictionary).get(str(term["medal"]), false)), "so_far": _so_far(term, session)})
 	var result := {"posting": id, "name": str(p["name"]), "medal": medal, "was": was,
 		"next": next_id(after, id) if leg == 1 else leg2_next(road_after, after, id),
 		"best": str(entry["medal"]), "won": won_war, "rounds": rounds, "opened": opened,
