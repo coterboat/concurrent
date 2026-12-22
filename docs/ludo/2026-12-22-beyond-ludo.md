@@ -1,0 +1,180 @@
+# Beyond Ludo: what is out there for our gaps (22 Dec 2026)
+
+Round two of the research lane. It starts from what the four games could not do well in tonight's runs, then looks for
+tools. Nothing was bought, signed up for or installed. This repo is public and two of the games are private, so theirs are
+described in general terms.
+
+## The short list
+
+In order. One Google key covers items 1 and 4.
+
+| # | Adopt | Gap it closes | First experiment (about an hour) | What Alex sets up | Rough cost a month |
+|---|---|---|---|---|---|
+| 1 | **Gemini as a listener** | Nobody can hear any sound we make | **CONCURRENT.** Give it 20 clips without their names, 5 of them deliberately wrong for their moment. Alex marks the same 20. If it catches the wrong ones and mostly agrees with him, it becomes a gate in every audio pipeline | A Google AI key with billing on; allow `generativelanguage.googleapis.com` | Under $5 |
+| 2 | **The ElevenLabs we already pay for** | The same, plus weak or repeated sound effects and loops | **CONCURRENT.** Remake the cannon and the gallop on the new sound model, and run every effect through the transcriber as a "what does this sound like?" check | Nothing | $0 more |
+| 3 | **A real graphics card by the minute** | Nobody sees motion at full speed; some checks fail only because the box is slow | **CONCURRENT.** Film 60 seconds of a war at 60 frames a second. Proof: the clip, and the renderer's name in the log is not `llvmpipe` | Free route first: attach your own PC to a session. Otherwise a Modal account and token | $0 to start: Modal includes $30 of use |
+| 4 | **Nano Banana 3** (Google images) | One character drifting between poses; props and layers without alpha | **EO7.** One character sheet in, eight poses out on transparency, beside the same eight from Ludo | The key from item 1 | About $10 for 300 pictures |
+| 5 | **PATINA** (tileable materials, on fal) | Interface and floor textures that must tile | **Ascendant.** One material for each of the three factions, tiled 3x3 behind a panel | A fal account and key; allow `fal.run` and `queue.fal.run`. Read its commercial terms first: I could not find them | Under $5 |
+
+**All five: roughly $20 a month** on top of today's plans, if use stays near those guesses.
+
+**Do now, whatever you decide:** `tools/elevenlabs/el.py` asks for sound effects without naming a model, so it gets the old
+`eleven_text_to_sound_v2`. ElevenLabs says that model goes away on **1 March 2027**. Name `eleven_text_to_sound_v3`. I did not
+change the code.
+
+## How to read the claims
+
+- **[tested]** I ran it today.
+- **[read]** From a page or API I opened today.
+- **[excerpt]** From a web search today that quoted the vendor's own page. I could not open the page itself.
+- **[third party]** From a search result about the vendor by someone else.
+- **[memory]** What I already knew; it may be out of date. The host names in the short list are from memory.
+
+This session's network refuses nearly every vendor's site, so **most prices and all licence terms here are excerpts**. Check
+the licence page before shipping anything made with a new tool.
+
+## Our gaps, ranked by what they cost us
+
+| # | Gap | What it cost tonight | Best answer |
+|---|---|---|---|
+| 1 | **Nobody can hear** | Three games put new sound on their branches, and their logs say no one has listened. Takes were picked by loudness, length and pitch. It all lands on Alex | Gemini, and the transcriber we have |
+| 2 | **No graphics card** | About one frame a second in a CONCURRENT war. Motion, pacing and feel went unjudged; several checks failed only from slowness; test players met puzzles at 9-10 frames a second | A GPU by the minute, or Alex's PC |
+| 3 | **Characters that hold together** | Faces that did not match the character in the scene, a paler sheet for one animation, missing run and fear animations, borrowed armour, invented weapons | Nano Banana 3 for stills; 3D models for many facings (Ludo) |
+| 4 | **Fine errors in pictures** | A fist with two thumbs, invented lettering, the wrong century's cap. Each needs a careful second look | Already handled by looking at every take. A second model's opinion could help (item 1's key) |
+| 5 | **Tileable textures and frames** | Floor lines that do not meet the hexes; Ascendant is about to need textures for three factions | PATINA. It will not fix lines spaced to the wrong grid: that is ours to set |
+| 6 | **Queueing** | All games share one Ludo account: 2 jobs at a time. One of my own small tests took 14 minutes | Moving stills to another service frees Ludo for animation |
+| 7 | **Music and loops** | Repeats, and loops that need repair in post | ElevenLabs' loop mode, already in our plan |
+| 8 | **Lip-sync** | Not blocked any more: Ludo does it from our own voice files | Ludo. Needs a listen (item 1) |
+| 9 | **3D models and rigging** | A coat and a blade need new models | Ludo first; see the "not worth it" list |
+| 10 | **Automated players** | Working: strangers finish the games and find real faults. Slowness is what limits them | Item 3 |
+| 11 | **Localization, trailers, store art** | Not started in the logs I read | Nothing to buy yet; see below |
+
+## What we already pay for and under-use
+
+**ElevenLabs** (Creator, $22 a month). 76,339 of 303,801 credits used, and the counter resets on 30 December [read]. Our
+scripts call speech, dialogue, voice design, cloning, sound effects and transcription. Not used:
+
+| Feature | What it gives us | Status |
+|---|---|---|
+| **Transcriber with sound tags** (`speech-to-text`, `tag_audio_events`) | Says what a sound effect sounds like. See the test below | [tested]; our script uses it for words only |
+| **Sound model v3**, up to 30 s, with a loop switch | Newer effects and ambience | [read] in the API |
+| **Music v2.5**: loop mode, a section-by-section plan, repainting one section, scoring a video | Loops without repair; music cut to a cutscene or trailer | [read] in the API |
+| **Music finetunes** | New tracks in the style of our own | [read]; $1.50 each [excerpt] |
+| **Forced alignment**, speech with timestamps | Exact word times for subtitles and mouth shapes | [read] |
+| **Voice changer** | Alex acts a line; it comes out in the character's voice | [read] |
+| **Dubbing v2.5** | Voiced lines in other languages, later | [read] |
+| **Lipsync v1**, new on 21 Dec | Re-lips an existing video, $3.30 a minute | [read], price [excerpt]. Ludo is cheaper and starts from a still |
+
+Two warnings:
+- **Voice slots are over the limit: 31 used of 30** [read]. Free one before trying to add a voice.
+- **Music has its own licence.** On Creator it may be used commercially except in film, TV, radio and "Studio Games". An indie
+  game is allowed while that game has earned under $500,000 in its life and the developer under $1,000,000 a year; past that,
+  there are 60 days to change plan [excerpt]. One ElevenLabs page also mentions a separate licence for advertising, so check
+  before putting their music in a **trailer**.
+
+**A test: can the transcriber hear our effects?** Eight of CONCURRENT's sounds. Their file names went along with the upload,
+and it plainly did not use them:
+
+| Sound | It heard | |
+|---|---|---|
+| Drum roll | drum roll | Right |
+| Army cheering | cheering | Right |
+| Horse neighing | horse neighing | Right |
+| Musket volley | gunshots | Right |
+| Surf on the shore | water splashing | Close |
+| Far bugle | outro jingle | Heard music, not a bugle |
+| **Big cannon** | **heavy footsteps** | Wrong |
+| **Horse gallop** | **sound of car engine** | Wrong |
+
+Either it misheard, or those last two do not sound like what they should. **Alex can settle that in ten seconds**, by playing
+`assets/audio/sfx/cannon_big.mp3` and `horse_gallop.wav`. It gives a name, never an opinion, so it can flag a wrong sound but
+not a dull one. The usage counter did not move for the eight calls, though it may lag.
+
+**Ludo:** see [the first report](2026-12-22-whats-new.md). Under-used: layer splitting, free normal maps, hex-angle views.
+
+**Other keys here:** I found no other creative service connected.
+
+## What is out there, gap by gap
+
+**Listening.** Gemini's API takes WAV, MP3, OGG and FLAC, up to 9.5 hours in one request, at 32 tokens a second, and its docs
+say it understands non-speech sounds such as birdsong and sirens [excerpt].
+- Gemini 3.8 Flash is $0.75 per million input tokens, doubling to $1.50 on 1 January 2027 [excerpt and third party]. At that
+  price an hour of audio is about $0.17 to send.
+- On the paid tier Google says it does not use what we send to improve its products; on the free tier it does [excerpt]. **Use
+  the paid tier**, above all for the private games.
+- Published scores put Gemini and Qwen's audio models ahead of OpenAI's [third party]. None of them tests taste in game
+  sound, which is why the first experiment compares it with Alex.
+
+**A real graphics card.** Modal rents by the second: a T4 is about $0.59 an hour and the free Starter plan includes $30 of use a
+month [excerpt].
+- One developer reports that Vulkan reaches the card on Modal and draws off-screen, but showing a window on a virtual display
+  fails [third party]. Godot normally wants a window, so **this may not work**. The hour's experiment is there to find out.
+- Alex's own PC has the card, the speakers and Godot, and costs nothing. A session can ask to use a folder on it.
+
+**Characters, alpha and layers.** Nano Banana 3 came out on 8 December. Google lists transparent backgrounds, better character
+consistency, and splitting a picture into a filled-in background plus full-size transparent layers, up to about six [excerpt].
+- $0.034 a picture at 1K, $0.05 at 2K; each layer is billed as a picture [excerpt]. Google's image page allows up to 14
+  reference images, but I could not confirm that figure for this model.
+- Ludo charges 0.5 credits a picture, about $0.018 at our top-up price, so this is for quality and queueing, not price.
+- OpenAI's GPT Image 2.6 (4 November) takes 16 references and also does transparency [third party]. A fair second
+  choice; I would not add both.
+
+**Textures.** PATINA makes seamless materials with colour, normal, roughness, metal and height maps, up to 8K. A 1K material
+with all five maps is $0.08 [excerpt]. It does not offer stretchable panel borders, and neither did any tool I found.
+Generate the material, and build the border in Godot.
+
+**Video and trailers.** Seedance 2.5 and Veo 3.1 are the usual top picks, at roughly $0.40 to $0.68 a second at 1080p [third
+party]. Ludo's Griffin is about $0.07 a second. Worth it once, for a trailer's few best shots. Capture the game itself for the
+rest, which needs item 3.
+
+**Localization.** Claude can translate our text now, with a glossary and protected placeholders. A free checker for Godot's
+translation files exists (`godot-localization-qa-guard`) [third party]. Wait until the words stop changing. A native reader
+should still check it, above all for a children's game.
+
+**Selling on Steam.** AI-made art, sound, voices and text that players see or hear must be disclosed on the store page; tools
+used behind the scenes need not be, since January 2026 [third party]. All four games would need to disclose.
+
+## Looked good, not worth it
+
+- **Meshy, Tripo (3D):** cleaner meshes, and Tripo rigs four-legged creatures, but about $0.55-0.85 a rigged, animated character
+  against Ludo's $0.19, by Ludo's own comparison. Try Tripo only if a creature fails on Ludo.
+- **ElevenLabs Lipsync:** needs a video to start from, and does not say it handles drawn faces. Ludo's version works from a still.
+- **ElevenLabs' image and video API** (Veo, Seedance, GPT Image in one place): needs their Pro plan.
+- **Suno, Udio:** no official public API that I could find, and their licences are still being fought over.
+- **GitHub's GPU machines:** $0.052 a minute, but only for organisations on a Team or Enterprise plan.
+- **Spine:** $69 to $379 once. Ludo's split already gives parts and pivots, which Godot's own skeleton can use.
+- **Audiobox Aesthetics** (free audio scoring): rates polish, not whether a sound fits, and its model file is on a host we block.
+- **Godot test servers** (several free ones exist now): our own probes and players already do this, and Ascendant carries one.
+
+## What I could not reach
+
+- **Refused by the network:** the sites of ElevenLabs, Google AI, OpenAI, fal, Modal, RunPod, Meshy, Tripo, Scenario, Black
+  Forest Labs, Hugging Face, Steam and GitHub Docs. Search excerpts stood in.
+- **Reached:** ElevenLabs' API and our account, Ludo, GitHub, and the package indexes.
+- **Not established:** PATINA's commercial terms; who owns Gemini's output, in Google's words; whether Godot runs on Modal; how
+  good any new tool is on our art. None was tried, because each needs a key.
+
+## Sources
+
+Read or searched on 22 Dec 2026.
+
+- Runs: CONCURRENT's [art](https://github.com/coterboat/concurrent/blob/claude/concurrent-finish-1222/docs/v210/cloud-run-1222-art.md)
+  and [motion](https://github.com/coterboat/concurrent/blob/claude/concurrent-finish-1222/docs/v210/cloud-run-1222-motion.md) logs;
+  Ascendant's model notes and 12-21 log; the art and play logs of the two private games.
+- ElevenLabs: [API spec](https://api.elevenlabs.io/openapi.json), [music terms](https://elevenlabs.io/eleven-music-model-specific-terms),
+  [API prices](https://elevenlabs.io/pricing/api), [changelog, 21 Dec](https://elevenlabs.io/docs/changelog/2026/12/21),
+  [lipsync](https://elevenlabs.io/docs/overview/capabilities/lipsync).
+- Google: [audio](https://ai.google.dev/gemini-api/docs/audio), [prices](https://ai.google.dev/gemini-api/docs/pricing),
+  [terms](https://ai.google.dev/gemini-api/terms), [images](https://ai.google.dev/gemini-api/docs/image-generation),
+  [Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/).
+- GPU: [Modal prices](https://modal.com/pricing), [one developer's Modal notes](https://github.com/larvuz2/GPU-stream/pull/7),
+  [GitHub runner prices](https://docs.github.com/en/billing/reference/actions-runner-pricing).
+- Textures: [PATINA](https://fal.ai/models/fal-ai/patina/material). 3D: [Ludo's comparison](https://ludo.ai/compare/best-ai-3d-model-generators).
+- Video: [OpenRouter](https://openrouter.ai/blog/insights/image-to-video-models-compared/),
+  [Runway](https://dev.runway.com/learn/best-image-to-video-apis), [fal](https://fal.ai/learn/tools/best-image-to-video-apis-2026).
+- Others: [GPT Image](https://docs.apiyi.com/en/api-capabilities/gpt-image-2/overview),
+  [audio scores](https://benchlm.ai/voice-benchmarks/mmau-pro), [Gemini 3.8 Flash](https://www.eesel.ai/blog/gemini-3-8-flash),
+  [Suno and others](https://apiframe.ai/blog/ai-music-api-pricing-2026), [Spine](https://esotericsoftware.com/spine-purchase),
+  [Audiobox](https://pypi.org/project/audiobox-aesthetics/),
+  [translation checker](https://pypi.org/project/godot-localization-qa-guard/),
+  [Steam's AI form](https://www.pcgamer.com/software/ai/steam-updates-ai-disclosure-form-to-specify-that-its-focused-on-ai-generated-content-that-is-consumed-by-players-not-efficiency-tools-used-behind-the-scenes/).
