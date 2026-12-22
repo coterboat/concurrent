@@ -192,6 +192,10 @@ func _head() -> Control:
 	var won: int = int(record.get("won", 0))
 	var tally := "No wars yet: a war is kept here when it ends, won or lost (one left unfinished isn't)." if wars == 0 else "%s fought, %d won%s" % [Style.plural(wars, "war"), won,
 		(" · the best run %d in a row" % int(record.get("best_streak", 0))) if int(record.get("best_streak", 0)) >= 2 else ""]
+	var shared: int = (record.get("log", []) as Array).size()
+	if wars == 0 and shared > 0:
+		## v2.11 ("No wars yet", over the war two players had just finished, listed on the same page)
+		tally = "%s fought at a shared table: kept below, but nobody's own, so no rank or honours." % Style.plural(shared, "war")
 	var tl := Style.label(tally, 17, Style.PARCH, "italic")
 	tl.name = "Tally"
 	who.add_child(tl)

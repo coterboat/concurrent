@@ -343,6 +343,11 @@ func rebuild() -> void:
 		_odds_reinf.tooltip_text = "If %s puts every recruit possible on %s before the battle (%d there): %s, %d%%. The first figure is against the %d there now." % [s.name_of(s.world.get_territory(to_id).owner), s.hex_name(to_id), int(d["ceiling"]), said_full, OddsSaid.pct(float(o_full["p"])), int(d["now"])]
 		_odds_reinf.mouse_filter = Control.MOUSE_FILTER_PASS
 		odds_row.add_child(_odds_reinf)
+	if int(d["now"]) <= 0:
+		## v2.11 ("CERTAIN" for the empty Gate, and Quill marched there too: 3 of her 6 lost in the scramble)
+		var alone := Style.label("· if nobody else marches there", 17, Style.PARCH, "italic")
+		alone.name = "IfAlone"
+		odds_row.add_child(alone)
 	_box.add_child(odds_row)
 	## v2.8.1 (a first-time player, 9 Dec: "10 against 7" read as a toss-up for no reason): what the odds are against,
 	## the men dug in and the walls that fire a longer line counted out, when there are any

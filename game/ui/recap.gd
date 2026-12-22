@@ -726,6 +726,7 @@ static func men_said(s: Node, before: Types.World, after: Types.World, evs: Arra
 		if after.get_territory(str(id)).owner == pid:
 			lands[str(id)] = true
 	var recruits := {}
+	var court := {} ## land -> the men a fleeing court brought with it
 	var out_of := {}
 	var back := {}
 	var came := {}
@@ -749,7 +750,9 @@ static func men_said(s: Node, before: Types.World, after: Types.World, evs: Arra
 				back[rf2] = int(back.get(rf2, 0)) + int(fd.get("left", 0))
 		match str(e.get("kind", "")):
 			Types.EVENT_PLACED:
-				if str(e.get("playerId", "")) == pid:
+				if str(e.get("playerId", "")) == pid and (bool(e.get("courtGuard", false)) or bool(e.get("court", false))):
+					court[str(e["terrId"])] = int(court.get(str(e["terrId"]), 0)) + int(e.get("added", 0)) ## (v2.11: "+1 recruit" where nobody had placed one)
+				elif str(e.get("playerId", "")) == pid:
 					recruits[str(e["terrId"])] = int(recruits.get(str(e["terrId"]), 0)) + int(e.get("added", 0))
 			Types.EVENT_VACATED, Types.EVENT_SURGE:
 				if str(e.get("playerId", "")) == pid:
@@ -774,10 +777,11 @@ static func men_said(s: Node, before: Types.World, after: Types.World, evs: Arra
 		var k: int = int(back.get(id, 0))
 		var c: int = int(came.get(id, 0))
 		var f: int = int(fresh.get(id, 0)) if a.owner == pid else 0
-		if n0 == n1 and r == 0 and o == 0 and c == 0 and int(called.get(id, 0)) == 0:
+		if n0 == n1 and r == 0 and int(court.get(id, 0)) == 0 and o == 0 and c == 0 and int(called.get(id, 0)) == 0:
 			continue
 		var up: int = int(called.get(id, 0))
-		var fell: int = n0 + r + c + k + f - o - up - n1
+		var g: int = int(court.get(id, 0))
+		var fell: int = n0 + r + g + c + k + f - o - up - n1
 		var bits: Array = []
 		if b.owner == pid:
 			bits.append("%d" % n0)
@@ -785,6 +789,8 @@ static func men_said(s: Node, before: Types.World, after: Types.World, evs: Arra
 			bits.append("taken with %d" % c)
 		if r > 0:
 			bits.append("+%d recruit%s" % [r, "" if r == 1 else "s"])
+		if g > 0:
+			bits.append("+%d with the court" % g)
 		if o > 0:
 			bits.append("%d marched out" % o)
 		if up > 0:

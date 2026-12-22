@@ -21,7 +21,7 @@ func run(probe) -> void:
 	Settings.data["roll_yourself"] = false
 	Settings.data["speed"] = "fast"
 	Settings.data["battle_land"] = true
-	for d in [0.0, 0.15, 0.4, 1.0]:
+	for d in [0.0, 0.4, 1.3, 2.1]:
 		await _one(41, d)
 
 
@@ -93,7 +93,12 @@ func _one(seed: int, delay: float) -> void:
 	th._skip()
 	var hidden := 0
 	var t0: int = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 9000:
+	## (until the closing is over, a minute and a half at most: it is timed in the game's own seconds, and a slow machine's
+	## frame counts for an eighth of one; then nine seconds more, for whatever would open or hide late)
+	var gone := -1
+	while Time.get_ticks_msec() - t0 < 90000 and (gone < 0 or Time.get_ticks_msec() - gone < 9000):
+		if gone < 0 and not th.visible:
+			gone = Time.get_ticks_msec()
 		await p.frames(1)
 		if not th.visible and not (gs.board.overlay as CanvasItem).visible:
 			hidden += 1

@@ -1521,7 +1521,8 @@ class _Chart extends Control:
 			## (and off the names already written: a name moved off a marker had landed on the name above it)
 			## v2.11 ("Anna's name is struck through by her own line"): where her line comes down to its end from above, the name
 			## goes under it, not across it
-			if float(en.get("from_y", en["y"])) < float(en["y"]) - 6.0:
+			var room_under: bool = not ends.any(func(x): return x != en and float(x["y"]) >= float(en["y"]) and float(x["y"]) - float(en["y"]) < 44.0)
+			if room_under and float(en.get("from_y", en["y"])) < float(en["y"]) - 6.0:
 				at_n.y = minf(at_n.y + 20.0, area.end.y - 2.0)
 			var box: Rect2 = clear_of(Rect2(at_n - Vector2(0, 13), Vector2(nw, 17)), mark_rects + name_rects, 0.0, size.y)
 			at_n = box.position + Vector2(0, 13)

@@ -102,6 +102,14 @@ to its ending; no crash; their wars are in `wars/`, and `tests/test_v211.gd` rep
 - *Words:* "1 man fell"; "Your banners fall"; no "the war went on without you" in a war of two; "Now the victors turn on each
   other" only after a fight for the land. A refusal's note stands beside the land's card.
 
+**Round three, a shared computer** (22 Dec, 75 min, Dan 10, Cleo 1): no secret of one seen by the other.
+- *Claiming lands:* the words name who claimed what (the plate had already turned to the next player).
+- *The pause after the war* no longer promises a round that isn't coming. *The service record* says a war at a shared table is
+  kept but is nobody's own (it said "No wars yet" above it).
+- *"CERTAIN"* for an empty land says "if nobody else marches there". *The round's report* says "+1 with the court" for the guard
+  a fleeing court brings (it said "+1 recruit"). *A turn* opens with a clean log. *The ending's chart:* a name goes under its
+  line only where there is room.
+
 **Tools:** `JOBS=4 ./scripts/test.sh` runs the suite's files in four processes at once (Linux; 45 minutes on this box
 became 4, the same 1,840 facts), and `scripts/check.sh` runs its steps side by side (48 s became 18).
 

@@ -731,6 +731,8 @@ func pause_words() -> String:
 	## starts at the world's round: the one being played, or, once its battles are settled, the next
 	var played: int = round_played()
 	var back: int = session.world.round
+	if session.phase == Session.Phase.GAME_OVER:
+		return "This war is over. Its story, its Gazette and the map played back are on the page behind this one, until you leave it."
 	if session.phase == Session.Phase.OPENING or session.setup_dict.is_empty():
 		return "Your war is saved once the deployment is sealed, and after every round. Quit now and this war isn't kept."
 	if session.phase == Session.Phase.CINEMA and bool(session.get_meta("opening_cinema", false)):
@@ -2151,7 +2153,7 @@ func _draft_claimed(pid: String, land: String) -> void:
 	board.float_text(land, "⚑ " + session.name_of(pid).get_slice(" ", session.name_of(pid).get_slice_count(" ") - 1), Style.seat_color(pid).lightened(0.45), 1.4, 20)
 	board.pulse_token(land, 0.7)
 	if session.is_human(pid) and session.phase == Session.Phase.DRAFT:
-		bar.set_message("%s is yours. %d more to claim." % [session.hex_name(land), session.draft_left(pid)]) ## (v2.11: it said one too many until the next turn)
+		bar.set_message(("%s is yours. %d more to claim." % [session.hex_name(land), session.draft_left(pid)]) if session.living_humans().size() < 2 else ("%s claims %s. %d more for %s to claim." % [session.name_of(pid), session.hex_name(land), session.draft_left(pid), session.name_of(pid)])) ## (v2.11: it said one too many until the next turn)
 	var voice: String = str(session.seat(pid).get("portrait", ""))
 	if not _draft_spoke.has(pid) and roster.faces.has(pid) and not session.is_human(pid):
 		_draft_spoke[pid] = true
@@ -2947,6 +2949,7 @@ func _pass_card() -> void:
 	v.add_child(sub)
 	var b := Style.button("I'm %s — show my map" % session.name_of(pid), func():
 		Audio.sfx("pass")
+		log_lines.clear() ## (v2.11: "Orders sealed." was the last commander's, and opened the next one's turn)
 		session.seated(), 0, 24)
 	b.custom_minimum_size = Vector2(0, 64)
 	v.add_child(b)
