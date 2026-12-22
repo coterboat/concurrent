@@ -1,0 +1,6 @@
+**playtest notes (f2) @ 90ecb97**
+- works as intended? yes. i pressed f2 live on the title screen and mid-orders on the marches, saved notes both times with no freeze or lost state, and `tools/playtest/read.py` turned the sitting folder into a readable markdown page with pngs, `002.war.json`, dead clicks, screen timings, and the ssao warning.
+- does it land? yes, this is a real tool for 10-minute test runs. you don't have to remember what happened to report it, and the "just before" breadcrumb + war save makes a note actionable on its own.
+- call: keep.
+- ideas: add a one-line optional tag picker (balance / ui / bug / feel) on f2 so notes sort cleanly across sittings; let `f2` stay open to paste or append a second screenshot when a bug spans two beats; add a tiny "saved" toast after enter so you know it actually wrote to disk.
+- ui/ux: `read.py` prints "**the log has no ending: the game crashed or was killed**" when you simply run it while the game is still open; check the pid or say "no ending yet (still running or crashed)". `session.jsonl` and `read.py` log raw node names (`click on Control`, `1 on VBoxContainer`) instead of nearest labels, which hurts skimming. on the title screen, the top-right `Playtest: F2 keeps a picture and a note` hint is subtle enough that you could miss it on a dark painting; nudge its contrast slightly.
