@@ -15,7 +15,7 @@ signal all_settled
 const TIERS := [
 	## v1.6: every die wears its commander's colour (painted edges, stained wood, coloured
 	## pips or lacquer) and sits in a glow of that colour, so whose die is whose reads at a glance
-	{"name": "Lone holdout", "min": 1, "size": 0.9, "body": Color(0.54, 0.35, 0.2), "stain": 0.4, "pip": Color(0.16, 0.08, 0.04), "rough": 0.85, "grain": 1.0, "wear": 1.0, "edge": 0.75, "sound": "dice_knock"},
+	{"name": "Holdout", "min": 1, "size": 0.9, "body": Color(0.54, 0.35, 0.2), "stain": 0.4, "pip": Color(0.16, 0.08, 0.04), "rough": 0.85, "grain": 1.0, "wear": 1.0, "edge": 0.75, "sound": "dice_knock"},
 	{"name": "Company", "min": 3, "size": 1.0, "body": Color(0.91, 0.86, 0.74), "pip": "seat_dark", "rough": 0.55, "wear": 0.35, "edge": 0.75, "sound": "dice_click"},
 	{"name": "Regiment", "min": 7, "size": 1.03, "body": Color(0.97, 0.94, 0.85), "pip": "seat", "rough": 0.3, "edge": 0.9, "sound": "dice_click"},
 	{"name": "Brigade", "min": 15, "size": 1.07, "body": "seat", "pip": Color(0.97, 0.93, 0.82), "rough": 0.22, "metal": 0.15, "edge": 1.0, "brass": true, "sound": "dice_click"},

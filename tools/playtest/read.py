@@ -55,7 +55,7 @@ def page(folder):
     out = ["# Playtest %s" % folder.name, "",
            "%s on %s, %s long, %d note%s." % (start.get("build", "?"), start.get("os", "?"), clock(ends), len(notes), "" if len(notes) == 1 else "s"), ""]
     if not kinds["quit"]:
-        out += ["**The log has no ending: the game crashed or was killed.**", ""]
+        out += ["**The log has no ending: the game is still open, or it crashed or was killed.**", ""]
     out += ["## Notes", ""]
     if not notes:
         out += ["None.", ""]

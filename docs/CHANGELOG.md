@@ -246,6 +246,23 @@ released game. The one thing that would stop me is the ending forgetting Hask's 
 - *At a dug-in land* the board's earthwork goes when the battle opens: the attackers formed up inside the defenders' bank.
 - "Governor Quill (3) and you (6) storm"; a report of cards taken with none listed no longer says "0 of your cards" (probe `v113`).
 
+**The playtester's six against 90ecb97** (22 Dec; probe `v210c` unless named, each fact red on the code before):
+- **B-029** (the score plates over the dice): the line "This battle rolls to its end on its own" stood over the strip, and the
+  plates rose off it on to the pips. It stands beside the chips now, and the dice can be read above their plates.
+- **B-030** (a capital taken, and also walked into): told once. An empty capital's line is "Oren marched out of Briargate and
+  left nobody behind, and you took the crown there without a fight."
+- **B-031** (a third commander's score beside the old leader's name): "Grand Marshal Varek led until now. 12 points to Captain
+  Oren's 7." (`tests/test_v210.gd`).
+- **B-032** ("Orders sealed." before any were written): the deployment no longer says it, and the last round's own orders
+  leave the log as the next turn opens. What happened in the round stays.
+- **B-033** ("Press on! We have them now." over "Decided."): the verdict puts his words of the fighting away, those waiting
+  their turn too.
+- **B-019** was fixed in v2.8.1 (`order_attack` opens the order that stands and logs nothing; probe `v28b`).
+- `tools/playtest/read.py` no longer calls a game that is still open a crash (the critic).
+
+**On the owner's word:** the credits carry their full name; "Lone holdout dice", which are thrown by two men as well as one, are
+"Holdout dice" on the battlefield, in ? Dice and in How to Play.
+
 **The 1.0 branch comes in** (`claude/concurrent-notes-1221`, v2.10.1 and v2.10.2 below, 21 Dec): its battlefield and this
 one's had mended the same three faults apart. Kept, element by element, from pictures of the same battles:
 - *the verdict:* this one's dark band, at a height the other measured (over the losses and the tags), and never up in the shout;

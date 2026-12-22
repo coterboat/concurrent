@@ -73,11 +73,15 @@ static func lead_beat(session: Node, round_n: int, upto: int) -> Dictionary:
 	var from: String = str(lc.get("from", ""))
 	var sc: Dictionary = hist[-1].get("score", {})
 	var best := 0
+	var second := "" ## v2.11 (B-031: "Grand Marshal Varek led until now. 12 points to 7.", and the 7 was Oren's): whose
 	for pid in sc.keys():
-		if str(pid) != to:
-			best = maxi(best, int(sc[pid]))
+		if str(pid) != to and (int(sc[pid]) > best or (int(sc[pid]) == best and str(pid) == from)):
+			best = int(sc[pid])
+			second = str(pid)
 	var sub: String = "%d points to %d." % [int(sc.get(to, 0)), best]
 	if from != "":
+		if second != "" and second != from:
+			sub = "%d points to %s %d." % [int(sc.get(to, 0)), Style.owns(str(session.name_of(second))), best]
 		sub = "%s led until now. %s" % [Style.who(str(session.name_of(from)), true), sub]
 	if Moments.comeback(hist, 0 if session.conquest() else session.rounds_total()) == to:
 		sub += " Last at the halfway mark, first now."

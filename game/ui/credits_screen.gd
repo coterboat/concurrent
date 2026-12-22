@@ -11,8 +11,8 @@ const COL := 760.0
 
 ## [what, who]. No name here that the repo doesn't carry
 const CREDITS := [
-	["Design and direction", "Alex"],
-	["Programming and writing", "Alex, with Claude (Anthropic)"],
+	["Design and direction", "Alex Cote"],
+	["Programming and writing", "Alex Cote, with Claude (Anthropic)"],
 	["Art, music and film", "made with Ludo.ai"],
 	["Voices and sound", "made with Ludo.ai and ElevenLabs"],
 	["Playtesting", "the first commanders at the table, and the playtest bots"],

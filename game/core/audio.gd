@@ -523,6 +523,11 @@ func _read_line(secs: float) -> float:
 	return secs
 
 
+func forget(owner_id: int) -> void:
+	## v2.11: the lines this face still has waiting lapse (what they were about is over)
+	_queue = _queue.filter(func(q): return int(q.get("oid", 0)) != owner_id)
+
+
 func _next_line() -> void:
 	## the line ended: the next one waiting, if it is still timely
 	var now := Time.get_ticks_msec()

@@ -75,6 +75,8 @@ func _war(tag: String) -> void:
 	await _until(func(): return _skip_shows() and _advance() and s.phase == Session.Phase.PLANNING and s.is_human(s.planner) and not gs.cinema.visible, 4000)
 	await p.frames(10)
 	p.ok(s.phase == Session.Phase.PLANNING and not (s.crowns() as Dictionary).is_empty(), "%s: a Capital war reaches its first round (%d crowns, %d to claim)" % [tag, (s.crowns()["crowns"] as Array).size(), int(s.crowns()["need"])])
+	var stale: Array = gs.log_lines.filter(func(l): return str(l[0]).begins_with("Orders sealed"))
+	p.ok(stale.is_empty(), "%s: B-032: no orders are said to be sealed before any are written (%s)" % [tag, str(stale)])
 	## the armies, by hand: ours in strength beside his capital, his capital thin, our own capital safe
 	var w: Types.World = s.world
 	var mine: String = str((w.players["red"] as Types.PlayerState).capital)
@@ -148,6 +150,37 @@ func _war(tag: String) -> void:
 	p.ok(grid != null and me != null and him != null and me.get_global_rect().position.y < him.get_global_rect().position.y,
 		"%s: the ending's table is headed by the winner (on points alone it would be headed by %s, %d to %d)" % [tag, s.name_of(by_points), int(rows[0]["score"]) if not rows.is_empty() else 0, int(rows[1]["score"]) if rows.size() > 1 else 0])
 	await _snap("%s_4_ending" % tag)
+	var told: Array = load("res://game/ui/chronicle.gd").lines(s).map(func(l): return str(l["text"])).filter(func(t): return str(t).contains(str(s.hex_name(_target))))
+	p.ok(told.size() == 1, "%s: B-030: the taking of %s is told once (%s)" % [tag, s.hex_name(_target), str(told)])
+
+
+func _table(tag: String, th: Control) -> void:
+	## B-029: the first time a battle rolls on its own a line says so, and the plates stay off the dice's faces and off it
+	var hint: Rect2 = th._ctl.skip_hint.get_global_rect() ## (where it stood when it was first told, as the field opened)
+	th._ctl.tell_skip()
+	th._ctl.skip_hint.visible = true
+	th._ctl.skip_hint.modulate.a = 1.0
+	th._lift_plates()
+	var bad: Array = []
+	var plates := 0
+	for r in th._reads:
+		if r is TextureRect and is_instance_valid(r) and (r as Control).visible:
+			plates += 1
+			var at: Rect2 = (r as Control).get_global_rect()
+			if at.intersects(hint):
+				bad.append("a plate at %s over the line at %s" % [str(at), str(hint)])
+			for i in (th._tray._dice as Array).size():
+				var c: Vector2 = th._tray.global_position + th._tray.die_screen(i)
+				if at.has_point(c):
+					bad.append("die %d's middle at %s under a plate at %s" % [i, str(c), str(at)])
+	p.ok(plates > 0 and bad.is_empty() and p.get_viewport().get_visible_rect().encloses(hint) and hint.position.x >= th._ctl.skip_btn.get_global_rect().end.x, "%s: B-029: the plates leave the dice's faces to be read, the line beside the chips whole (%d plates; line at %s; %s)" % [tag, plates, str(hint), str(bad)])
+	## B-033: a word of the fighting is not still up over the verdict
+	th._advisor.say_text("Press on! We have them now.", 2.0, "", false)
+	var up: bool = th._advisor._bubble.visible
+	Audio._queue.append({"path": "", "at": Time.get_ticks_msec(), "cb": Callable(), "read": 1.0, "oid": th._advisor.get_instance_id()})
+	th._say_verdict(th._result.text, th._result.get_theme_color("font_color"))
+	var waiting: Array = Audio._queue.filter(func(q): return int(q.get("oid", 0)) == th._advisor.get_instance_id())
+	p.ok(up and not th._advisor._bubble.visible and waiting.is_empty(), "%s: B-033: once it is decided he no longer says to press on, and has no such line waiting" % tag)
 
 
 func _skip_shows() -> bool:
@@ -205,6 +238,7 @@ func _watch(tag: String) -> bool:
 			var shout: Label = th._shout
 			p.ok(shout.text == "A CROWN TAKEN!" and str(th.crown_home) == "blue", "%s: and it is shouted over the field (\"%s\")" % [tag, shout.text])
 			_shoot("%s_1_verdict" % tag)
+			_table(tag, th)
 			return true
 		match str(th._state):
 			"ready", "done":

@@ -4,6 +4,7 @@
 
 | Pair | What changed | Still wrong in the after |
 |---|---|---|
+| `23_pips_above_the_plates.jpg` | the first battle that rolls on its own: the line beside the chips, so the plates no longer rise over the dice | the plates still hide the dice's lowest edge |
 | `22_nobody_inside_the_wall.jpg` | at a dug-in land the board's earthwork goes when the battle opens (the attackers formed up inside the defenders' bank) | the defenders have no wall to stand behind now, though the rule line still speaks of walls |
 | `21_whose_land.jpg` | the land in 3D wears its commanders' colours: 19 of 24 lands read as another's before, 1 of 24 now | darker than the flat chart; Peak's orange cliffs still lean to red |
 | `20_attack_card_stays.jpg` | the attack card holds still while its number is changed | it can still cover lands beside the march |
@@ -35,8 +36,9 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   motion lane (2bc1e9c, nine living pictures) + the 1.0 branch (notes-1221 90ecb97: v2.10.1 and v2.10.2, F2 Playtest Notes);
   version **2.11** on top of its numbering. `engine/` is as on main.
 - **The definition of finished:** `docs/v210/FINISHED.md`. What is ticked there is proven; the rest is the work left.
-- **The game is frozen at df40540.** Seven rounds of fresh players are in; anything after it on the branch is documents only.
-- **In flight:** the suite, the three exports, the whole probe sweep and the walk of the four modes, on that commit.
+- **Proving again.** df40540 was proven (suite, exports, replays, the walk of the four modes, 49 of 85 probes) when the playtester's
+  ledger for 90ecb97 came in from main: six bugs, five of them real or possible here. They, the credits and the dice's name are in one commit on top.
+- **In flight:** the suite, the three exports, the whole sweep and the walk's screens on that commit.
 - **Next:** the ticks in FINISHED.md from what those print.
 
 **Box gotchas**
@@ -121,6 +123,17 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   wording than that." The credits: his full name, not "Alex"; nothing is written until he has typed the spelling. "Lone holdout
   dice": undecided. So one small change to `game/ui` is expected after the proving run on df40540, and the new commit is proven again.
 - **The kept wars on df40540:** all 40 replay to the hashes they were played to.
+- **df40540, proven as far as it went:** suite `CONCURRENT ok passed=2169 failed=0`; macOS, Windows and Linux smokes, 28 facts each;
+  the walk of the four modes in the exported Linux build, both steps of each (capital 6 and 5 facts, orders 6 and 5, road 7 and 5,
+  hotseat 6 and 5), nothing missing in the logs; 49 of the 85 probes green and none red when I stopped the sweep, since the next
+  commit changes the battlefield and needs one of its own.
+- **main came in** (eight commits of the bot's, its ledger for 90ecb97; merged clean). **B-029 to B-032** stood on this tree and are fixed;
+  **B-033** is a matter of timing and is shut out; **B-019** was fixed in v2.8.1. My first fact for B-033 passed on the old code too
+  (a queued line never showed its bubble in the probe); it puts the words up by hand now.
+- **Left of the critic's notes:** "The war is over" on the button while the last count runs (a press ends the count first), "ONE CROWN
+  FROM VICTORY" in red at the start of a two-crown war, the paper's half-empty column after a short war. The new ideas are for you.
+- **The two older branches:** `local/rv-inbox-1214` is five outside reviews (RV-008 to RV-012) whose findings the CHANGELOG answers under
+  v2.7 and v2.8; only the review files themselves aren't here. `local/ecstatic-fermi-v26` is the v2.6 chips, and this tree has them.
 
 ## Never verified here
 
@@ -138,7 +151,4 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 
 ## For Alex
 
-1. **(Answered: your full name; waiting for its spelling.)** **The credits name you as "Alex"**, first name only, and say the code is yours with Claude. a) Keep. b) Your full name, or
-   a studio name: `game/ui/credits_screen.gd`, the first two lines of `CREDITS`.
-2. **"Lone holdout dice" for two men.** Two players read it as a mistake. a) Leave it (my pick: the dice are named in your own
-   list, and the tip says "1 to 2 men"). b) Call them "Holdout dice": one word in `game/ui/dice_stage.gd`.
+Nothing is waiting on you. (The version, the grudge, the "SameTime" line, the credits and the dice's name are all answered.)

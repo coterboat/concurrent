@@ -296,6 +296,11 @@ func _round_beats(report: Callable) -> void:
 	var lb: Dictionary = RoundBeats.lead_beat(t, 2, 30)
 	report.call(str(lb.get("caption", "")) == "You take the lead" and str(lb.get("sub", "")) == "Captain Oren led until now. 8 points to 6." and str(lb["lead"]) == "red" and int(lb["upto"]) == 30,
 		"a new leader on points closes the round on the map (\"%s\" / \"%s\")" % [str(lb.get("caption", "")), str(lb.get("sub", ""))])
+	## v2.11 (B-031): the one who led has fallen to third: the count is the second's, and says whose
+	t.history = [{"round": 1, "score": {"red": 4, "blue": 6, "green": 3}}, {"round": 2, "score": {"red": 12, "blue": 5, "green": 7}}]
+	var third: String = str(RoundBeats.lead_beat(t, 2, 30).get("sub", ""))
+	report.call(third == "Captain Oren led until now. 12 points to Governor Quill's 7.", "B-031: the count beside a fallen leader names whose it is (\"%s\")" % third)
+	t.history = [{"round": 0, "score": {"red": 3, "blue": 3, "green": 3}}, {"round": 1, "score": {"red": 4, "blue": 6, "green": 3}}, {"round": 2, "score": {"red": 8, "blue": 6, "green": 3}}]
 	report.call(RoundBeats.lead_beat(t, 3, 30).is_empty(), "...but not while the round's count is still to be made (a report waiting on a battle's call)")
 	t.history.append({"round": 3, "score": {"red": 9, "blue": 7, "green": 3}})
 	report.call(RoundBeats.lead_beat(t, 3, 30).is_empty(), "...nor when the leader is who it was")

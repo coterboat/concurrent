@@ -484,6 +484,13 @@ func face_shown() -> bool:
 	return a > 0.1
 
 
+func drop_lines() -> void:
+	## v2.11 (B-033: "Press on! We have them now." still up, or only then having its turn, once the battle was decided):
+	## the lines of his still waiting are dropped, and the bubble with them
+	Audio.forget(get_instance_id())
+	hush()
+
+
 func hush() -> void:
 	if _fade != null and _fade.is_valid():
 		_fade.kill()

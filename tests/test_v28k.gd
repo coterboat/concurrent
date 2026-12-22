@@ -47,7 +47,7 @@ func _words(report: Callable) -> void:
 	report.call(not Rect2(at2, Vector2(480, 90)).intersects(Rect2(400, 40, 600, 200)), "K7: ...no room above: beside it (%s)" % str(at2))
 	## the dice's names, the shield, the Road
 	var BT: Script = load("res://game/ui/battle_theater.gd")
-	report.call(str(BT.tier_said(1)).begins_with("Lone holdout dice: what an army of 1 to 2 men throws") and str(BT.tier_said(40)).contains("30 or more men"),
+	report.call(str(BT.tier_said(1)).begins_with("Holdout dice: what an army of 1 to 2 men throws") and str(BT.tier_said(40)).contains("30 or more men"),
 		"legibility: \"%s\"" % BT.tier_said(1))
 	var LT: Script = load("res://game/ui/land_tip.gd")
 	report.call(str(LT.shield_words(2)).contains("the small one on the shield (2) is the garrison: men dug in"), "legibility: the shield, named as drawn")

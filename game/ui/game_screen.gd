@@ -58,6 +58,9 @@ var resuming := false ## v2.4: a saved war picked up (main.continue_game): it co
 var selected := ""
 var surge_pick := -1
 var log_lines: Array = [] ## [text, color]
+## v2.11 (B-032: "Orders sealed." in the log over orders not yet written): the last round's own orders leave the log as the
+## next turn opens; what happened in it (a region taken) stays
+const LAST_ORDERS := ["Orders sealed.", "The marches are sealed.", "Attack ordered: ", "Attack called off: ", "Move ordered: ", "Surge planned "]
 
 var board: Control
 var land: Node ## v2.0: the map's land in 3D, one world a game (land.gd)
@@ -502,6 +505,7 @@ func _on_phase(ph: int) -> void:
 			log_line("Regroup phase: march troops one land toward the front.", Style.GOOD)
 		Session.Phase.OPENING, Session.Phase.PLANNING:
 			select("")
+			log_lines = log_lines.filter(func(l): return not LAST_ORDERS.any(func(h): return str(l[0]).begins_with(h)))
 			Audio.heat = _plan_mood() if ph == Session.Phase.PLANNING else ""
 			var seats_first: bool = ph == Session.Phase.OPENING and not _intro_done and not bool(session.config.get("tutorial", false))
 			if seats_first:
@@ -1693,13 +1697,15 @@ func _seal() -> void:
 		return ## v2.7: the walk-in this sheet leaves, shown once before it's sealed (seal_warning.gd)
 	if SealRecruits.stop(self):
 		return ## v2.9.1: a traded set whose recruits would go home, asked once a turn (seal_recruits.gd)
+	var placing: bool = session.phase == Session.Phase.OPENING
 	var err: String = session.lock()
 	if err != "":
 		_toast(err)
 		Audio.sfx("error")
 		return
 	Audio.sfx("seal")
-	log_line("Orders sealed.", Style.GOLD)
+	if not placing:
+		log_line("Orders sealed.", Style.GOLD) ## (v2.11, B-032: the deployment has no orders in it)
 	selected = ""
 
 

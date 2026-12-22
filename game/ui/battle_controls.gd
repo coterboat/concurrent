@@ -12,6 +12,7 @@ signal help_pressed
 signal skip_pressed
 
 const DIAL := 96.0
+const HINT_W := 330.0 ## the hint beside the chips: two lines of it
 const FOOT := 6.0 ## from the foot of the screen to the strip's
 
 var auto_btn: Button
@@ -54,7 +55,7 @@ func _ready() -> void:
 
 
 func say(text: String) -> void:
-	## a line over the strip for a few seconds (the skip hint's place), e.g. EscSkip's question
+	## a line beside the strip for a few seconds (the skip hint's place), e.g. EscSkip's question
 	var told: bool = skip_told
 	skip_told = false
 	tell_skip()
@@ -66,22 +67,23 @@ func say(text: String) -> void:
 func tell_skip() -> void:
 	## v2.8.2 (a first-time player, 9 Dec, round 2: pressed Auto-roll, watched the fight end, and the next fight asked
 	## for the dice again; "Skip battles" was found late). The first time a battle of yours runs on its own, a line
-	## over the strip says that Auto-roll is this battle's and where the rest of the round goes, and Skip battles glows.
+	## beside the strip says that Auto-roll is this battle's and where the rest of the round goes, and Skip battles glows.
 	if skip_told or not is_inside_tree():
 		return
 	skip_told = true
 	if skip_hint == null:
 		skip_hint = Style.label(SKIP_HINT, 17, Style.CREAM, "italic")
 		skip_hint.name = "SkipHint"
-		skip_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		skip_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		skip_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		skip_hint.custom_minimum_size = Vector2(HINT_W, DIAL)
+		skip_hint.clip_text = true ## (its box is the size it's given: measured before it had a width, it was 2,200 px tall)
 		skip_hint.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.9))
 		skip_hint.add_theme_constant_override("outline_size", 6)
 		skip_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		skip_hint.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM)
-		skip_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		skip_hint.offset_bottom = -FOOT - DIAL - 6.0
-		skip_hint.offset_top = skip_hint.offset_bottom - 28.0
 		get_parent().add_child(skip_hint)
+		item_rect_changed.connect(_place_hint) ## (first told as the field opens, before the strip is laid out)
+	_place_hint()
 	skip_hint.visible = true
 	skip_hint.modulate.a = 1.0
 	var tw := skip_hint.create_tween()
@@ -91,6 +93,12 @@ func tell_skip() -> void:
 	var glow := skip_btn.create_tween().set_loops(3)
 	glow.tween_property(skip_btn, "modulate", Color(1.35, 1.2, 0.8), 0.45)
 	glow.tween_property(skip_btn, "modulate", Color.WHITE, 0.45)
+
+
+func _place_hint() -> void:
+	## v2.11 (B-029, and the critic: over the strip it pushed the plates up on to the dice): beside the chips, on two lines
+	skip_hint.size = Vector2(HINT_W, DIAL)
+	skip_hint.position = position + Vector2(size.x + 20.0, (size.y - DIAL) * 0.5)
 
 
 func said_auto(manual: bool) -> void:

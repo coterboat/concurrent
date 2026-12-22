@@ -147,6 +147,10 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 					took[by]["n"] = int(took[by]["n"]) + 1
 					took[by]["from"][from] = int((took[by]["from"] as Dictionary).get(from, 0)) + 1
 				"walkin":
+					## v2.11 (B-030: "You took Briargate, Oren's crown", then "Oren marched out of Briargate and left nobody
+					## behind. You walked in."): the capital's own line says it, once
+					if facts.any(func(x): return str(x.get("kind", "")) == "capital" and str(x.get("land", "")) == land and str(x.get("by", "")) == by):
+						continue
 					if not walks.has(by):
 						walks[by] = []
 					(walks[by] as Array).append(f)
@@ -157,6 +161,8 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 						var crown: String = str(f["crown"])
 						if crown == by:
 							cands.append(_c(rn, "capital", 9, "%s took back %s, %s own crown, from %s." % [_who(ctx, by, true), _land(ctx, land), _owns(ctx, by), _who(ctx, from)]))
+						elif crown == from and facts.any(func(x): return str(x.get("kind", "")) == "walkin" and str(x.get("land", "")) == land and str(x.get("by", "")) == by) and int(stood.get(land, 0)) == 0:
+							cands.append(_c(rn, "capital", 9, "%s marched out of %s and left nobody behind, and %s took the crown there without a fight." % [_who(ctx, from, true), _land(ctx, land), _who(ctx, by)]))
 						elif crown == from:
 							cands.append(_c(rn, "capital", 9, _pick(ctx, rn, land, [
 								"%s took %s, %s crown, walls and treasury and all." % [_who(ctx, by, true), _land(ctx, land), _owns(ctx, from)],

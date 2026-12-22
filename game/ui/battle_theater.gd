@@ -390,6 +390,8 @@ func _say_verdict(text: String, col: Color) -> void:
 	_result.add_theme_color_override("font_color", col)
 	_result.text = text
 	_result.visible = text != ""
+	if text != "":
+		_advisor.drop_lines() ## v2.11 (B-033): what he had to say of the fighting is over with it
 	var tops: Array = []
 	for r in _reads:
 		if is_instance_valid(r) and not (r as Node).is_queued_for_deletion() and (r as Node).has_meta("loss"):
@@ -1745,11 +1747,8 @@ func foot_top() -> float:
 		for c in _ctl.get_children():
 			if (c == _ctl.dial or c is BaseButton) and (c as Control).visible:
 				top = minf(top, (get_global_transform().affine_inverse() * (c as Control).get_global_rect().position).y)
-		## v2.9.2 (round 10, F8, shot 080: "24 beats 21" sat over the middle of the skip hint): while the hint is up,
-		## the plates hang above it
-		var hint: Label = _ctl.skip_hint
-		if hint != null and is_instance_valid(hint) and hint.visible and hint.modulate.a > 0.05:
-			top = minf(top, (get_global_transform().affine_inverse() * hint.get_global_rect().position).y)
+		## (v2.11, B-029: the skip hint stood over the strip, and the plates rose off it on to the dice; it stands
+		## beside the chips now, battle_controls.gd)
 	return top
 
 

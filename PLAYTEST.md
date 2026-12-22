@@ -86,6 +86,8 @@ What finished means is `docs/v210/FINISHED.md`, a checklist: poke at anything it
 - **The story of a war** (the ending, the playback, the Gazette): every capital taken, by whom and from whom, named in all three?
   A long war told to its last rounds?
 - **A battle at a dug-in land, on the land in 3D:** nobody standing inside an earthwork, and the earthworks back on the board after?
+- **Your six against 90ecb97** (B-019, B-029 to B-033) are answered in the CHANGELOG. **Poke:** the first Auto-roll of a war: the
+  line beside the chips whole, and the pips above the plates? The advisor's words once a battle is decided?
 - **A free-for-all:** the bar in the order of the portraits, its chances adding up to a hundred?
 - **Review, then Surge onward…:** the sheet goes, and the lands to pick from are clear?
 - **A posting of the Road that sets a task:** does the advisor's plan serve the task, and say so?
