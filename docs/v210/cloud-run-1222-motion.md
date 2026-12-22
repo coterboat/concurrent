@@ -4,6 +4,23 @@ Paintings already in the game, split into depth layers by Ludo and moved. Starte
 The box: 4 cores, no graphics card, Godot 4.5.1 under Xvfb. **Everything was judged from stills and 24-a-second clips
 rendered off-line. Nobody has seen it live at full frame rate.**
 
+## Before and after
+
+The flat painting, then the living picture at the start, middle and end of its move; its layers; a clip. In `docs/v210/img/motion/`.
+The title's real "before" was the looping film: it is beside the new one under "What the opening was, and is".
+
+| Picture | Before and after | Layers | Clip | Still wrong |
+|---|---|---|---|---|
+| The opening and the title | [stills](img/motion/splash_title_before_after.jpg) | [layers](img/motion/splash_title_layers.jpg) | [clip](img/motion/splash_title.mp4) | the ornament under the tricolour's lower corner looks a little smeared; the picture is soft for the first seconds, at 1.6 times its size |
+| The hotseat cover | [stills](img/motion/pass_cover_before_after.jpg) | [layers](img/motion/pass_cover_layers.jpg) | [clip](img/motion/pass_cover.mp4) | the guards move as flat pieces if you watch them; the frame crops them slightly |
+| Plate: the breach stormed | [stills](img/motion/plate_storm_before_after.jpg) | [layers](img/motion/plate_storm_layers.jpg) | [clip](img/motion/plate_storm.mp4) | nothing found; the men themselves don't move |
+| Plate: a capital taken | [stills](img/motion/plate_capital_before_after.jpg) | [layers](img/motion/plate_capital_layers.jpg) | [clip](img/motion/plate_capital.mp4) | the marchers are frozen mid-stride |
+| Plate: the line held | [stills](img/motion/plate_held_before_after.jpg) | [layers](img/motion/plate_held_layers.jpg) | [clip](img/motion/plate_held.mp4) | the least gained of the five; one hat has a pale halo (the original has some of it too) |
+| Plate: the open door | [stills](img/motion/plate_walkin_before_after.jpg) | [layers](img/motion/plate_walkin_layers.jpg) | [clip](img/motion/plate_walkin.mp4) | the marching men are softer than in the original; the cat's breath is small at the size it prints |
+| Plate: the rider | [stills](img/motion/plate_orders_before_after.jpg) | [layers](img/motion/plate_orders_layers.jpg) | [clip](img/motion/plate_orders.mp4) | a galloping horse that doesn't gallop; the storm clouds swim a little |
+
+![](img/motion/splash_title_before_after.jpg)
+
 ## HANDOFF
 
 - **State:** built and pushed; a trial merge with `claude/concurrent-finish-1222` is being tested and isn't pushed yet. The opening, the hotseat cover and
