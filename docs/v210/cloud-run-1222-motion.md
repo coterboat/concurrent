@@ -25,16 +25,16 @@ The title's real "before" was the looping film: it is beside the new one under "
 
 ## HANDOFF
 
-- **State:** done. Merged with the finish lane (869b500) and the art lane (7ff006d) at 0101b89, which is the tree tested below.
+- **State:** done, two rounds. Merged with the finish lane (9ef8f50) at 45920ab, which is the tree tested below. Nine pictures move.
   The opening, the hotseat cover, four Gazette plates and three How to Play pages move; everything else is as it was.
 - **Turn it all off:** Settings, Moving paintings, Still (or The old films for v1.9's title). For good: revert the
   "provisional install: living …" commits (newest first); the code then shows what it showed before. The first of them also holds
   `title_loop.ogg`, the film's sound.
 - **What changed in code:** new `game/ui/living_picture.gd`; `living_painting.gd` prefers a stack to a film; one line each in
   `game_screen.gd` (the cover) and `war_gazette_page.gd` (the plate); the launch's curtain in `title_screen.gd`; the setting.
-- **Proof, on 0101b89:** the full suite, 1,943 facts, none failed; `check.sh`; probes `v211l` (22 facts), `v27s`, `v210a`, `v211c`,
-  `v29g`; the first-launch walk, both halves, a whole war played from a true launch (its first half on the merge before the last
-  fix). `v19` fails one fact (the capital-taken film doesn't show in time), and fails it the same way on this branch's base.
+- **Proof, on 45920ab:** the full suite, 1,980 facts, none failed; `check.sh`; probes `v211l` (23 facts), `v27s`, `v210a`, `v211c`.
+  The first-launch walk (a whole war from a true launch) passed on the first round's merge, 0101b89, and wasn't run again.
+  `v19` fails one fact (the capital-taken film doesn't show in time), and fails it the same way on this branch's first base.
 - **Pick up from:** nothing is waiting. What is left in the inventory is low value.
 
 ## For Alex, shortest first
