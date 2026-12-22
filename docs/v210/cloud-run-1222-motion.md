@@ -116,5 +116,6 @@ officer was the old silhouette file, not the painted one. Nothing new was painte
   film 28 to 34 ms, a still 20 to 23 ms. A laptop's integrated chip should
   carry seven part-screen layers easily, but nobody has measured it.
 - Sound: the harbour's room tone plays under the title as a file taken from the film. A probe saw it playing; nobody heard it.
+- The exported game, played. A Mac pack made here holds all seven stacks whole and the title's sound; nobody has opened one and looked.
 - Forward+ (the game's own renderer): all of this ran on OpenGL. The engravings print through a `CanvasGroup`, the likeliest
   thing to differ.
