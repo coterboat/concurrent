@@ -53,6 +53,16 @@ PICTURES = {
     "officer": {"src": "assets/portraits/player.png", "max": 10, "mode": "rigging", "prompt":
         "Keep the face whole with the head. Layers: hat, head with face, plume or cockade, torso with coat, epaulettes."},
 }
+for _p, _w in {  ## (round two: How to Play's pages with smoke and candles)
+    "round": "1) the officer in green on the right; 2) the officer in crimson on the left; 3) the officer in blue behind; 4) the table with its map, the hourglass on it; 5) the tent's canvas and curtains, the opening transparent; 6) the dawn sky outside",
+    "secret_orders": "1) the candle in its brass holder with its flame, and the cup; 2) the officer whole, with his hands, the letter and the seal; 3) the table with the map; 4) the tent's canvas and pole; 5) the night outside",
+    "clash": "1) the stone bridge with its arch; 2) the soldiers on the left with their muskets and flags; 3) the soldiers on the right with their muskets and flags; 4) the gun smoke; 5) the dark sky",
+    "charge": "1) the charging infantry in crimson on the left, whole; 2) the big red flag on its pole; 3) the stone wall and the defenders on the right; 4) the white gun smoke; 5) the ground; 6) the sky with clouds",
+    "weather": "1) the officer on horseback on the right, whole; 2) the soldiers seen from behind on the left; 3) the gun, its horses and the men beside it; 4) the muddy road and hill; 5) the snowy mountains; 6) the storm sky with its rain and lightning",
+    "fortune": "1) the candles in their holders and the tin soldiers on the right; 2) the general in the dark coat, whole; 3) the table with its maps; 4) the goddess and her wheel, whole; 5) the rank of soldiers and flags; 6) the tent's curtains and the sky",
+    "scramble": "1) the soldiers in front on the left and right with their muskets; 2) the big flags on their poles; 3) the white gun smoke; 4) the hill with the far lines of soldiers; 5) the burning fortress; 6) the smoky sky",
+}.items():
+    PICTURES["howto_" + _p] = {"src": "assets/art/howto_%s.webp" % _p, "max": 8, "prompt": "Split by depth, front to back: %s, complete." % _w}
 for _p, _w in {
     "held": "1) the hedge or bank with the crouching men in front; 2) the drifting gun smoke in the middle; 3) the line of attackers on the slope; 4) the hill and the sky",
     "storm": "1) the rubble in front; 2) the man with the flag and the soldiers climbing; 3) the wall; 4) the smoke and sky",

@@ -77,7 +77,14 @@ static func over(rect: TextureRect, picture: String) -> Control:
 	## lay the living picture over a TextureRect that shows its painting, in the same crop and dimming. Null (and the
 	## rect as it was) without one. The rect keeps its painting: it is what shows while Settings say Still
 	var n: String = name_for(picture)
-	if rect == null or read(n).is_empty():
+	if rect == null:
+		return null
+	var was: Node = rect.get_node_or_null("Living")
+	if was != null: ## (a page turned: the last page's goes, and the rect shows its painting again)
+		rect.remove_child(was)
+		was.queue_free()
+		rect.self_modulate.a = 1.0
+	if read(n).is_empty():
 		return null
 	var lp: Control = load("res://game/ui/living_picture.gd").new()
 	lp.name = "Living"
@@ -374,7 +381,8 @@ func lamps_at(at_t: float) -> PackedVector4Array:
 
 
 class _Motes extends Node2D:
-	## dust in a sunbeam: each speck wanders a path of its own and turns in and out of the light
+	## dust in a sunbeam: each speck wanders a path of its own and turns in and out of the light. With a `streak` it is
+	## rain, or dirt thrown up: a short line that runs `run` pixels along `go` in about `life` seconds, straight
 	var spec: Dictionary = {}
 	var dot: Texture2D
 	var t := 0.0
@@ -385,11 +393,18 @@ class _Motes extends Node2D:
 		var r: Array = spec.get("rect", [0, 0, 100, 100])
 		var c: Array = spec.get("color", [1.0, 0.9, 0.7])
 		var up := LivingPictureMath.pair(spec.get("go", [3, -2]))
+		var streak: float = float(spec.get("streak", 0.0))
+		var secs: float = maxf(float(spec.get("life", 14.0)), 0.1)
 		for i in int(spec.get("count", 30)):
 			var a: float = LivingPictureMath.hash1(i * 3 + 1)
 			var b: float = LivingPictureMath.hash1(i * 3 + 2)
 			var q: float = LivingPictureMath.hash1(i * 3 + 3)
-			var life: float = fposmod(a + t / (14.0 + 12.0 * q), 1.0)
+			var life: float = fposmod(a + t / (secs * (1.0 + 0.86 * q)), 1.0)
+			if streak > 0.0:
+				var way := up.normalized()
+				var from := Vector2(float(r[0]) + float(r[2]) * b, float(r[1]) + float(r[3]) * q) + way * float(spec.get("run", 60.0)) * (life - 0.5)
+				draw_line(from, from + way * streak * (0.6 + 0.8 * a), Color(float(c[0]), float(c[1]), float(c[2]), sin(life * PI) * float(spec.get("power", 0.6))), float(spec.get("size", 1.2)), true)
+				continue
 			var at := Vector2(float(r[0]) + float(r[2]) * a, float(r[1]) + float(r[3]) * b) \
 				+ up * (life - 0.5) * 20.0 + Vector2(sin(t * 0.5 + a * 30.0), cos(t * 0.37 + b * 30.0)) * 7.0
 			var glow: float = sin(life * PI) * (0.35 + 0.65 * pow(0.5 + 0.5 * sin(t * (0.6 + q) + q * 40.0), 2.0))

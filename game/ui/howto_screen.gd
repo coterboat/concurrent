@@ -2,6 +2,7 @@
 extends Control
 
 const Style := preload("res://game/core/style.gd")
+const LivingPicture := preload("res://game/ui/living_picture.gd")
 const Rules := preload("res://game/core/rules.gd")
 
 var main: Control
@@ -299,6 +300,8 @@ func _show() -> void:
 	_title.text = p[0]
 	_art.texture = Style.tex("res://assets/art/%s.webp" % picture(str(p[0]), str(p[1])))
 	_behind.texture = _art.texture
+	if _art.texture != null:
+		LivingPicture.over(_art, _art.texture.resource_path) ## v2.11: the pages with smoke and candles stir
 	_body.text = worded(str(p[2]))
 	_count.text = "%d / %d" % [page + 1, pages.size()]
 	_prev.disabled = page == 0

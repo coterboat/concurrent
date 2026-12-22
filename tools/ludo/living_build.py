@@ -6,6 +6,7 @@
 Reads assets/living/<name>/living.json (written by hand: which take each layer comes from, and how it moves) and writes
 the layers beside it, cropped to what they hold, with each layer's `at` put back in the json. On the way:
   - `clear` / `keep`: polygons cut out of a layer, or all it keeps (a prop filed in the wrong layer, specks in a window);
+  - `paint` / `heal`: polygons of the painting that belong on this layer, and what is painted out of another;
   - `tips`: {high, in: polygons}: thin points the cut left on the layers behind are given back to this one;
   - `matte`: a thin layer (smoke) takes the colour that makes the stack at rest the painting;
   - `skirt`: the layer goes on this many pixels below its foot, behind what stands in front;
@@ -86,6 +87,14 @@ def build(name):
             im = np.concatenate([(u[..., :3] * ua + im[..., :3] * im[..., 3:] * (1 - ua)) / np.maximum(oa, 1e-4), oa], -1)
         if "clear" in l:
             im[..., 3] *= 1 - poly((h, w), l["clear"])
+        if "heal" in l:  ## something of another layer's painted on this one: painted out from beside it
+            hole = ((poly((h, w), l["heal"]) > 0.3) & (im[..., 3] > 0.05)).astype(np.uint8)
+            seen = np.where(im[..., 3:] > 0.5, im[..., :3], cv2.blur(im[..., :3], (9, 9)))
+            im[..., :3] = np.where(hole[..., None] > 0, cv2.inpaint((np.clip(seen, 0, 1) * 255).astype(np.uint8), hole, 5, cv2.INPAINT_TELEA) / 255.0, im[..., :3])
+        if "paint" in l:  ## a piece of the painting that belongs on this layer, taken from the painting
+            m = poly((h, w), l["paint"], 0.7)
+            im[..., :3] = im[..., :3] * (1 - m[..., None]) + art[..., :3] * m[..., None]
+            im[..., 3] = np.maximum(im[..., 3], m)
         if "keep" in l:
             im[..., 3] *= poly((h, w), l["keep"])
         n, lab, st, _ = cv2.connectedComponentsWithStats((im[..., 3] > 0.08).astype(np.uint8), connectivity=8)
