@@ -261,6 +261,14 @@ func _mixed_melee() -> void:
 		if sp.y < lf.BAND_TOP - 30.0 or sp.y > lf.size.y - lf.BAND_BOTTOM + 30.0 or sp.x < 0.0 or sp.x > lf.size.x:
 			outside += 1
 	p.ok(dio.armies.size() == 4 and outside == 0, "four armies on the field, every one between the words and the dice (%d outside:%s)" % [outside, where])
+	## v2.11 (round nine: "…toward a favour of their own", its last word under the odds, beside a melee's third face)
+	var line_was: String = th._sub.text
+	th._sub.text = th._owed_said("You call on Fortune: that exchange never happened", ["Commodore Hask"])
+	th._fit_sub()
+	await p.frames(3)
+	p.ok(th._sub.get_line_count() == 1 and th._sub.text.contains("Commodore Hask is owed for it"), "Fortune's line keeps to one line between three faces (%d: \"%s\")" % [th._sub.get_line_count(), th._sub.text])
+	th._sub.text = line_was
+	th._fit_sub()
 	await snap("v21_05_mixed_melee")
 	th._skip()
 	var guard := 0

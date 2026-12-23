@@ -1236,6 +1236,12 @@ func _setup_side(face: Control, name_l: Label, pid: String, left: bool) -> void:
 	name_l.size = Vector2(242, 30) ## a label grows to its text; pin it back under the ring
 
 
+func _roll_said() -> String:
+	## v2.11 (round nine, "3 vs 3" on the button with one man left against three: a free-for-all counts its fronts, and
+	## these two kept the numbers it began with): what the two faces say
+	return "%s vs %s" % ([_count_a.text, _count_b.text] if _melee or _scramble else [str(_a_left), str(_b_left)])
+
+
 func _update_counts() -> void:
 	var na: int = maxi(0, _a_left)
 	var nb: int = maxi(0, _b_left)
@@ -1466,6 +1472,20 @@ func _fit_sub() -> void:
 		fs -= 1
 	_sub.custom_minimum_size.x = room
 	_sub.add_theme_font_size_override("font_size", fs)
+
+
+func _owed_said(line: String, owed_to: Array) -> String:
+	## v2.3: "— you are owed for it" for the seat called You (it read "You is owed")
+	var owed_names: Array = owed_to.map(func(nm): return Style.who(str(nm)))
+	line += " — %s owed for it" % (Style.says(str(owed_names[0]), "is") if owed_names.size() == 1 else " and ".join(owed_names) + " are")
+	## v2.9.2 (round 10, F9: "I did not know what 'owed' would cost me"): what owed is, said where it is said.
+	## v2.9.3 (round 11, F13: the line ran off both edges, and "it costs you nothing more" spoke to the one owed):
+	## short, and to the one owed; the Fortune button's tooltip keeps the whole of it for the one calling
+	## v2.11 (round nine: beside a melee's third face it wrapped, "own" under the odds): said whole where one line holds it
+	var worth: String = ": half its worth, toward a favour of %s own" % ("your" if owed_names.size() == 1 and str(owed_names[0]) == "you" else "their")
+	if Style.font("italic").get_string_size(line + worth, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x <= sub_room():
+		line += worth
+	return line
 
 
 func _fit_rule() -> void:
@@ -2173,7 +2193,7 @@ func _after_exchange() -> void:
 		return
 	_state = "ready"
 	_auto_t = 0.35
-	_dial.set_label("ROLL", "%d vs %d" % [_a_left, _b_left])
+	_dial.set_label("ROLL", _roll_said())
 
 
 func _one_man_left() -> void:
@@ -2525,7 +2545,7 @@ func _show_calls(calls: Array) -> void:
 		else:
 			_state = "ready"
 			_auto_t = 0.3
-			_dial.set_label("ROLL", "%d vs %d" % [_a_left, _b_left]))
+			_dial.set_label("ROLL", _roll_said()))
 
 
 func _charge(_c: Dictionary) -> void:
@@ -2744,13 +2764,7 @@ func _show_call(c: Dictionary) -> void:
 				if str(op) != by and int(owed[op]) > 0:
 					owed_to.append(session.name_of(str(op)))
 			if not owed_to.is_empty():
-				## v2.3: "— you are owed for it" for the seat called You (it read "You is owed")
-				var owed_names: Array = owed_to.map(func(nm): return Style.who(str(nm)))
-				_sub.text += " — %s owed for it" % (Style.says(str(owed_names[0]), "is") if owed_names.size() == 1 else " and ".join(owed_names) + " are")
-				## v2.9.2 (round 10, F9: "I did not know what 'owed' would cost me"): what owed is, said where it is said.
-				## v2.9.3 (round 11, F13: the line ran off both edges, and "it costs you nothing more" spoke to the one owed):
-				## short, and to the one owed; the Fortune button's tooltip keeps the whole of it for the one calling
-				_sub.text += ": half its worth, toward a favour of %s own" % ("your" if owed_names.size() == 1 and str(owed_names[0]) == "you" else "their")
+				_sub.text = _owed_said(_sub.text, owed_to)
 			_fit_sub()
 			Audio.sfx("fortune" if Audio.has_sfx("fortune") else "war_chest", -3.0)
 			get_tree().create_timer(0.4).timeout.connect(func(): Audio.sfx("dice_shake", -2.0))
@@ -2922,7 +2936,7 @@ func _finish_engagement() -> void:
 		## v2.10: a capital taken is said as one, here where it was won (crown_moments.gd)
 		crown_home = CrownMoments.capital_of(view, land) if a_won else ""
 		if crown_home != "":
-			_result.text = CrownMoments.verdict(session, winner, land, crown_home).to_upper()
+			_result.text = CrownMoments.verdict(session, winner, land, crown_home, str(view.get_territory(land).owner)).to_upper()
 		## v1.9: a capital taken burns behind its fallen defenders
 		if a_won and session.map.capitals and view != null and view.players.has(_b_pid) and str(view.players[_b_pid].capital) == land:
 			_field.burst("capital_fire", Vector2(_field.size.x * 0.78, _field.size.y * 0.72), _field.size.y * 0.95, true, 0.2, 6.0)

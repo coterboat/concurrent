@@ -592,11 +592,13 @@ func _build_beats() -> Array:
 				if int(e.get("levy", 0)) > 0:
 					sub4 = "%s %d fresh troops in the city" % [Style.says(_name(by), "raises"), int(e["levy"])]
 					sub4 += (" and %s off %d of %s cards." % [Style.verb_for(_name(by), "carries"), loot.size(), Style.owns(_name(str(e["playerId"])))]) if not loot.is_empty() else "."
+				if CrownMoments.passed_on(str(e["playerId"]), str(e.get("heldBy", "")), by):
+					sub4 = ("From %s. " % Style.who(_name(str(e["heldBy"])))) + sub4
 				var up4 := i
 				if i + 1 < n and bool((evs[i + 1] as Dictionary).get("capitalLevy", false)):
 					up4 = i + 1 ## the levy shows with the fall
-				out.append({"upto": up4, "caption": CrownMoments.fall_caption(session, str(e["playerId"]), by, _hex(fell)), "sub": sub4, "sound": "capital_fall", "delay": 2.6,
-					"focus": [fell], "flash": fell, "flash_text": "CAPITAL TAKEN" if str(e["playerId"]) != by else "TAKEN BACK", "capital_taken": str(e["playerId"]), "capital_by": by})
+				out.append({"upto": up4, "caption": CrownMoments.fall_caption(session, str(e["playerId"]), by, _hex(fell), str(e.get("heldBy", ""))), "sub": sub4, "sound": "capital_fall", "delay": 2.6,
+					"focus": [fell], "flash": fell, "flash_text": "CAPITAL TAKEN" if str(e["playerId"]) != by else "TAKEN BACK", "capital_taken": str(e["playerId"]), "capital_by": by, "capital_from": str(e.get("heldBy", ""))})
 				i = up4
 			Types.EVENT_FORTUNE:
 				## v1.8: the dice have been cruel to someone: Fortune pays what she owes
@@ -1106,7 +1108,7 @@ func _reveal_result() -> void:
 			## a capital taken in a fight the map shows is named on its card as it falls
 			var home0: String = CrownMoments.capital_of(_pre, str(b["resolves"]))
 			if home0 != "":
-				txt += "%s, with %d left" % [CrownMoments.verdict(session, winner, str(b["resolves"]), home0), int(b["left"])]
+				txt += "%s, with %d left" % [CrownMoments.verdict(session, winner, str(b["resolves"]), home0, str(_pre.get_territory(str(b["resolves"])).owner)), int(b["left"])]
 				crowned = true
 			else:
 				txt += "%s %s with %d left" % [Style.says(_name(winner), "takes"), _hex(str(b["resolves"])), int(b["left"])]

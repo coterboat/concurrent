@@ -176,6 +176,9 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   all mended on their war (the CHANGELOG has them), so the box in FINISHED.md stays open. **Left:** the ending's chart opens on lands and the
   playback counts lands in a war for points; the report doesn't head a round with a lead lost; two threat numbers for one land (all of its
   neighbours, or those we don't march on); one fight in three lines; a march's log keeps its first number; the names behind the tokens.
+- **Round nine, the Capital war** (won on a claim; no crash; "Yes. Nothing stops me"). They found nothing that would embarrass a release; the
+  three faults they saw are mended. **Left:** the plan's labels crowd each other where targets stand close; unwon medals are dark; "Beaten
+  most" names one of three level; a card set's "+6" floats on its banner; a quick Space leaves a fallen commander's card up a step or two.
 
 ## Never verified here
 

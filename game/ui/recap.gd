@@ -660,7 +660,7 @@ func _lines(evs: Array) -> Array:
 			Types.EVENT_CAPITAL_TAKEN:
 				var by: String = str(e.get("by", ""))
 				var lost: String = str(e.get("playerId", ""))
-				var txt: String = load("res://game/ui/crown_moments.gd").took_line(s, lost, by, s.hex_name(str(e.get("terrId", "")))) ## (v2.10: a crown taken back said so)
+				var txt: String = load("res://game/ui/crown_moments.gd").took_line(s, lost, by, s.hex_name(str(e.get("terrId", ""))), str(e.get("heldBy", ""))) ## (v2.10: a crown taken back said so)
 				## v2.8.4 (J7): and where the court went (a first-time player read Reef, then The Strait, as two capitals)
 				var fled: String = court_fled_to(evs, lost)
 				if fled != "":

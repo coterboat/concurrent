@@ -1909,7 +1909,12 @@ func _on_beat(b: Dictionary) -> void:
 		## v1.13: when the fall plays as a film, the commander speaks after it (the film's own
 		## line used to cut theirs off, its bubble hidden under the film)
 		var filmed := false
-		if by2 == victim2:
+		if load("res://game/ui/crown_moments.gd").passed_on(victim2, str(b.get("capital_from", "")), by2):
+			## v2.11: a crown its founder had lost before, taken from another: nobody mourns it as his own, and no film of a fall
+			filmed = true
+			if session.is_human(by2):
+				bar.advisor.react("happy", "capital_taken", 3.4)
+		elif by2 == victim2:
 			## v2.10 (player D): a Capital war's crown taken back by its founder is no fall: no film of one
 			filmed = true
 			if session.is_human(by2):

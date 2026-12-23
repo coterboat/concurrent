@@ -18,6 +18,7 @@ const EMPTY := "res://wars/20261222T072449-1797924510.json" ## ...First Command,
 const MELEE := "res://wars/20261222T084359-1797929864.json" ## ...a war for points, four commanders, third of them
 const CROWNS := "res://wars/20261222T084731-1797929439.json" ## ...a Capital war, won in round 4
 const CROWNS3 := "res://wars/20261223T055800-1798006354.json" ## round 8's: a Capital war won in its last round, two crowns to one each, 6 points to 17
+const CROWNS9 := "res://wars/20261223T152206-1798039770.json" ## round 9's Capital war, won on a claim: Oasis, Quill's, taken from Hask in round 5
 const RING9 := "res://wars/20261223T152200-1798039564.json" ## round 9's: The Ring for points, second to Quill, 10 to 16
 const RING := "res://wars/20261222T095924-1797933846.json" ## round 4's: The Ring for points, third of four, Hask out in round 6
 const CROWNS2 := "res://wars/20261222T095954-1797934245.json" ## ...round 4's Capital war, two crowns to one at the last round, never a claim
@@ -364,6 +365,26 @@ func _ninth_round(ok: Callable, tree: Object) -> void:
 	s.free()
 
 
+func _crown_passed_on(ok: Callable, tree: Object) -> void:
+	## round nine, the Capital war: "Governor Quill's capital falls!", three rounds after he had lost it to Hask
+	const Career := preload("res://game/core/career.gd")
+	const CM := preload("res://game/ui/crown_moments.gd")
+	var s: Node = _war(tree, CROWNS9)
+	var seen := 0
+	for rec in Career.annals(s)["rounds"]:
+		for e in rec["events"]:
+			if str(e.get("kind", "")) == "CapitalTaken" and str(e.get("by", "")) == "red" and int(rec["round"]) == 5:
+				seen += 1
+				var land: String = s.hex_name(str(e["terrId"]))
+				var cap: String = CM.fall_caption(s, str(e["playerId"]), "red", land, str(e.get("heldBy", "")))
+				var line: String = CM.took_line(s, str(e["playerId"]), "red", land, str(e.get("heldBy", "")))
+				var won: String = CM.verdict(s, "red", str(e["terrId"]), str(e["playerId"]), str(e.get("heldBy", "")))
+				ok.call(cap == "Oasis falls to you!" and line.contains("from Commodore Hask") and line.contains("Quill's crown") and won == "You take Oasis, once Governor Quill's capital", "a crown taken from the man who took it is not its founder's fall (%s / %s / %s)" % [cap, line, won])
+	ok.call(seen == 1, "Oasis fell to him in round 5 (%d)" % seen)
+	ok.call(CM.fall_caption(s, "gold", "red", "Keep", "gold") == "Commodore Hask's capital falls!", "and its founder's own fall is still told as one")
+	s.free()
+
+
 func _told_to_the_end(ok: Callable, tree: Object) -> void:
 	## round five's Open Door: "the ending's story quits at round 4 and disagrees with the newspaper one click away"
 	var s: Node = _war(tree, DOOR2)
@@ -420,6 +441,7 @@ func _ring(ok: Callable, tree: Object) -> void:
 	_told_to_the_end(ok, tree)
 	_eighth_player(ok, tree)
 	_ninth_round(ok, tree)
+	_crown_passed_on(ok, tree)
 	_crest(ok, tree)
 	_no_place_lost(ok, tree)
 	_every_capital(ok, tree)

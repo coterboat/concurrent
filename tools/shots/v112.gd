@@ -197,6 +197,7 @@ func _five_way(main: Control) -> void:
 	var seen := false
 	var thrown := false
 	var told := false
+	var dial_seen := false
 	var guard := 0
 	while guard < 12000 and s.phase != Session.Phase.RECAP and s.phase != Session.Phase.PLANNING and s.phase != Session.Phase.MANEUVER:
 		guard += 1
@@ -224,6 +225,10 @@ func _five_way(main: Control) -> void:
 							over.append("%s / %s" % [th._marks.tags[i]["text"], th._marks.tags[j]["text"]])
 				await snap("06_five_way_thrown")
 				p.ok(over.is_empty(), "five armies, ten pairs thrown at once: no tag stands on another (%d do: %s)" % [over.size(), str(over)])
+			if th._scramble and told and str(th._state) == "ready" and not dial_seen:
+				## v2.11 (round nine: "3 vs 3" on the button, one man left against three)
+				dial_seen = true
+				p.ok(th._dial.sub == "%s vs %s" % [th._count_a.text, th._count_b.text], "after an exchange the button counts who is left, as the faces do (\"%s\"; %s and %s)" % [th._dial.sub, th._count_a.text, th._count_b.text])
 			if th._scramble and thrown and not told and th._reads.filter(func(r): return is_instance_valid(r) and r is TextureRect and not r.is_queued_for_deletion()).size() == 10:
 				## ...and each pair's brass plate, its two totals, beside its neighbours' and not on them
 				told = true
@@ -249,7 +254,7 @@ func _five_way(main: Control) -> void:
 		elif gs.cinema.visible and not gs.cinema._waiting:
 			gs.cinema.advance()
 		await p.frames(1)
-	p.ok(told, "and the ten plates too")
+	p.ok(told and dial_seen, "and the ten plates too, and the button after them")
 	p.ok(thrown, "and their ten pairs of dice were seen on the table")
 	p.ok(seen, "five commanders marching on an empty land fight one free-for-all")
 

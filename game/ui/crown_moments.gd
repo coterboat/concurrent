@@ -30,13 +30,21 @@ static func capital_of(world: Types.World, land: String) -> String:
 	return ""
 
 
-static func verdict(session: Node, winner: String, land: String, home: String) -> String:
+static func passed_on(home: String, held: String, winner: String) -> bool:
+	## v2.11 (round nine: Hask took Quill's crown in round 2, the player took it from Hask in round 5, and the report announced
+	## "Governor Quill's capital falls!", Quill cursing his luck): a crown its founder had already lost, taken from another
+	return held != "" and held != Types.UNOCCUPIED and held != home and held != winner and home != winner
+
+
+static func verdict(session: Node, winner: String, land: String, home: String, held: String = "") -> String:
 	## the battlefield's verdict when the land taken is a capital: "You take Highford, Captain Oren's capital"
 	## (a crown taken back: "You take back Highford, your own capital")
 	var who: String = str(session.name_of(winner))
 	var place: String = str(session.hex_name(land))
 	if home == winner:
 		return "%s back %s, %s own capital" % [Style.says(who, "takes"), place, "your" if who.strip_edges().to_lower() == "you" else "their"]
+	if passed_on(home, held, winner):
+		return "%s %s, once %s capital" % [Style.says(who, "takes"), place, Style.owns(str(session.name_of(home)))]
 	return "%s %s, %s capital" % [Style.says(who, "takes"), place, Style.owns(str(session.name_of(home)))]
 
 
@@ -115,18 +123,22 @@ static func winner_first(rows: Array, winner: String) -> Array:
 	return out
 
 
-static func fall_caption(session: Node, founder: String, by: String, land_name: String = "") -> String:
+static func fall_caption(session: Node, founder: String, by: String, land_name: String = "", held: String = "") -> String:
 	## v2.10 (the second session, player D: retaking their own capital in a Capital war, the report's banner read "YOUR
 	## CAPITAL FALLS!"): a Capital war's crown is named for its founder, so a crown taken back by its founder is told so
 	if founder == by:
 		return "%s %s back!" % [Style.says(str(session.name_of(by)), "takes"), land_name if land_name != "" else "the capital"]
+	if passed_on(founder, held, by):
+		return "%s falls to %s!" % [land_name if land_name != "" else "The crown", Style.who(str(session.name_of(by)))]
 	return "%s capital falls!" % Style.owns(str(session.name_of(founder)), true)
 
 
-static func took_line(session: Node, founder: String, by: String, land_name: String) -> String:
+static func took_line(session: Node, founder: String, by: String, land_name: String, held: String = "") -> String:
 	## the round's summary line: "You took Docks back: your crown is home." (it read "You took your capital, Docks.", and
 	## "Captain Oren took Captain Oren's capital, Harbor.")
 	if founder == by:
 		var who: String = str(session.name_of(by))
 		return "%s %s back: %s crown is home." % [Style.says(who, "took"), land_name, "your" if who.strip_edges().to_lower() == "you" else "the"]
+	if passed_on(founder, held, by):
+		return "%s took %s from %s: %s crown, changing hands again." % [str(session.name_of(by)), land_name, Style.who(str(session.name_of(held))), Style.owns(str(session.name_of(founder)))]
 	return "%s took %s capital, %s." % [str(session.name_of(by)), Style.owns(str(session.name_of(founder))), land_name]

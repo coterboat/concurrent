@@ -294,6 +294,14 @@ three things they would not release; `tests/test_v211.gd` `_ninth_round`, on the
 - The recap counts only recruits as placed (a card's own soldiers were in it); the last round's plan adds a region to the final count, and the
   bar promises no recruits after it; a line that held once is not "unbroken" in the Gazette.
 
+**Round nine, a Capital war** on the Known World, won on a claim (no crash; "Yes. Nothing stops me"; nothing they would not release). Mended
+all the same (`tests/test_v211.gd` `_crown_passed_on`; probes `v21`, `v112`):
+- **Fortune's line** beside a melee's third face wrapped, its last word under the odds. It leaves off what the favour is worth where one line won't
+  hold it.
+- **A crown taken from the man who took it** was told as its founder's fall, three rounds late, and he cursed his luck again. "Oasis falls to
+  you!", from Hask, once Quill's.
+- **ROLL** counted the men a free-for-all began with ("3 vs 3", with one left against three). It says what the faces say.
+
 **Five armies on one empty land** throw ten pairs of dice at once, and the tags that name them stood on one another ("Khar Tor vs
 Em…"). One that would stand on another goes a row up now (`front_marks.gd`; probe `v112` looks at the throw, red on the old code). Their
 ten brass plates lay over one another too, one total of each pair to be read: a plate is no wider than its pair's share of the rail now,

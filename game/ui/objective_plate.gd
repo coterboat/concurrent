@@ -922,7 +922,7 @@ func with_counsel(items: Array) -> Array:
 					add.append({"key": "crowns_ours", "text": "We hold %d of the %d crowns that win, Commander. One more, held as the round ends, and the war is ours if we keep them a round.%s" % [held.size(), n, _nearest(s, cr, v)],
 						"mood": "pleased", "voice": "", "focus": [], "rank": 90})
 				else:
-					add.append({"key": "crowns_" + str(pid), "text": "%s %d of the %d crowns that win: %s. One more, held as a round ends, makes a claim, and a claim held a round wins: take one back, or keep the rest out of reach." % [Style.says(s.name_of(str(pid)), "holds"), held.size(), n, _and(held)],
+					add.append({"key": "crowns_" + str(pid), "text": "%s %d of the %d crowns that win: %s. One more, held as a round ends, makes a claim, and a claim held a round wins: take one of them, or keep the rest out of reach." % [Style.says(s.name_of(str(pid)), "holds"), held.size(), n, _and(held)],
 						"mood": "alarmed", "voice": "", "focus": Facts.held(cr, str(pid)), "rank": 96})
 	elif mode == "orders":
 		for by in Facts.claimants(s):
