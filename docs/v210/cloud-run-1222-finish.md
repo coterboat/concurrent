@@ -160,6 +160,10 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   others", who were the player's own; at Large with four commanders the bar's first card overlaps the round's plate by its empty edge.
 - **Two gaps in the proof, closed:** the walk covered neither a war for points nor the tutorial, and nothing had turned every Settings
   control and opened the game again. `tools/modes_walk.gd` does all three now.
+- **A red walk that was a fair ending:** in the final run's Road, Oren held six of the Isthmus's seven lands after round 2 and won at once, so
+  there was no war to continue where the walk looked for one. The kept war replays to its hashes. The walk knows that ending now (seen
+  on the same war), and the Road is walked again on fresh ones. The walk plays the advisor's plan and nothing else, and it lost all
+  three of its battles to the easiest rival: one war, so it says nothing about the balance.
 
 ## Never verified here
 

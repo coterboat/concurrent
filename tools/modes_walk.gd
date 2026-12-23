@@ -160,6 +160,14 @@ func _again() -> void:
 	ok(s.world != null and s.world.round == at, "Continue picks the war up at round %d" % (s.world.round if s.world else -1))
 	_the_mode()
 	await _play_until(func(): return s.phase == Session.Phase.PLANNING and s.world.round >= at + 1 or s.phase == Session.Phase.GAME_OVER, 3600.0)
+	if s.phase == Session.Phase.GAME_OVER:
+		## (v2.11: a small war can be won in the round played after Continue: Oren held six of the Isthmus's seven lands. That is
+		## a fair ending, and then the title has nothing to continue)
+		ok(s.winner != "", "the round played after Continue ended the war: %s won it" % s.name_of(s.winner))
+		main.show_title()
+		await _frames(30)
+		ok(_button(main.current, "Continue") == null, "and the title has no war to continue")
+		return
 	ok(s.phase == Session.Phase.PLANNING and s.world.round == at + 1, "one more round played after Continue (round %d)" % s.world.round)
 	await _quit_to_title()
 	var c2: Button = _button(main.current, "Continue")
