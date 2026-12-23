@@ -386,7 +386,7 @@ func _far_sealed() -> void:
 		all_sealed = all_sealed and st[id].sealed()
 	p.ok(road_screen.leg == 2 and st.size() == far.size() and all_sealed and st[str(far[0]["id"])].num == "XI" and road_screen.leg_button.text.contains("The Road"),
 		"its sheet holds the %d far postings, numbered on from XI, every one under seal" % st.size())
-	p.ok(road_screen.news.text.contains("once 5 postings of the Road are won (the Road: 4 of 5 won so far)") and road_screen.take_button.disabled and _says("until 5 postings of the Road are won"),
+	p.ok(road_screen.news.text.contains("once 5 postings of the Road are won (4 won so far)") and road_screen.take_button.disabled and _says("until 5 postings of the Road are won"),
 		"with four of the Road won it says what breaks their seals, and nothing can be taken ('%s')" % road_screen.news.text)
 	## v2.8.1 (the play critic on b2a5766): the header's count names what it counts, so "0 of 5" can't be read against
 	## the Road's "4 so far" beside it

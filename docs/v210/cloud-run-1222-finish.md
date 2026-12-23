@@ -143,6 +143,8 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   goes to the most crowns), on a claim staged with one crown, which no war can have. It holds all three now. Beside it stood a
   fault of the game's own words: "so does Commodore Hask and Captain Oren". Mended, so the release candidate is this commit and
   not 22d4082: the suite, the exports and the walk are run again on it.
+- **The fourth red, `v28t`,** wanted the Far Postings' line word for word as it was; it was shortened here and still names the Road and
+  both numbers. The probe has the words as they are (31 facts, green).
 
 ## Never verified here
 
