@@ -145,6 +145,9 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   not 22d4082: the suite, the exports and the walk are run again on it.
 - **The fourth red, `v28t`,** wanted the Far Postings' line word for word as it was; it was shortened here and still names the Road and
   both numbers. The probe has the words as they are (31 facts, green).
+- **The sweep's end: 79 of 85 green, six red,** the last two being `v29mt` (it measured a banner's words on one line; since 9ef8f50 a
+  long one takes two, and the picture shows both whole) and `v23` (the first battle's rule line, reworded in cb74492). `v29mt` now
+  asks that every line shows, two at most, inside the banner. All six stale probes are brought up to the game.
 
 ## Never verified here
 

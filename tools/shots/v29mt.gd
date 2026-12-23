@@ -190,10 +190,13 @@ func _facts(b: Dictionary, rn: int, kind: String, want: String, tag: String) -> 
 	var font: Font = cap.get_theme_font("font")
 	var fs: int = cap.get_theme_font_size("font_size")
 	var text_w: float = font.get_string_size(cap.text.to_upper() if cap.uppercase else cap.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var whole: bool = text_w <= cap.get_global_rect().size.x + 1.0 and rect.encloses(cap.get_global_rect().grow(-1.0))
+	## (v2.11: a long one takes two lines, cinema.gd CAPTION_W; then every line of it shows, and stands in the banner)
+	var one_line: bool = cap.autowrap_mode == TextServer.AUTOWRAP_OFF
+	var whole: bool = (text_w <= cap.get_global_rect().size.x + 1.0 if one_line else cap.get_line_count() <= 2) \
+		and cap.get_visible_line_count() == cap.get_line_count() and rect.encloses(cap.get_global_rect().grow(-1.0))
 	await _snap("v29mt_%s_r%d_%s" % [tag, rn, kind])
 	p.ok(banner.visible and cap.text == want and view.encloses(rect) and whole,
-		"%s round %d: the banner says \"%s\", inside the window (%s in %s), its words whole (%d px of text in %d)" % [tag, rn, cap.text, str(rect), str(view.size), int(text_w), int(cap.get_global_rect().size.x)])
+		"%s round %d: the banner says \"%s\", inside the window (%s in %s), its words whole (%d px of text in %d, %d of %d lines shown)" % [tag, rn, cap.text, str(rect), str(view.size), int(text_w), int(cap.get_global_rect().size.x), cap.get_visible_line_count(), cap.get_line_count()])
 	var board: Control = gs.board
 	if kind == "gamble":
 		var held := false
