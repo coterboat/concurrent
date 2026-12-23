@@ -20,7 +20,7 @@ That puts `CONCURRENT.app` on the Desktop. Drag it to the Dock. It runs through 
 ./scripts/export.sh --smoke
 ```
 
-That builds all three: `build/CONCURRENT-mac.zip` (544 MB), `build/windows/CONCURRENT.exe` (578 MB, the whole game in one
+That builds all three: `build/CONCURRENT-mac.zip` (610 MB), `build/windows/CONCURRENT.exe` (643 MB, the whole game in one
 file) and `build/linux/` (the game and its `.pck`), proves each build's pack (every map loads and a war starts on each,
 inside the pack itself), and prints each one's size and sha256. `./scripts/export.sh mac` builds just one (or `windows`,
 `linux`). On the Windows PC (Git Bash), `./scripts/export.sh windows` builds the `.exe`: copy it, with

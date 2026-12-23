@@ -1,5 +1,7 @@
-## The four ways to play, each walked end to end as a fresh player meets it (v2.9.3, the release-candidate run):
-## a Capital war, Secret orders, the Marshal's Road and hotseat (two people at one computer). Each mode is
+## The ways to play, each walked end to end as a fresh player meets it (v2.9.3, the release-candidate run; v2.11
+## added the war for points, the tutorial and Settings): a war for points, a Capital war, Secret orders, the Marshal's
+## Road, hotseat (two people at one computer) and the tutorial. `settings` turns every control of the Settings panel,
+## closes the game, and finds each as it was left. Each mode is
 ## started through the screens a player uses (the title, the setup or the Road), three rounds are played,
 ## the war is left from the pause menu, the game is closed; opened again, the title offers the war, Continue
 ## picks it up at the round it was left on, and one more round is played. Its lines are facts: `MODES ok`,
@@ -7,7 +9,7 @@
 ## file's own path), windowed, one mode to a fresh user folder:
 ##   XDG_DATA_HOME=<empty folder> godot --path . --script res://tools/modes_walk.gd -- mode=capital step=1
 ##   XDG_DATA_HOME=<same folder>  godot --path . --script res://tools/modes_walk.gd -- mode=capital step=2
-## (Windows: APPDATA=<folder>; macOS: HOME=<folder>.) `scripts/export.sh --walk` runs all four on the Linux build.
+## (Windows: APPDATA=<folder>; macOS: HOME=<folder>.) `scripts/export.sh --walk` runs them all on the Linux build.
 ##
 ## It plays in the REAL save slot and settings of the user folder it is given, so it refuses one that isn't fresh,
 ## exactly as tools/first_war.gd does. Silent: the master bus is muted (`sound` among the arguments to hear it).
@@ -17,8 +19,10 @@ extends SceneTree
 const Session := preload("res://game/core/session.gd")
 const Counsel := preload("res://game/core/counsel.gd")
 const Rules := preload("res://game/core/rules.gd")
+const Tutorial := preload("res://game/core/tutorial.gd")
 
-const MODES := ["capital", "orders", "road", "hotseat"]
+const MODES := ["points", "capital", "orders", "road", "hotseat", "tutorial", "settings"]
+const ROWS := "user://walk_rows.json" ## the settings walk's note to its second step: each control as it was left
 
 var _fails := 0
 var _step := 1
@@ -59,7 +63,7 @@ func _run() -> void:
 		print("MODES refuses: %s isn't a fresh install (give it an empty folder through XDG_DATA_HOME or APPDATA)" % udir)
 		quit(3)
 		return
-	if _step == 2 and not FileAccess.file_exists("user://savegame.json"):
+	if _step == 2 and not FileAccess.file_exists(ROWS if _mode == "settings" else "user://savegame.json"):
 		print("MODES refuses: %s has no war saved by step 1" % udir)
 		quit(3)
 		return
@@ -77,7 +81,9 @@ func _run() -> void:
 		if Time.get_ticks_msec() - opened > 60000:
 			break
 	s = main.session
-	if _step == 1:
+	if _mode == "settings":
+		await _settings()
+	elif _step == 1:
 		await _first()
 	else:
 		await _again()
@@ -92,6 +98,15 @@ func _first() -> void:
 	ok(_button(title, "First time? Play the Tutorial") != null and _button(title, "Continue") == null,
 		"a fresh install opens on the title: the tutorial offered first, nothing to continue")
 	match _mode:
+		"tutorial":
+			await _click(_button(title, "First time? Play the Tutorial"))
+			var since: int = Time.get_ticks_msec()
+			while (main.current == title or s.world == null) and Time.get_ticks_msec() - since < 60000:
+				await process_frame
+		"points":
+			await _click(_button(title, "New War"))
+			await _frames(10)
+			await _click(main.current.begin_button)
 		"capital", "orders":
 			await _click(_button(title, "New War"))
 			await _frames(10)
@@ -151,12 +166,79 @@ func _again() -> void:
 	ok(c2 != null and c2.text.contains("round %d" % (at + 1)), "and left again at round %d (%s)" % [at + 1, c2.text if c2 else "no Continue"])
 
 
+# ------------------------------------------------------------------ every row of Settings, turned and remembered
+
+func _settings() -> void:
+	await _click(_button(main.current, "Settings"))
+	await _frames(20)
+	var panel: Control = null
+	for c in root.find_children("*", "Control", true, false):
+		if c.get_script() != null and str(c.get_script().resource_path).ends_with("settings_panel.gd"):
+			panel = c
+	ok(panel != null, "Settings opens from the title")
+	if panel == null:
+		return
+	var rows: Array = panel._rows.get_children()
+	if _step == 1:
+		var was: Array = _controls(rows).map(_shown)
+		for i in _controls(rows).size():
+			var c: Control = _controls(rows)[i]
+			if c is HSlider:
+				c.value = 0.25 ## (its own signal says so, as a drag does)
+			elif c is OptionButton:
+				var to: int = (c.selected + 1) % c.item_count
+				c.select(to)
+				c.item_selected.emit(to)
+			elif c is CheckButton:
+				c.button_pressed = not c.button_pressed
+			await _frames(3)
+		var now: Array = _controls(rows).map(_shown)
+		var same: Array = range(now.size()).filter(func(i): return now[i] == was[i])
+		ok(now.size() >= 18 and same.is_empty(), "every control of the panel turned: %d on %d rows (not turned: %s)" % [now.size(), rows.size(), str(same)])
+		var f := FileAccess.open(ROWS, FileAccess.WRITE)
+		f.store_string(JSON.stringify(now))
+		f.close()
+	else:
+		var left: Array = JSON.parse_string(FileAccess.get_file_as_string(ROWS))
+		var found: Array = _controls(rows).map(_shown)
+		var lost: Array = []
+		for i in maxi(left.size(), found.size()):
+			if i >= left.size() or i >= found.size() or str(left[i]) != str(found[i]):
+				lost.append("%s, was left %s" % [str(found[i]) if i < found.size() else "gone", str(left[i]) if i < left.size() else "nothing"])
+		ok(found.size() >= 18 and lost.is_empty(), "closed and opened again, all %d are as they were left (lost: %s)" % [found.size(), str(lost)])
+	await _click(_button(panel, "Done"))
+	await _frames(10)
+	ok(not is_instance_valid(panel) or not panel.is_visible_in_tree(), "Done closes it")
+
+
+func _controls(rows: Array) -> Array:
+	var out: Array = []
+	for r in rows:
+		for c in r.get_children():
+			if c is HSlider or c is OptionButton or c is CheckButton:
+				out.append(c)
+	return out
+
+
+func _shown(c: Control) -> String:
+	var row: String = str((c.get_parent().get_child(0) as Label).text)
+	if c is HSlider:
+		return "%s: %.2f" % [row, c.value]
+	if c is OptionButton:
+		return "%s: %s" % [row, c.get_item_text(c.selected)]
+	return "%s %s: %s" % [row, c.text, "on" if c.button_pressed else "off"]
+
+
 func _the_mode() -> void:
 	## the war is the mode it was started as, before and after the save
 	if s.world == null:
 		return
 	var humans: int = s.config.get("seats", []).filter(func(x): return str(x.get("kind", "")) == "human").size()
 	match _mode:
+		"points":
+			ok(str(s.config.get("victory", "")) in ["", "domination"], "a war for points (victory \"%s\")" % str(s.config.get("victory", "")))
+		"tutorial":
+			ok(Tutorial.on(s), "the tutorial's own war (%s)" % s.map.id)
 		"capital":
 			ok(str(s.config.get("victory", "")) == "capitals", "a Capital war (victory %s)" % str(s.config.get("victory", "")))
 		"orders":
@@ -244,6 +326,11 @@ func _play_until(done: Callable, secs: float) -> void:
 					var place: Button = _button(gs._modal, "Place them for me") if gs._modal != null and is_instance_valid(gs._modal) else null
 					if place != null:
 						await _click(place)
+					elif _mode == "tutorial" and gs._modal != null and is_instance_valid(gs._modal):
+						## (the lesson's stop at the seal: a player who goes his own way)
+						var anyway: Button = _button(gs._modal, "Seal anyway")
+						if anyway != null:
+							await _click(anyway)
 			Session.Phase.MANEUVER:
 				if s.is_human(s.planner):
 					gs.primary_action()

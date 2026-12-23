@@ -269,6 +269,9 @@ been outrun by this version and are brought up to it: `v26` (long advice turns a
 wide as it is drawn), `v28k` (a Capital war's last round goes to the most crowns), `v28t` (the Far Postings' count, said shorter),
 `v29mt` (a long banner takes two lines), `v23` (the first battle's rule line, reworded).
 
+**The walk of the exported game** (`scripts/export.sh linux --walk`) takes in a war for points, the tutorial and Settings too:
+every control of the panel is turned, the game closed, and each found as it was left (18 of 18). README has the builds' sizes.
+
 **The 1.0 branch comes in** (`claude/concurrent-notes-1221`, v2.10.1 and v2.10.2 below, 21 Dec): its battlefield and this
 one's had mended the same three faults apart. Kept, element by element, from pictures of the same battles:
 - *the verdict:* this one's dark band, at a height the other measured (over the losses and the tags), and never up in the shout;

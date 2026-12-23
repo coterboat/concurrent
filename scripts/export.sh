@@ -4,7 +4,7 @@
 #   ./scripts/export.sh mac              -> just the Mac zip (or: windows, linux)
 #   ./scripts/export.sh --smoke          -> and prove each build's pack: every map's data image shipped raw
 #                                           ("Keep File"), a war started on every map inside it (tools/export_smoke.gd)
-#   ./scripts/export.sh linux --walk     -> and (Linux only, windowed, ~1 h a mode on a slow box) the four ways to
+#   ./scripts/export.sh linux --walk     -> and (Linux only, windowed, ~1 h a mode on a slow box) the ways to
 #                                           play walked in the exported game on fresh user folders (tools/modes_walk.gd)
 # BUILD_DIR=/some/folder puts the builds there instead of build/ (which git ignores). Each build's size and
 # sha256 are printed at the end. Nothing is signed, notarized or uploaded.
@@ -105,16 +105,16 @@ if [ $SMOKE -eq 1 ]; then
 	rm -rf "$SMOKEDIR"
 fi
 
-# the four ways to play, in the exported Linux game itself, each on a fresh user folder: begun, three rounds,
+# the ways to play (and Settings), in the exported Linux game itself, each on a fresh user folder: begun, three rounds,
 # left, closed, opened again, continued (windowed: under xvfb-run on a box with no screen)
 if [ $WALK -eq 1 ]; then
 	bin="$OUT/linux/CONCURRENT.x86_64"
 	[ -x "$bin" ] || { echo "FAIL --walk needs the Linux build (./scripts/export.sh linux --walk)"; exit 1; }
-	for m in ${WALK_MODES:-capital orders road hotseat}; do
+	for m in ${WALK_MODES:-points capital orders road hotseat tutorial settings}; do
 		u="$OUT/walk_$m"
 		rm -rf "$u" && mkdir -p "$u"
 		for step in 1 2; do
-			XDG_DATA_HOME="$u" "$bin" --script "$ROOT/tools/modes_walk.gd" -- mode=$m step=$step $([ "$m" = orders ] && echo rounds=2)$([ "$m" = road ] && echo rounds=1) >"$LOGS/walk_${m}_$step.log" 2>&1 || true
+			XDG_DATA_HOME="$u" "$bin" --script "$ROOT/tools/modes_walk.gd" -- mode=$m step=$step $([ "$m" = orders ] && echo rounds=2)$([ "$m" = road ] || [ "$m" = tutorial ] && echo rounds=1) >"$LOGS/walk_${m}_$step.log" 2>&1 || true
 			if grep -q "MODES done, 0 failed" "$LOGS/walk_${m}_$step.log" && ! grep -qE "SCRIPT ERROR|Failed loading resource|No loader found|Cannot open file|Resource file not found" "$LOGS/walk_${m}_$step.log"; then
 				echo "ok   $m step $step: $(grep -c "^MODES ok" "$LOGS/walk_${m}_$step.log") facts, nothing missing in the log"
 			else
