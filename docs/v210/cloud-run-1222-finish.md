@@ -134,6 +134,11 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   FROM VICTORY" in red at the start of a two-crown war, the paper's half-empty column after a short war. The new ideas are for you.
 - **The two older branches:** `local/rv-inbox-1214` is five outside reviews (RV-008 to RV-012) whose findings the CHANGELOG answers under
   v2.7 and v2.8; only the review files themselves aren't here. `local/ecstatic-fermi-v26` is the v2.6 chips, and this tree has them.
+- **The sweep on 22d4082 found two probes left behind by this branch's own changes** (no earlier sweep here had reached them;
+  the game is right in both). `v26` wanted advice too long for the bar cut short with "…", and since 867b602 it goes on to a page:
+  now every word must be told across the pages on all four screens (82 facts; with the page-turn taken out, five red, 297 of 661
+  characters told at 1440 Large). `v27m` measured "THE DIVIDE" at full size, and since ba63354 a region's name is written no wider
+  than its lands: it and `v28m` measure the name as it is drawn.
 
 ## Never verified here
 

@@ -82,9 +82,10 @@ func _strays(b: Control, where: String) -> Array:
 		if not b.map.region_bonus.has(reg):
 			continue
 		var nm: String = str(b.map.region_names.get(reg, reg)).to_upper()
-		var w: float = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x if font != null else 0.0
+		var ns: int = b._region_name_size(str(reg), nm, sz) if font != null else sz ## (v2.11: as the board draws it, no wider than its lands)
+		var w: float = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, ns).x if font != null else 0.0
 		var at: Vector2 = b.map_to_screen(art.regions[reg])
-		rects[reg] = Rect2(at.x - w * 0.5, at.y - sz * 0.74, w, sz * 0.74)
+		rects[reg] = Rect2(at.x - w * 0.5, at.y - ns * 0.74, w, ns * 0.74)
 	var out: Array = []
 	for reg in b.drawn_bonus.keys():
 		if not rects.has(reg):
@@ -220,9 +221,10 @@ func _names(b: Control, where: String) -> void:
 	var rects := {}
 	for reg in art.regions.keys():
 		var nm: String = str(b.map.region_names.get(reg, reg)).to_upper()
-		var w: float = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x if font != null else 0.0
+		var ns: int = b._region_name_size(str(reg), nm, sz) if font != null else sz ## (v2.11: as the board draws it, no wider than its lands)
+		var w: float = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, ns).x if font != null else 0.0
 		var at: Vector2 = b.map_to_screen(art.regions[reg])
-		rects[reg] = Rect2(at.x - w * 0.5, at.y - sz * 0.74, w, sz * 0.74) ## (capitals: from the baseline up to their tops)
+		rects[reg] = Rect2(at.x - w * 0.5, at.y - ns * 0.74, w, ns * 0.74) ## (capitals: from the baseline up to their tops)
 	var clash: Array = []
 	var off: Array = []
 	var regs: Array = rects.keys()
