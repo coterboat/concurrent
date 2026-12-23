@@ -6,7 +6,7 @@
 ##   bar     K6  Auto-place stands where it stood when the last round comes
 ##   claim   K1  our claim standing on a land Hask can out-number: the advisor names it and the cap; Auto-place fills it
 ##               first, to its cap
-##   final   K2  the last round with our claim standing: the claim first, then the points
+##   final   K2  the last round with our claim standing: what wins it, then our crowns and our claim
 ##   rival   K5  a rival's claim standing: the advisor and the plate say whose, where, and how to break it
 ##   score   K7  the report's Score note opens above the table, clear of the leader's row
 ##   tips        the shield's small number and the ≤N say what they are; the Road's card what following it gives
@@ -185,14 +185,20 @@ func _claim() -> void:
 	s.auto_deploy()
 	await p.frames(2)
 	p.ok(s.placed_on(crown) == room, "K1: Auto-place puts %d on %s first, its cap (%d)" % [s.placed_on(crown), s.hex_name(crown), room])
-	## K2: the last round, our claim standing
+	## K2: the last round, every crown ours and our claim standing (v2.11: a Capital war's last round goes to the most
+	## crowns, claim or no claim, and points break a tie; a claim takes more crowns than the one this stage gave it)
 	var was: int = w.round
+	var theirs := {}
+	for pid in w.players.keys().filter(func(x): return str(x) != "red"):
+		var cap: String = (w.players[pid] as Types.PlayerState).capital
+		theirs[cap] = w.get_territory(cap).owner
+		w.get_territory(cap).owner = "red"
 	w.round = s.rounds_total()
 	gs._update_counsel()
 	await p.frames(3)
 	var fin: Dictionary = _item(gs.bar.get("_items"), "final")
-	p.ok(str(fin.get("text", "")).begins_with("Final round. Our claim stands: hold it through this round and the war is ours") and str(fin.get("text", "")).contains("If it breaks, the points decide"),
-		"K2: the last round says the claim first, then the points: \"%s\"" % fin.get("text", "NONE"))
+	p.ok(str(fin.get("text", "")) == "Final round. Whoever holds the most crowns as it ends wins the war, and points break a tie. We hold the most, 3, and our claim stands: keep every one of them.",
+		"K2: the last round says what wins it, then our crowns and our claim: \"%s\"" % fin.get("text", "NONE"))
 	gs._refresh()
 	await p.frames(3)
 	var bar_said: Array = gs.bar.get("_items")
@@ -203,6 +209,8 @@ func _claim() -> void:
 	await p.frames(3)
 	await _snap("v28k_final_words")
 	w.round = was
+	for cap in theirs.keys():
+		w.get_territory(str(cap)).owner = str(theirs[cap])
 	(w.players["red"] as Types.PlayerState).claim = 0
 	s.clear_placements()
 

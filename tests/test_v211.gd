@@ -215,6 +215,16 @@ func _crowns(ok: Callable, tree: Object) -> void:
 		Counsel.adopt(s, sheet)
 		ok.call(s.lock() == "", "crowns II, round %d: the plan seals" % s.world.round)
 		s.free()
+	## the last sweep (22 Dec): "We hold 1, and so does Commodore Hask and Captain Oren"
+	s = _war(tree, CROWNS2, 7)
+	var ids: Array = s.world.players.keys()
+	for pid in ids:
+		s.world.players[pid].alive = true
+		s.world.get_territory(s.world.players[pid].capital).owner = str(pid)
+	var level: String = str(Counsel._crowns_final(s, "red", ""))
+	var rivals: Array = ids.filter(func(x): return str(x) != "red").map(func(x): return s.name_of(str(x)))
+	ok.call(rivals.size() > 1 and level.contains("We hold 1, and so do ") and level.contains(" and %s: take one more" % rivals[-1]), "a crown each: the others \"do\", not \"does\" (%s)" % level)
+	s.free()
 	ok.call(not (struck.get(6, []) as Array).is_empty(), "round 6: a crown two lands can take together is struck at (%s)" % str(struck))
 
 

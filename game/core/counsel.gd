@@ -150,10 +150,11 @@ static func _crowns_final(s: Node, pid: String, by: String) -> String:
 	if (top["by"] as Array).has(pid):
 		if (top["by"] as Array).size() == 1:
 			return "%s We hold the most, %d%s: keep every one of them." % [rule, mine, ", and our claim stands" if by == pid else ""]
-		return "%s We hold %d, and so does %s: take one more, and lose none." % [rule, mine, " and ".join(PackedStringArray((top["by"] as Array).filter(func(x): return str(x) != pid).map(func(x): return s.name_of(str(x)))))]
+		var level: Array = (top["by"] as Array).filter(func(x): return str(x) != pid)
+		return "%s We hold %d, and so %s %s: take one more, and lose none." % [rule, mine, "does" if level.size() == 1 else "do", BoardFacts.froms_said(level, s.name_of)]
 	if (top["by"] as Array).is_empty():
 		return rule
-	return "%s %s %d and we hold %s: a crown taken from them counts twice." % [rule, Style.says(" and ".join(PackedStringArray((top["by"] as Array).map(func(x): return s.name_of(str(x))))), "holds" if (top["by"] as Array).size() == 1 else "hold"), int(top["n"]), str(mine) if mine > 0 else "none"]
+	return "%s %s %d and we hold %s: a crown taken from them counts twice." % [rule, Style.says(BoardFacts.froms_said(top["by"], s.name_of), "holds" if (top["by"] as Array).size() == 1 else "hold"), int(top["n"]), str(mine) if mine > 0 else "none"]
 
 
 static func _item(key: String, text: String, mood: String, voice: String, focus: Array, rank: int) -> Dictionary:

@@ -139,6 +139,10 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   now every word must be told across the pages on all four screens (82 facts; with the page-turn taken out, five red, 297 of 661
   characters told at 1440 Large). `v27m` measured "THE DIVIDE" at full size, and since ba63354 a region's name is written no wider
   than its lands: it and `v28m` measure the name as it is drawn.
+- **The third red, `v28k`,** wanted the last round's word as it was before ba63354 (a claim first, then the points; a Capital war's
+  goes to the most crowns), on a claim staged with one crown, which no war can have. It holds all three now. Beside it stood a
+  fault of the game's own words: "so does Commodore Hask and Captain Oren". Mended, so the release candidate is this commit and
+  not 22d4082: the suite, the exports and the walk are run again on it.
 
 ## Never verified here
 

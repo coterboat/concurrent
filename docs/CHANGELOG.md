@@ -263,6 +263,11 @@ released game. The one thing that would stop me is the ending forgetting Hask's 
 **On the owner's word:** the credits carry their full name; "Lone holdout dice", which are thrown by two men as well as one, are
 "Holdout dice" on the battlefield, in ? Dice and in How to Play.
 
+**The last sweep:** in a Capital war's last round, level with two rivals, the advisor said "and so does Commodore Hask and
+Captain Oren"; "so do" now, and three or more names take commas (`tests/test_v211.gd`, red on the old words). Three probes had
+been outrun by this version and are brought up to it: `v26` (long advice turns a page), `v27m` and `v28m` (a region's name as
+wide as it is drawn), `v28k` (a Capital war's last round goes to the most crowns).
+
 **The 1.0 branch comes in** (`claude/concurrent-notes-1221`, v2.10.1 and v2.10.2 below, 21 Dec): its battlefield and this
 one's had mended the same three faults apart. Kept, element by element, from pictures of the same battles:
 - *the verdict:* this one's dark band, at a height the other measured (over the losses and the tags), and never up in the shout;
