@@ -239,8 +239,8 @@ func _ending(war: Dictionary) -> void:
 		var named: bool = more != null and more.modulate.a >= 0.99 and more.text.contains(str(Career.medal(str(id)).get("name", "?")).trim_prefix("The "))
 		told += 1 if on_shelf or named else 0
 	## (six until v2.9.1: round 8's F3 counts a walk-in only where nobody stood, as the Latchkey's own words say, "each
-	## left without a man to hold it", and this war's walk-ins all had a man in them)
-	p.ok(medals.size() == 5 and not medals.has("latchkey") and shown == 5 and told == 5, "J1: all %d decorations pinned on the shelf or named beside it (%d; %s): \"%s\"" % [medals.size(), told, ", ".join(PackedStringArray(medals.map(func(x): return str(x)))), more.text if more else ""])
+	## left without a man to hold it", and this war's walk-ins all had a man in them. Six again in v2.11: the same change had lost the Forlorn Hope)
+	p.ok(medals.size() == 6 and medals.has("forlorn_hope") and not medals.has("latchkey") and shown == 6 and told == 6, "J1: all %d decorations pinned on the shelf or named beside it (%d; %s): \"%s\"" % [medals.size(), told, ", ".join(PackedStringArray(medals.map(func(x): return str(x)))), more.text if more else ""])
 	var holder: Control = go.find_child("Medal_ribbon", true, false).get_parent() if go.find_child("Medal_ribbon", true, false) != null else null
 	var spec: Dictionary = Career.medal("ribbon")
 	p.ok(holder != null and holder.tooltip_text.contains(str(spec.get("name", "?"))) and holder.tooltip_text.contains(str(spec.get("for", "?"))) and holder.mouse_filter != Control.MOUSE_FILTER_IGNORE,

@@ -168,6 +168,8 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **The final sweep's audit** gave three lines the one before hadn't: the brass plates of the same five-army throw, over one another.
   My first check of them passed on the old code: it looked eight frames later, when the plates were gone. It asks for all ten now.
 - **`v28f`, red in the final sweep:** a battle's length by the stopwatch with the feel on and off, 29.7 s against 28.0 s, two runs each. It is run again alone.
+- **The final sweep on 0f670c9: 84 of 86.** The other red, `v28j`, wanted five medals of a kept war that earns six: the Forlorn Hope, which nobody
+  could win between v2.9.1 and round eight's mending. The probe asks for it by name now.
 
 ## Never verified here
 
