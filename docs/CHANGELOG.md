@@ -285,7 +285,9 @@ It looks and plays like a finished game", but "a Capital War still talks in poin
 - **The advisor's first word** in a Capital war's last round is its rule, and he sells no region's points there.
 
 **Five armies on one empty land** throw ten pairs of dice at once, and the tags that name them stood on one another ("Khar Tor vs
-Em…"). One that would stand on another goes a row up now (`front_marks.gd`; probe `v112` looks at the throw, red on the old code).
+Em…"). One that would stand on another goes a row up now (`front_marks.gd`; probe `v112` looks at the throw, red on the old code). Their
+ten brass plates lay over one another too, one total of each pair to be read: a plate is no wider than its pair's share of the rail now,
+its two totals side by side, the winner's larger and in his colour (`battle_theater.gd` `_plaque`).
 
 **The walk of the exported game** (`scripts/export.sh linux --walk`) takes in a war for points, the tutorial and Settings too:
 every control of the panel is turned, the game closed, and each found as it was left (18 of 18). README has the builds' sizes.

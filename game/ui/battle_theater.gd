@@ -1661,6 +1661,13 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	var tx: float = (_tray.table_x(k * 2) + _tray.table_x(k * 2 + 1)) * 0.5
 	var at: Vector2 = _tray.position + _tray.rail_screen(tx)
 	var pw := 196.0 if terms == "" else 224.0
+	## v2.11: a free-for-all of four or five throws six or ten pairs, and their plates lay over one another (five armies: one
+	## total of each pair could be read). A plate is no wider than its pair's share of the rail
+	var next: int = k + 1 if k * 2 + 3 < _tray.dice_count() else k - 1
+	if next >= 0:
+		var nx: float = (_tray.table_x(next * 2) + _tray.table_x(next * 2 + 1)) * 0.5
+		pw = minf(pw, absf(_tray.rail_screen(nx).x - _tray.rail_screen(tx).x) - 2.0)
+	var tight: bool = terms == "" and pw < 180.0
 	var ph := 42.0 if terms == "" else 76.0 ## v2.10.1: at 56 the terms stood on the dark frame, not the parchment
 	var paper := Rect2(Vector2(pw, ph) * BattleClose.PAPER.position, Vector2(pw, ph) * BattleClose.PAPER.size)
 	var plate := TextureRect.new()
@@ -1686,7 +1693,7 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	var rc: Color = Style.seat_color(rp).darkened(0.3) if w == "b" else (ink if w == "" else dim)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 5 if tight else 12)
 	row.position = Vector2(0, 0.0 if terms == "" else paper.position.y)
 	row.size = Vector2(pw, 42.0 if terms == "" else 24.0)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1709,6 +1716,14 @@ func _plaque(k: int, sl: float, sr: float, tl: String, tr: String, w: String, lp
 	var l1 := Style.label(_num(sl), 24 if w == "a" else 19, lc, "display")
 	var vs := Style.label(plate_word(w), 16, Color(0.4, 0.3, 0.2), "italic")
 	var r1 := Style.label(_num(sr), 24 if w == "b" else 19, rc, "display")
+	if tight:
+		## (no room for "loses to": the winner's total is the larger and in his colour, and the words are in the tooltip)
+		vs.visible = false
+		var fs := 24
+		while fs > 13 and Style.font("display").get_string_size(_num(sl), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + Style.font("display").get_string_size(_num(sr), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > pw * 0.8 - 5.0:
+			fs -= 1
+		l1.add_theme_font_size_override("font_size", fs if w == "a" else fs - 2)
+		r1.add_theme_font_size_override("font_size", fs if w == "b" else fs - 2)
 	for lb in [l1, vs, r1]:
 		(lb as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		(lb as Label).size_flags_vertical = Control.SIZE_FILL

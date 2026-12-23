@@ -196,6 +196,7 @@ func _five_way(main: Control) -> void:
 	var th: Control = gs.theater
 	var seen := false
 	var thrown := false
+	var told := false
 	var guard := 0
 	while guard < 12000 and s.phase != Session.Phase.RECAP and s.phase != Session.Phase.PLANNING and s.phase != Session.Phase.MANEUVER:
 		guard += 1
@@ -223,6 +224,23 @@ func _five_way(main: Control) -> void:
 							over.append("%s / %s" % [th._marks.tags[i]["text"], th._marks.tags[j]["text"]])
 				await snap("06_five_way_thrown")
 				p.ok(over.is_empty(), "five armies, ten pairs thrown at once: no tag stands on another (%d do: %s)" % [over.size(), str(over)])
+			if th._scramble and thrown and not told and th._reads.filter(func(r): return is_instance_valid(r) and r is TextureRect and not r.is_queued_for_deletion()).size() == 10:
+				## ...and each pair's brass plate, its two totals, beside its neighbours' and not on them
+				told = true
+				var plates: Array = th._reads.filter(func(r): return r is TextureRect)
+				var on: Array = []
+				for i in plates.size():
+					var said: Array = plates[i].find_children("*", "Label", true, false).map(func(l): return l.text)
+					var room: Rect2 = plates[i].get_global_rect().grow(1.0)
+					for l in plates[i].find_children("*", "Label", true, false):
+						var lr: Rect2 = l.get_global_rect()
+						if not room.encloses(Rect2(lr.position.x, room.get_center().y, lr.size.x, 1.0)):
+							on.append("%s runs off its plate" % str(said))
+					for j in range(i + 1, plates.size()):
+						if plates[i].get_rect().grow(-1.0).intersects(plates[j].get_rect().grow(-1.0)):
+							on.append("%d on %d" % [i, j])
+				await snap("07_five_way_told")
+				p.ok(plates.size() == 10 and on.is_empty(), "their ten plates of totals stand side by side (%s)" % str(on))
 			match str(th._state):
 				"ready", "done":
 					th.press()
@@ -231,6 +249,7 @@ func _five_way(main: Control) -> void:
 		elif gs.cinema.visible and not gs.cinema._waiting:
 			gs.cinema.advance()
 		await p.frames(1)
+	p.ok(told, "and the ten plates too")
 	p.ok(thrown, "and their ten pairs of dice were seen on the table")
 	p.ok(seen, "five commanders marching on an empty land fight one free-for-all")
 

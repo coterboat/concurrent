@@ -4,6 +4,7 @@
 
 | Pair | What changed | Still wrong in the after |
 |---|---|---|
+| `26_ten_plates_side_by_side.jpg` | the same throw told: each pair's two totals to be read | the totals are small, and "beats" is left to the size and the colour |
 | `25_the_last_round_counts_crowns.jpg` | a Capital war's last round: the plate says its rule and who has the most (it asked for a third crown, to hold for a round there wasn't) | the big numbers on the bar are still points |
 | `24_ten_tags_on_the_rail.jpg` | five armies on one land: each of the ten pairs' tags whole, in two rows | they are named by where they marched from, not by commander; the dice themselves are crowded |
 | `23_pips_above_the_plates.jpg` | the first battle that rolls on its own: the line beside the chips, so the plates no longer rise over the dice | the plates still hide the dice's lowest edge |
@@ -164,6 +165,9 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   there was no war to continue where the walk looked for one. The kept war replays to its hashes. The walk knows that ending now (seen
   on the same war), and the Road is walked again on fresh ones. The walk plays the advisor's plan and nothing else, and it lost all
   three of its battles to the easiest rival: one war, so it says nothing about the balance.
+- **The final sweep's audit** gave three lines the one before hadn't: the brass plates of the same five-army throw, over one another.
+  My first check of them passed on the old code: it looked eight frames later, when the plates were gone. It asks for all ten now.
+- **`v28f`, red in the final sweep:** a battle's length by the stopwatch with the feel on and off, 29.7 s against 28.0 s, two runs each. It is run again alone.
 
 ## Never verified here
 

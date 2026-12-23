@@ -607,6 +607,10 @@ func far_rail_screen(x: float) -> Vector2:
 	return _cam.unproject_position(Vector3(x, 0.3, -(_depth * 0.9 * 0.5 + 0.34))) / _px
 
 
+func dice_count() -> int:
+	return _dice.size()
+
+
 func table_x(i: int) -> float:
 	## where die i comes to rest across the table, in table units
 	if i < 0 or i >= _dice.size():
