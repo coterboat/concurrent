@@ -173,6 +173,8 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 						cands.append(_c(rn, "capital", 9, _pick(ctx, rn, land, [
 							"%s, %s capital, fell to %s." % [_land(ctx, land), _owns(ctx, from), _who(ctx, by)],
 							("%s took %s, and %s court fled with what it could carry." if not facts.any(func(x): return str(x.get("kind", "")) == "out" and str(x.get("from", "")) == from) else "%s took %s, %s capital, and there was nowhere left for the court to go.") % [_who(ctx, by, true), _land(ctx, land), _owns(ctx, from)]])))
+					if facts.any(func(x): return str(x.get("kind", "")) == "upset" and str(x.get("land", "")) == land and str(x.get("by", "")) == by):
+						cands[-1]["text"] = str(cands[-1]["text"]) + " The odds were all the other way."
 				"out":
 					var gone: String = from
 					var on: String = " The war went on without you." if session.seats.size() > 2 else "" ## (v2.11: of two, nobody goes on)
@@ -195,7 +197,9 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 				"lead":
 					leads.append({"round": rn, "by": by, "from": from})
 				"upset":
-					cands.append(_c(rn, "upset", 7, _upset(ctx, f)))
+					## v2.11 (two lines running, both "you took Keep"): a capital taken against the odds is told once, with the capital
+					if not facts.any(func(x): return str(x.get("kind", "")) == "capital" and str(x.get("land", "")) == land and str(x.get("by", "")) == by):
+						cands.append(_c(rn, "upset", 7, _upset(ctx, f)))
 				"held":
 					if from != "":
 						var men: int = int(f.get("n", 0))
@@ -624,6 +628,9 @@ static func _crowns_said(ctx: Dictionary, w: String, d: Dictionary, rn: int) -> 
 				next_n = int(counts[pid])
 		if next_n >= held and next != "":
 			return "%s and %s held %s %s each as the last round ended, and %s ahead on points." % [who, _who(ctx, next), _num(held), "crown" if held == 1 else "crowns", "you were" if _is_you(ctx, w) else _name(ctx, w) + " was"]
+		var level: Array = counts.keys().filter(func(x): return int(counts[x]) == next_n)
+		if level.size() > 1:
+			return "%s held the most crowns as the last round ended: %s, to %s each for %s." % [who, some, _num(next_n), _list(level.map(func(x): return _who(ctx, str(x))))]
 		if next_n > 0:
 			return "%s held the most crowns as the last round ended: %s, to %s %s." % [who, some, _owns(ctx, next), _num(next_n)]
 		return "%s held %s as the last round ended, and nobody else held one." % [who, some]

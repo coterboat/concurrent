@@ -18,7 +18,7 @@ const RankBadge := preload("res://game/ui/rank_badge.gd")
 const Tour := preload("res://game/tour/tour.gd")
 
 const WARS_SHOWN := 12
-const HOW := {"points": "on points", "conquest": "the last standing", "domination": "holding the world", "capitals": "by the capitals", "orders": "by sealed orders"}
+const HOW := {"points": "on points", "conquest": "the last standing", "domination": "holding the world", "capitals": "by the crowns", "orders": "by sealed orders"}
 
 var main: Control
 var record: Dictionary = {} ## Career.read(), on _ready (a probe may hand one in)

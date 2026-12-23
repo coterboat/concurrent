@@ -115,6 +115,7 @@ func _round(rn: int, kind: String, want: String, tag: String) -> void:
 				seen["crown_card"] = true
 				var res: Label = c.get("_result")
 				var wait := 0
+				p.steady(true) ## (before the moment: in one long frame the report shows the card's verdict and moves on past it)
 				while not res.text.contains("Sunreach") and wait < 900:
 					wait += 1
 					await p.frames(1)

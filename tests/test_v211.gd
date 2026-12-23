@@ -17,6 +17,7 @@ const WIDE := "res://wars/20261222T072515-1797924489.json" ## round 3's players:
 const EMPTY := "res://wars/20261222T072449-1797924510.json" ## ...First Command, lost in round 4, Docks taken as Oren marched out
 const MELEE := "res://wars/20261222T084359-1797929864.json" ## ...a war for points, four commanders, third of them
 const CROWNS := "res://wars/20261222T084731-1797929439.json" ## ...a Capital war, won in round 4
+const CROWNS3 := "res://wars/20261223T055800-1798006354.json" ## round 8's: a Capital war won in its last round, two crowns to one each, 6 points to 17
 const RING := "res://wars/20261222T095924-1797933846.json" ## round 4's: The Ring for points, third of four, Hask out in round 6
 const CROWNS2 := "res://wars/20261222T095954-1797934245.json" ## ...round 4's Capital war, two crowns to one at the last round, never a claim
 const RECKON := "res://wars/20261222T100246-1797934490.json" ## ...round 4's Secret orders, The Reckoning: claimed, broken by Oren, claimed again, won
@@ -183,7 +184,7 @@ func _players(ok: Callable, tree: Object) -> void:
 		s.free()
 	s = _war(tree, MELEE)
 	var paper: String = str(Gazette.edition(s))
-	ok.call(paper.contains("held Moor against") and not paper.contains("at Moor against the odds, and took it"), "a land held against the odds is not told as one taken")
+	ok.call(paper.contains("men came for Pass. Four of Hask") and paper.contains("sent them back") and not paper.contains("against the odds, and took it"), "a land held against the odds is not told as one taken, and the longest shot has its numbers")
 	s.free()
 	s = _war(tree, EMPTY)
 	ok.call(int(s.stats["red"]["walkins"]) == 1 and str(load("res://game/tour/tour.gd").posting("first_command")["terms"][2]["text"]).contains("in the round he marches out"), "Docks, taken as Oren marched out of it, counts for the gold, and the gold says so")
@@ -315,6 +316,33 @@ func _pair(ok: Callable, tree: Object) -> void:
 	s.free()
 
 
+func _eighth_player(ok: Callable, tree: Object) -> void:
+	## round eight, a Capital war won on crowns with a third of the leader's points
+	const Career := preload("res://game/core/career.gd")
+	const Facts := preload("res://game/ui/objective_facts.gd")
+	var Cinema: GDScript = load("res://game/ui/cinema.gd") ## (loaded: it names an autoload)
+	var s: Node = _war(tree, CROWNS3)
+	var f: Dictionary = Career.war_facts(s, "red")
+	ok.call(int((f["longest"] as Dictionary).get("a", 0)) == 2 and str(f["longest"].get("land", "")) == "keep" and absf(float(f["longest"].get("p", 0.0)) - 0.26) < 0.01,
+		"Keep, taken by two men at 26%%, is the longest odds he has won (%s)" % str(f["longest"]))
+	var told: Array = Chronicle.lines(s)
+	var keep: Array = told.filter(func(l): return int(l["round"]) == 1 and str(l["text"]).contains("Keep"))
+	ok.call(keep.size() == 1 and str(keep[0]["text"]).contains("crown") and str(keep[0]["text"]).contains("odds"), "Keep's fall is told once, the crown and the odds together (%s)" % str(keep.map(func(l): return l["text"])))
+	ok.call(Chronicle.how_said(s).contains("one each for Oren and Hask") or Chronicle.how_said(s).contains("one each for Hask and Oren"), "both who held one crown are named (%s)" % Chronicle.how_said(s))
+	var ed: String = str(Gazette.edition(s))
+	var hit: int = ed.find("Keep (round 2)")
+	ok.call(hit >= 0 and ed.find("Keep (round 1)") >= 0 and ed.find("Keep (round 1)") < hit, "the quarrel is told in the order it happened: round 1 is no answer to round 2")
+	s.free()
+	s = _war(tree, CROWNS3, 5)
+	ok.call(s.is_last_round() and Facts.last_leads(s, Facts.crowns(s), "red") == "You hold the most, 2.", "the last round's plate says who has the most (%s)" % Facts.last_leads(s, Facts.crowns(s), "red"))
+	var said: Array = Counsel.advice(s)
+	ok.call(str(said[0]["text"]).begins_with("Final round. Whoever holds the most crowns"), "the advisor's first word in it is the rule (%s)" % str(said[0]["text"]))
+	ok.call(not said.any(func(x): return str(x["text"]).contains("on the final count")), "and he sells no region's points")
+	ok.call(Cinema.last_round_said(false, "capitals").contains("most crowns") and not Cinema.last_round_said(true, "capitals").contains("score"), "the report's last orders name the crowns")
+	ok.call(Cinema.last_round_said(false, "orders").contains("sealed order") and Cinema.last_round_said(false).contains("final score"), "a war of orders its orders, a war for points its score")
+	s.free()
+
+
 func _told_to_the_end(ok: Callable, tree: Object) -> void:
 	## round five's Open Door: "the ending's story quits at round 4 and disagrees with the newspaper one click away"
 	var s: Node = _war(tree, DOOR2)
@@ -369,6 +397,7 @@ func _ring(ok: Callable, tree: Object) -> void:
 	_undone(ok, tree)
 	_pair(ok, tree)
 	_told_to_the_end(ok, tree)
+	_eighth_player(ok, tree)
 	_crest(ok, tree)
 	_no_place_lost(ok, tree)
 	_every_capital(ok, tree)

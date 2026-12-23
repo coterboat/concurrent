@@ -269,6 +269,24 @@ been outrun by this version and are brought up to it: `v26` (long advice turns a
 wide as it is drawn), `v28k` (a Capital war's last round goes to the most crowns), `v28t` (the Far Postings' count, said shorter),
 `v29mt` (a long banner takes two lines), `v23` (the first battle's rule line, reworded).
 
+**Round eight, one more fresh player** (a Capital war, won in its last round: two crowns to one each, 6 points to 17; no crash; "Yes.
+It looks and plays like a finished game", but "a Capital War still talks in points"). On their own war (`tests/test_v211.gd`
+`_eighth_player`; probe `v211k`, red on the code before):
+- **The last round's plate** still asked for a third crown "held as a round ends", with no round left to hold it. It says THE MOST
+  CROWNS WIN, and who has the most. The report's last orders name the crowns too (they said "the final score"), and a war of orders
+  its orders.
+- **The bar's laurel** sits on whoever holds the most crowns, not on the points' leader; **the final count and the final standings**
+  have a Crowns column, the winner first.
+- **No battle won against the odds had been kept since v2.9.1:** the longest odds in the Service Record stayed blank, the Forlorn
+  Hope couldn't be won, and the Gazette's "Against the odds" had no numbers to choose by. A branch of a `match` took every assault
+  before the one that counts them (`career.gd` `_story`). A record already kept is not counted again: it starts from the next war.
+- **The Gazette's old scores** are told from the first blow ("in answer" went from round 2 to round 1); a capital taken against the odds
+  is told once; every commander level behind the winner is named ("to one each for Oren and Hask").
+- **The advisor's first word** in a Capital war's last round is its rule, and he sells no region's points there.
+
+**Five armies on one empty land** throw ten pairs of dice at once, and the tags that name them stood on one another ("Khar Tor vs
+Em…"). One that would stand on another goes a row up now (`front_marks.gd`; probe `v112` looks at the throw, red on the old code).
+
 **The walk of the exported game** (`scripts/export.sh linux --walk`) takes in a war for points, the tutorial and Settings too:
 every control of the panel is turned, the game closed, and each found as it was left (18 of 18). README has the builds' sizes.
 

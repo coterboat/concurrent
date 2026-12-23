@@ -14,6 +14,7 @@ extends VBoxContainer
 
 const Style := preload("res://game/core/style.gd")
 const Chronicle := preload("res://game/ui/chronicle.gd")
+const ObjectiveFacts := preload("res://game/ui/objective_facts.gd")
 const CrownMoments := preload("res://game/ui/crown_moments.gd")
 
 const OPEN := 0.7 ## seconds before the first commander is counted
@@ -49,12 +50,13 @@ func _ready() -> void:
 	add_child(head)
 	var g := GridContainer.new()
 	g.name = "Standings"
-	g.columns = 3 ## (no lands, no armies: a point is a land, and the table would give the count away as it opened)
+	var cr: Array = ObjectiveFacts.crowns(s) ## v2.11: a Capital war is counted in crowns first
+	g.columns = 3 if cr.is_empty() else 4 ## (no lands, no armies: a point is a land, and the table would give the count away as it opened)
 	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	g.add_theme_constant_override("h_separation", 40)
 	g.add_theme_constant_override("v_separation", 4)
 	var prev: Dictionary = s.history[s.history.size() - 2]["score"] if s.history.size() >= 2 else {}
-	for h in ["Commander", "Score", "This round"]:
+	for h in ["Commander", "Score", "This round"] if cr.is_empty() else ["Commander", "Crowns", "Score", "This round"]:
 		g.add_child(Style.label(h, 16, Style.GOLD, "bold"))
 	## the rows stand in the order the commanders went into the last round (so the table's order gives nothing
 	## away), the session's own order between equals
@@ -72,6 +74,11 @@ func _ready() -> void:
 		var nm := Style.label(str(r["name"]) + ("" if r["alive"] else "  (out)"), 20, col, "bold")
 		nm.name = "Name_" + pid
 		g.add_child(nm)
+		var crn: Label = null
+		if not cr.is_empty():
+			crn = Style.label("%d" % ObjectiveFacts.held(cr, pid).size(), 24, Style.GOLD, "display")
+			crn.name = "Crowns_" + pid
+			g.add_child(crn)
 		var from: int = int(prev.get(pid, r["score"]))
 		var sc := Style.label(str(from), 24, Style.CREAM, "display")
 		sc.name = "Score_" + pid
@@ -81,7 +88,7 @@ func _ready() -> void:
 		ch.name = "Change_" + pid
 		ch.custom_minimum_size = Vector2(40, 0)
 		g.add_child(ch)
-		rows.append({"id": pid, "from": from, "to": int(r["score"]), "score": sc, "name": nm, "change": ch, "at": 0.0, "done": false})
+		rows.append({"id": pid, "from": from, "to": int(r["score"]), "score": sc, "name": nm, "change": ch, "crowns": crn, "at": 0.0, "done": false})
 	add_child(g)
 	_plate = PanelContainer.new()
 	_plate.name = "VerdictPlate"
@@ -169,11 +176,13 @@ func _say_verdict() -> void:
 	## v2.11 ("I'm on 9, listed above Hask on 10"): the count told, the rows stand in its order
 	var grid: GridContainer = (rows[0]["name"] as Label).get_parent() if not rows.is_empty() else null
 	if grid != null:
-		var at := 3
-		for st in session.standings():
+		var at: int = grid.columns
+		for st in (CrownMoments.winner_first(session.standings(), str(session.winner)) if grid.columns == 4 else session.standings()):
 			for r in rows:
 				if str(r["id"]) == str(st["id"]):
-					for k in ["name", "score", "change"]:
+					for k in ["name", "crowns", "score", "change"]:
+						if r[k] == null:
+							continue
 						grid.move_child(r[k], at)
 						at += 1
 	verdict.modulate.a = 1.0

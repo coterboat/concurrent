@@ -549,11 +549,13 @@ static func _story(before: Types.World, after: Types.World, evs: Array, map: Typ
 	var stood := {} ## v2.9.1 (round 8, F3): land -> how many stood in it when it was fought for this round
 	var last_from := {} ## who last took a land off whom, for the commander who is driven out
 	for e in evs:
+		## (v2.11: noted before the match. As a branch of it, from v2.9.1, it took every assault first, and the upsets below
+		## were never reached: no battle won against the odds was kept, nor the Forlorn Hope given)
+		if str(e.get("kind", "")) in [Types.EVENT_INVASION, Types.EVENT_MELEE]:
+			stood[str(e.get("to", ""))] = int(e.get("defenderSize", 0))
 		match str(e.get("kind", "")):
 			Types.EVENT_VACATED:
 				vacated[str(e.get("from", ""))] = str(e.get("playerId", ""))
-			Types.EVENT_INVASION, Types.EVENT_MELEE:
-				stood[str(e.get("to", ""))] = int(e.get("defenderSize", 0))
 			Types.EVENT_OCCUPIED:
 				var who: String = str(e.get("playerId", ""))
 				var prev: String = str(e.get("previousOwner", ""))

@@ -195,6 +195,7 @@ func _five_way(main: Control) -> void:
 	s.lock()
 	var th: Control = gs.theater
 	var seen := false
+	var thrown := false
 	var guard := 0
 	while guard < 12000 and s.phase != Session.Phase.RECAP and s.phase != Session.Phase.PLANNING and s.phase != Session.Phase.MANEUVER:
 		guard += 1
@@ -205,6 +206,23 @@ func _five_way(main: Control) -> void:
 				await p.frames(40)
 				_stands_apart(th, "five")
 				await snap("05_five_way_ready")
+			if th._scramble and not thrown and th._marks.tags.size() == 10:
+				## v2.11: ten pairs on the table at once, and each pair's tag over its dice to be read (they were written
+				## over each other, and only the breath before the throw had ever been looked at)
+				thrown = true
+				await p.frames(3)
+				var over: Array = []
+				var view := Rect2(Vector2.ZERO, th.get_viewport_rect().size)
+				for i in th._marks.tags.size():
+					var ri: Rect2 = (th._marks.tags[i]["node"] as Control).get_rect()
+					if not view.encloses((th._marks.tags[i]["node"] as Control).get_global_rect()):
+						over.append("%s off the screen" % th._marks.tags[i]["text"])
+					for j in range(i + 1, th._marks.tags.size()):
+						var x: Rect2 = ri.intersection((th._marks.tags[j]["node"] as Control).get_rect())
+						if x.size.x > 1.0 and x.size.y > 1.0:
+							over.append("%s / %s" % [th._marks.tags[i]["text"], th._marks.tags[j]["text"]])
+				await snap("06_five_way_thrown")
+				p.ok(over.is_empty(), "five armies, ten pairs thrown at once: no tag stands on another (%d do: %s)" % [over.size(), str(over)])
 			match str(th._state):
 				"ready", "done":
 					th.press()
@@ -213,6 +231,7 @@ func _five_way(main: Control) -> void:
 		elif gs.cinema.visible and not gs.cinema._waiting:
 			gs.cinema.advance()
 		await p.frames(1)
+	p.ok(thrown, "and their ten pairs of dice were seen on the table")
 	p.ok(seen, "five commanders marching on an empty land fight one free-for-all")
 
 

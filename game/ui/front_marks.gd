@@ -62,6 +62,10 @@ func place(tray: Control, pairs: Array) -> void:
 		var x: float = (tray.table_x(k * 2) + tray.table_x(k * 2 + 1)) * 0.5
 		var at: Vector2 = tray.position + tray.far_rail_screen(x)
 		tag.position = at - Vector2(tag.size.x * 0.5, TAG_H * 0.5)
+		## v2.11: a free-for-all of five throws ten pairs, and their tags stood on one another ("Khar Tor vs Em…"): one that
+		## would stand on another goes a row up, toward the field
+		while tags.any(func(o): return o["text"] != "" and Rect2((o["node"] as Control).position, (o["node"] as Control).size).grow(2.0).intersects(Rect2(tag.position, tag.size))):
+			tag.position.y -= tag.size.y + 3.0
 		tag.pivot_offset = tag.size * 0.5
 		tag.modulate.a = 0.0
 		tag.create_tween().tween_property(tag, "modulate:a", 1.0, 0.2)

@@ -14,6 +14,7 @@ const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Session := preload("res://game/core/session.gd")
 const Style := preload("res://game/core/style.gd")
+const BoardFacts := preload("res://game/core/board_facts.gd")
 
 const CLOSE_SHARE := 0.2 ## a rival is "close to something" with this share of his order (or 1 step) to go
 
@@ -286,6 +287,27 @@ static func last_now(s: Node) -> bool:
 	## the round being written is the last (v2.11: in the report of the round before, the war's own round is already the
 	## next one, and the plate said "wins as this round ends" of round 3 of 4)
 	return s.is_last_round() and s.phase in [Session.Phase.PLANNING, Session.Phase.RECAP, Session.Phase.MANEUVER]
+
+
+static func last_leads(s: Node, cr: Array, v: String) -> String:
+	## v2.11 (a Capital-war player, two crowns to one each in the last round: the plate still asked a third of him): who
+	## holds the most now, as the last round is judged, in the plate's words
+	var most := 0
+	var by: Array = []
+	for seat in s.seats:
+		var n: int = held(cr, str(seat["id"])).size()
+		if n > most:
+			most = n
+			by = [str(seat["id"])]
+		elif n == most and n > 0:
+			by.append(str(seat["id"]))
+	if by.is_empty():
+		return "Nobody holds one."
+	by.sort_custom(func(a, b): return a == v and b != v)
+	var names: Array = by.map(func(x): return "You" if x == v else str(s.name_of(x)))
+	if by.size() == 1:
+		return "%s the most, %d." % ["You hold" if by[0] == v else Style.says(names[0], "holds"), most]
+	return "%s hold %d each: points would decide." % [BoardFacts.froms_said(names, func(x): return x), most]
 
 
 static func last_said(s: Node) -> String:

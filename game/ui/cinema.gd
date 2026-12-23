@@ -433,7 +433,7 @@ func _build_beats() -> Array:
 		## v2.7: the war's last round says so as its orders open
 		var final_round: bool = _pre != null and Moments.last_round(_pre.round, session.rounds_total(), session.conquest())
 		if final_round:
-			sub2 = last_round_said(Victory.claimant(_pre) != "")
+			sub2 = last_round_said(Victory.claimant(_pre) != "", str(session.map.victory))
 		if not emptied.is_empty():
 			sub2 = "%s left completely empty!" % ", ".join(emptied)
 		## v2.10 (the second session): whose they are, first ("You 1 · Oren 3 · Quill held.")
@@ -1198,8 +1198,13 @@ class _Mark extends Control:
 		Style.draw_shape(self, Style.seat_shape(pid), size * 0.5, 17.0, Style.seat_color(pid), Style.CREAM, 2.0)
 
 
-static func last_round_said(claim: bool) -> String:
+static func last_round_said(claim: bool, way: String = "domination") -> String:
 	## v2.8.5 (K2): with a claim on the war standing, the claim decides first and the score only if it breaks
+	if way == "capitals":
+		## v2.11 (a Capital war won 6 points to 17: "the final score" decided nothing): the most crowns, claim or no claim
+		return "The last round. The most crowns as it ends win the war; points only break a tie."
+	if way == "orders" and not claim:
+		return "The last round. A sealed order carried out as it ends wins the war; if none is, the score decides."
 	if claim:
 		return "The last round. A claim held through it wins the war; if it breaks, the score decides."
 	return "The last round. What stands when the smoke clears is the final score."

@@ -78,7 +78,7 @@ What finished means is `docs/v210/FINISHED.md`, a checklist: poke at anything it
 - **The planning map after a hard round** (round four of the players). **Poke:** last round's crosses and arrows: every troop
   count readable? A region's name inside its own lands, at every zoom, 2D and 3D?
 - **A Capital war's last round.** **Poke:** does everything on the screen say the same rule, the most crowns, points only on a
-  tie? **An attack card:** press − ten times without moving the pointer.
+  tie? The plate at the left, the laurel on the bar, the final count's Crowns? **A battle won at long odds:** in the Service Record after? **An attack card:** press − ten times without moving the pointer.
 - **A Secret-orders claim broken by one rival while another takes a land of yours:** the banner, the report, the ending, the
   paper and the playback should all name the same man, the right one.
 

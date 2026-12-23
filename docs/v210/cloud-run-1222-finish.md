@@ -4,6 +4,8 @@
 
 | Pair | What changed | Still wrong in the after |
 |---|---|---|
+| `25_the_last_round_counts_crowns.jpg` | a Capital war's last round: the plate says its rule and who has the most (it asked for a third crown, to hold for a round there wasn't) | the big numbers on the bar are still points |
+| `24_ten_tags_on_the_rail.jpg` | five armies on one land: each of the ten pairs' tags whole, in two rows | they are named by where they marched from, not by commander; the dice themselves are crowded |
 | `23_pips_above_the_plates.jpg` | the first battle that rolls on its own: the line beside the chips, so the plates no longer rise over the dice | the plates still hide the dice's lowest edge |
 | `22_nobody_inside_the_wall.jpg` | at a dug-in land the board's earthwork goes when the battle opens (the attackers formed up inside the defenders' bank) | the defenders have no wall to stand behind now, though the rule line still speaks of walls |
 | `21_whose_land.jpg` | the land in 3D wears its commanders' colours: 19 of 24 lands read as another's before, 1 of 24 now | darker than the flat chart; Peak's orange cliffs still lean to red |
@@ -148,6 +150,16 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **The sweep's end: 79 of 85 green, six red,** the last two being `v29mt` (it measured a banner's words on one line; since 9ef8f50 a
   long one takes two, and the picture shows both whole) and `v23` (the first battle's rule line, reworded in cb74492). `v29mt` now
   asks that every line shows, two at most, inside the banner. All six stale probes are brought up to the game.
+- **The sweep's audit, read line by line** (74 lines): all but one are a sheet over a screen, a window changing size, the faint log or a
+  typed name too long. The one is a fault nobody had seen, because `v112` only looked at the breath before the throw: five armies on
+  one land throw ten pairs, and their tags were written over each other. Mended, nine overlaps on the old code and none on the new.
+- **Round eight** (a Capital war, won in its last round, no crash; "Yes. It looks and plays like a finished game"). Four things certain and
+  wrong, all mended on their own war. One of them had been broken since v2.9.1 with every test green: no battle won against the odds was
+  kept. **Left:** the plan's round 5 that thinned a captured crown for a common land, and round 4's that didn't name the crown next door;
+  the plan's card over the lands it speaks of; two rival lines that suit three armies said to two; "stormed The Strait with the
+  others", who were the player's own; at Large with four commanders the bar's first card overlaps the round's plate by its empty edge.
+- **Two gaps in the proof, closed:** the walk covered neither a war for points nor the tutorial, and nothing had turned every Settings
+  control and opened the game again. `tools/modes_walk.gd` does all three now.
 
 ## Never verified here
 

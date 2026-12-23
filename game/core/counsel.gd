@@ -78,7 +78,7 @@ static func advice(s: Node) -> Array:
 		for m in missing:
 			if not _touches(w, map, pid, m):
 				reachable = false
-		if reachable:
+		if reachable and not (s.is_last_round() and not s.conquest() and Victory.capital_war(map)): ## (v2.11: the last round of a Capital war is for crowns, not points)
 			var names: Array = []
 			for m in missing:
 				names.append(s.hex_name(m))
@@ -115,7 +115,7 @@ static func final_item(s: Node, pid: String) -> Dictionary:
 	var by: String = Victory.claimant(s.world)
 	var order: Dictionary = own_order(s)
 	if Victory.capital_war(s.map):
-		return _item("final", _crowns_final(s, pid, by), "alarmed", "", [], 90)
+		return _item("final", _crowns_final(s, pid, by), "alarmed", "", [], 105) ## (v2.11: before any threat to a common land)
 	if by == "" and not order.is_empty():
 		## v2.11 (22 Dec: the last round of a war of orders spoken of as a war for points): an order done as it ends wins
 		return _item("final", "Final round. %s If nobody carries an order out, the points decide: a point a land and a region's bonus." % (

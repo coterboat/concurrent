@@ -568,6 +568,11 @@ static func _feud_said(ctx: Dictionary, feud: Dictionary) -> Array:
 		out.append(("%s had one quarry all war: %s." if bool(feud.get("only", true)) else "%s bore hardest on %s.") % [Chronicle._who(ctx, a, true), Chronicle._who(ctx, b)])
 	else:
 		out.append("The war's bitterest quarrel was between %s and %s." % [Chronicle._who(ctx, a), Chronicle._who(ctx, b)])
+	## v2.11 ("in answer, you took the capital at Keep (round 1)", to a blow of round 2): whoever struck first is told first
+	if not one_sided and int(ba["first"]) < int(ab["first"]):
+		out.append(_hurts(ctx, b, a, ba, true))
+		out.append(_hurts(ctx, a, b, ab, false))
+		return out
 	out.append(_hurts(ctx, a, b, ab, true))
 	if not one_sided:
 		out.append(_hurts(ctx, b, a, ba, false))

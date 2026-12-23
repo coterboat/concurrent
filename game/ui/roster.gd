@@ -54,6 +54,14 @@ func refresh() -> void:
 	for r in rows:
 		if r["alive"] and int(r["score"]) == lead:
 			leaders += 1
+	## v2.11 (a Capital war's laurel sat on the points' leader while another was winning): there it is the most crowns'
+	var cr: Array = ObjectiveFacts.crowns(s, view)
+	var ahead := {}
+	for r in rows:
+		ahead[str(r["id"])] = int(r["score"]) if cr.is_empty() else (ObjectiveFacts.held(cr, str(r["id"])).size() if r["alive"] else 0)
+	if not cr.is_empty():
+		lead = maxi(1, int(ahead.values().max()))
+		leaders = ahead.values().count(lead)
 	## build once per seat, then update
 	for seat in s.seats:
 		var pid: String = seat["id"]
@@ -115,7 +123,7 @@ func refresh() -> void:
 " if tip != "" else "") + "Holds a sealed order. What it says, only %s %s." % [Style.who(s.name_of(r["id"])), Style.verb_for(s.name_of(r["id"]), "knows")]
 		(ui["panel"] as Control).tooltip_text = tip
 		var crown: Control = ui["crown"]
-		var crowned: bool = r["alive"] and int(r["score"]) == lead and leaders == 1
+		var crowned: bool = r["alive"] and int(ahead[str(r["id"])]) == lead and leaders == 1
 		if crowned and str(r["id"]) != _crowned:
 			## v1.13: the crown changes hands with a flourish (silently here; the recap sounds it)
 			if _crowned != "":

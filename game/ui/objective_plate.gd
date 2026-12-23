@@ -558,7 +558,7 @@ func _fill_crowns(s: Node) -> void:
 		claim = {}
 		return
 	var c_now: Dictionary = (_frozen["crown_claim"] as Dictionary) if _reporting(s) else Facts.crown_claim(s)
-	var sig: String = "crowns|%d|%s|%s|%s" % [n, JSON.stringify(cr), JSON.stringify(c_now), _when(s)]
+	var sig: String = "crowns|%d|%s|%s|%s|%s" % [n, JSON.stringify(cr), JSON.stringify(c_now), _when(s), Facts.last_now(s)] ## (v2.11: and the last round, whose rule is its own)
 	panel.visible = true
 	if sig == _sig:
 		return
@@ -570,7 +570,8 @@ func _fill_crowns(s: Node) -> void:
 	_sig = sig
 	shown_crowns = cr
 	claim = c_now
-	short = [] if not claim.is_empty() or str(s.winner) != "" else Facts.one_short(s, cr, n)
+	var last: bool = Facts.last_now(s) and claim.is_empty() and str(s.winner) == ""
+	short = [] if last or not claim.is_empty() or str(s.winner) != "" else Facts.one_short(s, cr, n)
 	_clear()
 	var v: String = Facts.viewer(s)
 	var by: String = str(claim.get("by", ""))
@@ -583,6 +584,8 @@ func _fill_crowns(s: Node) -> void:
 	if not claim.is_empty():
 		head_t = "WE CLAIM THE CROWNS" if ours else "%s CLAIMS THE CROWNS" % _short(s, by).to_upper()
 		head_c = Style.GOLD if ours else Style.CRIMSON.lightened(0.35)
+	elif last:
+		head_t = "THE MOST CROWNS WIN"
 	elif not short.is_empty():
 		head_t = "ONE CROWN FROM VICTORY"
 		head_c = Style.CRIMSON.lightened(0.35)
@@ -593,6 +596,8 @@ func _fill_crowns(s: Node) -> void:
 		_box.add_child(_quiet("Held through the round's end: the war is %s." % ("ours" if ours else s.name_of(str(s.winner)) + "'s")))
 	elif not claim.is_empty():
 		_box.add_child(_quiet(("The war ends with %s, unless one is taken back" % ("the next round" if s.phase in [Session.Phase.RECAP, Session.Phase.MANEUVER] else "this round")) if not ours else "Hold them through %s and the war is ours" % _round_end(s)))
+	elif last:
+		_box.add_child(_quiet("As %s ends; points break a tie" % ("this round" if s.phase == Session.Phase.PLANNING else "the next round")))
 	elif not short.is_empty():
 		_box.add_child(_quiet("%d of the %d crowns win the war" % [n, cr.size()]))
 	_rows = VBoxContainer.new()
@@ -601,17 +606,17 @@ func _fill_crowns(s: Node) -> void:
 	_box.add_child(_rows)
 	for c in cr:
 		_rows.add_child(_crown_row(s, c, changed_hands.has(str(c["land"])), by != "" and str(c["holder"]) == by, ours))
-	var warn_t: String = _short_words(s, cr, n)
+	var warn_t: String = Facts.last_leads(s, cr, v) if last else _short_words(s, cr, n)
 	if not claim.is_empty() and str(s.winner) != "":
 		warn_t = "" ## v2.11: the war is won: nobody has a next round to take one back
 	elif not claim.is_empty():
 		var theirs: Array = Facts.held(cr, by).map(func(t): return s.hex_name(str(t)))
 		warn_t = ("They have %s to take one back: hold %s." % [_when(s), _and(theirs)]) if ours else ("Take back %s %s." % [_or(theirs), _when(s)])
-	_warn = Style.label(warn_t, 15, Style.GOLD if ours else Style.CRIMSON.lightened(0.4), "bold")
+	_warn = Style.label(warn_t, 15, Style.GOLD if ours or last else Style.CRIMSON.lightened(0.4), "bold")
 	_warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_warn.custom_minimum_size = Vector2(WIDE - 20.0, 0)
 	_warn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_warn.visible = alarm and warn_t != ""
+	_warn.visible = (alarm or last) and warn_t != ""
 	_box.add_child(_warn)
 	_fit()
 
@@ -766,7 +771,7 @@ func _round_opens(s: Node) -> void:
 			"mine": mine2, "lands": lands})
 	## one crown short (no claim standing)
 	if mode == "crowns" and cl.is_empty():
-		var who: Array = Facts.one_short(s, cr, n) if str(s.winner) == "" else []
+		var who: Array = Facts.one_short(s, cr, n) if str(s.winner) == "" and not Facts.last_now(s) else [] ## (v2.11: the last round counts who has the most)
 		for k in _said.keys():
 			if str(k).begins_with(v + "|short|") and not who.has(str(k).get_slice("|", 2)):
 				_said.erase(k) ## no longer one short: it's news again if it comes back

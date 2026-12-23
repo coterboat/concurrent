@@ -16,6 +16,7 @@ const Lines := preload("res://game/core/lines.gd")
 const Recap := preload("res://game/ui/recap.gd")
 const GazettePage := preload("res://game/ui/war_gazette_page.gd")
 const CrownMoments := preload("res://game/ui/crown_moments.gd")
+const ObjectiveFacts := preload("res://game/ui/objective_facts.gd")
 
 const TOUR := "res://game/tour/tour.gd"
 const TOUR_SCREEN := "res://game/ui/tour_screen.gd"
@@ -340,12 +341,18 @@ func _standings() -> Control:
 	var cols: Array = ["", "Commander", "Points", "Lands taken", "Walked into", "Battles won", "The dice"]
 	if short:
 		cols = ["", "Commander", "Points", "Lands taken", "Battles won"]
+	## v2.11 (a Capital war won with 6 points over 17, and no crowns in the table): what decided it stands first
+	var cr: Array = ObjectiveFacts.crowns(s)
+	if not cr.is_empty():
+		cols.insert(2, "Crowns")
+		cols.erase("Walked into")
 	var g := GridContainer.new()
 	g.name = "Standings"
 	g.columns = cols.size()
 	g.add_theme_constant_override("h_separation", 16)
 	g.add_theme_constant_override("v_separation", 3)
 	var tips := {
+		"Crowns": "The capitals held as the war ended: the most of them wins a Capital war's last round.",
 		"Points": "A point for every land held, and each region's bonus once it is all yours.",
 		"Lands taken": "Lands taken from another commander, or from nobody, over the whole war.",
 		"Walked into": "Lands taken in the round their own commander marched men out of them.",
@@ -374,9 +381,11 @@ func _standings() -> Control:
 		nm.tooltip_text = "%s\n%s turned in." % [str(r["name"]), Style.plural(sets, "set of cards", "sets of cards")] if sets > 0 else str(r["name"])
 		nm.mouse_filter = Control.MOUSE_FILTER_PASS
 		g.add_child(nm)
+		if not cr.is_empty():
+			g.add_child(Style.label("%d" % ObjectiveFacts.held(cr, str(r["id"])).size(), 18, Style.GOLD, "display"))
 		g.add_child(Style.label("%d" % r["score"], 18, Style.CREAM, "display"))
 		g.add_child(Style.label("%d" % int(st.get("captures", 0)), 17, Style.CREAM))
-		if not short:
+		if not short and cr.is_empty():
 			g.add_child(Style.label("%d" % int(st.get("walkins", 0)), 17, Style.CREAM))
 		g.add_child(Style.label("%d of %d" % [int(st.get("won", 0)), int(st.get("battles", 0))], 17, Style.CREAM))
 		if not short:
