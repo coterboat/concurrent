@@ -282,7 +282,8 @@ func _escape() -> void:
 func _long_advice() -> void:
 	## the longest words the advisor has, the tutorial's lesson in round 2 (330 characters), with his plan and his
 	## pages under them: the bar holds them on every screen, a point smaller where it must, never below 14 px;
-	## where even that can't hold them all, they're cut short with … and every word is in their tooltip
+	## where even that can't hold them all, they go on to a page of their own; with nowhere to break, they're cut short
+	## with … and every word is in their tooltip
 	var tut: bool = bool(s.config.get("tutorial", false))
 	var r0: int = s.world.round
 	s.config["tutorial"] = true
@@ -298,13 +299,37 @@ func _long_advice() -> void:
 	await p.frames(6)
 	_cut_ok = true
 	await _measure("long_advice", "the longest lesson (%d characters)" % str(les["text"]).length(), _bar_chips, _bar_words, _bar_dial)
-	## ...and twice that, more than a bar holds at 14 px: cut short at a word, every word in its tooltip
+	## ...and twice that, more than a bar holds at 14 px: it goes on to pages of its own (v2.11, `_turn_page`), broken at
+	## a sentence or a pause; every page whole, and all of them together every word he said
 	var twice: String = str(les["text"]) + " " + str(les["text"])
 	gs.bar.set_counsel([{"key": "v26b", "text": twice, "mood": "neutral", "voice": "", "focus": [], "rank": 0}, page2])
 	await p.frames(6)
 	_cuts = 0
 	await _measure("too_long_advice", "twice the longest lesson (%d characters)" % twice.length(), _bar_chips, _bar_words, _bar_dial)
-	p.ok(_cuts > 0, "twice the longest lesson: where no size from 14 px up holds it, it's cut short at a word with … (%d of %d screens; in full on the rest)" % [_cuts, SCREENS.size()])
+	p.ok(_cuts == 0, "twice the longest lesson: its first page isn't cut short with … on any screen (%d of %d)" % [_cuts, SCREENS.size()])
+	for sc in SCREENS:
+		await _on(sc)
+		var told: Array = []
+		var split: Array = []
+		var i := 0
+		while i < (gs.bar.get("_items") as Array).size() and str(gs.bar.get("_items")[i]["key"]).begins_with("v26b"):
+			gs.bar.set("_item_i", i)
+			gs.bar.call("_show_item")
+			await p.frames(6)
+			var shown: String = (gs.bar.get("_counsel") as Label).text
+			if shown.ends_with("…"):
+				split.append(i + 1)
+			told.append(shown)
+			i += 1
+		p.ok(told.size() > 1 and split.is_empty() and " ".join(told).to_lower() == twice.to_lower(),
+			"twice the longest lesson, %s: told whole over %d pages (%d of %d characters, pages cut short: %s)" % [sc[2], told.size(), " ".join(told).length(), twice.length(), str(split)])
+	## ...and the same words with no stop to break them at: cut short at a word, every word in its tooltip
+	var unbroken: String = twice.replace(".", "").replace(",", "").replace(":", "").replace(";", "")
+	gs.bar.set_counsel([{"key": "v26c", "text": unbroken, "mood": "neutral", "voice": "", "focus": [], "rank": 0}, page2])
+	await p.frames(6)
+	_cuts = 0
+	await _measure("unbroken_advice", "the same with no stops (%d characters)" % unbroken.length(), _bar_chips, _bar_words, _bar_dial)
+	p.ok(_cuts > 0, "the same with no stops: where no size from 14 px up holds it, it's cut short at a word with … (%d of %d screens; in full on the rest)" % [_cuts, SCREENS.size()])
 	_cut_ok = false
 	gs._update_counsel()
 	await p.frames(6)
