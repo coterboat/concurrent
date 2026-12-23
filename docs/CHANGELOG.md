@@ -289,6 +289,10 @@ Em…"). One that would stand on another goes a row up now (`front_marks.gd`; pr
 ten brass plates lay over one another too, one total of each pair to be read: a plate is no wider than its pair's share of the rail now,
 its two totals side by side, the winner's larger and in his colour (`battle_theater.gd` `_plaque`).
 
+**A battle told on the map, at Fast:** a long throw of the dice outlasted the moment the report gives the fight, and the card said who won
+and was gone in the same frame. The word has its moment now however long the dice take (`cinema.gd` `_reveal_result`; probe `v29mt`
+stages the long throw).
+
 **The walk of the exported game** (`scripts/export.sh linux --walk`) takes in a war for points, the tutorial and Settings too:
 every control of the panel is turned, the game closed, and each found as it was left (18 of 18). README has the builds' sizes.
 

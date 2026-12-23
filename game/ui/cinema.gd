@@ -1122,6 +1122,9 @@ func _reveal_result() -> void:
 		txt = "%s with %d left — %s destroyed" % [Style.says(_name(winner), "wins"), int(b["left"]), Style.says(_name(loser), "is")]
 		Audio.sfx("clash")
 	_result.text = txt
+	## v2.11: the beat's clock ran while the dice did, and at Fast a long throw outlasted it: the card said who won and the
+	## report moved on in the same frame. However long the dice took, the word has its moment
+	_wait = maxf(_wait, Settings.battle_delay() * 0.8)
 	_result.add_theme_color_override("font_color", Style.seat_color(winner).lightened(0.35))
 	_fit_result()
 	if not (inv and bool(ev.get("fellBack", false))):

@@ -118,6 +118,8 @@ func _round(rn: int, kind: String, want: String, tag: String) -> void:
 				p.steady(true) ## (before the moment: in one long frame the report shows the card's verdict and moves on past it)
 				while not res.text.contains("Sunreach") and wait < 900:
 					wait += 1
+					## (v2.11: a throw that outlasts the beat, as a long one does at Fast: the word was never seen then, one run in a few)
+					c.set("_wait", minf(float(c.get("_wait")), 0.0))
 					await p.frames(1)
 				c.paused = true ## (the card held while the probe looks)
 				p.steady(true)
