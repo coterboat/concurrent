@@ -251,3 +251,14 @@ static func ways_in(map: Types.MapDef, region: String) -> Array:
 				out.append([str(n), str(t)])
 	out.sort_custom(func(a, b): return str(a[1]) + str(a[0]) < str(b[1]) + str(b[0]))
 	return out
+
+
+static func rival_beside(s: Node, to: String, owner: String) -> bool:
+	## a commander other than us and the land's owner has men beside it who could march this round
+	for nb in MapLib.neighbors(s.map, to):
+		var ts: Types.TerritoryState = s.world.get_territory(str(nb))
+		if ts == null or ts.owner == s.planner or ts.owner == owner or ts.owner == "" or ts.owner == Types.UNOCCUPIED or ts.owner == Income.NEUTRAL_ID:
+			continue
+		if ts.armies > 0:
+			return true
+	return false

@@ -91,7 +91,7 @@ func refresh() -> void:
 			bits += " · " + Style.cards_said(nc, turning)
 		## v1.8: the favours Fortune owes each commander, for everyone to see (v1.9: as stars,
 		## the next one filling with gold)
-		var tip := "%s %d recruits next round, as the map stands." % [Style.says(s.name_of(r["id"]), "raises"), inc] if r["alive"] else ""
+		var tip := "%s %d recruits next round, as the map stands." % [Style.says(s.name_of(r["id"]), "raises"), inc] if r["alive"] and not (s.is_last_round() and not s.conquest()) else ""
 		var pips: Control = ui["pips"]
 		pips.visible = false
 		if s.map.fortune and r["alive"]:

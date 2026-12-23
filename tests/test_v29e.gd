@@ -17,6 +17,7 @@ const Resolve := preload("res://engine/resolve.gd")
 const Recap := preload("res://game/ui/recap.gd")
 const Combat := preload("res://engine/combat.gd")
 const Counsel := preload("res://game/core/counsel.gd")
+const BoardFacts := preload("res://game/core/board_facts.gd")
 const PlanPreview := preload("res://game/ui/plan_preview.gd")
 
 const WAR := "res://wars/20261210T124851-1796907404.json"
@@ -131,12 +132,12 @@ func _haven_card(report: Callable, tree: SceneTree) -> void:
 	## F8, the card's half: "94% against the 2 there" read as a promise while Oren's men stood beside Haven
 	var s: Node = _at_round(tree, 4)
 	var line: String = str(PlanPreview.reason(s, "haven", {"peak": 5})[1])
-	report.call(line.ends_with("if nobody else marches on it.") and PlanPreview.rival_beside(s, "haven", s.world.get_territory("haven").owner),
+	report.call(line.ends_with("if nobody else marches on it.") and BoardFacts.rival_beside(s, "haven", s.world.get_territory("haven").owner),
 		"F8 round 5: the plan's line for Haven says the chance holds only if nobody else marches on it (\"%s\")" % line)
 	var quiet: Array = []
 	for id in s.world.territories.keys():
 		var ts: Types.TerritoryState = s.world.get_territory(str(id))
-		if ts.owner != s.planner and ts.owner != Types.UNOCCUPIED and not PlanPreview.rival_beside(s, str(id), ts.owner):
+		if ts.owner != s.planner and ts.owner != Types.UNOCCUPIED and not BoardFacts.rival_beside(s, str(id), ts.owner):
 			var l2: String = str(PlanPreview.reason(s, str(id), {"x": 3})[1])
 			if l2.contains("nobody else"):
 				quiet.append(str(id))

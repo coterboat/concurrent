@@ -788,6 +788,22 @@ static func _lead_at_last(s: Node) -> int:
 	return mine - best
 
 
+static func long_shot_at_last(s: Node) -> Dictionary:
+	## v2.11 (round nine, 10 against 14: "nothing in our reach takes first place", with a land of the leader's seven-point
+	## region next door): the one attack that would by itself put him past the leader, however long the odds, when the plan
+	## leaves it out: best_throw's {"from", "to", "p"}, {} when there is none worth the saying
+	var best := {}
+	for t in s.map.territory_ids():
+		if s.world.get_territory(str(t)).owner == s.planner or _bonus_broken(s, str(t)) <= 0 or _worth_at_last(s, str(t)) <= -_lead_at_last(s):
+			continue
+		if _worth_at_last(s, str(t)) < 3: ## (the leader's region, not another's)
+			continue
+		var one: Dictionary = best_throw(s, [str(t)])
+		if not one.is_empty() and float(one["p"]) >= 0.03 and (best.is_empty() or float(one["p"]) > float(best["p"])):
+			best = one
+	return best
+
+
 static func _gain_at_last(s: Node, sheet: Types.Sheet) -> int:
 	var n := 0
 	for raw in sheet.packets:
@@ -915,6 +931,9 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 			var p: float = Combat.fronts_capture_rate(by_from.values(), d, s.map.battle, bonus) if s.map.rules >= 21 and by_from.size() > 1 \
 				else Combat.capture_rate(int(info["n"]), d, s.map.battle, bonus)
 			word = OddsSaid.word(p)
+		if d <= 0 and BoardFacts.rival_beside(s, str(to), s.world.get_territory(str(to)).owner):
+			## v2.11 ("certain", of two empty lands in round 1: rivals marched on both, and four of the five men died)
+			word = "ours, if nobody else marches on it"
 		var txt := "Attack %s with %d from %s — %s." % [s.hex_name(to), info["n"], " and ".join(info["from"]), word]
 		## v2.8.1 (a first-time player, 9 Dec: "likely" against the 2 in Sound, and Quill had 8 there by the battle): the
 		## word against what it holds now, and, when its owner could make it a different fight, against the most he could
@@ -982,7 +1001,10 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 	elif sheet.packets.is_empty() and claim.is_empty():
 		lines.append(["shield", "Hold this round. Nothing out there is worth the risk."])
 	elif claim.is_empty() and behind_at_last(s) and _gain_at_last(s, sheet) < -_lead_at_last(s):
-		lines.append(["shield", "It is the last round, and nothing in our reach takes first place from %s. This plan is for the place we have." % _leader_said(s)])
+		var shot: Dictionary = long_shot_at_last(s)
+		lines.append(["shield", "It is the last round, and nothing in our reach takes first place from %s. This plan is for the place we have." % _leader_said(s) if shot.is_empty() else \
+			"It is the last round. One throw could take first place from %s: %s, from %s. It breaks a region of theirs, %d points at a stroke; %s, %d%% against the men there now. This plan is for the place we have: the throw is yours to choose." % [
+				_leader_said(s), s.hex_name(str(shot["to"])), s.hex_name(str(shot["from"])), _bonus_broken(s, str(shot["to"])), OddsSaid.word(float(shot["p"])), OddsSaid.pct(float(shot["p"]))]])
 	elif claim.is_empty() and behind_at_last(s):
 		var why := ""
 		for raw2 in sheet.packets:

@@ -572,6 +572,20 @@ static func _story(before: Types.World, after: Types.World, evs: Array, map: Typ
 			Types.EVENT_PLAYER_ELIMINATED:
 				var gone: String = str(e.get("playerId", ""))
 				out.append({"kind": "out", "from": gone, "by": str(last_from.get(gone, ""))})
+			Types.EVENT_CLASH:
+				## v2.11 (round nine: "AGAINST ALL ODDS!", 26%, over a border clash, and no battle won against the odds in the
+				## record): a clash is fought at the same odds the battlefield shows (moments.gd winner_chance)
+				var sa: int = int(e.get("sizeA", 0))
+				var sb: int = int(e.get("sizeB", 0))
+				var pa: String = str(e.get("playerA", ""))
+				var pb: String = str(e.get("playerB", ""))
+				var wid: String = str(e.get("winnerId", ""))
+				if sa > 0 and sb > 0 and wid in [pa, pb]:
+					var pw: float = Combat.volley_capture_rate(sa, sb, true)
+					pw = pw if wid == pa else 1.0 - pw
+					if pw < 0.3:
+						out.append({"kind": "upset", "by": wid, "from": pb if wid == pa else pa, "land": str(e.get("hexB" if wid == pa else "hexA", "")), "clash": true,
+							"n": sa if wid == pa else sb, "a": sa if wid == pa else sb, "d": sb if wid == pa else sa, "side": "a", "p": pw})
 			Types.EVENT_INVASION:
 				if bool(e.get("fellBack", false)):
 					continue

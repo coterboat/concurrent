@@ -18,6 +18,7 @@ const EMPTY := "res://wars/20261222T072449-1797924510.json" ## ...First Command,
 const MELEE := "res://wars/20261222T084359-1797929864.json" ## ...a war for points, four commanders, third of them
 const CROWNS := "res://wars/20261222T084731-1797929439.json" ## ...a Capital war, won in round 4
 const CROWNS3 := "res://wars/20261223T055800-1798006354.json" ## round 8's: a Capital war won in its last round, two crowns to one each, 6 points to 17
+const RING9 := "res://wars/20261223T152200-1798039564.json" ## round 9's: The Ring for points, second to Quill, 10 to 16
 const RING := "res://wars/20261222T095924-1797933846.json" ## round 4's: The Ring for points, third of four, Hask out in round 6
 const CROWNS2 := "res://wars/20261222T095954-1797934245.json" ## ...round 4's Capital war, two crowns to one at the last round, never a claim
 const RECKON := "res://wars/20261222T100246-1797934490.json" ## ...round 4's Secret orders, The Reckoning: claimed, broken by Oren, claimed again, won
@@ -343,6 +344,26 @@ func _eighth_player(ok: Callable, tree: Object) -> void:
 	s.free()
 
 
+func _ninth_round(ok: Callable, tree: Object) -> void:
+	## round nine, a war for points on The Ring
+	const Career := preload("res://game/core/career.gd")
+	var s: Node = _war(tree, RING9)
+	var f: Dictionary = Career.war_facts(s, "red")
+	ok.call(not (f["longest"] as Dictionary).is_empty() and absf(float(f["longest"].get("p", 0.0)) - 0.26) < 0.01, "a border clash won at 26%% is a battle won against the odds (%s)" % str(f["longest"]))
+	ok.call(not str(Gazette.edition(s)).contains("unbroken"), "a line held in one round and lost in another is not called unbroken")
+	s.free()
+	s = _war(tree, RING9, 0)
+	var said: Array = Counsel.explain(s, Counsel.draft(s)).map(func(l): return str(l[1]))
+	ok.call(not said.any(func(x): return x.contains("certain")), "no attack on a land a rival stands beside is called certain (%s)" % str(said.filter(func(x): return x.begins_with("Attack"))))
+	ok.call(said.any(func(x): return x.contains("ours, if nobody else marches on it")), "and it says what it hangs on")
+	s.free()
+	s = _war(tree, RING9, 7)
+	said = Counsel.explain(s, Counsel.draft(s)).map(func(l): return str(l[1]))
+	ok.call(s.is_last_round() and said.any(func(x): return x.contains("One throw could take first place") and x.contains("Ivorymarch") and x.contains("Salt Gate")), "the one throw that could win the last round is named, and its odds (%s)" % str(said.filter(func(x): return x.contains("last round"))))
+	ok.call(not said.any(func(x): return x.contains("nothing in our reach")), "and nobody is told nothing is in reach")
+	s.free()
+
+
 func _told_to_the_end(ok: Callable, tree: Object) -> void:
 	## round five's Open Door: "the ending's story quits at round 4 and disagrees with the newspaper one click away"
 	var s: Node = _war(tree, DOOR2)
@@ -398,6 +419,7 @@ func _ring(ok: Callable, tree: Object) -> void:
 	_pair(ok, tree)
 	_told_to_the_end(ok, tree)
 	_eighth_player(ok, tree)
+	_ninth_round(ok, tree)
 	_crest(ok, tree)
 	_no_place_lost(ok, tree)
 	_every_capital(ok, tree)

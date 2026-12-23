@@ -284,6 +284,16 @@ It looks and plays like a finished game", but "a Capital War still talks in poin
   is told once; every commander level behind the winner is named ("to one each for Oren and Hask").
 - **The advisor's first word** in a Capital war's last round is its rule, and he sells no region's points there.
 
+**Round nine, a war for points** on The Ring, second to Quill, 10 to 16 (no crash; "Yes, it looks and plays like a finished game", with
+three things they would not release; `tests/test_v211.gd` `_ninth_round`, on their war):
+- **"Certain"** was the plan's word for two empty lands in round 1: rivals marched on both, and four of the five men died. Beside a rival's
+  men it is "ours, if nobody else marches on it".
+- **"Nothing in our reach takes first place"** was said with a land of the leader's seven-point region next door. Where one attack would by itself
+  put him first, the plan names it and its odds, and leaves the throw to him.
+- **A border clash won at long odds** counts as a battle won against the odds in the Service Record, as the battlefield said it was.
+- The recap counts only recruits as placed (a card's own soldiers were in it); the last round's plan adds a region to the final count, and the
+  bar promises no recruits after it; a line that held once is not "unbroken" in the Gazette.
+
 **Five armies on one empty land** throw ten pairs of dice at once, and the tags that name them stood on one another ("Khar Tor vs
 Em…"). One that would stand on another goes a row up now (`front_marks.gd`; probe `v112` looks at the throw, red on the old code). Their
 ten brass plates lay over one another too, one total of each pair to be read: a plate is no wider than its pair's share of the rail now,

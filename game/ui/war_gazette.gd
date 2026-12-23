@@ -429,7 +429,7 @@ static func _plate(ctx: Dictionary, session: Node, stories: Array, w: String, bi
 				return {"id": "capital", "caption": "%s, on the day it fell." % Chronicle._land(ctx, str(f.get("land", ""))).capitalize()}
 	if not big.is_empty():
 		var won: bool = bool(big["won"])
-		return {"id": "storm" if won else "held", "caption": ("The wall at %s, carried." if won else "The line at %s, unbroken.") % Chronicle._land(ctx, str(big["land"]))}
+		return {"id": "storm" if won else "held", "caption": ("The wall at %s, carried." if won else "The line at %s, on the day it held.") % Chronicle._land(ctx, str(big["land"]))}
 	return {"id": "walkin", "caption": "A garrison, not at home."}
 
 

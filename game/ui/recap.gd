@@ -878,7 +878,8 @@ static func cashed_said(s: Node, e: Dictionary, evs: Array) -> String:
 		return out + also
 	var placed := 0
 	for x in evs:
-		if str(x.get("kind", "")) == Types.EVENT_PLACED and str(x.get("playerId", "")) == pid:
+		## (v2.11: a card's own soldier and a taken capital's levy are no recruits: "23 of 24 placed" of the 21 he had put down)
+		if str(x.get("kind", "")) == Types.EVENT_PLACED and str(x.get("playerId", "")) == pid and not bool(x.get("cardBonus", false)) and not bool(x.get("capitalLevy", false)):
 			placed += int(x.get("added", 0))
 	var income: int = Income.income_of(s.pre_world, s.map, pid) + int(e["value"])
 	var home: int = income - placed

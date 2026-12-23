@@ -172,6 +172,10 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   could win between v2.9.1 and round eight's mending. The probe asks for it by name now.
 - **A flaky probe that was right:** `v29mt` missed the card of a fallen capital three times, and twice I steadied the probe's clock and called it
   the box. It was the game: at Fast a throw longer than its beat was never told. Staged on purpose, it is red every time without the fix.
+- **Round nine, the points war** (lost, 2nd of 4; no crash; "Yes, it looks and plays like a finished game"). Three things they would not release,
+  all mended on their war (the CHANGELOG has them), so the box in FINISHED.md stays open. **Left:** the ending's chart opens on lands and the
+  playback counts lands in a war for points; the report doesn't head a round with a lead lost; two threat numbers for one land (all of its
+  neighbours, or those we don't march on); one fight in three lines; a march's log keeps its first number; the names behind the tokens.
 
 ## Never verified here
 
