@@ -111,7 +111,11 @@ func run(probe) -> void:
 		seed(2828)
 		th.view = view0
 		var r: Dictionary = await _replay(beats, false)
-		(on if with_feel else off).append(float(r["secs"]))
+		## v2.11: without the dice's own flights. They are thrown afresh each time (dice_stage.gd randomizes them), 10 to 13 s
+		## of a 28 s battle, and by their luck alone the fact was red two runs in five. Twelve replays: 11.1 s in the air
+		## with the feel off and 11.6 with it on, and all the rest of the battle 17.59 and 17.60, give or take 0.02
+		(on if with_feel else off).append(float(r["secs"]) - float(r["flown"]))
+		p.log("replay, feel %s: %.2f s, %.2f of it %d throws in the air" % ["on" if with_feel else "off", float(r["secs"]), float(r["flown"]), int(r["throws"])])
 	p.steady(false)
 	## the same log played again is not the same length twice: the dice's flights draw from randf(), whose draws shift
 	## with every frame-timed sound, and each wait ends on a frame, so frames lost to other programs (the probe shares
@@ -119,9 +123,9 @@ func run(probe) -> void:
 	## feel's within the spread the battle has without it (and the feel itself waits on nothing: tests/test_v28f.gd)
 	var m_off: float = _median(off)
 	var m_on: float = _median(on)
-	var spread: float = maxf(0.6, off.max() - off.min())
+	var spread: float = maxf(0.25, off.max() - off.min()) ## (0.6 while the dice were in it)
 	p.log("battle length off %s (median %.2f) on %s (median %.2f)" % [str(off), m_off, str(on), m_on])
-	p.ok(m_on <= m_off + spread, "the battle is no longer with the feel on: %.2f s against %.2f s without it (medians of %d runs each, the same log; the runs without it spread %.2f s)" % [m_on, m_off, off.size(), off.max() - off.min()])
+	p.ok(m_on <= m_off + spread, "the battle, its dice's flights apart, is no longer with the feel on: %.2f s against %.2f s without it (medians of %d runs each, the same log; the runs without it spread %.2f s)" % [m_on, m_off, off.size(), off.max() - off.min()])
 	th.feel.enabled = true
 	## a capital's last stand: the Gate made Varek's capital, the same battle played again
 	var was_cap: bool = s.map.capitals
@@ -509,7 +513,8 @@ func _on_the_land(beats: Array, view0) -> void:
 
 func _watch(shots: bool, tag := "") -> Dictionary:
 	## the battle as it runs: what the feel did, how far the field moved, the flash and the dimming, the counts' pops
-	var out := {"said": [], "max_off": 0.0, "max_flash": 0.0, "max_dim": 0.0, "pops": 0, "impacts": 0, "secs": 0.0}
+	var out := {"said": [], "max_off": 0.0, "max_flash": 0.0, "max_dim": 0.0, "pops": 0, "impacts": 0, "secs": 0.0, "flown": 0.0, "throws": 0}
+	var clock: float = float(th._tray._clock)
 	var base: Vector2 = th._flat_field.position
 	var seen := 0
 	var shot_hit := false
@@ -524,6 +529,11 @@ func _watch(shots: bool, tag := "") -> Dictionary:
 		if th._state == "call" and (bool(th._fortune_ask) or (th.manual and not bool(th._quiet))):
 			th._answer("p") ## a call that waits for the commander (Fortune's offer waits even on auto-roll): press on
 		out["secs"] = float(out["secs"]) + p.get_process_delta_time()
+		## (a throw's clock starts again as its dice leave the hand: how long that one is to fly)
+		if float(th._tray._clock) < clock:
+			out["flown"] = float(out["flown"]) + float(th._tray._end) / maxf(0.5, float(th._tray.pace))
+			out["throws"] = int(out["throws"]) + 1
+		clock = float(th._tray._clock)
 		out["max_off"] = maxf(float(out["max_off"]), (th._flat_field.position - base).length())
 		out["max_flash"] = maxf(float(out["max_flash"]), th.feel._flash.color.a)
 		out["max_dim"] = maxf(float(out["max_dim"]), th.feel._dim.color.a)

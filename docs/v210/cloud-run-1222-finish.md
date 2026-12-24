@@ -167,7 +167,10 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   three of its battles to the easiest rival: one war, so it says nothing about the balance.
 - **The final sweep's audit** gave three lines the one before hadn't: the brass plates of the same five-army throw, over one another.
   My first check of them passed on the old code: it looked eight frames later, when the plates were gone. It asks for all ten now.
-- **`v28f`, red in the final sweep:** a battle's length by the stopwatch with the feel on and off, 29.7 s against 28.0 s, two runs each. Alone it is green (28.6 against 28.1).
+- **`v28f`, red in the final sweep:** a battle's length by the stopwatch with the feel on and off, 29.7 s against 28.0 s, two runs each. Alone it was green once
+  (28.6 against 28.1) and red once (29.0 against 28.0), always leaning one way, so I timed it properly: over twelve replays the dice, thrown
+  afresh each time, were in the air 11.1 s with the feel off and 11.6 with it on, and all the rest took 17.59 and 17.60. The feel adds
+  nothing; the check compared the dice's luck, and leaves their flights out now.
 - **The final sweep on 0f670c9: 84 of 86.** The other red, `v28j`, wanted five medals of a kept war that earns six: the Forlorn Hope, which nobody
   could win between v2.9.1 and round eight's mending. The probe asks for it by name now.
 - **A flaky probe that was right:** `v29mt` missed the card of a fallen capital three times, and twice I steadied the probe's clock and called it
