@@ -39,10 +39,11 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   motion lane (2bc1e9c, nine living pictures) + the 1.0 branch (notes-1221 90ecb97: v2.10.1 and v2.10.2, F2 Playtest Notes);
   version **2.11** on top of its numbering. `engine/` is as on main.
 - **The definition of finished:** `docs/v210/FINISHED.md`. What is ticked there is proven; the rest is the work left.
-- **Proving again.** df40540 was proven (suite, exports, replays, the walk of the four modes, 49 of 85 probes) when the playtester's
-  ledger for 90ecb97 came in from main: six bugs, five of them real or possible here. They, the credits and the dice's name are in one commit on top.
-- **In flight:** the suite, the three exports, the whole sweep and the walk's screens on that commit.
-- **Next:** the ticks in FINISHED.md from what those print.
+- **The release candidate is the game of `5ee9f19`;** what follows it is documents and one probe. Its proof is the table under "The last proof". Three
+  builds of it were made here (macOS, Windows, Linux) and are not kept: `./scripts/export.sh --smoke` makes them again.
+- **One box is open:** "the last round of players found nothing that would embarrass a release". Round nine found three such things and three
+  small ones. All are mended; nobody has played a whole war since.
+- **Next, if anyone goes on:** the playtester's bot on this branch once it is on main; a person at a real computer with sound; a tenth round.
 
 **Box gotchas**
 - The setup script worked: Godot 4.5.1 at `/opt/godot/Godot_v4.5.1-stable_linux.x86_64` and xvfb were there. xdotool wasn't
@@ -182,6 +183,20 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **Round nine, the Capital war** (won on a claim; no crash; "Yes. Nothing stops me"). They found nothing that would embarrass a release; the
   three faults they saw are mended. **Left:** the plan's labels crowd each other where targets stand close; unwon medals are dark; "Beaten
   most" names one of three level; a card set's "+6" floats on its banner; a quick Space leaves a fallen commander's card up a step or two.
+
+## The last proof (23 Dec, all on `5ee9f19`, one thing at a time)
+
+| What | Printed |
+|---|---|
+| `JOBS=4 ./scripts/test.sh` | `CONCURRENT ok  passed=2204  failed=0` |
+| `./scripts/export.sh --smoke`, macOS | smoke 28 facts; zip 610 MB, sha256 `67bf8012…` |
+| the same, Windows | smoke 28 facts; exe 643 MB, sha256 `2e77e017…` |
+| the same, Linux | smoke 28 facts; pck 551 MB, sha256 `375dc2fc…` |
+| `./scripts/export.sh linux --smoke --walk` | seven walks, two steps each, 14 ok |
+| `tools/wars/replay.gd` on every war in `wars/` | 43 of 43 replay to their hashes |
+| every probe, one at a time, with `--audit` | 85 of 86 green in one unbroken run; the one red, `v28f`, compared the dice's luck, is corrected in `5c3e854` and has passed since (43 facts) |
+
+The builds say "with uncommitted changes" because Godot's import rewrites 25 `.glb.import` files as it runs; no game code differs.
 
 ## Never verified here
 
