@@ -94,6 +94,8 @@ What finished means is `docs/v210/FINISHED.md`, a checklist: poke at anything it
   it once the defenders fall. **Poke:** does that number fall sensibly as the rival's column grows? Fortune offered while you defend
   against two columns: does its "now" agree with the bar above it?
 - **Turn in a set whose card is one of your lands,** then open that land's card: the free soldier counted, and named?
+- **March on a neighbour strong enough to march back** (round ten): the plan's "could bring up to N", the seal's warning and the map's
+  red number are one number?
 - **A posting of the Road that sets a task:** does the advisor's plan serve the task, and say so?
 
 ### The living pictures

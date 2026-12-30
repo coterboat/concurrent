@@ -7,13 +7,13 @@ The bible says amendments come with a dated entry and the test or band that just
 The bugs lane (v2.9.4) and the moments lane (v2.10) come together here, and the game is closed out against a written
 definition of finished, `docs/v210/FINISHED.md`. No rule changed: `engine/` is untouched, every kept war replays as it was.
 
-**Round ten** (two fresh players; `test_v211`, probe `v28j`):
+**Round ten** (two fresh players, both their wars kept; `test_v211`, probes `v28j` and `v211t`):
 - A battle's first line no longer tells men who marched away as lost: "Reef lost men before you arrived: 7 became 1" is "6 marched out
   of Reef before you arrived: 1 stayed" (`moments.gd` `since_orders`, `marched_out`).
 - Fortune's caption says how many favours she pays: three stars lit under "a favour" (`favours_owed`).
 - The advisor no longer says "Awaiting your orders" over orders already written.
 - **A call in a storm shared with a rival quotes the odds you end up holding the land** (`game/ui/call_odds.gd`, probe `v211t`): "near
-  certain, 100% to take it" was only the defenders' fall, with Quill's 8 there to fight for it after. It reads "likely, 78% to end up
+  certain, 100% to take it" was only the defenders' fall, with Quill's 8 there to fight for it after. It reads "likely, 76% to end up
   holding it. The defenders fall (99%), then Governor Quill fights you for it", and PRESS ON, the reserves and the advisor use that number.
 - **Fortune offered to a defender counts every column against him.** "50% → 0%" was his man against one of two; against both he'd had 60%.
 - Two armies over a fallen land are priced exactly: 10 against 7 is 82% (it was guessed from 240 throws, and said 76%). What the
@@ -24,9 +24,17 @@ definition of finished, `docs/v210/FINISHED.md`. No rule changed: `engine/` is u
 - A land's card counts the free soldier a turned-in card brings, and says who he is; the star's tip does too.
 - "At most 13" counts one man more while the land's holder has a set's worth of cards: his own card may come over the limit.
 - The map's red threat number and an enemy land's "≤" move out from under the mark of last round's broken column.
+- **The plan's threat counts everyone who could come.** "Quill could bring up to 17" stood beside the map's 25: where the land marched on
+  can strike back, only its own men were counted, without the land next to it (`board_facts.gd` `walk_ins`; the seal's warning reads it too).
+- A rival's last land is told as that: "take it, and he is out of the war unless he wins another this round", not "his court flees".
+- The Iron Crown, "for a war ended early", is no longer given for one that ran all its rounds. Medals already earned stay.
+- The odds change as the reserves arrive (8 against 4 stood under "50%" until the next dice fell).
 - Small words: the garrison's "now 2 men in all"; the lands added to a threat are the ones not said yet; a rival's order names
   whose capital; Advisor's marches says when it has none; the pale arrows' line is no longer cut; two sets turned in level at the
-  top of the ending's chart no longer hide each other.
+  top of the ending's chart no longer hide each other; a region won in the last round is not said to pay men a round; a commander
+  with nothing left reads "no land left", not "0 lands · +7".
+- Left: with a winning lead the advisor's plan can leave men unused beside its attack (17 at Throne for 74% in the last round, with 12 idle
+  that made it 99%). That is his judgment, the computer's own, and changing it changes the war.
 
 **The battlefield can be read** (four fresh players on 12-17, the three things nobody had fixed; probe `v211b`):
 - A commander's words start past the end of his name, not the edge of his ring ("GOVERNOR QUIL"), and they move off a

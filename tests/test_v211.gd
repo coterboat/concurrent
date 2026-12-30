@@ -31,6 +31,7 @@ const DOOR2 := "res://wars/20261222T132915-1797946169.json" ## ...round 5's Open
 const CREST := "res://wars/20261222T144448-1797950750.json" ## ...round 6's Capital war, won: Crest taken from Varek in round 3, the round he took it back from Oren
 const LAST6 := "res://wars/20261222T144553-1797951489.json" ## ...round 6's points war, 8 to 17 at the last
 const TWO10 := "res://wars/20261230T044939-1798606267.json" ## round 10's Secret orders: Two Regions, nobody's carried out, won 22 to 20
+const POINTS10 := "res://wars/20261230T044621-1798606058.json" ## round ten: a war for points, whole
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
 
@@ -482,6 +483,40 @@ func _tenth_round(ok: Callable, tree: Object) -> void:
 	s.free()
 
 
+func _tenth_points(ok: Callable, tree: Object) -> void:
+	## round ten, 30 Dec: the points player's three lines that weren't so, on the war itself
+	const BoardFacts := preload("res://game/core/board_facts.gd")
+	const PlanPreview := preload("res://game/ui/plan_preview.gd")
+	const Counsel := preload("res://game/core/counsel.gd")
+	const Types := preload("res://engine/types.gd")
+	var s: Node = _war(tree, POINTS10, 5)
+	var sh := Types.Sheet.new()
+	sh.player_id = "red"
+	sh.placements = {"strait": 3, "dune": 2}
+	for x in [["dune", "shoal", 17], ["strait", "shoal", 5]]:
+		var pk := Types.Packet.new()
+		pk.from_id = str(x[0])
+		pk.to_id = str(x[1])
+		pk.strength = int(x[2])
+		sh.packets.append(pk)
+	var open: Array = Counsel.left_open(s, sh).filter(func(o): return str(o["land"]) == "strait")
+	var whole: int = int(BoardFacts.threat_on(s.world, s.map, "red", "strait")["max"])
+	ok.call(open.size() == 1 and int(open[0]["max"]) == whole and whole == 25 and (open[0]["froms"] as Array).size() == 2, "the plan's threat to The Strait is the badge's: Shoal's men and Throne's (%s, the badge %d)" % [str(open), whole])
+	s.free()
+	s = _war(tree, POINTS10, 4)
+	var why: String = str(PlanPreview.reason(s, "dune", {"oasis": 10})[1])
+	print("      " + why)
+	ok.call(PlanPreview.last_land(s, "blue") and why.contains("out of the war") and not why.contains("flees"), "a commander's last land: taking it puts him out, no court flees")
+	s.free()
+	s = _war(tree, POINTS10, 1)
+	ok.call(not PlanPreview.last_land(s, "blue") and str(PlanPreview.reason(s, str(s.world.players["blue"].capital), {"oasis": 10})[1]).contains("his court flees"), "with other lands left, it does")
+	s.free()
+	s = _war(tree, POINTS10)
+	var told: Array = Chronicle.lines(s).filter(func(l): return int(l["round"]) == 8).map(func(l): return str(l["text"]))
+	ok.call(not told.is_empty() and told.all(func(t): return not str(t).contains("men a round")), "nothing won in the last round pays men a round (%s)" % str(told))
+	s.free()
+
+
 func _ring(ok: Callable, tree: Object) -> void:
 	## round four's points war, 22 Dec: the paper's quarrel (the reel and the map are probe v211z's)
 	var was: String = Session.SAVE_PATH
@@ -503,6 +538,7 @@ func _ring(ok: Callable, tree: Object) -> void:
 	_crest(ok, tree)
 	_no_place_lost(ok, tree)
 	_tenth_round(ok, tree)
+	_tenth_points(ok, tree)
 	_every_capital(ok, tree)
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))

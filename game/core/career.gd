@@ -831,7 +831,8 @@ static func earned(f: Dictionary, c: Dictionary) -> Array:
 		out.append("honest_die")
 	if won and float(f.get("luck", 0.0)) <= -2.0:
 		out.append("black_dice")
-	if won and (how == "conquest" or how == "domination"):
+	## (v2.11, round ten: given for a war that ran its eight rounds and was counted on lands)
+	if won and (how == "conquest" or how == "domination") and (int(f.get("rounds_total", 0)) <= 0 or int(f.get("rounds", 0)) < int(f.get("rounds_total", 0))):
 		out.append("iron_crown")
 	if int(f.get("capitals_taken", 0)) >= 2:
 		out.append("crownbreaker")

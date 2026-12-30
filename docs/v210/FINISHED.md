@@ -11,17 +11,17 @@ proof was run on that commit. How each was run is in the lane's log, under "The 
 
 - [x] Every way to play starts from the title and can be played to its end: domination, a Capital war, Secret orders, the
       Marshal's Road, hotseat, the tutorial.
-      *Nine rounds of fresh players (24 of them) played each to its ending on exported builds; probe `v28t` plays the tutorial through.*
+      *Ten rounds of fresh players (26 of them) played each to its ending on exported builds; probe `v28t` plays the tutorial through.*
 - [x] A war left half-way is offered again as Continue and picks up at its round, in every one of them.
       *`export.sh linux --walk`, in the exported game: begun, played, left, the game closed, opened, continued and played on, in all six.*
 - [x] A fresh player, who has never read the source, has played each on the exported build.
       *The players are fresh Claude agents who saw only the screens; no person outside the project has played this build.*
 - [ ] The last round of players found nothing that would embarrass a release.
-      ***Not ticked, because the last round did find something.** Round nine, two players, a whole war each on the exported build, no crash. The
-      Capital war's: "Yes. Nothing stops me", three small faults. The points war's: "Yes, it looks and plays like a finished game", and three
-      things they would not release: an advisor who called a contested land "certain", who said nothing in reach could win when one long
-      shot could, and a battle won at long odds missing from the record. All six are mended and checked on their own wars or on screen.
-      Nobody has played a whole war since, and every round so far has found something.*
+      ***Not ticked, because the last round did find something.** Round ten, two players, a whole war each on the exported build, no crash of
+      the game's. The Secret-orders player: "No, but it is close", over a call that said "100% to take it" of a land a rival was storming
+      too. The points player: "Yes", with three lines that weren't so (a plan's threat of 17 where the map said 25, a court that "flees"
+      from a last land, a medal for ending early a war that ran its length). All are mended and checked on the two players' own wars.
+      Every round so far has found something.*
 - [x] Both papers print: the Gazette Extraordinary over a round's report (Settings turns it off), and the war's own Gazette at
       the ending, of every kind of war; what they say happened.
       *Probes `v29g`, `v210g`, `v211l`, `v211z`, and `test_v211`. The wrong names and missing captures that players caught were fixed on their own wars.*
@@ -29,7 +29,7 @@ proof was run on that commit. How each was run is in the lane's log, under "The 
       *Hotseat players in four rounds looked for it. The two leaks they found (a chosen land lit, a secret's progress sliding by)
       are fixed, each with a fact red on the old code; round five's found none.*
 - [x] No kept war breaks: every war in `wars/` still replays to its hashes.
-      *43 of 43 (`tools/wars/replay.gd`).*
+      *45 of 45 (`tools/wars/replay.gd`, 30 Dec).*
 
 ## 2. It is whole
 

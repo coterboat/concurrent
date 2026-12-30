@@ -182,7 +182,7 @@ func _decorations(report: Callable) -> void:
 		["ember_star", win.merged({"was_last": true}, true), {"was_last": true}, {}],
 		["honest_die", win.merged({"fortune_calls": 0, "battles": 5}, true), win.merged({"fortune_calls": 1, "battles": 5}, true), {}],
 		["black_dice", win.merged({"luck": -2.0}, true), win.merged({"luck": -1.9}, true), {}],
-		["iron_crown", win.merged({"how": "conquest"}, true), {"how": "conquest"}, {}],
+		["iron_crown", win.merged({"how": "conquest", "rounds": 6}, true), {"how": "conquest", "rounds": 6}, {}],
 		["crownbreaker", {"capitals_taken": 2}, {"capitals_taken": 1}, {}],
 		["broken_sword", {"knockouts": 1}, {"knockouts": 0}, {}],
 		["hairs_breadth", win.merged({"margin": 3}, true), win.merged({"margin": 4}, true), {}],
@@ -213,8 +213,8 @@ func _decorations(report: Callable) -> void:
 			report.call(got.has(id) and not missed.has(id) and not Career.earned(_facts(cs[1]), held).has(id), "%s, once: %s" % [str(Career.medal(id)["name"]), str(Career.medal(id)["for"])])
 	report.call(Career.earned(_facts(win.merged({"fortune_calls": 0, "fortune_on": false}, true)), _career()).is_empty() and Career.earned(_facts(win.merged({"fortune_calls": 0, "ok": false}, true)), _career()).is_empty(),
 		"The Honest Die wants Fortune at the table, and the war read back to prove she was never called")
-	report.call(not Career.earned(_facts(win.merged({"how": "domination"}, true)), _career()).has("hairs_breadth") and Career.earned(_facts(win.merged({"how": "domination"}, true)), _career()).has("iron_crown"),
-		"a war ended early is The Iron Crown's, never The Hair's Breadth's")
+	report.call(not Career.earned(_facts(win.merged({"how": "domination"}, true)), _career()).has("hairs_breadth") and Career.earned(_facts(win.merged({"how": "domination", "rounds": 6}, true)), _career()).has("iron_crown") and not Career.earned(_facts(win.merged({"how": "domination"}, true)), _career()).has("iron_crown"),
+		"a war ended early is The Iron Crown's, never The Hair's Breadth's, and one won on lands in its last round is neither's")
 	report.call(not Career.earned(_facts({"capital_lost": false, "alive": false}), _career()).has("last_square") and not Career.earned(_facts({"capital_lost": false, "capitals_on": false}), _career()).has("last_square"),
 		"The Last Square wants a capital to have kept, and its commander still standing")
 	## the trophies: something of his, off each commander beaten

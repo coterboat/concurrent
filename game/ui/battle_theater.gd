@@ -2343,7 +2343,7 @@ func _ask() -> void:
 		var p0: float = Combat.capture_rate(a0, d0, Combat.MODE_VOLLEYS, _fort_bonus())
 		mine0 = p0 if side == "a" else 1.0 - p0
 		mine1 = pr if side == "a" else 1.0 - pr
-		if _melee:
+		if _melee and p.has("fronts0"):
 			## v2.11 (round ten): every front in it, as the bar above counts them, before the exchange and after
 			var was: Dictionary = CallOdds.storm(fronts_then(p.get("fronts0", [])), d0, _fort_bonus())
 			mine0 = float((was["takes"] as Dictionary).get(att, 0.0)) if side == "a" else 1.0 - float(was["falls"])
@@ -2819,8 +2819,7 @@ func _show_call(c: Dictionary) -> void:
 			_left[army] = int(_left[army]) + n
 			_a_left = _attackers_up() if _melee else int(_left[0])
 			_update_counts()
-			if _melee:
-				_update_odds()
+			_update_odds() ## (v2.11, round ten: 8 against 4 under "50%" until the next dice fell)
 			_field.set_count(army, int(_left[army]))
 			_shout_text("RESERVES!  +%d" % n, Style.GOLD)
 			_sub.text = "%s in the reserves from home" % Style.says(session.name_of(pid), "throws")

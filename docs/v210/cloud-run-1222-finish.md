@@ -41,9 +41,8 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **The definition of finished:** `docs/v210/FINISHED.md`. What is ticked there is proven; the rest is the work left.
 - **The release candidate is the game of `5ee9f19`;** what follows it is documents and one probe. Its proof is the table under "The last proof". Three
   builds of it were made here (macOS, Windows, Linux) and are not kept: `./scripts/export.sh --smoke` makes them again.
-- **One box is open:** "the last round of players found nothing that would embarrass a release". Round nine found three such things and three
-  small ones. All are mended; nobody has played a whole war since.
-- **Next, if anyone goes on:** the playtester's bot on this branch once it is on main; a person at a real computer with sound; a tenth round.
+- **One box is open:** "the last round of players found nothing that would embarrass a release". Round ten (30 Dec) found some, all mended.
+- **Next, if anyone goes on:** the playtester's bot on this branch once it is on main; a person at a real computer with sound; an eleventh round.
 
 **Box gotchas**
 - The setup script worked: Godot 4.5.1 at `/opt/godot/Godot_v4.5.1-stable_linux.x86_64` and xvfb were there. xdotool wasn't
@@ -183,6 +182,10 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **Round nine, the Capital war** (won on a claim; no crash; "Yes. Nothing stops me"). They found nothing that would embarrass a release; the
   three faults they saw are mended. **Left:** the plan's labels crowd each other where targets stand close; unwon medals are dark; "Beaten
   most" names one of three level; a card set's "+6" floats on its banner; a quick Space leaves a fallen commander's card up a step or two.
+- **30 Dec, round ten** (branch `claude/determined-einstein-6f5sop`): a Secret-orders war won on points (22 to 20) and a war for points won on lands (36 to 6). "No, but it is
+  close" and "Yes". All they called false is mended, each on their own war (`wars/20261230T044939…`, `wars/20261230T044621…`; the
+  CHANGELOG has them). The box's memory ran out once and closed one game mid-war: Continue brought it back whole. **Left:** panels that cover a
+  land being talked about; the plan's caution in a won war.
 
 ## The last proof (23 Dec, all on `5ee9f19`, one thing at a time)
 

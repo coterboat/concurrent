@@ -66,7 +66,12 @@ static func reason(s: Node, to: String, by_from: Dictionary) -> Array:
 	var contested: bool = BoardFacts.rival_beside(s, to, owner)
 	var also: String = ", and if nobody else marches on it" if contested else ""
 	if real and MapLib.capital_of(s.world, s.map, owner) == to:
-		return ["%s's capital · %s" % [_short(s.name_of(owner)), odds], ("%s is %s's capital: take it and " + ("its crown is ours, where it stands" if str(s.map.victory) == "capitals" else "his court flees") + ". %d against the %d there: %s%s.") % [nm, s.name_of(owner), n, d, odds, also]]
+		var then: String = "%s is %s's capital: take it and his court flees."
+		if str(s.map.victory) == "capitals":
+			then = "%s is %s's capital: take it and its crown is ours, where it stands."
+		elif last_land(s, owner):
+			then = "%s is the last land %s holds: take it, and he is out of the war unless he wins another this round."
+		return ["%s's capital · %s" % [_short(s.name_of(owner)), odds], (then + " %d against the %d there: %s%s.") % [nm, s.name_of(owner), n, d, odds, also]]
 	var region: String = s.map.get_territory(to).region
 	if region != "" and s.map.region_bonus.has(region):
 		var rest := 0
@@ -80,6 +85,11 @@ static func reason(s: Node, to: String, by_from: Dictionary) -> Array:
 	if d <= 0:
 		return ["nobody holds it", "Nobody holds %s: %d walk in%s." % [nm, n, also.replace(", and if", ", if")]]
 	return ["%d against %d · %s" % [n, d, odds], "%d against the %d in %s: %s%s." % [n, d, nm, odds, also]]
+
+
+static func last_land(s: Node, owner: String) -> bool:
+	## v2.11 (round ten: "take it and his court flees", of the one land Oren had left)
+	return MapLib.player_territory_ids(s.world, owner).size() == 1
 
 
 static func chance_said(pr: float, may_reinforce: bool) -> String:

@@ -147,9 +147,16 @@ static func walk_ins(after: Types.World, map: Types.MapDef, pid: String, sheet: 
 			var th_t: Dictionary = threat_on(after, map, pid, str(land), others)
 			if th_t.is_empty() or not could_take(int(th_t["max"]), left + int(sent.get(str(land) + ">" + str(tgt), 0))):
 				continue
-			road_open[str(land)] = true
-			if th.is_empty() or int(th_t["max"]) > int(th["max"]) or not could_take(int(th["max"]), left):
-				th = th_t
+			if not road_open.has(str(land)):
+				road_open[str(land)] = {}
+			road_open[str(land)][str(tgt)] = true
+		## v2.11 (round ten: "Quill could bring up to 17" beside the badge's 25, the land marched on's men without the
+		## 8 of the land next to it): once that land counts, it counts with everyone else who could come
+		if road_open.has(str(land)):
+			var out_of_it: Dictionary = (struck[land] as Dictionary).duplicate()
+			for tgt in (road_open[str(land)] as Dictionary).keys():
+				out_of_it.erase(tgt)
+			th = threat_on(after, map, pid, str(land), out_of_it)
 		if th.is_empty():
 			continue
 		var mx: int = int(th["max"])

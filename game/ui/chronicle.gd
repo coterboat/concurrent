@@ -60,6 +60,9 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 	var won_how: Dictionary = Career.how_won(session) if str(session.winner) != "" else {}
 	var won_since: int = int((won_how.get("detail", {}) as Dictionary).get("since", -1)) if str(won_how.get("how", "")) in ["capitals", "orders"] else -1
 	var crowns_all: int = _crowns_all(session)
+	var final_round := 0
+	for pr in per_round:
+		final_round = maxi(final_round, int(pr[0]))
 	for pr in per_round:
 		var rn: int = int(pr[0])
 		last_round = maxi(last_round, rn)
@@ -186,14 +189,15 @@ static func lines(session: Node, an: Dictionary = {}) -> Array:
 						cands.append(_c(rn, "out", 10, "The last of %s lands fell. One commander fewer at the table." % _owns(ctx, gone)))
 				"region":
 					var n: int = int(f.get("n", 0))
+					var paid: bool = n > 0 and (str(session.winner) == "" or rn < final_round) ## (v2.11, round ten: "four more men a round", in the last one)
 					var rname: String = _region(ctx, str(f.get("region", "")))
-					var pay: String = (": %s more men a round" % _num(n)) if n > 0 else ""
+					var pay: String = (": %s more men a round" % _num(n)) if paid else ""
 					if from != "" and from != Income.NEUTRAL_ID:
 						cands.append(_c(rn, "region", 6 + mini(n, 3), "%s took the whole of %s from %s%s." % [_who(ctx, by, true), rname, _who(ctx, from), pay]))
 					else:
 						cands.append(_c(rn, "region", 5 + mini(n, 3), _pick(ctx, rn, rname, [
 							"The whole of %s answered to %s now%s." % [rname, _who(ctx, by), pay],
-							"%s took the last of %s%s." % [_who(ctx, by, true), rname, (", and its %s men a round" % _num(n)) if n > 0 else ""]])))
+							"%s took the last of %s%s." % [_who(ctx, by, true), rname, (", and its %s men a round" % _num(n)) if paid else ""]])))
 				"lead":
 					leads.append({"round": rn, "by": by, "from": from})
 				"upset":

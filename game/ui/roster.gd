@@ -81,6 +81,8 @@ func refresh() -> void:
 		if view != null and view.players.has(r["id"]):
 			inc = Income.income_of(view, s.map, r["id"])
 		var bits := "%s · +%d" % [Style.plural(int(r["lands"]), "land"), inc]
+		if int(r["lands"]) == 0 and not s.phase in [Session.Phase.OPENING, Session.Phase.DRAFT]:
+			bits = "no land left" ## (v2.11, round ten: "0 lands · +7" between his last land's fall and the reckoning)
 		if s.map.cards and r["alive"]:
 			var nc: int = int(r["cards"])
 			if view != null and view.players.has(r["id"]):
