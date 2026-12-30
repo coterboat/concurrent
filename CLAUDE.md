@@ -24,6 +24,8 @@ lanes and the contracts between them), and `docs/v27/` each lane's notes, with e
 - **Imperial theme, unflinching.** Don't sanitize flags, uniforms or war imagery.
 - **Don't make review verdicts for the owner.** Generate into a review batch; they accept
   or reject.
+  Anything with more than one take to compare goes this way. A cloud session's batch travels in `cloud-review/`, with the
+  takes sent in chat too, and a verdict given in chat is recorded in the batch.
 - Probes and tests must never save the owner's settings.
 - **Every test run is silent.** The owner is usually listening to something. `tools/probe.gd` and
   `tools/first_war.gd` mute the master bus (v2.7; `PROBE_ARGS=--sound`, or `sound` after the walk's step,

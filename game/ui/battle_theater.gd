@@ -958,7 +958,7 @@ func _next_engagement() -> void:
 			var pw: Variant = session.get("pre_world")
 			if session.is_human(_a_pid) and pw != null and land != "" and (pw as Types.World).get_territory(land) != null:
 				var was: Types.TerritoryState = (pw as Types.World).get_territory(land)
-				var said: String = since_orders(session.name_of(was.owner), session.name_of(_b_pid), session.hex_name(land), was.held(), _start_b, was.owner == _b_pid)
+				var said: String = Moments.since_orders(session.name_of(was.owner), session.name_of(_b_pid), session.hex_name(land), was.held(), _start_b, was.owner == _b_pid, Moments.marched_out(session.round_sheets, was.owner, land))
 				if said != "":
 					_sub.text += " · " + said
 	## v2.8.3 (H13, a third first-time player read a red-coat figure on a blue base as the red side): the first
@@ -1438,17 +1438,6 @@ func _in_field_order(pairs: Array) -> Array:
 		keyed.append([x, i, pairs[i]])
 	keyed.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
 	return keyed.map(func(x): return x[2])
-
-
-static func since_orders(was_name: String, now_name: String, land: String, was: int, now: int, same: bool) -> String:
-	## v2.8.4 (J3): what changed at the land between the orders and the battle, in a clause
-	if not same:
-		return "%s took %s before you arrived: %d hold it now" % [now_name, land, now]
-	if now > was:
-		return "%s reinforced %s: %d became %d" % [was_name, land, was, now]
-	if now < was:
-		return "%s lost men before you arrived: %d became %d" % [land, was, now]
-	return ""
 
 
 func sub_room() -> float:

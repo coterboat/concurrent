@@ -606,7 +606,7 @@ func _build_beats() -> Array:
 				if session.world.players.has(fp) and not (session.world.players[fp] as Types.PlayerState).alive:
 					i += 1
 					continue ## v2.11 (two players: a favour announced for a commander the same report had just put out)
-				out.append({"upto": i, "caption": "Fortune owes %s a favour" % Style.who(_name(fp)), "sub": Moments.favour_said(int(e.get("fortune", 1)), _pre != null and Moments.last_round(_pre.round, session.rounds_total(), session.conquest())),
+				out.append({"upto": i, "caption": Moments.favours_owed(Style.who(_name(fp)), int(e.get("gained", 1))), "sub": Moments.favour_said(int(e.get("fortune", 1)), _pre != null and Moments.last_round(_pre.round, session.rounds_total(), session.conquest())),
 					"sound": "fortune_gained" if Audio.has_sfx("fortune_gained") else "war_chest", "delay": 1.8, "fortune_to": fp})
 			Types.EVENT_CAPITAL_FOUNDED:
 				if str(e.get("why", "")) == "fallen":

@@ -42,6 +42,7 @@ func run(ok: Callable, tree: Object = null) -> void:
 	_road(ok)
 	_credits(ok)
 	_version(ok)
+	_said_right(ok)
 
 
 func _files(dir: String, ext: Array, out: Array) -> Array:
@@ -496,3 +497,26 @@ func _every_capital(ok: Callable, tree: Object) -> void:
 			if total != 100:
 				off.append([o, total])
 	ok.call(off.is_empty() and Odds.shares([0.375, 0.625]) == [38, 62] and Odds.shares([1.0, 0.0]) == [100, 0], "the chances of a free-for-all add up to a hundred (%s; 37.5 and 62.5 are %s)" % [str(off), str(Odds.shares([0.375, 0.625]))])
+
+
+func _said_right(ok: Callable) -> void:
+	## round ten: "Reef lost men before you arrived: 7 became 1" when six had marched on Sound; "a favour" over three stars
+	const Moments := preload("res://game/ui/moments.gd")
+	const Types := preload("res://engine/types.gd")
+	var sheets: Array = []
+	for who in [["blue", [["reef", "sound", 4], ["reef", "cape", 2], ["cape", "sound", 5]]], ["red", [["reef", "sound", 9]]]]:
+		var sh := Types.Sheet.new()
+		sh.player_id = str(who[0])
+		for x in who[1]:
+			var pk := Types.Packet.new()
+			pk.from_id = str(x[0])
+			pk.to_id = str(x[1])
+			pk.strength = int(x[2])
+			sh.packets.append(pk)
+		sheets.append(sh)
+	ok.call(Moments.marched_out(sheets, "blue", "reef") == 6 and Moments.marched_out(sheets, "blue", "sound") == 0, "a commander's own columns out of a land are counted, and nobody else's")
+	ok.call(Moments.since_orders("Oren", "Oren", "Reef", 7, 1, true, 6) == "6 marched out of Reef before you arrived: 1 stayed"
+		and Moments.since_orders("Oren", "Oren", "Lagoon", 5, 1, true, 6) == "6 marched out of Lagoon before you arrived: 1 stayed"
+		and Moments.since_orders("Oren", "Oren", "Reef", 9, 1, true, 5) == "5 marched out of Reef and more fell before you arrived: 9 became 1"
+		and Moments.since_orders("Oren", "Oren", "Reef", 9, 4, true) == "Reef lost men before you arrived: 9 became 4", "men who marched away are not told as lost")
+	ok.call(Moments.favours_owed("Captain Oren", 1) == "Fortune owes Captain Oren a favour" and Moments.favours_owed("Captain Oren", 3) == "Fortune owes Captain Oren 3 favours", "as many favours as Fortune paid")

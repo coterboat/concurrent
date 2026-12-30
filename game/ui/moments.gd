@@ -209,6 +209,38 @@ static func last_round(round_now: int, total: int, conquest: bool) -> bool:
 	return not conquest and total > 0 and round_now >= total
 
 
+static func since_orders(was_name: String, now_name: String, land: String, was: int, now: int, same: bool, left: int = 0) -> String:
+	## v2.8.4 (J3): what changed at the land between the orders and the battle, in a clause. v2.11 (round ten: "Reef
+	## lost men before you arrived: 7 became 1", when six had marched on Sound): `left` men marched out by order
+	if not same:
+		return "%s took %s before you arrived: %d hold it now" % [now_name, land, now]
+	if now > was:
+		return "%s reinforced %s: %d became %d" % [was_name, land, was, now]
+	if now < was:
+		if left > 0 and left >= was - now:
+			return "%d marched out of %s before you arrived: %d stayed" % [left, land, now]
+		if left > 0:
+			return "%d marched out of %s and more fell before you arrived: %d became %d" % [left, land, was, now]
+		return "%s lost men before you arrived: %d became %d" % [land, was, now]
+	return ""
+
+
+static func marched_out(sheets: Array, pid: String, land: String) -> int:
+	## v2.11: how many of `pid`'s men this round's orders marched out of a land
+	var n := 0
+	for sh in sheets:
+		if (sh as Types.Sheet).player_id == pid:
+			for pk in (sh as Types.Sheet).packets:
+				if (pk as Types.Packet).from_id == land:
+					n += (pk as Types.Packet).strength
+	return n
+
+
+static func favours_owed(who: String, gained: int) -> String:
+	## v2.11 (round ten: "Fortune owes Captain Oren a favour" over three stars lit at once): as many as she paid
+	return "Fortune owes %s %s" % [who, "a favour" if gained <= 1 else "%d favours" % gained]
+
+
 static func favour_said(held: int, last: bool) -> String:
 	## Fortune pays a favour as the round's battles are told. v2.9.2 (round 10, F7: the last round's reckoning said
 	## "after an exchange that goes badly, throw it again" with no round left to throw in): on the war's last round

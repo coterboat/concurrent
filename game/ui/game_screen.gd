@@ -851,7 +851,7 @@ func _update_counsel() -> void:
 		## the reinforcement phase: where to put the men (threats and regions first), not whom to hit
 		items = items.filter(func(it): return not str(it.get("key", "")).begins_with("soft_"))
 	if items.is_empty():
-		items.append({"key": "idle", "text": "Place your recruits, Commander." if placing else "Awaiting your orders, Commander.", "mood": "neutral", "voice": "", "focus": [], "rank": 0})
+		items.append({"key": "idle", "text": "Place your recruits, Commander." if placing else ("Awaiting your orders, Commander." if session.sheet().packets.is_empty() else "Your orders are on the table, Commander. Seal them when you are ready."), "mood": "neutral", "voice": "", "focus": [], "rank": 0})
 	bar.set_counsel(items)
 	## speak the most important thing, once per round
 	var top: Dictionary = items[0]

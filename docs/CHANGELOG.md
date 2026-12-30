@@ -7,6 +7,12 @@ The bible says amendments come with a dated entry and the test or band that just
 The bugs lane (v2.9.4) and the moments lane (v2.10) come together here, and the game is closed out against a written
 definition of finished, `docs/v210/FINISHED.md`. No rule changed: `engine/` is untouched, every kept war replays as it was.
 
+**Round ten** (two fresh players; `test_v211`, probe `v28j`):
+- A battle's first line no longer tells men who marched away as lost: "Reef lost men before you arrived: 7 became 1" is "6 marched out
+  of Reef before you arrived: 1 stayed" (`moments.gd` `since_orders`, `marched_out`).
+- Fortune's caption says how many favours she pays: three stars lit under "a favour" (`favours_owed`).
+- The advisor no longer says "Awaiting your orders" over orders already written.
+
 **The battlefield can be read** (four fresh players on 12-17, the three things nobody had fixed; probe `v211b`):
 - A commander's words start past the end of his name, not the edge of his ring ("GOVERNOR QUIL"), and they move off a
   title or a rule line that changes under them (`leader_face.gd` `bubble_gap`, `_place_key`). In a melee they keep off the

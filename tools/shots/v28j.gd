@@ -20,6 +20,7 @@ const Session := preload("res://game/core/session.gd")
 const Career := preload("res://game/core/career.gd")
 const SealWarning := preload("res://game/ui/seal_warning.gd")
 const BattleTheater := preload("res://game/ui/battle_theater.gd")
+const Moments := preload("res://game/ui/moments.gd")
 const ServiceRecord := preload("res://game/ui/service_record.gd")
 const GameOver := preload("res://game/ui/game_over.gd")
 const Recap := preload("res://game/ui/recap.gd")
@@ -141,9 +142,9 @@ func _round5(war: Dictionary) -> void:
 	## opens (J3)
 	var sub: String = th._sub.text
 	p.ok(sub.contains("Captain Oren reinforced Keep: 17 became "), "J3: the battle's first line says what changed since his orders: \"%s\"" % sub)
-	p.ok(BattleTheater.since_orders("Oren", "Quill", "Keep", 17, 12, true) == "Keep lost men before you arrived: 17 became 12"
-		and BattleTheater.since_orders("Oren", "Quill", "Keep", 17, 9, false) == "Quill took Keep before you arrived: 9 hold it now"
-		and BattleTheater.since_orders("Oren", "Oren", "Keep", 17, 17, true) == "", "J3: fewer, a new holder, or nothing to say")
+	p.ok(Moments.since_orders("Oren", "Quill", "Keep", 17, 12, true) == "Keep lost men before you arrived: 17 became 12"
+		and Moments.since_orders("Oren", "Quill", "Keep", 17, 9, false) == "Quill took Keep before you arrived: 9 hold it now"
+		and Moments.since_orders("Oren", "Oren", "Keep", 17, 17, true) == "", "J3: fewer, a new holder, or nothing to say")
 	## fortune (J11)
 	p.ok(th._fort_cap_a.text == BattleTheater.FORTUNE_CAP and th._fort_a.tooltip_text.contains("call plate offers it"),
 		"J11: his portrait says when Fortune comes: \"%s\"" % th._fort_cap_a.text)
