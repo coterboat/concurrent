@@ -21,6 +21,7 @@ const Resolve := preload("res://engine/resolve.gd")
 const Maneuver := preload("res://engine/maneuver.gd")
 const Hash := preload("res://engine/hash.gd")
 const Combat := preload("res://engine/combat.gd")
+const CallOdds := preload("res://game/ui/call_odds.gd")
 const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
 const Ai := preload("res://engine/ai.gd")
@@ -586,6 +587,22 @@ static func _story(before: Types.World, after: Types.World, evs: Array, map: Typ
 					if pw < 0.3:
 						out.append({"kind": "upset", "by": wid, "from": pb if wid == pa else pa, "land": str(e.get("hexB" if wid == pa else "hexA", "")), "clash": true,
 							"n": sa if wid == pa else sb, "a": sa if wid == pa else sb, "d": sb if wid == pa else sa, "side": "a", "p": pw})
+			Types.EVENT_SCRAMBLE:
+				## v2.11 (round eleven: 2 against 4 in the scramble for Oakmoot, 13%, and "The longest odds won: 1 in 5"): a
+				## scramble is won at the odds its own bar showed (call_odds.gd)
+				var sizes: Array = (e.get("fronts", []) as Array).map(func(f): return int(f.get("size", 0)))
+				var wn: int = -1
+				var foe := 0
+				for i in sizes.size():
+					if str(e["fronts"][i].get("playerId", "")) == str(e.get("winnerId", "")):
+						wn = i
+					else:
+						foe += int(sizes[i])
+				if wn >= 0 and foe > 0:
+					var ps: float = float(CallOdds.last_standing(sizes)[wn])
+					if ps < 0.3:
+						out.append({"kind": "upset", "by": str(e["winnerId"]), "from": str(e["fronts"][0 if wn != 0 else 1].get("playerId", "")), "land": str(e.get("to", "")),
+							"scramble": true, "n": int(sizes[wn]), "a": int(sizes[wn]), "d": foe, "side": "a", "p": ps})
 			Types.EVENT_INVASION:
 				if bool(e.get("fellBack", false)):
 					continue

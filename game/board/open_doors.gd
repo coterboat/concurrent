@@ -66,6 +66,8 @@ static func draw(b: Control, ci: CanvasItem) -> void:
 		var side: Vector2 = (b.anchor(land) - b.anchor(from)).normalized().orthogonal()
 		var keep: Array = b.token_boxes(true, true)
 		keep.append(Rect2(mid - Vector2(18, 18), Vector2(36, 36)))
+		keep.append_array(b.drawn_bonus.values())
+		keep.append_array(b.badges_before) ## (round eleven: "to 11?" under his own column's count on the next road)
 		var at: Vector2 = mid + Vector2(-sz.x * 0.5, -b.token_radius() * 0.4)
 		var least := INF
 		for off in [0.0, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3]:
@@ -78,6 +80,15 @@ static func draw(b: Control, ci: CanvasItem) -> void:
 				least = cost
 				at = Vector2(box.position.x + 2.0, c.y + fs * 0.35)
 		## (the arrow is faint; its words are not: a question has to be read to be a question)
-		ci.draw_string_outline(f, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0, 0, 0, 0.8))
-		ci.draw_string(f, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
-		b.drawn_doors[land] = {"from": from, "by": str(d["by"]), "max": int(d["max"]), "text": txt, "alpha": a}
+		## v2.11 (round eleven: "near unreadable", Quill's green words on his green land, under a fallen capital's smoke): on
+		## the dark plate the map's other numbers stand on, his colour round it, and over the smoke
+		b._late.append(_say.bind(f, at, txt, fs, sz, col))
+		b.drawn_doors[land] = {"from": from, "by": str(d["by"]), "max": int(d["max"]), "text": txt, "alpha": a,
+			"rect": Rect2(at - Vector2(2.0, fs * 0.95), Vector2(sz.x + 4.0, fs * 1.2))}
+
+
+static func _say(ci: CanvasItem, f: Font, at: Vector2, txt: String, fs: int, sz: Vector2, col: Color) -> void:
+	var plate := Rect2(at - Vector2(4.0, fs * 0.95), Vector2(sz.x + 8.0, fs * 1.28))
+	ci.draw_rect(plate, Color(0.06, 0.05, 0.05, 0.82))
+	ci.draw_rect(plate, Color(col, 0.75), false, 1.0)
+	ci.draw_string(f, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1.0, 0.95, 0.84))

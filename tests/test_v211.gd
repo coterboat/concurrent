@@ -31,6 +31,8 @@ const DOOR2 := "res://wars/20261222T132915-1797946169.json" ## ...round 5's Open
 const CREST := "res://wars/20261222T144448-1797950750.json" ## ...round 6's Capital war, won: Crest taken from Varek in round 3, the round he took it back from Oren
 const LAST6 := "res://wars/20261222T144553-1797951489.json" ## ...round 6's points war, 8 to 17 at the last
 const TWO10 := "res://wars/20261230T044939-1798606267.json" ## round 10's Secret orders: Two Regions, nobody's carried out, won 22 to 20
+const SECRET11 := "res://wars/20261230T084545-1798621144.json" ## round eleven: Secret orders on The Known World, won in its last round
+const CROWNS11 := "res://wars/20261230T084550-1798621232.json" ## round eleven: a Capital war on The Ring
 const POINTS10 := "res://wars/20261230T044621-1798606058.json" ## round ten: a war for points, whole
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
@@ -483,6 +485,86 @@ func _tenth_round(ok: Callable, tree: Object) -> void:
 	s.free()
 
 
+func _eleventh(ok: Callable, tree: Object) -> void:
+	## round eleven, 30 Dec: the lines of the battlefield and the threat's sum
+	const BoardFacts := preload("res://game/core/board_facts.gd")
+	const Income := preload("res://engine/income.gd")
+	const Lines := preload("res://game/core/lines.gd")
+	var BT: GDScript = load("res://game/ui/battle_theater.gd")
+	ok.call(BT.opening_key(3, 0, 0.09, false) == "opening_bad" and BT.opening_key(2, 0, 0.87, false) == "" and BT.opening_key(2, 1, 0.17, false) == "opening_bad",
+		"a bloody opening is called one, and nobody is told to fall back at 87%")
+	ok.call(BT.opening_key(2, 2, 0.5, false) == "opening_even" and BT.opening_key(1, 1, 0.5, false) == "" and BT.opening_key(0, 3, 0.7, false) == "opening_good" and BT.opening_key(2, 1, 0.5, true) == "cut_off",
+		"an even one, a fine one, and one with no way home are each called so")
+	ok.call(not str(Lines.takes("advisor", "opening_bad")).contains("as good as they get") and str(Lines.takes("advisor", "opening_even")).contains("as good as they get"), "\"as good as they get\" is an even opening's line")
+	for k in ["opening_bad", "opening_even"]:
+		for i in Lines.takes("advisor", k).size():
+			ok.call(Lines._voice_of("advisor", k, i) != "", "%s, take %d, has its recording" % [k, i + 1])
+	ok.call(BT.call_hint(false, true) == "Your call, Commander: PRESS ON (Space) or FALL BACK to save the men." and not BT.call_hint(false, true).contains("RESERVES"), "no reserves at home, none offered (%s)" % BT.call_hint(false, true))
+	ok.call(BT.call_hint(true, true) == "Your call, Commander: PRESS ON (Space), throw in the RESERVES still at home, or FALL BACK to save the men." and BT.call_hint(false, false).contains("nowhere to fall back"), "all three, and the one")
+	ok.call(BT.decided_said([]) == "Decided." and BT.decided_said(["Governor Quill"]) == "Decided, unless Governor Quill calls on Fortune." and BT.decided_said(["you"]) == "Decided, unless you call on Fortune.", "a battle Fortune can still throw again says so")
+	## the threat's sum, over a whole war: never more than the men who can march and one purse of recruits
+	var lands := 0
+	var bad: Array = []
+	for n in range(1, 8):
+		var s: Node = _war(tree, POINTS10, n)
+		for t in s.map.ids if "ids" in s.map else s.world.territories.keys():
+			var me: String = s.world.get_territory(str(t)).owner
+			var th: Dictionary = BoardFacts.threat_on(s.world, s.map, me, str(t))
+			if th.is_empty():
+				continue
+			var men := 0
+			for f in th["froms"]:
+				men += Income.max_send(s.world.get_territory(str(f)))
+			var most: int = men + BoardFacts.purse(s.world, s.map, str(th["owner"])) + 3 * BoardFacts.card_man(s.world, s.map, str(th["owner"]))
+			lands += 1
+			if int(th["max"]) > most or int(th["max"]) < men:
+				bad.append([n, t, th, most])
+		s.free()
+	## a Capital war's throne lost in round 1 and taken back in round 2: the report tells it once
+	var c: Node = _war(tree, CROWNS11, 2)
+	for rec in load("res://game/core/career.gd").annals(c)["rounds"]:
+		if int(rec["round"]) == 2:
+			c.events = rec["events"]
+	var rc: Control = load("res://game/ui/recap.gd").new()
+	rc.session = c
+	var throne: Array = rc.lines_of_round().map(func(l): return str(l["text"])).filter(func(t): return str(t).contains("The Throne") and str(t).contains(" back"))
+	rc.free()
+	c.free()
+	## round 5 of it: his march into Oren's crown, out of Quill's hands; and the scramble he won 2 against 4 in round 1
+	var w5: Node = _war(tree, CROWNS11, 5)
+	var pg: Dictionary = load("res://game/core/gazette.gd").front_page(w5)
+	ok.call((pg.get("lines", ["", ""]) as Array)[1] == "You took The Throne, Captain Oren's crown, from Governor Quill.", "the paper names whose crown the Throne is (%s)" % str(pg.get("lines", [])))
+	w5.free()
+	w5 = _war(tree, CROWNS11)
+	var facts: Dictionary = load("res://game/core/career.gd").war_facts(w5, "red")
+	var lo: Dictionary = facts.get("longest", {})
+	ok.call(int(lo.get("a", 0)) == 2 and int(lo.get("d", 0)) == 4 and absf(float(lo.get("p", 0.0)) - 0.13) < 0.01 and str(lo.get("land", "")) == "oakmoot", "his longest odds are the scramble's, 2 against 4 (%s)" % str(lo))
+	w5.free()
+	## the Secret-orders war's round 5: Oren put 2 into Lagoon and one of his marched off; its round 8: Silk, his order, taken last of all
+	var Sheets: GDScript = load("res://engine/types.gd")
+	var q: Node = _war(tree, SECRET11, 4)
+	var raw: Array = JSON.parse_string(FileAccess.get_file_as_string(SECRET11))["sheets"][4]
+	q.round_sheets = raw.map(func(d): return Sheets.Sheet.from_dict(d))
+	q.pre_world = q.world.clone()
+	q.events = load("res://engine/resolve.gd").resolve_round(q.world, q.map, q.round_sheets, q.match_seed)["events"]
+	var lag := ""
+	for e in q.events:
+		if str(e.get("kind", "")) in ["Invasion", "Melee"] and str(e.get("to", "")) == "lagoon":
+			lag = load("res://game/ui/recap.gd").grew_said(q, e, "blue")
+	ok.call(lag.contains("put in 2, and 1 had gone by the battle"), "what a rival put in is what he put in (%s)" % lag)
+	q.free()
+	q = _war(tree, SECRET11)
+	var Facts: GDScript = load("res://game/ui/objective_facts.gd")
+	var done: String = Facts.progress_words(q, {"kind": "break", "complete": true})
+	ok.call(done == "the capital is taken", "nothing is left to hold for after the last round (\"%s\")" % done)
+	q.free()
+	q = _war(tree, SECRET11, 5)
+	ok.call(Facts.progress_words(q, {"kind": "break", "complete": true}).ends_with("hold it"), "...and before it there is")
+	q.free()
+	ok.call(throne.size() == 1 and str(throne[0]).contains("the crown is home"), "the Throne taken back is told once (%s)" % str(throne))
+	ok.call(lands > 60 and bad.is_empty(), "%d threats over a war: each the men who can march and one purse of recruits (%s)" % [lands, str(bad.slice(0, 2))])
+
+
 func _tenth_points(ok: Callable, tree: Object) -> void:
 	## round ten, 30 Dec: the points player's three lines that weren't so, on the war itself
 	const BoardFacts := preload("res://game/core/board_facts.gd")
@@ -539,6 +621,7 @@ func _ring(ok: Callable, tree: Object) -> void:
 	_no_place_lost(ok, tree)
 	_tenth_round(ok, tree)
 	_tenth_points(ok, tree)
+	_eleventh(ok, tree)
 	_every_capital(ok, tree)
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))

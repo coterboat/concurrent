@@ -912,8 +912,10 @@ func _draw_overlay() -> void:
 		return
 	var ci := overlay
 	_label_hits.clear()
+	badges_before = drawn_badges.duplicate()
 	drawn_badges.clear()
 	drawn_over.clear()
+	drawn_head_on.clear()
 	_badge_keep_off = []
 	_late.clear()
 	drawn_ceilings.clear()
@@ -954,6 +956,9 @@ func _draw_overlay() -> void:
 			continue ## the clash draws these two columns itself, meeting on the border
 		var grow: float = clampf((_time - float(o["born"])) / 0.55, 0.0, 1.0) if o.has("born") else 1.0
 		_draw_arrow(ci, str(o["from"]), str(o["to"]), int(o.get("strength", 1)), str(o.get("owner", "")), str(o.get("surge", "")), str(o.get("kind", "attack")), float(o.get("alpha", 1.0)), true, grow, int(o.get("surge_n", 0)))
+	for q in _head_on:
+		q.call() ## v2.11: two columns at each other: their counts over both arrows
+	_head_on.clear()
 	if drag_from != "":
 		_draw_drag(ci)
 	_draw_battle_marks(ci)
@@ -1980,13 +1985,19 @@ func _draw_arrow(ci: CanvasItem, from_id: String, to_id: String, strength: int, 
 	var dir: Vector2 = (b - a).normalized()
 	a += dir * (r + 2)
 	b -= dir * (r + 8)
-	## Opposite arrows bend to opposite sides so a border clash reads as two arrows.
-	var bend := 0.14 if from_id < to_id else -0.14
+	## Opposite arrows bend to opposite sides so a border clash reads as two arrows. (v2.11, round eleven: they never did. The
+	## side is taken from the way an arrow goes, so turning the sign with it bent both the same way, one over the other)
+	var head_on: bool = strength > 0 and orders.any(func(o): return str(o["from"]) == to_id and str(o["to"]) == from_id)
+	var bend := 0.14 if from_id < to_id or head_on else -0.14
 	if kind == "move":
 		bend *= 0.5
 		if not map.is_adjacent(from_id, to_id):
 			bend = _sea_bend(a, b, from_id, to_id) ## v1.7: a march by sea sails round the other lands
+	if head_on:
+		bend *= maxf(1.0, minf(3.0, 20.0 / (0.14 * a.distance_to(b)))) ## (a short road: far enough apart to be two)
 	var pts := _curve(a, b, bend)
+	if head_on:
+		drawn_head_on.append(pts[10])
 	if cut < 1.0:
 		pts = pts.slice(0, maxi(3, int(ceil(cut * float(pts.size() - 1))) + 1))
 	if grow < 1.0:
@@ -2042,6 +2053,8 @@ func _draw_arrow(ci: CanvasItem, from_id: String, to_id: String, strength: int, 
 		drawn_badges.append(Rect2(m - Vector2(rad + 2.0, rad + 2.0), Vector2(rad + 2.0, rad + 2.0) * 2.0))
 		_label_hits.append({"pos": m, "from": from_id, "to": to_id}) ## a surge's label opens its card too
 		_draw_count(ci, m, rad, tw, txt, alpha)
+		if head_on:
+			_head_on.append(_draw_count.bind(ci, m, rad, tw, txt, alpha))
 		if drawn_bonus.values().any(func(b): return (b as Rect2).intersects(drawn_badges[-1] as Rect2)):
 			## v2.11: an arrow too short to step aside (Firth to Moor): its count again, over the bonus
 			_late.append(_draw_count.bind(m, rad, tw, txt, alpha))
@@ -2055,7 +2068,10 @@ func _draw_count(ci: CanvasItem, m: Vector2, rad: float, tw: float, txt: String,
 	ci.draw_string(Style.font("bold"), m + Vector2(-tw * 0.5, 6), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.1, 0.08, 0.06, alpha))
 
 
+var drawn_head_on: Array = [] ## v2.11: the middle of each arrow that has another coming the other way (the probe reads it)
+var _head_on: Array = [] ## v2.11: the counts of columns marching at each other, drawn once more over both arrows
 var drawn_over: Array = [] ## v2.11: ...and of each count drawn over a region's bonus
+var badges_before: Array = [] ## v2.11: ...and where they stood the frame before (the doors' words are drawn before them, and keep off them)
 var drawn_badges: Array = [] ## v2.9.1: the rect of each arrow's count this frame (the probe reads it)
 var _badge_keep_off: Array = [] ## this frame's tokens and names (token_boxes), measured once
 
@@ -2080,19 +2096,36 @@ func badge_spot(pts: PackedVector2Array, rad: float) -> Vector2:
 			if i < 0 or i >= pts.size():
 				continue
 			var box := Rect2(pts[i] - Vector2(rad + 2.0, rad + 2.0), Vector2(rad + 2.0, rad + 2.0) * 2.0)
-			var cost := 0.0
-			for o in _badge_keep_off:
-				if (o as Rect2).intersects(box):
-					cost += (o as Rect2).intersection(box).get_area()
-			for o in drawn_badges:
-				if (o as Rect2).intersects(box):
-					cost += (o as Rect2).intersection(box).get_area()
+			var cost: float = _badge_cost(box)
 			if cost <= 0.0:
 				return pts[i]
 			if cost < least:
 				least = cost
 				best = pts[i]
+	## v2.11 (round eleven, "Quill 4", and three of his columns to count: two marching at each other down one short road, the
+	## 7 drawn over the 2): no room on the line clear of another count, so this one stands beside it
+	var half := Vector2(rad + 2.0, rad + 2.0)
+	if drawn_badges.any(func(o): return (o as Rect2).intersects(Rect2(best - half, half * 2.0))):
+		for i in range(1, pts.size()):
+			var side: Vector2 = (pts[i] - pts[i - 1]).orthogonal().normalized() * (rad + 4.0)
+			for off in [side, -side, side * 1.8, -side * 1.8]:
+				var cost2: float = _badge_cost(Rect2(pts[i] + off - half, half * 2.0))
+				if cost2 < least:
+					least = cost2
+					best = pts[i] + off
 	return best
+
+
+func _badge_cost(box: Rect2) -> float:
+	## how much a count standing here would cover: a token, a name or a bonus, and (dearer) another arrow's count
+	var cost := 0.0
+	for o in _badge_keep_off:
+		if (o as Rect2).intersects(box):
+			cost += (o as Rect2).intersection(box).get_area()
+	for o in drawn_badges:
+		if (o as Rect2).intersects(box):
+			cost += (o as Rect2).intersection(box).get_area() * 4.0
+	return cost
 
 
 ## v2.8: which half of an arrow across the Globe's seam _draw_arrow is drawing (0: an arrow that doesn't cross it)

@@ -204,6 +204,8 @@ func _set_move(v: int) -> void:
 	if idx < 0:
 		return
 	session.set_move(idx, v)
+	if gs != null and gs.has_method("march_restated"):
+		gs.march_restated(from_id, to_id)
 	Audio.sfx("place", -8.0)
 
 

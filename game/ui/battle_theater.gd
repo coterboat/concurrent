@@ -55,6 +55,7 @@ var _ex_start := [0, 0] ## v1.8: the counts when this exchange began (for the ad
 var _rolled_line := false ## v1.8: one good/bad-roll remark a battle at most
 var _last_stand := false ## v1.13: "one man left" is called once a battle
 var closing_kind := "" ## v2.9.4: the last battle's closing moment ("upset", "brink", "last" or ""), for the probes
+var _low_was := [1.0, 1.0] ## ...as it stood before the exchange now being thrown (v2.11: Fortune takes that one back)
 var _low := [1.0, 1.0] ## v2.9.4: the lowest chance the bar gave each side this battle (attacker, defender): the brink
 
 var _bg: TextureRect
@@ -90,7 +91,6 @@ var _score: Label ## v2.7 (first): the battle's one plain rule, big enough to re
 var _help_now: Label ## v2.7: this battle's edge ("4 men against 4: ..."), in the ? Dice panel, no longer under the bar
 var _edge_now := ""
 const VERDICT_FOOT := 344.0 ## v2.11: from the foot of the screen to the verdict's band, clear of the "−1"s over the dice
-const CALL_HINT := "Your call, Commander: PRESS ON (Space), throw in the RESERVES still at home, or FALL BACK to save the men."
 const LONG_SHOT := 0.15 ## v2.7: under this, Fortune's plate says the throw again is a long shot, and doesn't shine
 const STILL_SAFE := 0.90 ## v2.7: at or over this after a bad exchange, Fortune isn't offered (the battle is still his)
 const DEAR := 0.10 ## v2.7: an exchange that cost less than this is "cost you", not "cost you dear"
@@ -310,7 +310,7 @@ func _ready() -> void:
 	cv.alignment = BoxContainer.ALIGNMENT_CENTER
 	cv.add_theme_constant_override("separation", 8)
 	_call_plate.add_child(cv)
-	_hint = Style.label(CALL_HINT, 17, Style.PARCH, "italic")
+	_hint = Style.label(call_hint(true, true), 17, Style.PARCH, "italic")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cv.add_child(_hint)
@@ -876,6 +876,7 @@ func _next_engagement() -> void:
 	_rolled_line = false
 	_last_stand = false
 	_low = [1.0, 1.0]
+	_low_was = [1.0, 1.0]
 	_advised = false
 	_ri = 0
 	_call_plate.visible = false
@@ -1329,6 +1330,7 @@ func _roll_exchange() -> void:
 		## v1.10: three pairs are thrown; any even volleys among them are fired again as a
 		## throw of their own, until three volleys are decided (or the battle is)
 		_ex_start = [_a_left, _b_left]
+		_low_was = _low.duplicate()
 		var decided := 0
 		var want: int = Combat.EXCHANGE
 		var first := true
@@ -1939,6 +1941,21 @@ func _bar_odds(np: float, a: String, b: String, head: String, edge: String) -> v
 	_odds_bar.show_odds(np, a, b, head, shown)
 
 
+func may_call(taken: bool) -> Array:
+	## v2.11 (round eleven: "You take Sound. Decided.", and ten seconds later Quill called on Fortune and it was 2 v 2): the
+	## names of the losers who hold a favour and haven't used one here: they can still have the last exchange thrown again
+	var kind_ok: bool = _event_kind() == Types.EVENT_INVASION or (_melee and session.map.rules >= 19)
+	if not session.map.fortune or not _volley_mode or not kind_ok or _state == "done":
+		return []
+	var losers: Array = [_b_pid] if taken else (commanders_of(range(_fronts.size())).keys() if _melee else [_a_pid])
+	return losers.filter(func(pid): return str(pid) != "neutral" and str(pid) != "" and fortune_held(str(pid)) > 0 and not bool(_f_used.get(str(pid), false))).map(
+		func(pid): return Style.who(session.name_of(str(pid))))
+
+
+static func decided_said(callers: Array) -> String:
+	return "Decided." if callers.is_empty() else "Decided, unless %s on Fortune." % (Style.says(str(callers[0]), "calls") if callers.size() == 1 else " or ".join(callers) + " calls")
+
+
 func _update_odds() -> void:
 	## who this fight favours from here, in plain numbers
 	var bar: _OddsBar = _odds_bar
@@ -1995,7 +2012,7 @@ func _update_odds() -> void:
 			if commanders_of(up).size() >= 2:
 				_bar_odds(1.0, _melee_lead_pid(), _b_pid, "The defenders of %s are overrun" % land0, "Whose it is, the attackers fight out next.")
 				return
-		_bar_odds(1.0 if taken else 0.0, _melee_lead_pid() if _melee else _a_pid, _b_pid, what, "Decided.")
+		_bar_odds(1.0 if taken else 0.0, _melee_lead_pid() if _melee else _a_pid, _b_pid, what, decided_said(may_call(taken)))
 		return
 	var ties: bool = _event_kind() == Types.EVENT_INVASION or _melee
 	## v2.4: a melee priced as the fronts it is (Combat.fronts_capture_rate, as the order card and the
@@ -2005,7 +2022,8 @@ func _update_odds() -> void:
 	var land: String = session.hex_name(str(_beats[_bi].get("resolves", ""))) if _bi >= 0 else ""
 	var head: String
 	var who: String = session.name_of(_melee_lead_pid() if _melee else _a_pid)
-	if _melee and _one_commander():
+	if _melee and commanders_of(range(_fronts.size()).filter(func(i): return int(_left[i]) > 0 and not _fled(i))).size() == 1:
+		## (v2.11, round eleven: "All the attackers together" went on with Oren's front down to nobody)
 		head = "%s: %d%% to take %s" % [who, BattleClose.live_pct(p), land]
 	elif _melee:
 		head = "All the attackers together: %d%% to take %s" % [BattleClose.live_pct(p), land]
@@ -2155,6 +2173,7 @@ func _dice_help() -> PanelContainer:
 
 func _toggle_help() -> void:
 	_help.visible = not _help.visible
+	_help.z_index = 60 ## (v2.11: over a commander's words, which stand at 50: Oren's covered its title)
 
 
 func _flinch(face: Control) -> void:
@@ -2384,7 +2403,7 @@ func _ask() -> void:
 		_hint.text = "✦ Fortune: once a battle, you may have a bad exchange thrown again, as if it never happened. You hold %d." % held
 	else:
 		_btn_fortune.modulate = Color.WHITE
-		_hint.text = CALL_HINT
+		_hint.text = call_hint(res > 0, refuge != "")
 	if shared != "":
 		_hint.text = "%s: %s" % [shared.to_upper(), _hint.text]
 	var pr2: float = pr2_for(a, d, res, together, mine, d_all)
@@ -2466,23 +2485,49 @@ func _two_at_table(b: Dictionary) -> bool:
 	return who.size() > 1
 
 
+static func call_hint(reserves: bool, refuge: bool) -> String:
+	## the calls there are (v2.11, round eleven: "throw in the RESERVES still at home" beside a button reading "No reserves at home")
+	var ways: Array = ["PRESS ON (Space)"]
+	if reserves:
+		ways.append("throw in the RESERVES still at home")
+	if refuge:
+		ways.append("FALL BACK to save the men")
+	if ways.size() == 1:
+		return "Your call, Commander: PRESS ON (Space). There is nowhere to fall back to."
+	return "Your call, Commander: %s%s or %s." % [", ".join(ways.slice(0, -1)), "," if ways.size() > 2 else "", ways[-1]]
+
+
+static func opening_key(lost_a: int, lost_d: int, pr: float, cut_off: bool) -> String:
+	## what the chief of staff has to say of the first exchange ("" for nothing). v2.11 (round eleven): "They are giving as
+	## good as they get" was one of a bad opening's lines, said of three men lost for none; it is an even one's. And no
+	## "Fall back now and save the men" beside 87% to take it
+	if cut_off and lost_a >= lost_d:
+		return "cut_off"
+	if (lost_a > 0 and pr < 0.2) or (pr < 0.6 and lost_a - lost_d >= 2):
+		return "opening_bad" ## (v2.11: "Their line is buckling" beside "2% to take it")
+	if lost_a == lost_d and lost_a >= 2 and pr < 0.8:
+		return "opening_even"
+	if (lost_d >= 3 or lost_d - lost_a >= 2) and pr >= 0.4:
+		return "opening_good"
+	return ""
+
+
 func _counsel(a: int, d: int, res: int, refuge: String, pr: float = 1.0) -> void:
 	## The chief of staff reads the opening exchange once per battle.
 	var att: String = str(session.pending.get("attacker", _a_pid))
 	if _advised or not _advisor.visible or not session.is_human(att):
 		return
+	if bool(session.pending.get("ended", false)):
+		return ## v2.11: a column that has fallen is asked for Fortune alone, and "Nowhere to fall back to" was said for it
 	_advised = true
 	var fi: int = int(session.pending.get("front", 0))
 	var start_a: int = int(_fronts[fi]["size"]) if _melee else int(_beats[_bi]["a_size"])
 	var start_d: int = int(_event().get("defenderSize", _beats[_bi].get("b_size", d))) if _melee else int(_beats[_bi]["b_size"])
 	var lost_a: int = start_a - a
 	var lost_d: int = start_d - (int(session.pending.get("dTotal", d)) if _melee else d)
-	if refuge == "" and lost_a >= lost_d:
-		_advisor.react("alarm", "cut_off", 3.0)
-	elif lost_a >= 2 and lost_d == 0 or lost_a - lost_d >= 2 or (lost_a > 0 and pr < 0.2): ## (v2.11: "Their line is buckling" beside "2% to take it")
-		_advisor.react("alarm", "opening_bad", 3.4)
-	elif (lost_d >= 3 or lost_d - lost_a >= 2) and pr >= 0.4:
-		_advisor.react("happy", "opening_good", 3.0)
+	var key: String = opening_key(lost_a, lost_d, pr, refuge == "")
+	if key != "":
+		_advisor.react("happy" if key == "opening_good" else "alarm", key, 3.2)
 
 
 func _answer(call: String) -> void:
@@ -2764,6 +2809,7 @@ func _show_call(c: Dictionary) -> void:
 			var by: String = str(c.get("by", pid))
 			_f_spent[by] = int(_f_spent.get(by, 0)) + 1
 			_f_used[by] = true
+			_low = _low_was.duplicate() ## v2.11 ("It stood at 15% at its worst", of the exchange that never happened)
 			if _melee and c.has("fronts"):
 				## v1.10: in a melee every front stands where it stood, and the defenders too
 				var fr: Array = c["fronts"]

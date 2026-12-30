@@ -126,9 +126,9 @@
    "opening_bad": [
     "A bloody opening. Fall back now and save the men, or press on and pray.",
     "That went poorly. Cut our losses, or double down?",
-    "They are giving as good as they get. Your call, Commander.",
     "An ugly start. The dice are not with us yet."
    ],
+   "opening_even": "They are giving as good as they get. Your call, Commander.",
    "opening_good": [
     "A glorious opening! One more push and the land is ours.",
     "A fine start! They are wavering, Commander.",

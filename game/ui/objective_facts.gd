@@ -164,7 +164,7 @@ static func progress_words(s: Node, o: Dictionary) -> String:
 		"break":
 			## a Reckoning: take a named rival's capital and hold it as a round ends
 			if bool(o.get("complete", false)):
-				return "the capital is taken: hold it"
+				return "the capital is taken" + ("" if s.phase == Session.Phase.GAME_OVER or s.phase != Session.Phase.PLANNING and s.pre_world != null and not s.conquest() and int(s.pre_world.round) >= s.rounds_total() else ": hold it")
 			var rival: String = str(o.get("rival", ""))
 			if s.world != null and s.world.players.has(rival) and not s.world.players[rival].alive and s.phase == Session.Phase.RECAP:
 				return "%s is out of the war" % s.name_of(rival)

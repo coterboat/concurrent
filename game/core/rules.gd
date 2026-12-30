@@ -60,7 +60,7 @@ const PRESET_NAMES := {
 	"secret_orders": "Secret Orders — a mission each",
 	"foul_weather": "Foul Weather — the full war, in storms, mud and snow",
 	"recruit": "Recruit — a first war, fewer rules",
-	"classic": "Classic — Risk II, every man counts",
+	"classic": "Classic — the old way, every man counts",
 	"custom": "Custom",
 }
 

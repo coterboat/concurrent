@@ -969,7 +969,7 @@ static func explain(s: Node, sheet: Types.Sheet) -> Array:
 		if not bool(order["reach"]):
 			lines.append(["seal", "%s: out of reach in the %s left. This plan plays for the points, which decide the war if nobody carries an order out." % [far.left(1).to_upper() + far.substr(1), "one round" if int(order["rounds"]) == 1 else "%d rounds" % int(order["rounds"])]])
 		elif hit2.is_empty():
-			lines.append(["seal", "No attack for %s has better than an even chance this round, so this plan builds up for the next." % far if int(order["rounds"]) > 1 else ("No attack for another crown has a fair chance." + count if count != "" else "No attack for %s has a fair chance, and this is the last round." % far)])
+			lines.append(["seal", "No attack for %s has better than an even chance if they reinforce, so this plan builds up for the next round." % far if int(order["rounds"]) > 1 else ("No attack for another crown has a fair chance if they reinforce." + count if count != "" else "No attack for %s has a fair chance if they reinforce, and this is the last round." % far)])
 		else:
 			var surged: bool = hit2.size() == 1 and not by_target.has(str(hit2[0]))
 			lines.append(["crown" if crowns else "seal", "%s for %s." % ["The surge on into %s is" % s.hex_name(str(hit2[0])) if surged else "The attack on %s is" % s.hex_name(str(hit2[0])) if hit2.size() == 1 else "The attacks on %s are" % " and ".join(PackedStringArray(hit2.map(func(t): return s.hex_name(str(t))))), far] + count])

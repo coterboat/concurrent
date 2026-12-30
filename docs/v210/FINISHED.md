@@ -11,17 +11,17 @@ proof was run on that commit. How each was run is in the lane's log, under "The 
 
 - [x] Every way to play starts from the title and can be played to its end: domination, a Capital war, Secret orders, the
       Marshal's Road, hotseat, the tutorial.
-      *Ten rounds of fresh players (26 of them) played each to its ending on exported builds; probe `v28t` plays the tutorial through.*
+      *Eleven rounds of fresh players (28 of them) played each to its ending on exported builds; probe `v28t` plays the tutorial through.*
 - [x] A war left half-way is offered again as Continue and picks up at its round, in every one of them.
       *`export.sh linux --walk`, in the exported game: begun, played, left, the game closed, opened, continued and played on, in all six.*
 - [x] A fresh player, who has never read the source, has played each on the exported build.
       *The players are fresh Claude agents who saw only the screens; no person outside the project has played this build.*
-- [ ] The last round of players found nothing that would embarrass a release.
-      ***Not ticked, because the last round did find something.** Round ten, two players, a whole war each on the exported build, no crash of
-      the game's. The Secret-orders player: "No, but it is close", over a call that said "100% to take it" of a land a rival was storming
-      too. The points player: "Yes", with three lines that weren't so (a plan's threat of 17 where the map said 25, a court that "flees"
-      from a last land, a medal for ending early a war that ran its length). All are mended and checked on the two players' own wars.
-      Every round so far has found something.*
+- [x] The last round of players found nothing that would embarrass a release.
+      *Round eleven (30 Dec): two fresh players, a whole war each on the exported build, no crash. Asked whether they would release it as it is
+      and what would embarrass a release, the Capital-war player said "Yes" and "Nothing"; the Secret-orders player, "Yes" and "Nothing", with
+      no wrong total, odds figure, score or battle result in eight rounds. Both listed small faults in words and layout; most were mended after
+      they played and checked on their own two wars (`test_v211`, probe `v211u`), and the few left are named in the CHANGELOG. Not heard: neither played with
+      sound. The build they played is the one before those last mends.*
 - [x] Both papers print: the Gazette Extraordinary over a round's report (Settings turns it off), and the war's own Gazette at
       the ending, of every kind of war; what they say happened.
       *Probes `v29g`, `v210g`, `v211l`, `v211z`, and `test_v211`. The wrong names and missing captures that players caught were fixed on their own wars.*

@@ -10,6 +10,7 @@ extends RefCounted
 const Types := preload("res://engine/types.gd")
 const MapLib := preload("res://engine/map.gd")
 const Income := preload("res://engine/income.gd")
+const Cards := preload("res://engine/cards.gd")
 const Weather := preload("res://engine/weather.gd")
 const Style := preload("res://game/core/style.gd")
 
@@ -40,9 +41,14 @@ static func threat_on(w: Types.World, map: Types.MapDef, pid: String, t: String,
 	## v2.7: `but` leaves neighbours out (the lands t itself is marching on: walk_ins)
 	## v2.8 (the war lane): under the round's weather, nothing comes over a crossing the storm closes, and through mud
 	## no more than its column from each land (with the rule off, as before)
+	## v2.11 (round eleven: "up to 22 against Ambermarch", and Oren had 10 to march and 6 recruits for all his lands): each
+	## land's punch counted his whole income again. The recruits (a set's too, while he holds three cards) are one purse
 	var by_owner := {}
 	var from := {}
 	var lands := {} ## owner -> [[land, punch]]
+	var sent := {} ## owner -> the men who can march, over every land
+	var room := {} ## owner -> the recruits those lands could take and still send
+	var over := {} ## owner -> the free soldiers a set's own cards could bring on top (three cards, three at most)
 	var wx: bool = Weather.on(map)
 	for n in MapLib.neighbors(map, t):
 		var ns: Types.TerritoryState = w.get_territory(n)
@@ -51,17 +57,25 @@ static func threat_on(w: Types.World, map: Types.MapDef, pid: String, t: String,
 			continue
 		if wx and Weather.closed(map, w.round, n, t):
 			continue
-		var punch: int = Income.max_send(ns) + mini(Income.cap_of(w, map, n), Income.income_of(w, map, o))
+		var march: int = Income.max_send(ns)
+		var takes: int = mini(Income.cap_of(w, map, n), purse(w, map, o))
 		var col: int = Weather.cap(map, w.round, n, t) if wx else 0
 		if col > 0:
-			punch = mini(punch, col)
-		by_owner[o] = int(by_owner.get(o, 0)) + punch
+			march = mini(march, col)
+			takes = mini(takes, col - march)
+		var free: int = card_man(w, map, o) if col <= 0 or march + takes < col else 0 ## a set's own land gets a man over its limit
+		var punch: int = march + takes + free
+		sent[o] = int(sent.get(o, 0)) + march
+		over[o] = mini(3, int(over.get(o, 0)) + free)
+		room[o] = int(room.get(o, 0)) + takes
 		if not from.has(o) or punch > int(from[o][1]):
 			from[o] = [n, punch]
 		## v2.9.1 (round 8, F6): every land the punch is summed over ("up to 5 from Ridge" was Ridge's and Mill's men)
 		if not lands.has(o):
 			lands[o] = []
 		(lands[o] as Array).append([n, punch])
+	for o in sent.keys():
+		by_owner[o] = int(sent[o]) + mini(int(room[o]), purse(w, map, o)) + int(over[o])
 	var best := {}
 	for o in by_owner.keys():
 		if best.is_empty() or int(by_owner[o]) > int(best["max"]):
@@ -69,6 +83,14 @@ static func threat_on(w: Types.World, map: Types.MapDef, pid: String, t: String,
 			ls.sort_custom(func(a, b): return int(a[1]) > int(b[1]) if int(a[1]) != int(b[1]) else str(a[0]) < str(b[0]))
 			best = {"owner": o, "max": int(by_owner[o]), "from": from[o][0], "froms": ls.map(func(x): return str(x[0]))}
 	return best
+
+
+static func purse(w: Types.World, map: Types.MapDef, owner: String) -> int:
+	## the most recruits a commander could place this round, over all his lands: his income, and a set's worth while he
+	## holds the cards for one
+	var ps: Types.PlayerState = w.players.get(owner, null)
+	var by_set: int = Cards.set_value(w.sets_cashed) if map.cards and ps != null and ps.cards.size() >= 3 else 0
+	return Income.income_of(w, map, owner) + by_set
 
 
 static func card_man(w: Types.World, map: Types.MapDef, owner: String) -> int:

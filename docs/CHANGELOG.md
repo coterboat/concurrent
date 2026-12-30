@@ -7,6 +7,39 @@ The bible says amendments come with a dated entry and the test or band that just
 The bugs lane (v2.9.4) and the moments lane (v2.10) come together here, and the game is closed out against a written
 definition of finished, `docs/v210/FINISHED.md`. No rule changed: `engine/` is untouched, every kept war replays as it was.
 
+**Round eleven** (two fresh players, both their wars kept; `test_v211`, probe `v211u`):
+- **"Could bring up to N" counts a rival's recruits once.** Each land beside yours was given his whole income again ("up to 22", when he had
+  10 men to march and 6 recruits). It is the men who can march and one purse: his income, and a set's worth while he holds three cards
+  (`board_facts.gd` `threat_on`, `purse`). The badge, the plan, the seal and the advisor all read it.
+- **"Decided" waits for Fortune.** "You take Sound. Decided." stood ten seconds before Quill had it thrown again. While the loser holds a
+  favour he can still use here, it reads "Decided, unless Governor Quill calls on Fortune."
+- **Choosing where to surge, no card is in the way.** The attacker's own card came back over the only land to pick.
+- The advisor reads the first exchange as it went: "They are giving as good as they get" is for an even one (it was said of three men lost
+  for none), nobody says "Fall back now" beside 87%, and a column that has fallen isn't told it has nowhere to fall back to. The same
+  recording, moved to its own moment (`opening_even`); no new voice.
+- "From the brink, it stood at 15%" no longer counts an exchange Fortune took back.
+- The round's paper names whose crown it was: "You took The Throne, Captain Oren's crown, from Governor Quill" (it said "Governor
+  Quill's capital"), and "Elsewhere" isn't said of the headline's own commander.
+- The longest odds won counts scrambles, at the odds their own bar showed (2 against 4, 1 in 8, was left out).
+- A region's words at the foot of the map stand above the bar; the ways in are said clear of your own columns' counts; the dice help
+  lies over a commander's words.
+- The log: a march cut down says its number now, and recruits taken back leave no line.
+- A right-click no longer claims a land while the lands are being claimed.
+- **Two columns marching at each other are two arrows.** They have always been meant to bend apart, and bent the same way, one drawn over the
+  other with its count ("Quill 4" attacks, three to be seen). Each keeps its own side of the road now, and both counts stand over them.
+- The plan says why it sends nobody for your order: no attack has a fair chance "if they reinforce" (it said "has a fair chance", beside a
+  card at 70% now and 18% reinforced).
+- "Up to 8?", the way in your orders leave open, stands on a dark plate over the smoke: it was green on green under it.
+- A column of yours that falls while another of yours takes the land is told as that, not as storming "with the others".
+- Small words: a throne taken back is told once; the call's hint offers only the calls there are; a cut-off region held whole still pays its
+  bonus, and Fortune isn't offered while the battle is safely yours (How to Play says both); the round's last stage is "The round closes",
+  not the name of a secret order; with one attacker's men left the bar names him.
+- What a rival put in is what he put in: "Captain Oren put in 2, and 1 had gone by the battle" (it said "put in 1 more", the difference).
+- After the last round nothing is "to hold", and a fled court has no "next phase" to move in.
+- **Left:** the walk-in warning goes quiet once waved away twice in a war (a log line names the land); the round's newspaper closes itself; the
+  ending's paper says nothing of a sealed order carried out in a war won on lands; a flat slab beside the map in one zoom between battles.
+- Classic's one-line description no longer uses another game's name.
+
 **Round ten** (two fresh players, both their wars kept; `test_v211`, probes `v28j` and `v211t`):
 - A battle's first line no longer tells men who marched away as lost: "Reef lost men before you arrived: 7 became 1" is "6 marched out
   of Reef before you arrived: 1 stayed" (`moments.gd` `since_orders`, `marched_out`).

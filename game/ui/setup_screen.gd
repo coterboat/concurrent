@@ -58,7 +58,7 @@ const PRESET_WORDS := {
 	"capital_war": "The full war, every rule on, fought for the capitals rather than for points.",
 	"secret_orders": "The full war, every rule on, and a sealed mission for every commander.",
 	"recruit": "A gentler first war: the lands dealt at random, no capitals, no surges, plain ground.",
-	"classic": "Risk II's way: every man in a battle counts, no capitals and no Fortune.",
+	"classic": "The old board-game way: every man in a battle counts, no capitals and no Fortune.",
 	"foul_weather": "The full war, every rule on, fought through storms, mud and snow.", ## (v2.8, the rules lane's sixth)
 }
 ## v2.8: the rules a table may add to a preset (the rules lane's `weather` and `charge`), said after its sentence

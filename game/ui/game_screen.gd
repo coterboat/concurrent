@@ -103,7 +103,6 @@ var _order_focus := ["", ""]
 var _spoken := {} ## advisor lines already said: key -> round
 var _intro_done := false
 var _defeat_shown := false
-var _last_place := ""
 var _pre_regions := {}
 ## v1.4 the land draft: dice dropped on the map for the order, then claims round the table
 var _draft_ui: Control
@@ -645,7 +644,7 @@ func _refresh() -> void:
 		board.targets = _march_targets()
 		board.battle = {}
 		board.refresh()
-		land_card.show_for(selected if not order_card.visible else "")
+		land_card.show_for(selected if not order_card.visible and surge_pick < 0 else "") ## (v2.11, round eleven: it came back over the only land to surge into)
 		if order_card.visible:
 			order_card.rebuild()
 		bar.set_counsel([Tutorial.march_item(session)] if not Tutorial.march_item(session).is_empty() else [{"key": "maneuver", "text": "Regroup phase. The battles are done: march troops one land at a time toward the front. Drag from one of our lands onto a neighbour of ours (or press Advisor's marches), then press MARCH. Soldiers who arrive stay put, and dug-in defenders never leave.", "mood": "neutral", "voice": "", "focus": [], "rank": 50}])
@@ -689,7 +688,7 @@ func _refresh() -> void:
 				board.battle[str(t)] = true
 		BoardMarks.apply(self) ## v2.7 (first): a land wears the marks that matter now (board_marks.gd)
 		board.refresh()
-		land_card.show_for(selected if not order_card.visible else "")
+		land_card.show_for(selected if not order_card.visible and surge_pick < 0 else "") ## (v2.11, round eleven: it came back over the only land to surge into)
 		if order_card.visible:
 			order_card.rebuild()
 		if drawer.visible:
@@ -975,9 +974,26 @@ func order_march(from_id: String, to_id: String) -> void:
 		return
 	Audio.sfx("maneuver", -4.0)
 	var n: int = int(session.my_moves()[session.move_index(from_id, to_id)]["n"])
-	log_line("March: %s ➜ %s with %d." % [session.hex_name(from_id), session.hex_name(to_id), n], Style.GOOD)
+	log_line(march_line(from_id, to_id, n), Style.GOOD)
 	selected = from_id
 	edit_order(from_id, to_id)
+
+
+func march_line(from_id: String, to_id: String, n: int) -> String:
+	return "March: %s ➜ %s with %d." % [session.hex_name(from_id), session.hex_name(to_id), n]
+
+
+func march_restated(from_id: String, to_id: String) -> void:
+	## v2.11 (both of round eleven's players: "March: The Strait ➜ Throne with 9" after he cut it to 4): as attack_restated
+	var idx: int = session.move_index(from_id, to_id)
+	if idx < 0:
+		return
+	var head: String = march_line(from_id, to_id, 0).trim_suffix("0.")
+	for i in range(log_lines.size() - 1, -1, -1):
+		if str(log_lines[i][0]).begins_with(head):
+			log_lines[i] = [march_line(from_id, to_id, int(session.my_moves()[idx]["n"])), log_lines[i][1]]
+			bar.refresh()
+			return
 
 
 func _note_rival_marches() -> void:
@@ -998,6 +1014,8 @@ func _on_click(id: String, button: int) -> void:
 		return
 	var ph: int = session.phase
 	if ph == Session.Phase.DRAFT:
+		if button == MOUSE_BUTTON_RIGHT:
+			return ## v2.11 (round eleven: a right-click, meant to look, claimed Moor for his capital, for good)
 		if _draft_state == "picking" and not _claim_wait and session.is_human(session.draft_turn()):
 			var who: String = session.draft_turn()
 			var err: String = session.claim(id)
@@ -1456,6 +1474,23 @@ func _process(_d: float) -> void:
 
 # ================================================================ orders
 
+func _place_said(id: String) -> void:
+	## the log's one line this round for the recruits on this land, always the newest and always their number now
+	## (v2.9.3: rewritten in place, it was drawn one placement late; v2.11, round eleven: "1 recruit placed in Galehold"
+	## stayed after he took it back). Its third part says whose line it is
+	var mark: String = "%s@%d" % [id, session.world.round if session.world != null else 0]
+	for i in range(log_lines.size() - 1, -1, -1):
+		if (log_lines[i] as Array).size() > 2 and str(log_lines[i][2]) == mark:
+			log_lines.remove_at(i)
+			break
+	var n: int = session.placed_on(id)
+	if n > 0:
+		log_lines.append(["%s placed in %s." % [Style.plural(n, "recruit"), session.hex_name(id)], Style.CREAM, mark])
+		if log_lines.size() > 40:
+			log_lines.pop_front()
+	bar.refresh()
+
+
 func place(id: String, delta: int) -> void:
 	var err: String = session.add_place(id, delta)
 	if err != "":
@@ -1466,17 +1501,7 @@ func place(id: String, delta: int) -> void:
 		Audio.sfx("place" if delta > 0 else "unplace")
 		bar.bump_coin()
 		board.pulse_token(id, 0.3)
-		if delta > 0:
-			var n: int = session.placed_on(id)
-			var txt := "%s placed in %s." % [Style.plural(n, "recruit"), session.hex_name(id)]
-			if _last_place == id and not log_lines.is_empty():
-				log_lines[-1] = [txt, Style.CREAM]
-				## v2.9.3 (the release-candidate run's Road player: "5 battalions have been placed in Docks" with 6 placed):
-				## the line rewritten in place was drawn only at the bar's next refresh, one placement late
-				bar.refresh()
-			else:
-				log_line(txt, Style.CREAM)
-			_last_place = id
+		_place_said(id)
 	if selected != id:
 		selected = id
 		_refresh()
@@ -1537,7 +1562,6 @@ func order_attack(from_id: String, to_id: String) -> void:
 	var idx: int = session.packet_index(from_id, to_id)
 	var n: int = (session.sheet().packets[idx] as Types.Packet).strength
 	log_line(attack_line(from_id, to_id, n), Style.CRIMSON.lightened(0.2))
-	_last_place = ""
 	edit_order(from_id, to_id)
 
 
@@ -1560,7 +1584,6 @@ func attack_called_off(idx: int) -> void:
 	var to_id: String = pk.to_id
 	session.remove_packet(idx)
 	log_line(called_off_line(session.hex_name(from_id), session.hex_name(to_id)), Style.PARCH)
-	_last_place = ""
 
 
 static func called_off_line(from_name: String, to_name: String) -> String:

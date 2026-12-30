@@ -41,8 +41,8 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
 - **The definition of finished:** `docs/v210/FINISHED.md`. What is ticked there is proven; the rest is the work left.
 - **The release candidate is the game of `5ee9f19`;** what follows it is documents and one probe. Its proof is the table under "The last proof". Three
   builds of it were made here (macOS, Windows, Linux) and are not kept: `./scripts/export.sh --smoke` makes them again.
-- **One box is open:** "the last round of players found nothing that would embarrass a release". Round ten (30 Dec) found some, all mended.
-- **Next, if anyone goes on:** the playtester's bot on this branch once it is on main; a person at a real computer with sound; an eleventh round.
+- **Every box is ticked.** The last, "the last round of players found nothing that would embarrass a release", by round eleven (30 Dec).
+- **Next, if anyone goes on:** the playtester's bot on this branch once it is on main; a person at a real computer with sound.
 
 **Box gotchas**
 - The setup script worked: Godot 4.5.1 at `/opt/godot/Godot_v4.5.1-stable_linux.x86_64` and xvfb were there. xdotool wasn't
@@ -186,6 +186,11 @@ The art lane's 19 pairs (faces, Gazette plates, endings, emblems, How to Play) a
   close" and "Yes". All they called false is mended, each on their own war (`wars/20261230T044939…`, `wars/20261230T044621…`; the
   CHANGELOG has them). The box's memory ran out once and closed one game mid-war: Continue brought it back whole. **Left:** panels that cover a
   land being talked about; the plan's caution in a won war.
+- **30 Dec, round eleven** (the same branch): a Capital war on The Ring won in six rounds, and Secret orders on The Known World won in the last
+  (`wars/20261230T084550…`, `wars/20261230T084545…`). "Yes" and "Yes"; "Nothing" and "Nothing". Their small faults are mended (the CHANGELOG has
+  them). **Left:** the seal's walk-in warning goes quiet after it is waved away twice, with a log line only; the round's newspaper closes
+  itself; the ending's paper doesn't say a sealed order was carried out in a war won on lands; a flat slab shows beside the map in one zoom
+  between battles; Oren can speak of a walk-in before the report shows it.
 
 ## The last proof (23 Dec, all on `5ee9f19`, one thing at a time)
 

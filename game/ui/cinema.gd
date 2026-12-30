@@ -618,11 +618,12 @@ func _build_beats() -> Array:
 						up5 += 1
 						guard += int((evs[up5] as Dictionary).get("added", 0)) if bool((evs[up5] as Dictionary).get("courtGuard", false)) else 0
 						dug5 = int((evs[up5] as Dictionary).get("garrison", dug5)) if bool((evs[up5] as Dictionary).get("court", false)) else dug5
-					var may: String = _may_move(_name(str(e["playerId"])))
+					var may: String = _may_move(_name(str(e["playerId"]))) if session.pre_world == null or session.conquest() or int(session.pre_world.round) < session.rounds_total() else "" ## (round eleven: no next phase to move it in)
 					var sub5: String = "%s new capital. %s" % [Style.owns(_name(str(e["playerId"])), true), may]
 					if guard > 0:
 						sub5 = "%s new capital: the court's guard arrives (+%d)%s. %s" % [
 							Style.owns(_name(str(e["playerId"])), true), guard, (" and %d dig in behind the walls" % dug5) if dug5 > 0 else "", may]
+					sub5 = sub5.strip_edges()
 					out.append({"upto": up5, "caption": "The court flees to %s" % _hex(str(e["terrId"])), "sub": sub5,
 						"sound": "banner", "delay": 1.6 if guard == 0 else 2.2, "focus": [str(e["terrId"])], "flash": str(e["terrId"]), "flash_text": "NEW CAPITAL"}) ## v1.13: its flag goes up
 					i = up5
@@ -730,7 +731,7 @@ func _stage_beat(st: String, upto: int) -> Dictionary:
 		"clash": ["BORDER CLASHES", "Columns that march on each other meet in the field first."],
 		"assault": ["THE ASSAULTS", "Every army reaches its target. Defenders stand; the empty fall to whoever arrives."],
 		"surge": ["THE SURGES", "Every breakthrough charges on at once, after all the other battles."],
-		"reckoning": ["THE RECKONING", "Lands held dig in, cards are drawn, the fallen are counted."],
+		"reckoning": ["THE ROUND CLOSES", "Lands held dig in, cards are drawn, the fallen are counted."],
 	}
 	if not t.has(st):
 		return {}

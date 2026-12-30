@@ -361,6 +361,8 @@ func lines_of_round() -> Array:
 	## v1.13: the moments: a capital won back, a new leader
 	for rt in Moments.retaken(s.events, s.capital_log):
 		var back: bool = s.is_human(str(rt["pid"]))
+		if lines.any(func(l): return str(l.get("text", "")).contains("%s back: " % s.hex_name(str(rt["land"])))):
+			continue ## (v2.11, round eleven: a Capital war's "took The Throne back: the crown is home" had said it)
 		lines.append(_l("crown", "%s won back %s, the capital lost in round %d." % [s.name_of(str(rt["pid"])), s.hex_name(str(rt["land"])), int(rt["round"])], Style.GOLD, TRIUMPH if back else MOMENT, back))
 	## v2.7: and the turns the report used to pass over: a region won or broken, a commander's last lands
 	for m in moments_said(s):
@@ -620,7 +622,10 @@ func _lines(evs: Array) -> Array:
 					for f in e.get("fronts", []):
 						var ap0: String = str(f.get("attackerId", ""))
 						if s.is_human(ap0) and int(f.get("left", 0)) <= 0:
-							out.append(_l("attack", "%s %d stormed %s with the others, and fell before it did." % [Style.owns(s.name_of(ap0), true), int(f.get("size", 0)) + int(f.get("reservesAdded", 0)), s.hex_name(str(e.get("to", "")))], bad, HIS))
+							## (round eleven: "with the others", who were his own other column)
+							var alone: bool = (e.get("fronts", []) as Array).all(func(x): return str(x.get("attackerId", "")) == ap0)
+							var from0: String = s.hex_name(str(f.get("from", "")))
+							out.append(_l("attack", ("%s %d from %s fell storming %s, before the land did." if alone else "%s %d from %s stormed %s with the others, and fell before it did.") % [Style.owns(s.name_of(ap0), true), int(f.get("size", 0)) + int(f.get("reservesAdded", 0)), from0, s.hex_name(str(e.get("to", "")))], bad, HIS))
 				if int(e.get("defenderLeft", 0)) > 0:
 					var foes: Array = []
 					var sizes := {}
@@ -1045,6 +1050,13 @@ static func grew_said(s: Node, e: Dictionary, def: String) -> String:
 	var now: int = int(e.get("defenderSize", 0))
 	if was < 0 or was >= now:
 		return ""
+	## v2.11 (round eleven: "Captain Oren put in 1 more", who had put in 2 and marched one off): what he put in is his sheet's
+	var put: int = now - was
+	for sh in (s.get("round_sheets") if s.get("round_sheets") is Array else []):
+		if str(sh.player_id) == def:
+			put = maxi(put, int(sh.placements.get(str(e.get("to", "")), 0)))
+	if put > now - was:
+		return " (%d there when the orders were written; %s put in %d, and %d had gone by the battle)" % [was, Style.who(s.name_of(def)), put, put - (now - was)]
 	return " (%d there when the orders were written; %s put in %d more)" % [was, Style.who(s.name_of(def)), now - was]
 
 

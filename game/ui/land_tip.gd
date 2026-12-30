@@ -120,11 +120,18 @@ static func show(tip: PanelContainer, label: Label, text: String, at: Vector2, a
 		tip.reset_size()
 		tip.reset_size()
 	tip.position = place(at, tip.size, area, gap)
+	## (v2.11, round eleven: a region's words at the foot of the map ran under the bar: the box grows to its wrapped words a
+	## frame or two after it is placed, and nothing put it back inside. It is placed again whenever its size changes)
+	tip.set_meta("place", [at, area, gap])
+	if not tip.has_meta("follows"):
+		tip.set_meta("follows", true)
+		tip.resized.connect(func():
+			var pl: Array = tip.get_meta("place")
+			tip.position = place(pl[0], tip.size, pl[1], pl[2]))
 	if tip.is_inside_tree():
 		tip.get_tree().process_frame.connect(func():
 			if is_instance_valid(tip) and tip.visible and label.text == text and absf(tip.size.y - tip.get_combined_minimum_size().y) > 1.0:
-				tip.reset_size()
-				tip.position = place(at, tip.size, area, gap), CONNECT_ONE_SHOT)
+				tip.reset_size(), CONNECT_ONE_SHOT)
 
 
 static func place(at: Vector2, tip: Vector2, area: Rect2, gap: float) -> Vector2:

@@ -55,6 +55,8 @@ const COPY := {
 	"out": "{by} took {land}, the last land {from} held.",
 	"out_alone": "{from} has no land left, and is out of the war.",
 	"capital": "{by} has marched into {land}, {from_owns} capital.",
+	"capital_again": "{by} took {land}, {crown_owns} crown, from {from}.",
+	"capital_back": "{by} took {land} back from {from}: {by_owns} own crown.",
 	"claim_broken": "{by} broke {from_owns} claim to the war.",
 	"claim_lapsed": "{from_owns} claim to the war did not stand.",
 	"upset": "{by} took {land} from {from} with {n}, though the odds said otherwise.",
@@ -183,10 +185,15 @@ static func page(facts: Array, storms: Array, round_n: int, match_seed: int, ctx
 	var hkey: String = "claim_orders" if kind == "claim" and str(f.get("how", "")) == "orders" else kind
 	var heads: Array = HEADLINES[hkey]
 	var rng: RefCounted = Rng.derive_stream(match_seed, round_n, "gazette")
-	var head: String = _fill(str(heads[rng.rand_index(heads.size())]), f, ctx)
+	var said: String = str(heads[rng.rand_index(heads.size())])
+	if kind == "capital" and f.has("crown") and str(f["crown"]) != str(f.get("from", "")) and said.contains("{from_owns}"):
+		said = "{land} Changes Hands" ## (v2.11: his to lose, and not his capital)
+	var head: String = _fill(said, f, ctx)
 	var second := ""
 	if all.size() > 1:
-		second = ELSEWHERE + copy(all[1]["fact"], ctx)
+		## (v2.11: "Elsewhere: You have marched into The Throne", under your own claim, which that march had made)
+		var same: bool = str((all[1]["fact"] as Dictionary).get("by", "")) == str(f.get("by", "")) and str(f.get("by", "")) != ""
+		second = ("" if same else ELSEWHERE) + copy(all[1]["fact"], ctx)
 	elif changed_hands > 1:
 		second = CHANGED % changed_hands
 	else:
@@ -211,6 +218,10 @@ static func copy(f: Dictionary, ctx: Dictionary) -> String:
 			key = "claim_orders" if str(f.get("how", "")) == "orders" else ("claim" if int(f.get("need", 0)) > 0 else "claim_crowns")
 		"out":
 			key = "out" if by_real and str(f.get("land", "")) != "" else "out_alone"
+		"capital":
+			## v2.11 (round eleven: "The Throne, Governor Quill's capital", which was Oren's crown and only in Quill's hands)
+			if f.has("crown") and str(f["crown"]) != str(f.get("from", "")):
+				key = "capital_back" if str(f["crown"]) == str(f.get("by", "")) else "capital_again"
 		"claim_broken":
 			key = "claim_broken" if by_real else "claim_lapsed"
 	return _fill(str(COPY.get(key, "")), f, ctx)
@@ -224,6 +235,7 @@ static func _fill(t: String, f: Dictionary, ctx: Dictionary) -> String:
 	var from: String = str(name.call(str(f.get("from", "")))) if str(f.get("from", "")) != "" else ""
 	var need: int = int(f.get("need", ctx.get("need", 0)))
 	return _to_you(t.format({
+		"crown_owns": _owns(str(name.call(str(f["crown"])))) if str(f.get("crown", "")) != "" else "",
 		"by": by, "from": from, "by_owns": _owns(by), "from_owns": _owns(from),
 		"land": str(land.call(str(f.get("land", "")))), "to": str(land.call(str(f.get("to", "")))),
 		"region": str(region.call(str(f.get("region", "")))), "n": str(int(f.get("n", 0))), "need": str(need)}), t.ends_with(".") or t.contains(": "))
