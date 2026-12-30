@@ -572,7 +572,12 @@ static func reach_said(s: Node, from_id: String, to_id: String, th: Dictionary) 
 	var out: String = "%s could bring up to %d against %s, from %s." % [who, int(th["max"]), s.hex_name(from_id), froms]
 	var all: Dictionary = BoardFacts.threat_on(s.projected_world(), s.map, s.planner, from_id)
 	if not all.is_empty() and int(all["max"]) > int(th["max"]) and str(all["owner"]) == str(th.get("by", th.get("owner", ""))):
-		out += " Counting %s too, the land this column marches on: up to %d (the map's ⚔)." % [s.hex_name(to_id), int(all["max"])]
+		## v2.11 (round ten: "up to 10 against Shoal, from The Strait. Counting The Strait too": the 10 was The Strait's, and
+		## the rest came from Dune): the lands added are the ones not said yet
+		var said: Array = th.get("froms", [str(th.get("from", ""))])
+		var also: Array = (all.get("froms", []) as Array).filter(func(x): return not said.has(x))
+		var why: String = ", the land this column marches on" if also == [to_id] else ""
+		out += " Counting %s too%s: up to %d (the map's ⚔)." % [BoardFacts.froms_said(also, s.hex_name) if not also.is_empty() else s.hex_name(to_id), why, int(all["max"])]
 	return out
 
 

@@ -21,6 +21,7 @@ const PAD_BOTTOM := 10
 const CHIP_FS := 16 ## v2.6: a chip's words (14 before)
 const COUNSEL_FS := 18 ## his advice; where the bar is narrow it gives way a point at a time (_fit)
 const SUB_FS := 15 ## the tally's hint, the same
+const NO_MARCHES := "No marches to suggest: every man is where I would have him."
 const LEAST_PX := 14.0 ## ...but neither goes below this, in the screen's own pixels
 const TICK_FROM := 10 ## v2.7: the planning clock's last seconds tick, one a second
 
@@ -659,6 +660,9 @@ func refresh() -> void:
 				s.advise_moves()
 				## v2.11 (a Capital-war player, his claim just made: these marches took every free man out of Throne, one of its crowns)
 				Counsel.march_to_claim(s)
+				if s.my_moves().is_empty():
+					## v2.11 (round ten: he pressed it, and nothing happened): no marches is an answer too
+					gs._toast(NO_MARCHES)
 				Audio.sfx("maneuver", -4.0), Style.CREAM))
 			_tally_row.add_child(_chip("Clear", func(): s.clear_moves(), Style.MUTED))
 			_dial.set_label("MARCH", "done")

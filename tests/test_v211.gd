@@ -30,6 +30,7 @@ const PAIR := "res://wars/20261222T131151-1797945667.json" ## ...round 5's Capit
 const DOOR2 := "res://wars/20261222T132915-1797946169.json" ## ...round 5's Open Door, won 21 to 15, whose story quit at round 4
 const CREST := "res://wars/20261222T144448-1797950750.json" ## ...round 6's Capital war, won: Crest taken from Varek in round 3, the round he took it back from Oren
 const LAST6 := "res://wars/20261222T144553-1797951489.json" ## ...round 6's points war, 8 to 17 at the last
+const TWO10 := "res://wars/20261230T044939-1798606267.json" ## round 10's Secret orders: Two Regions, nobody's carried out, won 22 to 20
 const TUT := "res://wars/20261222T045011-1831.json" ## ...the tutorial, won in round 4
 
 
@@ -425,6 +426,62 @@ func _no_place_lost(ok: Callable, tree: Object) -> void:
 	s.free()
 
 
+func _tenth_round(ok: Callable, tree: Object) -> void:
+	## round ten, 30 Dec: the Secret-orders player's four, and what was small beside them
+	const CallOdds := preload("res://game/ui/call_odds.gd")
+	const OddsSaid := preload("res://game/ui/odds_said.gd")
+	const LandTip := preload("res://game/ui/land_tip.gd")
+	var OrderCard: Script = load("res://game/ui/order_card.gd") ## (loaded, not preloaded: it names the Audio autoload)
+	const BoardFacts := preload("res://game/core/board_facts.gd")
+	const Combat := preload("res://engine/combat.gd")
+	const Validate := preload("res://engine/validate.gd")
+	const Income := preload("res://engine/income.gd")
+	var s: Node = _war(tree, TWO10)
+	var end: String = str(Chronicle.lines(s)[-1]["text"])
+	print("      " + end)
+	ok.call(end.contains("You wanted all of Eastshore and one region more, and had four of eight") and not end.contains("Crownlands"), "his own order is told as it was given, whatever else he held whole")
+	## the melee at Sound, round 7: 10 of his and 8 of Quill's over Oren's last man
+	Combat.use_rules(s.map)
+	var st: Dictionary = CallOdds.storm([["a", 7], ["b", 10], ["a", 1]], 1)
+	var mine: float = float(st["takes"]["b"])
+	print("      he falls %.3f, mine %.3f, Quill's %.3f" % [float(st["falls"]), mine, float(st["takes"]["a"])])
+	ok.call(float(st["falls"]) > 0.97 and mine > 0.6 and mine < 0.9 and absf(mine + float(st["takes"]["a"]) - float(st["falls"])) < 0.02, "with a rival storming it too, the odds to hold the land aren't the odds its defenders fall")
+	ok.call(absf(float(CallOdds.storm([["a", 3], ["a", 5]], 6)["takes"]["a"]) - Combat.fronts_capture_rate([3, 5], 6)) < 0.0001, "one commander's columns are priced as they always were")
+	var wide: Array = CallOdds.last_standing([10, 0, 7])
+	ok.call(absf(float(wide[0]) - 0.817) < 0.01 and absf(float(wide[0]) + float(wide[2]) - 1.0) < 0.0001 and float(wide[1]) == 0.0, "two armies over a fallen land: 10 against 7 is 82%%, counted, not guessed (%s)" % str(wide))
+	## the Fortune at The Strait: his 1 against both of Oren's columns
+	var alone: float = 1.0 - Combat.capture_rate(2, 1, Combat.MODE_VOLLEYS)
+	var both: float = 1.0 - float(CallOdds.storm([["o", 2], ["o", 5]], 1)["falls"])
+	ok.call(both < alone, "a defender's odds are against every column at once (%.2f, not %.2f)" % [both, alone])
+	## numbers
+	ok.call(OddsSaid.pct(0.9996) == 99 and OddsSaid.pct(1.0) == 100 and OddsSaid.pct(0.0004) == 1 and OddsSaid.pct(0.0) == 0, "a hundred is only for what can't fail, and nought for what can't succeed")
+	s.free()
+	## his last orders: a set turned in whose card is Vale's
+	s = _war(tree, TWO10, 7)
+	var set_: PackedStringArray = s.best_set()
+	ok.call(not set_.is_empty() and s.set_cash(set_) == "", "the last round's set turns in")
+	var lands: Array = s.card_bonus_lands()
+	ok.call(not lands.is_empty(), "and it brings a free soldier to a land of his (%s)" % str(lands))
+	var agree := true
+	for t in lands:
+		var ts = s.world.get_territory(t)
+		var with_: Array = Income.home_split(LandTip.with_placed(ts, s.placed_on(t) + lands.count(t)))
+		agree = agree and int(with_[0]) == s.max_send(t)
+	ok.call(agree, "the land's sum counts him: those who can march are the same men on both lines")
+	ok.call(LandTip.new_words(1, 1) == "  (1 of them just placed, 1 from its card)" and LandTip.new_words(0, 1) == "  (1 of them from its card)" and LandTip.new_words(2, 0) == "  (2 of them just placed)" and LandTip.new_words(0, 0) == "", "and says who is new")
+	var sound: Dictionary = s.expected_defense("sound")
+	var ts2 = s.world.get_territory("sound")
+	ok.call(int(sound["ceiling"]) == ts2.held() + Income.cap_of(s.world, s.map, "sound") + 1 and s.world.players[ts2.owner].cards.size() >= 3, "a commander with a set in hand may bring one man more than a land's limit (%s)" % str(sound))
+	s.free()
+	## round 2: Shoal marches on The Strait, and Oren holds Dune beside it as well
+	s = _war(tree, TWO10, 1)
+	var th: Dictionary = BoardFacts.threat_on(s.world, s.map, s.planner, "shoal", {"dune": true})
+	var said: String = OrderCard.reach_said(s, "shoal", "strait", th)
+	print("      " + said)
+	ok.call(said.contains("from The Strait. Counting Dune too: up to") and not said.contains("Counting The Strait"), "the lands added to a threat are the ones not said yet")
+	s.free()
+
+
 func _ring(ok: Callable, tree: Object) -> void:
 	## round four's points war, 22 Dec: the paper's quarrel (the reel and the map are probe v211z's)
 	var was: String = Session.SAVE_PATH
@@ -445,6 +502,7 @@ func _ring(ok: Callable, tree: Object) -> void:
 	_crown_passed_on(ok, tree)
 	_crest(ok, tree)
 	_no_place_lost(ok, tree)
+	_tenth_round(ok, tree)
 	_every_capital(ok, tree)
 	if FileAccess.file_exists(Session.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Session.SAVE_PATH))

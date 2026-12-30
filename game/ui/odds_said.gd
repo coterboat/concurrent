@@ -18,8 +18,12 @@ const COLOURS := {
 
 
 static func pct(p: float) -> int:
-	## the number he's shown
-	return int(round(clampf(p, 0.0, 1.0) * 100.0))
+	## the number he's shown. v2.11 (round ten: "100%" on a fight that still had dice in it, 99% on the bar above): a
+	## hundred only where nothing can go wrong, nought only where nothing can go right
+	var n: int = int(round(clampf(p, 0.0, 1.0) * 100.0))
+	if n == 100 and p < 1.0:
+		return 99
+	return 1 if n == 0 and p > 0.0 else n
 
 
 static func word(p: float) -> String:

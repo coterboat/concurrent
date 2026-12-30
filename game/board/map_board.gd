@@ -121,6 +121,7 @@ var pad_bottom := 0.0 ## (HUD below)
 var show_region_labels := true
 var _label_hits: Array = [] ## [{pos, from, to}] arrow labels you can click
 var _late: Array = [] ## v1.13: marks drawn over the tokens (fates, region pips), queued while the arrows draw
+var drawn_ceiling_boxes := {} ## v2.11: ...and where each stands
 var drawn_ceilings: Array = [] ## v1.13.2: the enemy lands wearing their ≤N this frame (the probe reads it)
 var drawn_fx: Array = [] ## v2.9.2: [text, rect, the land's anchor] for each rising word this frame (the probe reads it)
 var drawn_fates: Array = [] ## v1.13.2: [fate, where] for each fate mark this frame (the probe reads it)
@@ -916,6 +917,7 @@ func _draw_overlay() -> void:
 	_badge_keep_off = []
 	_late.clear()
 	drawn_ceilings.clear()
+	drawn_ceiling_boxes.clear()
 	drawn_fates.clear()
 	drawn_cut.clear()
 	drawn_bonus.clear()
@@ -1701,6 +1703,16 @@ func _curve(a: Vector2, b: Vector2, bend: float) -> PackedVector2Array:
 	return pts
 
 
+func fate_covers(box: Rect2) -> bool:
+	## does the mark of a column's fate (drawn over the tokens) sit on this plate?
+	var rad: float = fate_mark_size() + 6.0
+	for q in _fate_spots:
+		var c: Vector2 = q
+		if c.distance_to(c.clamp(box.position, box.end)) < rad:
+			return true
+	return false
+
+
 func _draw_threat(ci: CanvasItem, id: String, p: Vector2, r: float, f: Font) -> void:
 	## v1.13: your land could be outnumbered next round: a crimson plate at its lower right with a
 	## sword and the most that could land on it. A capital that could be outnumbered at all also
@@ -1718,7 +1730,14 @@ func _draw_threat(ci: CanvasItem, id: String, p: Vector2, r: float, f: Font) -> 
 	var fs := 14
 	var tw: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var ic: float = 14.0
-	var box := Rect2(p + Vector2(r * 0.55, r * 0.45), Vector2(ic + tw + 12.0, 20.0))
+	var bs := Vector2(ic + tw + 12.0, 20.0)
+	var box := Rect2(p + Vector2(r * 0.55, r * 0.45), bs)
+	if fate_covers(box):
+		## v2.11 (round ten: Sound's "21", half under the mark of last round's broken column, which is drawn over the tokens):
+		## the plate goes to the token's other foot
+		var left := Rect2(p + Vector2(-r * 0.55 - bs.x, r * 0.45), bs)
+		if not fate_covers(left):
+			box = left
 	drawn_threat_boxes[id] = box
 	ci.draw_rect(Rect2(box.position + Vector2(1.5, 2.0), box.size), Color(0, 0, 0, 0.4))
 	ci.draw_rect(box, Color(0.38, 0.06, 0.05, 0.95))
@@ -2455,11 +2474,18 @@ func _draw_token(ci: CanvasItem, id: String) -> void:
 	## enemy land at once it was clutter (the play critic counted about 20 numbers on the ring)
 	var cm: String = str(marks.get("ceiling", "border")) ## v2.7: only where an attack is chosen (board_marks.gd)
 	if show_ceiling and cm != "none" and owner != viewer and owner != Types.UNOCCUPIED and (id == hovered or (cm == "border" and _borders(id, viewer))):
-		var ceiling: int = n + (Income.cap_of(world, map, id) * ceiling_mult if owner != "neutral" else 0)
+		var ceiling: int = n + (Income.cap_of(world, map, id) * ceiling_mult + BoardFacts.card_man(world, map, owner) if owner != "neutral" else 0)
 		if ceiling > n:
 			drawn_ceilings.append(id)
 			var cp: Vector2 = p + Vector2(r * 0.95, -r * 0.8)
 			var ct := "≤%d" % ceiling
 			var cw: float = f.get_string_size(ct, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-			ci.draw_rect(Rect2(cp - Vector2(cw * 0.5 + 4, 10), Vector2(cw + 8, 18)), Color(0.06, 0.05, 0.05, 0.85))
+			for off in [Vector2(r * 0.95, -r * 0.8), Vector2(r * 0.95, r * 0.85), Vector2(-r * 0.95, r * 0.85)]:
+				## v2.11: ...out from under the mark of last round's broken column, as the threat's plate is
+				if not fate_covers(Rect2(p + off - Vector2(cw * 0.5 + 4, 10), Vector2(cw + 8, 18))):
+					cp = p + off
+					break
+			var cbox := Rect2(cp - Vector2(cw * 0.5 + 4, 10), Vector2(cw + 8, 18))
+			drawn_ceiling_boxes[id] = cbox
+			ci.draw_rect(cbox, Color(0.06, 0.05, 0.05, 0.85))
 			ci.draw_string(f, cp + Vector2(-cw * 0.5, 4), ct, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.95, 0.75, 0.65))

@@ -12,6 +12,21 @@ definition of finished, `docs/v210/FINISHED.md`. No rule changed: `engine/` is u
   of Reef before you arrived: 1 stayed" (`moments.gd` `since_orders`, `marched_out`).
 - Fortune's caption says how many favours she pays: three stars lit under "a favour" (`favours_owed`).
 - The advisor no longer says "Awaiting your orders" over orders already written.
+- **A call in a storm shared with a rival quotes the odds you end up holding the land** (`game/ui/call_odds.gd`, probe `v211t`): "near
+  certain, 100% to take it" was only the defenders' fall, with Quill's 8 there to fight for it after. It reads "likely, 78% to end up
+  holding it. The defenders fall (99%), then Governor Quill fights you for it", and PRESS ON, the reserves and the advisor use that number.
+- **Fortune offered to a defender counts every column against him.** "50% → 0%" was his man against one of two; against both he'd had 60%.
+- Two armies over a fallen land are priced exactly: 10 against 7 is 82% (it was guessed from 240 throws, and said 76%). What the
+  engine books to Fortune's ledger is untouched.
+- A hundred percent is only said of what can't fail, and nought of what can't succeed (`odds_said.gd`).
+- The ending tells your own secret order as it was given: "all of Eastshore and one region more", without naming the region you
+  happened to hold as if it had been ordered.
+- A land's card counts the free soldier a turned-in card brings, and says who he is; the star's tip does too.
+- "At most 13" counts one man more while the land's holder has a set's worth of cards: his own card may come over the limit.
+- The map's red threat number and an enemy land's "≤" move out from under the mark of last round's broken column.
+- Small words: the garrison's "now 2 men in all"; the lands added to a threat are the ones not said yet; a rival's order names
+  whose capital; Advisor's marches says when it has none; the pale arrows' line is no longer cut; two sets turned in level at the
+  top of the ending's chart no longer hide each other.
 
 **The battlefield can be read** (four fresh players on 12-17, the three things nobody had fixed; probe `v211b`):
 - A commander's words start past the end of his name, not the edge of his ring ("GOVERNOR QUIL"), and they move off a

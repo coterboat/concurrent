@@ -24,6 +24,7 @@ const FrontMarks := preload("res://game/ui/front_marks.gd")
 const BattleControls := preload("res://game/ui/battle_controls.gd")
 const EscSkip := preload("res://game/ui/esc_skip.gd")
 const OddsSaid := preload("res://game/ui/odds_said.gd")
+const CallOdds := preload("res://game/ui/call_odds.gd") ## v2.11: a call's odds with a rival storming the same land
 const CallWords := preload("res://game/ui/call_words.gd") ## v2.8.8: what each call leaves you with, one number a button
 const BattleFeel := preload("res://game/ui/battle_feel.gd")
 const FeelRules := preload("res://game/ui/feel_rules.gd")
@@ -93,6 +94,7 @@ const CALL_HINT := "Your call, Commander: PRESS ON (Space), throw in the RESERVE
 const LONG_SHOT := 0.15 ## v2.7: under this, Fortune's plate says the throw again is a long shot, and doesn't shine
 const STILL_SAFE := 0.90 ## v2.7: at or over this after a bad exchange, Fortune isn't offered (the battle is still his)
 const DEAR := 0.10 ## v2.7: an exchange that cost less than this is "cost you", not "cost you dear"
+var fortune_before := -1.0 ## v2.11: ...and before it, in a melee (every front counted)
 var fortune_after := -1.0 ## v2.7: his odds after the last bad exchange Fortune could have answered (probes read it)
 var fortune_kept := 0 ## v2.7: how many such exchanges left the battle still his, so Fortune wasn't offered
 var _quiet := false ## v2.7: a pause with nothing left to ask him (Fortune held back): it answers itself
@@ -1948,7 +1950,7 @@ func _update_odds() -> void:
 		var sizes: Array = []
 		for i in _fronts.size():
 			sizes.append(maxi(0, int(_left[i])))
-		var odds: Array = Combat.scramble_odds(sizes)
+		var odds: Array = CallOdds.last_standing(sizes)
 		var parts: Array = []
 		var bits: Array = []
 		## v2.11 (the last player, on the left, read "Commodore Hask 47% · You 53%" with Hask's colour on the left): in the
@@ -2061,6 +2063,32 @@ func _fronts_left(pid: String) -> Array:
 		if int(_left[i]) > 0 and not _fled(i) and (pid == "" or _front_pid(i) == pid):
 			out.append(int(_left[i]))
 	return out
+
+
+func fronts_now(more_to: int = -1, more: int = 0) -> Array:
+	## [[pid, men]] of every front still in the fight, with `more` men called up to one of them
+	var out: Array = []
+	for i in _fronts.size():
+		if int(_left[i]) > 0 and not _fled(i):
+			out.append([_front_pid(i), int(_left[i]) + (more if i == more_to else 0)])
+	return out
+
+
+func fronts_then(sizes: Array) -> Array:
+	## [[pid, men]] of the fronts as they stood before the exchange just fought (the call's `fronts0`)
+	var out: Array = []
+	for i in mini(sizes.size(), _fronts.size()):
+		if int(sizes[i]) > 0 and not _fled(i):
+			out.append([_front_pid(i), int(sizes[i])])
+	return out
+
+
+func rivals_said(storm: Dictionary, att: String, pr: float) -> String:
+	## "likely, 76% to end up holding it. The defenders fall (99%), then Governor Quill fights you for it"
+	var others: Array = (storm["takes"] as Dictionary).keys().filter(func(k): return str(k) != att)
+	var them: String = str(session.name_of(str(others[0]))) if others.size() == 1 else "the %d of you" % (others.size() + 1)
+	var last: String = "%s fights %s for it" % [them, "you" if session.is_human(att) and session.living_humans().size() < 2 else str(session.name_of(att))] if others.size() == 1 else "%s fight for it" % them
+	return "%s, %d%% to end up holding it. The defenders fall (%d%%), then %s." % [OddsSaid.word(pr), OddsSaid.pct(pr), OddsSaid.pct(float(storm["falls"])), last]
 
 
 func _event_kind() -> String:
@@ -2285,11 +2313,20 @@ func _ask() -> void:
 	var d_all: int = int(p.get("dTotal", d))
 	if together:
 		pr = Combat.fronts_capture_rate(mine, d_all, Combat.MODE_VOLLEYS, _fort_bonus())
+	## v2.11 (round ten): with a rival storming it too, the defenders' fall isn't the land: the call quotes the odds he
+	## ends up holding it, and says what comes between (call_odds.gd)
+	var att: String = str(p.get("attacker", ""))
+	var storm: Dictionary = CallOdds.storm(fronts_now(), d_all, _fort_bonus()) if _melee else {}
+	var rivals: bool = _melee and int(storm["rivals"]) >= 2 and (storm["takes"] as Dictionary).has(att)
+	if rivals:
+		pr = float(storm["takes"][att])
 	var who: String = session.name_of(str(p.get("attacker", "")))
 	var whose: String = ("%s call · " % Style.owns(who, true)) if _melee else ""
 	if _melee and _fronts_of(str(p.get("attacker", ""))) >= 2 and str(p.get("from", "")) != "":
 		whose = "%s call for the column from %s · " % [Style.owns(who, true), session.hex_name(str(p["from"]))] ## v2.1: which of his fronts
-	if together:
+	if rivals:
+		_odds.text = whose + rivals_said(storm, att, pr)
+	elif together:
 		_odds.text = whose + "%s together: %s — %d%% to take it" % ["both columns" if mine.size() == 2 else "all %d columns" % mine.size(), OddsSaid.word(pr), OddsSaid.pct(pr)]
 	else:
 		## v2.7: the word from the number beside it (OddsSaid), as on the order card
@@ -2306,6 +2343,12 @@ func _ask() -> void:
 		var p0: float = Combat.capture_rate(a0, d0, Combat.MODE_VOLLEYS, _fort_bonus())
 		mine0 = p0 if side == "a" else 1.0 - p0
 		mine1 = pr if side == "a" else 1.0 - pr
+		if _melee:
+			## v2.11 (round ten): every front in it, as the bar above counts them, before the exchange and after
+			var was: Dictionary = CallOdds.storm(fronts_then(p.get("fronts0", [])), d0, _fort_bonus())
+			mine0 = float((was["takes"] as Dictionary).get(att, 0.0)) if side == "a" else 1.0 - float(was["falls"])
+			mine1 = float((storm["takes"] as Dictionary).get(att, 0.0)) if side == "a" else 1.0 - float(storm["falls"])
+			fortune_before = mine0
 		fortune_after = mine1
 		## v2.7 (first): a favour isn't offered on an exchange that left the battle still his (the pre-walk of 26 Nov:
 		## the tutorial's round 2, "That exchange cost you dear: 99% → 96%", taught him to spend it on nothing a round
@@ -2333,27 +2376,30 @@ func _ask() -> void:
 		_btn_fortune.modulate = Color(1, 1, 1, 0.72) if long_shot else Color.WHITE
 		if long_shot:
 			_btn_fortune.text = ("Throw it again anyway   (T)" if _btn_fortune.icon != null else "✦ Throw it again anyway   (T)")
-			_odds.text = "That exchange cost you: %d%% → %d%%. Thrown again, you're back to %d%%: still a long shot." % [int(round(mine0 * 100.0)), int(round(mine1 * 100.0)), int(round(mine0 * 100.0))]
+			_odds.text = "That exchange cost you: %d%% → %d%%. Thrown again, you're back to %d%%: still a long shot." % [OddsSaid.pct(mine0), OddsSaid.pct(mine1), OddsSaid.pct(mine0)]
 		else:
 			_btn_fortune.text = ("Fortune: throw it again   (T)" if _btn_fortune.icon != null else "✦ Fortune: throw it again   (T)")
 			## ("dear" only for a real loss: a few points aren't)
-			_odds.text = "That exchange cost you%s: %d%% → %d%%. Thrown again, you're back to %d%%." % [" dear" if mine0 - mine1 >= DEAR else "", int(round(mine0 * 100.0)), int(round(mine1 * 100.0)), int(round(mine0 * 100.0))]
+			_odds.text = "That exchange cost you%s: %d%% → %d%%. Thrown again, you're back to %d%%." % [" dear" if mine0 - mine1 >= DEAR else "", OddsSaid.pct(mine0), OddsSaid.pct(mine1), OddsSaid.pct(mine0)]
 		_hint.text = "✦ Fortune: once a battle, you may have a bad exchange thrown again, as if it never happened. You hold %d." % held
 	else:
 		_btn_fortune.modulate = Color.WHITE
 		_hint.text = CALL_HINT
 	if shared != "":
 		_hint.text = "%s: %s" % [shared.to_upper(), _hint.text]
+	var pr2: float = pr2_for(a, d, res, together, mine, d_all)
+	if rivals and res > 0:
+		pr2 = float((CallOdds.storm(fronts_now(int(p.get("front", 0)), res), d_all, _fort_bonus())["takes"] as Dictionary).get(att, 0.0))
 	if res > 0:
 		var keeps: int = _home_keeps(p.get("reserveFrom", []))
-		_odds.text += "   ·   with the reserves: %d%%%s" % [int(round(pr2_for(a, d, res, together, mine, d_all) * 100.0)),
+		_odds.text += "   ·   with the reserves: %d%%%s" % [OddsSaid.pct(pr2),
 			(" (%s keeps %d)" % [session.hex_name(str((p.get("reserveFrom", []) as Array)[0]["from"])), keeps]) if keeps >= 0 else ""]
 	var src: Array = p.get("reserveFrom", [])
 	var from_name: String = session.hex_name(str(src[0]["from"])) if not src.is_empty() else ""
 	## v2.8.8 (pitch 3, round 7's M7: "the attack box said LIKELY 87% ... and I lost 11 against 9"): every call says what
 	## it leaves you with, in the order card's form and one number a button: pressing on its odds (on the dial), the
 	## reserves theirs and what home keeps (its tip), falling back the men it saves (call_words.gd)
-	var cw: Dictionary = CallWords.words(pr, pr2_for(a, d, res, together, mine, d_all) if res > 0 else -1.0, res, from_name, _home_keeps(src), session.hex_name(refuge) if refuge != "" else "", a)
+	var cw: Dictionary = CallWords.words(pr, pr2 if res > 0 else -1.0, res, from_name, _home_keeps(src), session.hex_name(refuge) if refuge != "" else "", a)
 	_btn_reserves.text = str(cw["reserves"])
 	_btn_reserves.tooltip_text = str(cw["reserves_tip"])
 	_btn_reserves.disabled = res <= 0

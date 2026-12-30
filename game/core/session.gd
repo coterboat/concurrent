@@ -713,7 +713,7 @@ func clear_moves() -> void:
 
 
 func advise_moves() -> void:
-	## the chief of staff's marches, adopted in one click
+	## the chief of staff's marches, adopted in one click ([] when he'd have every man stay: command_bar.gd says so)
 	moves[planner] = Maneuver.plan(world, map, planner, {"search": true}) ## the chief of staff marches to strike
 	changed.emit()
 
@@ -1602,6 +1602,7 @@ func expected_defense(to_id: String) -> Dictionary:
 	var ceiling: int = now
 	if ts.owner != Types.UNOCCUPIED and ts.owner != Income.NEUTRAL_ID:
 		ceiling += Income.cap_of(world, map, to_id)
+		ceiling += BoardFacts.card_man(world, map, ts.owner)
 	return {"now": now, "ceiling": ceiling}
 
 

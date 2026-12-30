@@ -90,6 +90,10 @@ What finished means is `docs/v210/FINISHED.md`, a checklist: poke at anything it
   line beside the chips whole, and the pips above the plates? The advisor's words once a battle is decided?
 - **A free-for-all:** the bar in the order of the portraits, its chances adding up to a hundred?
 - **Review, then Surge onward…:** the sheet goes, and the lands to pick from are clear?
+- **Storm a land beside a rival** (round ten, probe `v211t`): the call says the odds you end up *holding* it, and who fights you for
+  it once the defenders fall. **Poke:** does that number fall sensibly as the rival's column grows? Fortune offered while you defend
+  against two columns: does its "now" agree with the bar above it?
+- **Turn in a set whose card is one of your lands,** then open that land's card: the free soldier counted, and named?
 - **A posting of the Road that sets a task:** does the advisor's plan serve the task, and say so?
 
 ### The living pictures

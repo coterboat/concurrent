@@ -98,7 +98,7 @@ func _fresh(report: Callable, tree: SceneTree) -> void:
 	var res: Dictionary = _resolved(s, 5)
 	var lines: Array = Recap.men_said(s, before, res["world"], res["events"], "red")
 	var keep: Array = lines.filter(func(l): return str(l).begins_with("Keep:"))
-	report.call(keep.size() == 1 and str(keep[0]) == "Keep: 4, +2 recruits, 5 fell, then +1 fresh to the garrison: now 2.",
+	report.call(keep.size() == 1 and str(keep[0]) == "Keep: 4, +2 recruits, 5 fell, then +1 fresh to the garrison: now 2 men in all.",
 		"F3 round 6: Keep's line says the fresh man after the battle, so the 6 who held it add up (%s)" % str(keep))
 	_done(s)
 

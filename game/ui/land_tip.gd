@@ -44,12 +44,16 @@ static func lines(s: Node, board: Control, id: String) -> Array:
 		var queued: int = int(board.placements.get(id, 0)) if ts.owner == board.viewer else 0
 		if queued > 0:
 			out.append(queued_words(queued))
+		var by_card: int = int(board.bonus.get(id, 0)) if ts.owner == board.viewer else 0
+		if by_card > 0:
+			out.append(card_words(by_card))
 	## v2.8.2 (a first-time player, 9 Dec, round 2: "what is ≤8?"): an enemy land's ceiling on the map, in words
 	if board.show_ceiling and ts.owner != board.viewer and ts.owner != Types.UNOCCUPIED and ts.owner != Income.NEUTRAL_ID:
 		var held: int = ts.armies + ts.garrison
-		var most: int = held + Income.cap_of(w, s.map, id) * int(board.ceiling_mult)
+		var card: int = BoardFacts.card_man(w, s.map, ts.owner)
+		var most: int = held + Income.cap_of(w, s.map, id) * int(board.ceiling_mult) + card
 		if most > held:
-			out.append(ceiling_words(s.name_of(ts.owner), held, most))
+			out.append(ceiling_words(s.name_of(ts.owner), held, most, card))
 	if board.threats.has(id):
 		var th: Dictionary = board.threats[id]
 		if int(th["max"]) > 0:
@@ -173,6 +177,26 @@ static func stale(board: Control, hovered: Control, just_covered: bool) -> bool:
 	return just_covered or not on_board
 
 
+static func with_placed(ts: Types.TerritoryState, placed: int) -> Types.TerritoryState:
+	## the land as the map draws it while recruits are being placed: its men and the new ones
+	if ts == null or placed <= 0:
+		return ts
+	var t := Types.TerritoryState.new()
+	t.owner = ts.owner
+	t.armies = ts.armies + placed
+	t.garrison = ts.garrison
+	return t
+
+
+static func new_words(placed: int, by_card: int) -> String:
+	## which of a land's men are new this round: "  (2 of them just placed, 1 more from its card)"
+	if placed > 0 and by_card > 0:
+		return "  (%d of them just placed, %d from its card)" % [placed, by_card]
+	if by_card > 0:
+		return "  (%d of them from its card)" % by_card
+	return "  (%d of them just placed)" % placed if placed > 0 else ""
+
+
 static func men_words(march: int, home: int) -> String:
 	## v2.8.7 (round 7, M1: a by-hand player couldn't tell whether the token's number took in the garrison). The two
 	## numbers a land shows, said as the sum they are: the big number on the token (who can march) and the shield's
@@ -196,9 +220,14 @@ static func queued_words(n: int) -> String:
 	return "The gold +%d is %s you are placing here this round." % [n, "the recruit" if n == 1 else "recruits"]
 
 
-static func ceiling_words(who: String, held: int, most: int) -> String:
+static func card_words(n: int) -> String:
+	return "The gold star is the free soldier its card brings when you turn the set in." if n == 1 else "The gold star is the %d free soldiers its cards bring when you turn the set in." % n
+
+
+static func ceiling_words(who: String, held: int, most: int, card: int = 0) -> String:
 	## the "≤N" by an enemy land: what it stands for (v2.8.2)
-	return "≤%d on the map: the most %s could have here once this round's recruits are placed (%d now, and a land takes at most %d new)." % [most, who, held, most - held]
+	return "≤%d on the map: the most %s could have here once this round's recruits are placed (%d now, and a land takes at most %d new%s)." % [most, who, held, most - held - card,
+		", and one more if they turn in its own card" if card > 0 else ""]
 
 
 static func region_words(s: Node, w: Types.World, region: String) -> String:

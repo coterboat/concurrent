@@ -14,6 +14,8 @@ const RankBadge := preload("res://game/ui/rank_badge.gd")
 const ServiceRecord := preload("res://game/ui/service_record.gd")
 const Lines := preload("res://game/core/lines.gd")
 const Recap := preload("res://game/ui/recap.gd")
+const Victory := preload("res://engine/victory.gd")
+const MapLib := preload("res://engine/map.gd")
 const GazettePage := preload("res://game/ui/war_gazette_page.gd")
 const CrownMoments := preload("res://game/ui/crown_moments.gd")
 const ObjectiveFacts := preload("res://game/ui/objective_facts.gd")
@@ -486,7 +488,7 @@ func _orders_panel() -> Control:
 		mark.name = "Mark"
 		g.add_child(mark)
 		var how_far: String = "carried out" if won else ("done" if done else "%d of %d" % [int(o2.get("done", 0)), int(o2.get("of", 0))])
-		var line := Style.label("%s, %s: “%s”  (%s)" % [Style.who(Chronicle.short_name(s, pid), true), str(o2.get("title", "")), order_words(str(o2["text"])) + _was_said(s, o2), how_far], 15,
+		var line := Style.label("%s, %s: “%s”  (%s)" % [Style.who(Chronicle.short_name(s, pid), true), str(o2.get("title", "")), whose_capital(s, pid, order_words(str(o2["text"]))) + _was_said(s, o2), how_far], 15,
 			Style.GOOD if done else Style.seat_color(pid).lightened(0.5), "bold" if won else "body")
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.custom_minimum_size = Vector2(200, 0)
@@ -516,6 +518,16 @@ static func order_words(text: String) -> String:
 	if dot >= 0:
 		t = t.substr(0, dot + 1)
 	return t.replace(", as a round ends.", ".").replace(" as a round ends.", ".")
+
+
+static func whose_capital(s: Node, pid: String, text: String) -> String:
+	## v2.11 (round ten, of Oren's order: "Take your capital and hold it": whose?): in another commander's order, the
+	## player's capital is named
+	if s.world == null or s.is_human(pid) or not text.contains("your capital"):
+		return text
+	var rival: String = str(Victory.order_of(s.world, pid).get("rival", ""))
+	var cap: String = MapLib.capital_of(s.world, s.map, rival) if rival != "" else ""
+	return text.replace("your capital", "your own capital, %s," % s.hex_name(cap) if cap != "" else "your own capital")
 
 
 func _dice(pid: String) -> Label:
@@ -1486,6 +1498,10 @@ class _Chart extends Control:
 			var k: int = int(stack.get(idx, 0))
 			stack[idx] = k + 1
 			var at := Vector2(x3 - 7, maxf(area.position.y + 2.0, y3 - 30 - k * 22))
+			## v2.11 (round ten: Quill's round 8 "+8" sat under the player's own: two lines level at the top of the chart, and
+			## no room above): a marker that would land on another goes below it
+			while mark_rects.any(func(m): return (m as Rect2).intersects(Rect2(at - Vector2(2, 2), Vector2(44, 21)))) and at.y < area.end.y - 24.0:
+				at.y += 3.0
 			var col2: Color = Style.seat_color(pid2).lightened(0.2)
 			mark_rects.append(Rect2(at - Vector2(2, 2), Vector2(18 + 8 + Style.font("bold").get_string_size("+%d" % int(c["value"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x, 23)))
 			draw_rect(Rect2(at, Vector2(14, 19)), Color(0.08, 0.05, 0.03), true)

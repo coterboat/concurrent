@@ -127,10 +127,11 @@ func rebuild() -> void:
 	var placed: int = s.placed_on(land)
 	## v2.8.3 (a third first-time player: "0 armies · 1 in the garrison (+3 arriving)" beside a token of 3): the
 	## card counts the recruits placed in, as the token does, and says how many of them are new
-	var sp2: Array = Income.home_split(with_placed(ts, placed))
-	var line2: String = LandTip.men_words(int(sp2[0]), int(sp2[1]))
-	if placed > 0:
-		line2 += "  (%d of them just placed)" % placed
+	## v2.11 (round ten: "1 army + 3 in the garrison = 4 in all" over "2 can march"): and the free soldier a turned-in
+	## card puts on its own land, who was counted among those who can march and nowhere else
+	var by_card: int = s.card_bonus_lands().count(land) if planning else 0
+	var sp2: Array = Income.home_split(LandTip.with_placed(ts, placed + by_card))
+	var line2: String = LandTip.men_words(int(sp2[0]), int(sp2[1])) + LandTip.new_words(placed, by_card)
 	## v2.9.1 (round 8, F6: the token read 3 and the card "9 armies + 1 in the garrison"): the token counts who will
 	## still be here once the columns march; the card says how many of these are marching out
 	var going := 0
@@ -374,14 +375,3 @@ class _Dot extends Control:
 			draw_arc(size * 0.5, 6.0, 0, TAU, 16, Style.PARCH, 1.5)
 			return
 		Style.draw_shape(self, Style.seat_shape(pid), size * 0.5, minf(size.x, size.y) * 0.42, Style.seat_color(pid), Style.CREAM, 1.2)
-
-
-static func with_placed(ts: Types.TerritoryState, placed: int) -> Types.TerritoryState:
-	## the land as the map draws it while recruits are being placed: its men and the new ones
-	if ts == null or placed <= 0:
-		return ts
-	var t := Types.TerritoryState.new()
-	t.owner = ts.owner
-	t.armies = ts.armies + placed
-	t.garrison = ts.garrison
-	return t

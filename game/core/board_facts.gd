@@ -71,6 +71,13 @@ static func threat_on(w: Types.World, map: Types.MapDef, pid: String, t: String,
 	return best
 
 
+static func card_man(w: Types.World, map: Types.MapDef, owner: String) -> int:
+	## v2.11 (round ten: "at most 13", and 14 stood there: Quill had turned in the land's own card, whose free soldier comes
+	## over the limit): one man more a land could hold than its limit says, while its owner holds a set's worth of cards
+	var ps: Types.PlayerState = w.players.get(owner, null)
+	return 1 if map.rules >= 16 and map.cards and ps != null and ps.cards.size() >= 3 else 0
+
+
 static func froms_said(froms: Array, hex_name: Callable) -> String:
 	## "Beacon", "Beacon and Mill", "Beacon, Mill and Sound": every land a "could bring up to N" is summed over
 	var names: Array = froms.map(func(x): return str(hex_name.call(str(x))))

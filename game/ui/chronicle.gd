@@ -468,9 +468,14 @@ static func order_reach(ctx: Dictionary, pid: String) -> Array:
 	var o: Dictionary = s.orders_of(pid) if s.has_method("orders_of") else {}
 	if o.is_empty() or int(o.get("of", 0)) <= 0:
 		return []
-	var asked: Array = order_phrase(s, pid, Victory.order_of(s.world, pid))
 	var raw: Dictionary = Victory.order_of(s.world, pid)
 	var more: int = int(raw.get("any", 0)) if str(raw.get("kind", "")) == "regions" and int(o["done"]) < int(o["of"]) else 0
+	if more > 0:
+		## v2.11 (round ten: "You wanted all of Eastshore and all of Crownlands and one region more", of an order that named
+		## Eastshore alone): a region he held whole by his own choosing isn't one the order named
+		raw = raw.duplicate()
+		raw["any"] = 0
+	var asked: Array = order_phrase(s, pid, raw)
 	return [str(asked[0]) + (" and %s region%s more" % [_num(more), "" if more == 1 else "s"] if more > 0 else ""), int(o["done"]), int(o["of"])]
 
 

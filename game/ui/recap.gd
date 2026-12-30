@@ -816,7 +816,8 @@ static func men_said(s: Node, before: Types.World, after: Types.World, evs: Arra
 		## reads as 7 who fought: the fresh man comes after the battles, so he is said after them)
 		if f > 0:
 			bits.append("then +%d fresh to the garrison" % f)
-		var now: String = ("now %d" % n1) if a.owner == pid else "lost to %s" % s.name_of(a.owner) if a.owner != Types.UNOCCUPIED else "left empty"
+		## (v2.11, round ten: "+1 fresh to the garrison: now 2" beside a shield of 1: the figure is everyone there)
+		var now: String = ("now %d%s" % [n1, " men in all" if f > 0 else ""]) if a.owner == pid else "lost to %s" % s.name_of(a.owner) if a.owner != Types.UNOCCUPIED else "left empty"
 		out.append("%s: %s: %s." % [s.hex_name(id), ", ".join(PackedStringArray(bits)), now])
 	return out
 

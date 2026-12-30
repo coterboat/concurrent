@@ -988,7 +988,7 @@ func _note_rival_marches() -> void:
 		if str(g["owner"]) != session.planner:
 			n += int(g["strength"])
 	if n > 0:
-		log_line("Your rivals marched %s toward their fronts (the pale arrows)." % Style.plural(n, "soldier"), Style.PARCH)
+		log_line("Your rivals marched %s up (the pale arrows)." % Style.plural(n, "soldier"), Style.PARCH)
 
 
 func _on_click(id: String, button: int) -> void:
